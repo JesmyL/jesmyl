@@ -522,4 +522,10 @@ export const backLocalesEn: Record<BackLocaleKey, string> = {
   [BackLocaleKey.AccessRightRuleDashDash]: 'visits dashboard',
   [BackLocaleKey.TextTransferFileTooLarge]: 'File is too large',
   [BackLocaleKey.TextTransferFileCorrupted]: 'File is corrupted',
+
+  [BackLocaleKey.WatchdogDowntimePushTitle]: 'Server is unavailable',
+  [BackLocaleKey.WatchdogDowntimePushBody]: 'The jesmyl_soki service has been down for $m min.',
+  [BackLocaleKey.WatchdogDowntimeEmailSubject]: 'JesmyL: server unavailable for $m min.',
+  [BackLocaleKey.WatchdogDowntimeEmailHtml]:
+    'The jesmyl_soki service has not been running for $m min. The check runs every 10 minutes.',
 };

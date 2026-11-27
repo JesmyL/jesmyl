@@ -519,4 +519,13 @@ export const enum BackLocaleKey {
   CmSmartSearchIncorrectYoYe = 493,
   /** Параметр фильтра слишком длинный */
   CmSmartSearchParamTooLong = 494,
+
+  /** Сервер недоступен */
+  WatchdogDowntimePushTitle = 495,
+  /** Сервис jesmyl_soki не работает уже $m мин. */
+  WatchdogDowntimePushBody = 496,
+  /** JesmyL: сервер недоступен уже $m мин. */
+  WatchdogDowntimeEmailSubject = 497,
+  /** Сервис jesmyl_soki не запущен уже $m мин. Проверка выполняется каждые 10 минут. */
+  WatchdogDowntimeEmailHtml = 498,
 }

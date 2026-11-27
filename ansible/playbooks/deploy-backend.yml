@@ -84,6 +84,13 @@
       notify: restart jesmyl_soki
       tags: deploy
 
+    - name: Скопировать watchdog backend
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../../src/back/watchdog.index.cjs"
+        dest: "{{ app_dir }}/watchdog.index.cjs"
+        mode: '0644'
+      tags: deploy
+
     - name: Отрендерить .env.json (chmod 600)
       ansible.builtin.template:
         src: "{{ playbook_dir }}/../templates/env.json.j2"

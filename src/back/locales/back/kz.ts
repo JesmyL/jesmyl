@@ -529,4 +529,10 @@ export const backLocalesKz: Record<BackLocaleKey, string> = {
   [BackLocaleKey.AccessRightRuleDashDash]: 'визиттер дашборды',
   [BackLocaleKey.TextTransferFileTooLarge]: 'Файл тым үлкен',
   [BackLocaleKey.TextTransferFileCorrupted]: 'Файл зақымдалған',
+
+  [BackLocaleKey.WatchdogDowntimePushTitle]: 'Сервер қолжетімсіз',
+  [BackLocaleKey.WatchdogDowntimePushBody]: 'jesmyl_soki қызметі $m минуттан бері жұмыс істемейді.',
+  [BackLocaleKey.WatchdogDowntimeEmailSubject]: 'JesmyL: сервер $m минуттан бері қолжетімсіз.',
+  [BackLocaleKey.WatchdogDowntimeEmailHtml]:
+    'jesmyl_soki қызметі $m минуттан бері іске қосылмаған. Тексеру әр 10 минут сайын орындалады.',
 };

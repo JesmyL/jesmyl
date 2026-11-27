@@ -97,6 +97,14 @@ MemoryHigh=500M`,
     //
   }
 
+  try {
+    await runCommand(
+      `crontab -l 2>/dev/null | grep -qF 'watchdog.index.cjs' || { (crontab -l 2>/dev/null; echo '#Ansible: jesmyl watchdog notify'; echo '4,14,24,34,44,54 * * * * node ${hostRootDir}/watchdog.index.cjs >> ${hostRootDir}/watchdog.log 2>&1') | crontab -; }`,
+    );
+  } catch {
+    //
+  }
+
   const fusers = 'fuser -k 443/tcp & fuser -k 80/tcp & fuser -k 4446/tcp';
 
   const scripts = {

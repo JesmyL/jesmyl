@@ -540,4 +540,10 @@ export const backLocalesRu: Record<BackLocaleKey, string> = {
   [BackLocaleKey.AccessRightRuleDashDash]: 'дашборд визитов',
   [BackLocaleKey.TextTransferFileTooLarge]: 'Файл слишком большой',
   [BackLocaleKey.TextTransferFileCorrupted]: 'Файл повреждён',
+
+  [BackLocaleKey.WatchdogDowntimePushTitle]: 'Сервер недоступен',
+  [BackLocaleKey.WatchdogDowntimePushBody]: 'Сервис jesmyl_soki не работает уже $m мин.',
+  [BackLocaleKey.WatchdogDowntimeEmailSubject]: 'JesmyL: сервер недоступен уже $m мин.',
+  [BackLocaleKey.WatchdogDowntimeEmailHtml]:
+    'Сервис jesmyl_soki не запущен уже $m мин. Проверка выполняется каждые 10 минут.',
 };

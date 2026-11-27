@@ -1,10 +1,12 @@
 import { build } from 'esbuild';
+import { pathToFileURL } from 'url';
 
 export const buildBackIndexFile = async () => {
   return Promise.all(
     [
       'initializeBack.cjs',
       'back.index.cjs',
+      'watchdog.index.cjs',
       'drizzle.schema.cjs',
       'drizzle.config.cjs',
       '/paths.basic.mjs',
@@ -33,3 +35,5 @@ export const buildBackIndexFile = async () => {
     }),
   );
 };
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) void buildBackIndexFile();

@@ -284,6 +284,13 @@
           --post-hook "systemctl start {{ service_name }}"
       tags: certs
 
+    - name: Добавить cron-задачу watchdog сервиса
+      ansible.builtin.cron:
+        name: jesmyl watchdog notify
+        minute: '4,14,24,34,44,54'
+        job: node {{ app_dir }}/watchdog.index.cjs >> {{ app_dir }}/watchdog.log 2>&1
+      tags: systemd
+
     # ------------------------------------------------------------------ deploy
     - name: Создать каталог приложения и подкаталоги
       ansible.builtin.file:

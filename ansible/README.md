@@ -24,7 +24,7 @@ ansible/
 ├── playbooks/
 │   ├── all.yml                     # ЕДИНАЯ точка входа: provision + backend + frontend
 │   ├── provision.yml               # одноразовый провижининг сервера
-│   ├── deploy-backend.yml          # сборка + back.index.cjs и т.д. → сервер
+│   ├── deploy-backend.yml          # сборка + back.index.cjs, watchdog.index.cjs → сервер
 │   └── deploy-frontend.yml         # build/ → /var/www/<host>/build
 └── templates/
     ├── jesmyl_soki.service.j2      # systemd-юнит
@@ -133,10 +133,11 @@ npm run build                    # frontend -> ./build/ (перед --tags front
 ## Согласование с host-configs
 
 Для того же хоста в репозитории есть `host-configs/<host>.json` (например
-`host-configs/we-in.ru.json` = `{"ip": "..."}`). `freshHostConfig.ts` строит из
-него корневой `host-config.json` = `{ip, host}` для локального тулинга. При
-добавлении нового хоста заведите `host-configs/<host>.json`, чтобы локальные
-`do/*`-скрипты видели тот же таргет, что и Ansible.
+`host-configs/we-in.ru.json` = `{"ip": "...", "timezone": 3}`).
+`freshHostConfig.ts` строит из него корневой `host-config.json` =
+`{ip, host, timezone}` для локального тулинга и сборки. При добавлении нового
+хоста заведите `host-configs/<host>.json`, чтобы локальные `do/*`-скрипты видели
+тот же таргет, что и Ansible.
 
 ## Legacy: старый флоу jesmyl.ru
 
@@ -166,3 +167,47 @@ ansible-playbook -i ansible/inventory.ini ansible/deploy.yml --tags init
   `deploy-backend.yml` рендерит `.env.json` из vault как источник истины.
 - Аналог ручного `do/deploy-the-code.ts`: `all.yml` (или `deploy-backend.yml` /
   `deploy-frontend.yml` по отдельности).
+
+## Watchdog простоя: уведомления и ночной рестарт
+
+Каждые 10 минут (`cron`: минуты `4,14,24,34,44,54` — сдвиг, чтобы не
+пересекаться с `certbot renew` в 3:00 понедельника) проверяется
+`systemctl is-active --quiet jesmyl_soki`.
+
+- Сервис неактивен → уведомления о простое: **email** всем получателям дашборда
+  (`dashReportRecipients`) на языке каждого получателя и **web-push**
+  пользователям с ролью `TOP`. В тексте — сколько минут сервер недоступен
+  (первое обнаружение — `0` мин).
+- Длительность считается от метки начала простоя (`FileStore`
+  `/watchdog/downtimeStartedAt`); при восстановлении сервиса метка сбрасывается.
+- Вне ночного окна сервис **не перезапускается** — только уведомления
+  (автоперезапуск при падении обеспечивает systemd `Restart=on-failure`).
+- Ночью затянувшийся простой лечится рестартом: если сервис неактивен, простой
+  длится **≥ 30 мин** и текущий час попадает в окно **23:00–9:00 по времени
+  сайта**, watchdog выполняет `systemctl restart jesmyl_soki`
+  (`src/back/watchdog/night-restart.ts`). Границы окна и порог — константы
+  `nightRestartStartHour` / `nightRestartEndHour` / `restartAfterMinutes` в
+  `src/back/watchdog/model.ts`. Сбой рестарта не прерывает тик: повтор — на
+  следующем 10-минутном тике, пока сервис неактивен. В `isTest`-режиме
+  (`backConfig.isTest`) рестарт не выполняется.
+
+**Timezone.** Ночное окно считается по UTC + смещение `timezone` из
+`host-configs/<host>.json` (`jesmyl.ru.json`, `we-in.ru.json`), например
+`"timezone": 3`: смещение задаётся в часах и может быть дробным, но обязательно
+для каждого сайта; если параметр отсутствует, watchdog-тик завершается громкой
+ошибкой (сообщение уходит в `watchdog.log`) и ночной рестарт не выполняется.
+`freshHostConfig.ts` на этапе сборки собирает из
+`host-configs/<host>.json` корневой `host-config.json`, откуда `timezone` читает
+`src/shared/api/complect/hostConfig.ts` и запекает в бандлы. Поэтому смена
+`timezone` требует пересбора и деплоя, а в Ansible значение не передаётся:
+timezone-offset указывается для каждого сайта в `host-configs/<host>.json`.
+
+Установка:
+
+- cron-задача `jesmyl watchdog notify` — `playbooks/provision.yml`;
+- артефакт `src/back/watchdog.index.cjs` собирается в `do/build-back-index.ts` и
+  копируется задачей в `playbooks/deploy-backend.yml`;
+- `src/back/initBack.ts` при каждом старте идемпотентно добавляет root-crontab
+  строку (`grep`-guard по `watchdog.index.cjs`).
+
+Вывод скрипта пишется в `{{ app_dir }}/watchdog.log`.
