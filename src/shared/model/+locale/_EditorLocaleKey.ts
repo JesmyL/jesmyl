@@ -414,4 +414,8 @@ export const enum EditorLocaleKey {
   CmEditorBemoleToDiez = 211,
   /** Параметр */
   CmEditorSmartSearchParam = 212,
+  /** Отчёт */
+  VisitsReportKindReport = 213,
+  /** Простой сервисов */
+  VisitsReportKindWatchdog = 214,
 }

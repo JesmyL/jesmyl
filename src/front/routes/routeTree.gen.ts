@@ -48,11 +48,12 @@ import { Route as CmLiCatCatwImport } from './tree/cm/li/cat.$catw';
 import { Route as otherAppNameSettingsConsoleImport } from './tree/!other.$appName/settings/console';
 import { Route as otherAppNameActionsUsersImport } from './tree/!other.$appName/actions/users';
 import { Route as otherAppNameActionsTransferImport } from './tree/!other.$appName/actions/transfer';
-import { Route as otherAppNameActionsDashImport } from './tree/!other.$appName/actions/dash';
 import { Route as StoragesIRackwSumIndexImport } from './tree/storages/i/$rackw/sum/index';
 import { Route as otherAppNameSettingsNounpronsIndexImport } from './tree/!other.$appName/settings/noun_prons/index';
 import { Route as otherAppNameActionsFilesIndexImport } from './tree/!other.$appName/actions/files/index';
 import { Route as otherAppNameActionsDownIndexImport } from './tree/!other.$appName/actions/down/index';
+import { Route as otherAppNameActionsDashIndexImport } from './tree/!other.$appName/actions/dash/index';
+import { Route as otherAppNameActionsDashRecipientsImport } from './tree/!other.$appName/actions/dash/recipients';
 import { Route as CmEditComsComwTabIndexImport } from './tree/cm/edit/coms/$comw/$tab/index';
 
 // Create Virtual Routes
@@ -447,12 +448,6 @@ const otherAppNameActionsTransferRoute = otherAppNameActionsTransferImport.updat
   getParentRoute: () => otherAppNameRouteRoute,
 } as any);
 
-const otherAppNameActionsDashRoute = otherAppNameActionsDashImport.update({
-  id: '/actions/dash',
-  path: '/actions/dash',
-  getParentRoute: () => otherAppNameRouteRoute,
-} as any);
-
 const StoragesIRackwEditIndexLazyRoute = StoragesIRackwEditIndexLazyImport.update({
   id: '/i/$rackw/edit/',
   path: '/i/$rackw/edit/',
@@ -524,6 +519,18 @@ const otherAppNameActionsFilesIndexRoute = otherAppNameActionsFilesIndexImport.u
 const otherAppNameActionsDownIndexRoute = otherAppNameActionsDownIndexImport.update({
   id: '/actions/down/',
   path: '/actions/down/',
+  getParentRoute: () => otherAppNameRouteRoute,
+} as any);
+
+const otherAppNameActionsDashIndexRoute = otherAppNameActionsDashIndexImport.update({
+  id: '/actions/dash/',
+  path: '/actions/dash/',
+  getParentRoute: () => otherAppNameRouteRoute,
+} as any);
+
+const otherAppNameActionsDashRecipientsRoute = otherAppNameActionsDashRecipientsImport.update({
+  id: '/actions/dash/recipients',
+  path: '/actions/dash/recipients',
   getParentRoute: () => otherAppNameRouteRoute,
 } as any);
 
@@ -866,13 +873,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoragesIIndexLazyImport;
       parentRoute: typeof StoragesRouteLazyImport;
     };
-    '/!other/$appName/actions/dash': {
-      id: '/!other/$appName/actions/dash';
-      path: '/actions/dash';
-      fullPath: '/!other/$appName/actions/dash';
-      preLoaderRoute: typeof otherAppNameActionsDashImport;
-      parentRoute: typeof otherAppNameRouteImport;
-    };
     '/!other/$appName/actions/transfer': {
       id: '/!other/$appName/actions/transfer';
       path: '/actions/transfer';
@@ -956,6 +956,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/storages/i/$rackw';
       preLoaderRoute: typeof StoragesIRackwIndexLazyImport;
       parentRoute: typeof StoragesRouteLazyImport;
+    };
+    '/!other/$appName/actions/dash/recipients': {
+      id: '/!other/$appName/actions/dash/recipients';
+      path: '/actions/dash/recipients';
+      fullPath: '/!other/$appName/actions/dash/recipients';
+      preLoaderRoute: typeof otherAppNameActionsDashRecipientsImport;
+      parentRoute: typeof otherAppNameRouteImport;
+    };
+    '/!other/$appName/actions/dash/': {
+      id: '/!other/$appName/actions/dash/';
+      path: '/actions/dash';
+      fullPath: '/!other/$appName/actions/dash';
+      preLoaderRoute: typeof otherAppNameActionsDashIndexImport;
+      parentRoute: typeof otherAppNameRouteImport;
     };
     '/!other/$appName/actions/down/': {
       id: '/!other/$appName/actions/down/';
@@ -1229,7 +1243,6 @@ const otherAppNameSchsRouteRouteWithChildren = otherAppNameSchsRouteRoute._addFi
 interface otherAppNameRouteRouteChildren {
   otherAppNameSchsRouteRoute: typeof otherAppNameSchsRouteRouteWithChildren;
   otherAppNameIndexRoute: typeof otherAppNameIndexRoute;
-  otherAppNameActionsDashRoute: typeof otherAppNameActionsDashRoute;
   otherAppNameActionsTransferRoute: typeof otherAppNameActionsTransferRoute;
   otherAppNameActionsUsersRoute: typeof otherAppNameActionsUsersRoute;
   otherAppNameSettingsConsoleRoute: typeof otherAppNameSettingsConsoleRoute;
@@ -1237,6 +1250,8 @@ interface otherAppNameRouteRouteChildren {
   otherAppNameActionsIndexRoute: typeof otherAppNameActionsIndexRoute;
   otherAppNameAuthIndexRoute: typeof otherAppNameAuthIndexRoute;
   otherAppNameSettingsIndexRoute: typeof otherAppNameSettingsIndexRoute;
+  otherAppNameActionsDashRecipientsRoute: typeof otherAppNameActionsDashRecipientsRoute;
+  otherAppNameActionsDashIndexRoute: typeof otherAppNameActionsDashIndexRoute;
   otherAppNameActionsDownIndexRoute: typeof otherAppNameActionsDownIndexRoute;
   otherAppNameActionsFilesIndexRoute: typeof otherAppNameActionsFilesIndexRoute;
   otherAppNameSettingsNounpronsIndexRoute: typeof otherAppNameSettingsNounpronsIndexRoute;
@@ -1245,7 +1260,6 @@ interface otherAppNameRouteRouteChildren {
 const otherAppNameRouteRouteChildren: otherAppNameRouteRouteChildren = {
   otherAppNameSchsRouteRoute: otherAppNameSchsRouteRouteWithChildren,
   otherAppNameIndexRoute: otherAppNameIndexRoute,
-  otherAppNameActionsDashRoute: otherAppNameActionsDashRoute,
   otherAppNameActionsTransferRoute: otherAppNameActionsTransferRoute,
   otherAppNameActionsUsersRoute: otherAppNameActionsUsersRoute,
   otherAppNameSettingsConsoleRoute: otherAppNameSettingsConsoleRoute,
@@ -1253,6 +1267,8 @@ const otherAppNameRouteRouteChildren: otherAppNameRouteRouteChildren = {
   otherAppNameActionsIndexRoute: otherAppNameActionsIndexRoute,
   otherAppNameAuthIndexRoute: otherAppNameAuthIndexRoute,
   otherAppNameSettingsIndexRoute: otherAppNameSettingsIndexRoute,
+  otherAppNameActionsDashRecipientsRoute: otherAppNameActionsDashRecipientsRoute,
+  otherAppNameActionsDashIndexRoute: otherAppNameActionsDashIndexRoute,
   otherAppNameActionsDownIndexRoute: otherAppNameActionsDownIndexRoute,
   otherAppNameActionsFilesIndexRoute: otherAppNameActionsFilesIndexRoute,
   otherAppNameSettingsNounpronsIndexRoute: otherAppNameSettingsNounpronsIndexRoute,
@@ -1308,7 +1324,6 @@ export interface FileRoutesByFullPath {
   '/q/a': typeof QAIndexLazyRoute;
   '/q/r': typeof QRIndexLazyRoute;
   '/storages/i': typeof StoragesIIndexLazyRoute;
-  '/!other/$appName/actions/dash': typeof otherAppNameActionsDashRoute;
   '/!other/$appName/actions/transfer': typeof otherAppNameActionsTransferRoute;
   '/!other/$appName/actions/users': typeof otherAppNameActionsUsersRoute;
   '/!other/$appName/settings/console': typeof otherAppNameSettingsConsoleRoute;
@@ -1321,6 +1336,8 @@ export interface FileRoutesByFullPath {
   '/cm/edit/coms': typeof CmEditComsIndexLazyRoute;
   '/gamer/i/memory-giant': typeof GamerIMemoryGiantIndexLazyRoute;
   '/storages/i/$rackw': typeof StoragesIRackwIndexLazyRoute;
+  '/!other/$appName/actions/dash/recipients': typeof otherAppNameActionsDashRecipientsRoute;
+  '/!other/$appName/actions/dash': typeof otherAppNameActionsDashIndexRoute;
   '/!other/$appName/actions/down': typeof otherAppNameActionsDownIndexRoute;
   '/!other/$appName/actions/files': typeof otherAppNameActionsFilesIndexRoute;
   '/!other/$appName/settings/noun_prons': typeof otherAppNameSettingsNounpronsIndexRoute;
@@ -1374,7 +1391,6 @@ export interface FileRoutesByTo {
   '/q/a': typeof QAIndexLazyRoute;
   '/q/r': typeof QRIndexLazyRoute;
   '/storages/i': typeof StoragesIIndexLazyRoute;
-  '/!other/$appName/actions/dash': typeof otherAppNameActionsDashRoute;
   '/!other/$appName/actions/transfer': typeof otherAppNameActionsTransferRoute;
   '/!other/$appName/actions/users': typeof otherAppNameActionsUsersRoute;
   '/!other/$appName/settings/console': typeof otherAppNameSettingsConsoleRoute;
@@ -1387,6 +1403,8 @@ export interface FileRoutesByTo {
   '/cm/edit/coms': typeof CmEditComsIndexLazyRoute;
   '/gamer/i/memory-giant': typeof GamerIMemoryGiantIndexLazyRoute;
   '/storages/i/$rackw': typeof StoragesIRackwIndexLazyRoute;
+  '/!other/$appName/actions/dash/recipients': typeof otherAppNameActionsDashRecipientsRoute;
+  '/!other/$appName/actions/dash': typeof otherAppNameActionsDashIndexRoute;
   '/!other/$appName/actions/down': typeof otherAppNameActionsDownIndexRoute;
   '/!other/$appName/actions/files': typeof otherAppNameActionsFilesIndexRoute;
   '/!other/$appName/settings/noun_prons': typeof otherAppNameSettingsNounpronsIndexRoute;
@@ -1450,7 +1468,6 @@ export interface FileRoutesById {
   '/q/a/': typeof QAIndexLazyRoute;
   '/q/r/': typeof QRIndexLazyRoute;
   '/storages/i/': typeof StoragesIIndexLazyRoute;
-  '/!other/$appName/actions/dash': typeof otherAppNameActionsDashRoute;
   '/!other/$appName/actions/transfer': typeof otherAppNameActionsTransferRoute;
   '/!other/$appName/actions/users': typeof otherAppNameActionsUsersRoute;
   '/!other/$appName/settings/console': typeof otherAppNameSettingsConsoleRoute;
@@ -1463,6 +1480,8 @@ export interface FileRoutesById {
   '/cm/edit/coms/': typeof CmEditComsIndexLazyRoute;
   '/gamer/i/memory-giant/': typeof GamerIMemoryGiantIndexLazyRoute;
   '/storages/i/$rackw/': typeof StoragesIRackwIndexLazyRoute;
+  '/!other/$appName/actions/dash/recipients': typeof otherAppNameActionsDashRecipientsRoute;
+  '/!other/$appName/actions/dash/': typeof otherAppNameActionsDashIndexRoute;
   '/!other/$appName/actions/down/': typeof otherAppNameActionsDownIndexRoute;
   '/!other/$appName/actions/files/': typeof otherAppNameActionsFilesIndexRoute;
   '/!other/$appName/settings/noun_prons/': typeof otherAppNameSettingsNounpronsIndexRoute;
@@ -1527,7 +1546,6 @@ export interface FileRouteTypes {
     | '/q/a'
     | '/q/r'
     | '/storages/i'
-    | '/!other/$appName/actions/dash'
     | '/!other/$appName/actions/transfer'
     | '/!other/$appName/actions/users'
     | '/!other/$appName/settings/console'
@@ -1540,6 +1558,8 @@ export interface FileRouteTypes {
     | '/cm/edit/coms'
     | '/gamer/i/memory-giant'
     | '/storages/i/$rackw'
+    | '/!other/$appName/actions/dash/recipients'
+    | '/!other/$appName/actions/dash'
     | '/!other/$appName/actions/down'
     | '/!other/$appName/actions/files'
     | '/!other/$appName/settings/noun_prons'
@@ -1592,7 +1612,6 @@ export interface FileRouteTypes {
     | '/q/a'
     | '/q/r'
     | '/storages/i'
-    | '/!other/$appName/actions/dash'
     | '/!other/$appName/actions/transfer'
     | '/!other/$appName/actions/users'
     | '/!other/$appName/settings/console'
@@ -1605,6 +1624,8 @@ export interface FileRouteTypes {
     | '/cm/edit/coms'
     | '/gamer/i/memory-giant'
     | '/storages/i/$rackw'
+    | '/!other/$appName/actions/dash/recipients'
+    | '/!other/$appName/actions/dash'
     | '/!other/$appName/actions/down'
     | '/!other/$appName/actions/files'
     | '/!other/$appName/settings/noun_prons'
@@ -1666,7 +1687,6 @@ export interface FileRouteTypes {
     | '/q/a/'
     | '/q/r/'
     | '/storages/i/'
-    | '/!other/$appName/actions/dash'
     | '/!other/$appName/actions/transfer'
     | '/!other/$appName/actions/users'
     | '/!other/$appName/settings/console'
@@ -1679,6 +1699,8 @@ export interface FileRouteTypes {
     | '/cm/edit/coms/'
     | '/gamer/i/memory-giant/'
     | '/storages/i/$rackw/'
+    | '/!other/$appName/actions/dash/recipients'
+    | '/!other/$appName/actions/dash/'
     | '/!other/$appName/actions/down/'
     | '/!other/$appName/actions/files/'
     | '/!other/$appName/settings/noun_prons/'
@@ -1825,7 +1847,6 @@ export const routeTree = rootRoute._addFileChildren(rootRouteChildren)._addFileT
       "children": [
         "/!other/$appName/schs",
         "/!other/$appName/",
-        "/!other/$appName/actions/dash",
         "/!other/$appName/actions/transfer",
         "/!other/$appName/actions/users",
         "/!other/$appName/settings/console",
@@ -1833,6 +1854,8 @@ export const routeTree = rootRoute._addFileChildren(rootRouteChildren)._addFileT
         "/!other/$appName/actions/",
         "/!other/$appName/auth/",
         "/!other/$appName/settings/",
+        "/!other/$appName/actions/dash/recipients",
+        "/!other/$appName/actions/dash/",
         "/!other/$appName/actions/down/",
         "/!other/$appName/actions/files/",
         "/!other/$appName/settings/noun_prons/"
@@ -2003,10 +2026,6 @@ export const routeTree = rootRoute._addFileChildren(rootRouteChildren)._addFileT
       "filePath": "storages/i/index.lazy.tsx",
       "parent": "/storages"
     },
-    "/!other/$appName/actions/dash": {
-      "filePath": "!other.$appName/actions/dash.tsx",
-      "parent": "/!other/$appName"
-    },
     "/!other/$appName/actions/transfer": {
       "filePath": "!other.$appName/actions/transfer.tsx",
       "parent": "/!other/$appName"
@@ -2054,6 +2073,14 @@ export const routeTree = rootRoute._addFileChildren(rootRouteChildren)._addFileT
     "/storages/i/$rackw/": {
       "filePath": "storages/i/$rackw/index.lazy.tsx",
       "parent": "/storages"
+    },
+    "/!other/$appName/actions/dash/recipients": {
+      "filePath": "!other.$appName/actions/dash/recipients.tsx",
+      "parent": "/!other/$appName"
+    },
+    "/!other/$appName/actions/dash/": {
+      "filePath": "!other.$appName/actions/dash/index.tsx",
+      "parent": "/!other/$appName"
     },
     "/!other/$appName/actions/down/": {
       "filePath": "!other.$appName/actions/down/index.tsx",

@@ -198,6 +198,8 @@ export const localeEditorRu = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.VisitsLog]: 'Лог',
   [EditorLocaleKey.VisitsErrors]: 'Ошибки',
   [EditorLocaleKey.VisitsChanges]: 'Изменения',
+  [EditorLocaleKey.VisitsReportKindReport]: 'Отчёт',
+  [EditorLocaleKey.VisitsReportKindWatchdog]: 'Простой сервисов',
   [EditorLocaleKey.VisitsAnonymous]: 'аноним',
   [EditorLocaleKey.VisitsMarkAllRead]: 'Отметить прочитанным',
   [EditorLocaleKey.VisitsOlderMessages]: 'Загрузить более старые',

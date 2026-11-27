@@ -180,6 +180,8 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.VisitsLog]: LocaleSimpleString;
   [EditorLocaleKey.VisitsErrors]: LocaleSimpleString;
   [EditorLocaleKey.VisitsChanges]: LocaleSimpleString;
+  [EditorLocaleKey.VisitsReportKindReport]: LocaleSimpleString;
+  [EditorLocaleKey.VisitsReportKindWatchdog]: LocaleSimpleString;
   [EditorLocaleKey.VisitsAnonymous]: LocaleSimpleString;
   [EditorLocaleKey.VisitsMarkAllRead]: LocaleSimpleString;
   [EditorLocaleKey.VisitsOlderMessages]: LocaleSimpleString;

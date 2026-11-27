@@ -194,6 +194,8 @@ export const localeEditorEn = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.VisitsLog]: 'Log',
   [EditorLocaleKey.VisitsErrors]: 'Errors',
   [EditorLocaleKey.VisitsChanges]: 'Changes',
+  [EditorLocaleKey.VisitsReportKindReport]: 'Report',
+  [EditorLocaleKey.VisitsReportKindWatchdog]: 'Service downtime',
   [EditorLocaleKey.VisitsAnonymous]: 'anonymous',
   [EditorLocaleKey.VisitsMarkAllRead]: 'Mark all read',
   [EditorLocaleKey.VisitsOlderMessages]: 'Load older messages',

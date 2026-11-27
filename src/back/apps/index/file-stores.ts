@@ -5,6 +5,7 @@ import { DeviceId, Langi, LocalSokiAuth } from 'shared/api';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { IndexAppAccessRightTitles } from 'shared/model/index/access-rights';
 import { IndexValues } from 'shared/model/index/other';
+import { DashReportEmailKind, DashReportRecipient, dashReportEmailKinds } from 'shared/model/index/visitsDashboard';
 import { iife } from 'shared/utils';
 import { mapObjectEntries, objectFromEntries, objectKeys } from 'shared/utils/object.utils';
 import { StameskaIconName, stameskaIconPack } from 'stameska-icon/pack';
@@ -95,10 +96,35 @@ export const sentEmailOTPFileStorage = new FileStore<
   { otp: number; ts: number; deviceId: DeviceId | nil; auth: LocalSokiAuth }[]
 >('/apps/index/sentEmailOTP', []);
 
-export const dashReportRecipientsFileStorage = new FileStore<PRecord<string, Langi>>(
+export const dashReportRecipientsFileStorage = new FileStore<PRecord<string, Langi | DashReportRecipient>>(
   '/apps/index/dashReportRecipients',
   {},
 );
+
+/** Возвращает получателей без учёта видов, донастраивая записи старого формата (число-язык → все виды). */
+export const takeDashReportRecipients = (): PRecord<string, DashReportRecipient> => {
+  const recipients: PRecord<string, DashReportRecipient> = {};
+
+  mapObjectEntries(dashReportRecipientsFileStorage.getValue(), (email, recipient) => {
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (typeof recipient === 'number') recipients[normalizedEmail] = { langi: recipient, kinds: dashReportEmailKinds };
+    else if (recipient) recipients[normalizedEmail] = recipient;
+  });
+
+  return recipients;
+};
+
+/** Возвращает получателей конкретного вида писем, донастраивая записи старого формата (число-язык → все виды). */
+export const takeDashReportKindRecipients = (kind: DashReportEmailKind): PRecord<string, Langi> => {
+  const recipients: PRecord<string, Langi> = {};
+
+  mapObjectEntries(takeDashReportRecipients(), (email, recipient) => {
+    if (recipient?.kinds.includes(kind)) recipients[email] = recipient.langi;
+  });
+
+  return recipients;
+};
 
 export const otherFooterIconFileStore = new FileStore<{
   iconNames: StameskaIconName[];

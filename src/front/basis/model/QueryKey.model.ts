@@ -20,4 +20,5 @@ export const enum QueryKey {
   TakeRemovedCats,
   QuestionerCheckAnswers,
   DashCounters,
+  DashReportSelectableUsers,
 }

@@ -195,6 +195,8 @@ export const localeEditorUa = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.VisitsLog]: 'Лог',
   [EditorLocaleKey.VisitsErrors]: 'Помилки',
   [EditorLocaleKey.VisitsChanges]: 'Зміни',
+  [EditorLocaleKey.VisitsReportKindReport]: 'Звіт',
+  [EditorLocaleKey.VisitsReportKindWatchdog]: 'Простой сервісів',
   [EditorLocaleKey.VisitsAnonymous]: 'анонім',
   [EditorLocaleKey.VisitsMarkAllRead]: 'Позначити прочитаним',
   [EditorLocaleKey.VisitsOlderMessages]: 'Завантажити старіші',

@@ -1,33 +1,24 @@
 import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
-import {
-  currentLangiAtom,
-  languageSystemCode,
-  translateBase,
-  translateDynamic,
-  translateEditorBase,
-} from '#basis/locale';
+import { languageSystemCode, translateBase, translateEditorBase } from '#basis/locale';
 import { makeChangesMessageHtml, makeDashboardMessageSectionHtml } from '#basis/locale/backLocaleError';
 import { QueryKey } from '#basis/model/QueryKey.model';
+import { useAppNameContext } from '#basis/state/contexts';
 import { otherFooterIconAtom, otherFooterIconNamesAtom } from '#basis/state/otherFooterIconAtom';
 import { Button } from '#shared/components/ui/button';
 import { addEventListenerPipe, hookEffectPipe } from '#shared/lib/hookEffectPipe';
 import { soki } from '#shared/soki';
-import { TextInput } from '#shared/ui/TextInput';
 import IconConfigurator from '#shared/ui/configurators/Icon';
-import { Dropdown } from '#shared/ui/dropdown/Dropdown';
-import { makeToastKOMoodConfig, makeToastOKMoodConfig, useConfirm } from '#shared/ui/modal';
+import { makeToastKOMoodConfig, makeToastOKMoodConfig } from '#shared/ui/modal';
 import { PageContainerConfigurer } from '#shared/ui/phase-container/PageContainerConfigurer';
 import { LazyIcon } from '#shared/ui/the-icon/LazyIcon';
 import { indexDashMessageVersionAtom, indexVisitsOnlineAtom } from '$index/shared/state';
 import { indexDashTsjrpcClient, indexTsjrpcClientMethods } from '$index/shared/tsjrpc';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import { useAtomValue } from 'atomaric';
 import { useEffect, useRef, useState } from 'react';
 import { makeRegExp } from 'regexpert';
-import { Langi } from 'shared/api';
-import { langCodeDict } from 'shared/const/+locale';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
-import { DynLocaleKey } from 'shared/model/+locale/_DynLocaleKey';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import {
   DashMessage,
@@ -38,8 +29,7 @@ import {
   dashMessageSectionSeparator,
   noOnlineSample,
 } from 'shared/model/index/visitsDashboard';
-import { extractNumber } from 'shared/utils';
-import { mapObjectEntries, objectLength } from 'shared/utils/object.utils';
+import { mapObjectEntries } from 'shared/utils/object.utils';
 import { takeUserAuthName } from 'shared/utils/user.utils';
 import { toast } from 'sonner';
 import { StameskaIconName } from 'stameska-icon/pack';
@@ -57,7 +47,6 @@ const messageTabs = [
 const messageSummaryMaxLength = 80;
 const htmlTagsReg = makeRegExp('/<[^>]*>/g');
 const whitespaceReg = makeRegExp('/\\s+/g');
-const takeLangiTitle = (langi: Langi) => translateDynamic(langi)(it => it[DynLocaleKey.Lang][langi]);
 
 const unreadBadgeClassName: Partial<Record<DashMessageKind, string>> = {
   [DashMessageKind.VisitError]: 'bg-red-500/15 text-red-500',
@@ -682,137 +671,6 @@ const DashboardEmailReportButton = () => {
   );
 };
 
-const DashboardReportRecipients = () => {
-  const confirm = useConfirm();
-  const [isOpen, setIsOpen] = useState(false);
-  const [email, setEmail] = useState('');
-  const [langi, setLangi] = useState<Langi>(() => currentLangiAtom.get());
-  const [isSaving, setIsSaving] = useState(false);
-  const queryClient = useQueryClient();
-  const recipientsQuery = useQuery({
-    queryKey: [QueryKey.DashReportRecipients],
-    queryFn: () => indexDashTsjrpcClient.getDashReportRecipients(),
-  });
-  const recipients = recipientsQuery.data ?? {};
-  const takeFreshestRecipients = () =>
-    queryClient.getQueryData<PRecord<string, Langi>>([QueryKey.DashReportRecipients]) ?? recipients;
-
-  const saveRecipients = async (nextRecipients: PRecord<string, Langi>) => {
-    if (isSaving) return false;
-
-    setIsSaving(true);
-
-    try {
-      const saved = await indexDashTsjrpcClient.setDashReportRecipients({ recipients: nextRecipients });
-      queryClient.setQueryData([QueryKey.DashReportRecipients], saved);
-      toast(translateEditorBase(EditorLocaleKey.VisitsRecipientsSaved), makeToastOKMoodConfig());
-      return true;
-    } catch (error) {
-      toast('' + error, makeToastKOMoodConfig());
-      return false;
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const addRecipient = async () => {
-    const normalizedEmail = email.trim().toLowerCase();
-    if (!normalizedEmail) return;
-
-    if (await saveRecipients({ ...takeFreshestRecipients(), [normalizedEmail]: langi })) setEmail('');
-  };
-
-  const removeRecipient = (targetEmail: string) => {
-    const nextRecipients = { ...takeFreshestRecipients() };
-    delete nextRecipients[targetEmail];
-    void saveRecipients(nextRecipients);
-  };
-
-  return (
-    <>
-      <button
-        className="pointer mr-auto rounded-lg border border-x2/60 bg-x1/60 px-3 py-1 text-xs text-x4 hover:text-x3"
-        onClick={() => setIsOpen(isOpen => !isOpen)}
-      >
-        {translateEditorBase(EditorLocaleKey.VisitsReportRecipients)}
-      </button>
-      {!isOpen || (
-        <section className="basis-full rounded-2xl border border-x2/60 bg-x1/50 p-2 sm:p-3">
-          <div className="flex min-w-0 flex-col gap-1">
-            {mapObjectEntries(recipients, (recipientEmail, recipientLangi) => (
-              <div
-                key={recipientEmail}
-                className="flex min-w-0 items-center gap-2 rounded-lg px-2 py-1 even:bg-x2/40"
-              >
-                <span className="min-w-0 flex-1 truncate text-sm text-x3">{recipientEmail}</span>
-                <Dropdown
-                  className="h-7 w-20 shrink-0 rounded-md border border-ring bg-x1 px-2 text-xs text-x4"
-                  disabled={isSaving}
-                  id={recipientLangi ?? Langi.Ru}
-                  onSelectId={nextLangi => saveRecipients({ ...takeFreshestRecipients(), [recipientEmail]: nextLangi })}
-                  items={mapObjectEntries(langCodeDict, langi => {
-                    const langiId = extractNumber(langi);
-
-                    return { id: langiId, title: takeLangiTitle(langiId) };
-                  })}
-                />
-                <button
-                  className="pointer shrink-0 text-xs text-x4 hover:text-x3 disabled:opacity-50"
-                  disabled={isSaving}
-                  onClick={async () => {
-                    if (
-                      await confirm(
-                        translateEditorBase(EditorLocaleKey.VisitsReportRecipientRemoveConfirm, {
-                          e: recipientEmail,
-                        }),
-                      )
-                    )
-                      removeRecipient(recipientEmail);
-                  }}
-                >
-                  {translateBase(BaseLocaleKey.Delete)}
-                </button>
-              </div>
-            ))}
-            {objectLength(recipients) || (
-              <div className="text-sm text-x4">{translateBase(BaseLocaleKey.EmptyList)}</div>
-            )}
-          </div>
-          <div className="mt-2 flex flex-wrap items-center gap-1 border-t border-x2/50 pt-2">
-            <TextInput
-              type="email"
-              value={email}
-              placeholder={translateBase(BaseLocaleKey.EmailLabel)}
-              className="min-w-0 flex-1"
-              onInput={setEmail}
-              onKeyDown={event => {
-                if (event.key === 'Enter') addRecipient();
-              }}
-            />
-            <Dropdown
-              className="h-9 rounded-md border border-ring bg-x1 px-2 text-sm text-x3"
-              id={langi}
-              onSelectId={setLangi}
-              items={mapObjectEntries(langCodeDict, langi => {
-                const langiId = extractNumber(langi);
-
-                return { id: langiId, title: takeLangiTitle(langiId) };
-              })}
-            />
-            <button
-              className="pointer rounded-lg border border-x2/60 bg-x1/60 px-3 py-1 text-xs text-x4 hover:text-x3 disabled:opacity-50"
-              disabled={isSaving || !email.trim()}
-              onClick={addRecipient}
-            >
-              {translateBase(BaseLocaleKey.ToAdd)}
-            </button>
-          </div>
-        </section>
-      )}
-    </>
-  );
-};
-
 const fallbackOtherFooterIconNames = new Set<StameskaIconName>(['CircleArrowRight02']);
 
 const OtherFooterIconsConfigurator = () => {
@@ -869,6 +727,7 @@ const OtherFooterIconsConfigurator = () => {
 };
 
 const DashboardContent = ({ dashboard }: { dashboard: VisitsDashboard }) => {
+  const appName = useAppNameContext();
   const online = useAtomValue(indexVisitsOnlineAtom) ?? dashboard.online;
   const [isOnlineOpen, setIsOnlineOpen] = useState(false);
   const [isVisitorsOpen, setIsVisitorsOpen] = useState(false);
@@ -1121,7 +980,13 @@ const DashboardContent = ({ dashboard }: { dashboard: VisitsDashboard }) => {
       <DashboardMessages />
 
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <DashboardReportRecipients />
+        <Link
+          to="/!other/$appName/actions/dash/recipients"
+          params={{ appName }}
+          className="mr-auto pointer rounded-lg border border-x2/60 bg-x1/60 px-3 py-1 text-xs text-x4 hover:text-x3"
+        >
+          {translateEditorBase(EditorLocaleKey.VisitsReportRecipients)}
+        </Link>
         <OtherFooterIconsConfigurator />
         <IndexVisitsDashboardDownFilesRemoveButton />
         <DashboardEmailReportButton />

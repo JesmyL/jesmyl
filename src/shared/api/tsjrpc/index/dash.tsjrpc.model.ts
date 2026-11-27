@@ -1,9 +1,9 @@
-import { Langi } from 'shared/api/complect/enums';
 import { UserId } from 'shared/api/complect/soki.model';
 import {
   DashCounters,
   DashMessageKind,
   DashMessagesPage,
+  DashReportRecipient,
   VisitsDashboard,
   VisitsDashboardMessagesArgs,
 } from 'shared/model/index/visitsDashboard';
@@ -20,8 +20,11 @@ export type IndexDashTsjrpcModel = {
   markDashMessagesRead_v1: (args: { kind: DashMessageKind }) => PRecord<DashMessageKind, number>;
   sendDashEmailReport_v2: () => { sent: string[]; failed: string[] };
   removeAllDownFiles: () => void;
-  getDashReportRecipients: () => PRecord<string, Langi>;
-  setDashReportRecipients: (args: { recipients: PRecord<string, Langi> }) => PRecord<string, Langi>;
+  getDashReportRecipients_v1: () => PRecord<string, DashReportRecipient>;
+  setDashReportRecipients_v1: (args: {
+    recipients: PRecord<string, DashReportRecipient>;
+  }) => PRecord<string, DashReportRecipient>;
+  getDashReportSelectableUsers: () => { id: UserId; name: string; email: string }[];
   getDashPushTestUsers: () => {
     id: UserId;
     name: string;

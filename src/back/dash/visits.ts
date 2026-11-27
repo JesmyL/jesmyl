@@ -1,7 +1,7 @@
 import {
   appVersionFileStore,
   appVersionReleasesFileStore,
-  dashReportRecipientsFileStorage,
+  takeDashReportKindRecipients,
 } from 'back/apps/index/file-stores';
 import { sendSchedulePush } from 'back/apps/index/schedules/app-inform/web-push';
 import { takeAllUsersTiny, takeUserTiny } from 'back/apps/index/tinies/userTiny';
@@ -26,6 +26,7 @@ import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import {
   DashCounters,
   DashMessageKind,
+  DashReportEmailKind,
   dashMessageSectionSeparator,
   DashMessagesPage,
   DashMessageUser,
@@ -475,7 +476,7 @@ const sendVisitsDigest = async (stats: ReturnType<typeof makeDayStats>) => {
   await insertDashMessage(await makeDayStatsLogPayload(stats), null, DashMessageKind.Log, null);
 
   await Promise.all(
-    mapObjectEntries(dashReportRecipientsFileStorage.getValue(), async (email, langi) => {
+    mapObjectEntries(takeDashReportKindRecipients(DashReportEmailKind.Report), async (email, langi) => {
       await sendEmailMessage(EmailerAuthConfigKey.Self, {
         to: email,
         subject: translateBackTexts(langi, BackLocaleKey.VisitDigestEmailSubject, {
@@ -495,7 +496,7 @@ const sendVisitsDigestFromDayDB = async (date: string) => {
 };
 
 export const sendCurrentDashReport = async () => {
-  const recipients = dashReportRecipientsFileStorage.getValue();
+  const recipients = takeDashReportKindRecipients(DashReportEmailKind.Report);
 
   if (!objectLength(recipients)) throw backLocaleError(BackLocaleKey.DashReportNoRecipients);
 
@@ -557,7 +558,7 @@ export const sendChangesEmail = async (messageText: string, langi = Langi.Ru) =>
       subject,
       html: makeHtml(langi),
     }),
-    ...mapObjectEntries(dashReportRecipientsFileStorage.getValue(), (email, recipientLangi) =>
+    ...mapObjectEntries(takeDashReportKindRecipients(DashReportEmailKind.Changes), (email, recipientLangi) =>
       email.toLowerCase() === selfEmail
         ? null
         : sendEmailMessage(EmailerAuthConfigKey.Self, {

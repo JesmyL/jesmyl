@@ -1,3 +1,5 @@
+import { Langi } from 'shared/api';
+
 /** Тип сообщения дашборда; число сохраняется в БД, поэтому значения фиксированы. */
 export const enum DashMessageKind {
   Support = 0,
@@ -6,6 +8,25 @@ export const enum DashMessageKind {
   Changes = 3,
   VisitError = 4,
 }
+
+/** Вид писем, рассылаемых получателям отчёта; значения хранятся в JSON-файле и уходят по сети, поэтому фиксированы. */
+export const enum DashReportEmailKind {
+  /** Дайджест и ручной отчёт по визитам */
+  Report = 0,
+  /** Письма с изменениями (Changes) */
+  Changes = 1,
+  /** Уведомления о простое сервисов (watchdog) */
+  Watchdog = 2,
+}
+
+export const dashReportEmailKinds: DashReportEmailKind[] = [
+  DashReportEmailKind.Report,
+  DashReportEmailKind.Changes,
+  DashReportEmailKind.Watchdog,
+];
+
+/** Получатель писем дашборда: язык писем и набор получаемых видов. */
+export type DashReportRecipient = { langi: Langi; kinds: DashReportEmailKind[] };
 
 export type DashMessageUser = {
   fio: string | null;

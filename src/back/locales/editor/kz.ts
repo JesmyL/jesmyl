@@ -196,6 +196,8 @@ export const localeEditorKz = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.VisitsLog]: 'Лог',
   [EditorLocaleKey.VisitsErrors]: 'Қателер',
   [EditorLocaleKey.VisitsChanges]: 'Өзгерістер',
+  [EditorLocaleKey.VisitsReportKindReport]: 'Есеп',
+  [EditorLocaleKey.VisitsReportKindWatchdog]: 'Сервістер тоқтауы',
   [EditorLocaleKey.VisitsAnonymous]: 'аноним',
   [EditorLocaleKey.VisitsMarkAllRead]: 'Оқылды деп белгілеу',
   [EditorLocaleKey.VisitsOlderMessages]: 'Ескірек хабарламаларды жүктеу',

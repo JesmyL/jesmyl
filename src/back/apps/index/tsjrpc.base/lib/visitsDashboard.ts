@@ -19,14 +19,16 @@ import { makeDashMessageForViewer } from 'back/dash/messageLocalization';
 import { IndexDashTsjrpcModel } from 'shared/api/tsjrpc/index/dash.tsjrpc.model';
 import { Langi, LocalSokiAuth, SokiAuthLogin, UserId } from 'shared/api';
 import { validEmailRegExp } from 'shared/const/index/regExp.validators';
+import { DashReportRecipient, dashReportEmailKinds } from 'shared/model/index/visitsDashboard';
 import { emptyFunc } from 'shared/utils';
+import { checkIsNotObject } from 'shared/utils/checkIs';
 import { objectEntries } from 'shared/utils/object.utils';
 import { takeUserAuthName } from 'shared/utils/user.utils';
 import { WebSocket } from 'ws';
 import { db } from 'back/drizzle/drizzle.db';
 import { pushSubscriptionsDB, userDB } from 'back/drizzle.schema';
 import { count, eq } from 'drizzle-orm';
-import { dashReportRecipientsFileStorage } from '../../file-stores';
+import { dashReportRecipientsFileStorage, takeDashReportRecipients } from '../../file-stores';
 import { indexServerTsjrpcShareMethods } from '../../tsjrpc.methods';
 import { sendSchedulePush } from '../../schedules/app-inform/web-push';
 import { takeAllUsersTiny, takeUserTiny } from '../../tinies/userTiny';
@@ -153,29 +155,56 @@ export const indexTSJRPCBaseVisitsDashboard = {
     );
   },
 
-  getDashReportRecipients: async (_, { auth }) => {
+  getDashReportRecipients_v1: async (_, { auth }) => {
     await throwIfNoUserScopeAccessRight(auth, 'dash', 'DASH');
 
-    return { value: dashReportRecipientsFileStorage.getValue() };
+    return { value: takeDashReportRecipients() };
   },
 
-  setDashReportRecipients: async ({ recipients }, { auth }) => {
+  setDashReportRecipients_v1: async ({ recipients }, { auth }) => {
     await throwIfNoUserScopeAccessRight(auth, 'dash', 'DASH');
 
-    const parsedRecipients: PRecord<string, Langi> = {};
+    if (checkIsNotObject(recipients)) throw 'Invalid recipients';
 
-    objectEntries(recipients).forEach(([email, langi]) => {
+    const parsedRecipients: PRecord<string, DashReportRecipient> = {};
+
+    objectEntries(recipients).forEach(([email, recipient]) => {
       const normalizedEmail = email.trim().toLowerCase();
+
+      if (!recipient) throw `Invalid recipient: ${email}`;
+
+      const { langi, kinds } = recipient;
 
       if (!normalizedEmail.match(validEmailRegExp)) throw backLocaleError(BackLocaleKey.EmailIncorrect);
       if (!isLangi(langi)) throw `Invalid langi: ${langi}`;
+      if (!Array.isArray(kinds)) throw `Invalid kinds: ${kinds}`;
 
-      parsedRecipients[normalizedEmail] = langi;
+      kinds.forEach(kind => {
+        if (!dashReportEmailKinds.includes(kind)) throw `Invalid kind: ${kind}`;
+      });
+
+      parsedRecipients[normalizedEmail] = { langi, kinds };
     });
 
     dashReportRecipientsFileStorage.setValue(parsedRecipients);
 
     return { value: parsedRecipients };
+  },
+
+  /** Список пользователей с e-mail для добавления в получателей отчёта: имя берётся по правилу fio → nick → email → login. */
+  getDashReportSelectableUsers: async (_, { auth }) => {
+    await throwIfNoUserScopeAccessRight(auth, 'dash', 'DASH');
+
+    return {
+      value: (await takeAllUsersTiny())
+        .flatMap(({ id, uauth, l }) => {
+          const email = uauth.email?.trim();
+          if (!email) return [];
+
+          return [{ id, name: takeUserAuthName({ ...uauth, login: l }), email }];
+        })
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    };
   },
 
   /**
