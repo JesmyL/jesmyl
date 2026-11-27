@@ -8,7 +8,7 @@ import { TonType } from '../../enums';
 export class CmComBasic extends BaseNamed<IExportableCom> {
   bracketLevelHolder: CmComBracketLevelHolder = { level: 0 };
 
-  chords: string[];
+  private _chords?: string[] | nil;
 
   constructor(
     top: IExportableCom,
@@ -17,8 +17,16 @@ export class CmComBasic extends BaseNamed<IExportableCom> {
     public isHardChords: Bool,
   ) {
     super(top);
+  }
 
-    this.chords = this.isHardChords ? (this.top.c1 ?? this.top.c) : this.top.c;
+  get chords(): string[] {
+    return (this._chords ??= this.isHardChords
+      ? (this.top.c1?.map((block, i) => block || this.top.c[i] || '') ?? this.top.c)
+      : this.top.c);
+  }
+
+  set chords(chords: string[]) {
+    this._chords = chords;
   }
 
   get mod() {

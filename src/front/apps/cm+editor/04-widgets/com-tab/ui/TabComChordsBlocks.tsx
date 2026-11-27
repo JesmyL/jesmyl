@@ -29,9 +29,10 @@ export const CmEditorComTabChordsBlocks = ({ ccom }: { ccom: EditableCom }) => {
     ? ccom.top.c1.length !== ccom.top.c.length
       ? arrayByLength(30, () => '!!!!!!')
       : ccom.top.c1.map((hardText, hardTexti) => {
+          const resolved = hardText || ccom.top.c[hardTexti] || '';
           const textLines = ccom.top.c[hardTexti]?.split('\n');
           if (!textLines) return '';
-          const hardLines = hardText.split('\n');
+          const hardLines = resolved.split('\n');
 
           const notEqi = hardLines.findIndex(
             (line, linei) => line.split(' ').length !== textLines[linei]?.split(' ').length,

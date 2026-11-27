@@ -7,8 +7,6 @@ import { CmComWid, IExportableCom } from 'shared/api';
 import { CmEditComTsjrpcModel } from 'shared/api/tsjrpc/cm/edit-com.tsjrpc.model';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { IndexAppAccessRightTitles } from 'shared/model/index/access-rights';
-import { checkIsEq } from 'shared/utils/checkIsEq';
-import { deepClone } from 'shared/utils/clone';
 import { takeChordsBlockIncorrects } from 'shared/utils/cm/com/chordsBlockIncorrectMessage';
 import { takeTextBlockIncorrects } from 'shared/utils/cm/com/takeTextBlockIncorrects';
 import { textLinesLengthIncorrects } from 'shared/utils/cm/com/textLinesLengthIncorrects';
@@ -38,14 +36,15 @@ export const cmEditComServerTsjrpcTextableBlocks = {
     com.c1 = fillHardChords(com);
 
     if (isHard) {
-      prev = com.c1[texti];
+      prev = com.c1[texti] || com.c[texti];
       com.c1[texti] = next;
     } else {
       prev = com.c[texti];
+      if (!com.c1[texti]) com.c1[texti] = prev;
       com.c[texti] = next;
     }
 
-    if (checkIsEq(com.c, com.c1)) com.c1 = null;
+    collapseIdenticalHardChords(com);
 
     return { description: backLocaleError(BackLocaleKey.CmChordBlockChanged), was: prev, new: next };
   }),
@@ -118,7 +117,7 @@ function insertInTextableBlock<Props extends { value: string; comw: CmComWid; in
       modify(coln, props.isHard ? '' : props.value);
     } else modify(coln, props.value);
 
-    if (checkIsEq(com.c, com.c1)) com.c1 = null;
+    collapseIdenticalHardChords(com);
 
     com.o?.forEach(ord => {
       if (ord[coln] != null && ord[coln] >= props.insertToi) ord[coln]++;
@@ -144,7 +143,7 @@ function removeTextableBlock<Props extends { comw: CmComWid; removei: number }>(
       modify(coln);
     } else modify(coln);
 
-    if (checkIsEq(com.c, com.c1)) com.c1 = null;
+    collapseIdenticalHardChords(com);
 
     com.o?.forEach(ord => {
       if (ord[coln] != null)
@@ -165,14 +164,29 @@ const trimChordBlock = (text: string) =>
     .join('\n')
     .trim();
 
+// одинаковые блоки хранятся только в c; c1 хранит '' как метку «совпадает с c[i]»
 const fillHardChords = (com: IExportableCom) => {
-  if (!com.c1) return (com.c1 = deepClone(com.c));
+  if (!com.c1) return (com.c1 = com.c.map(() => ''));
 
-  if (com.c1.length !== com.c.length) {
-    const hardChords = com.c1;
-    com.c.forEach((text, texti) => (hardChords[texti] ||= text));
-    com.c1.forEach((text, texti) => (com.c[texti] ||= text));
+  const hardChords = com.c1;
+
+  if (hardChords.length !== com.c.length) {
+    com.c.forEach((_, texti) => {
+      if (hardChords[texti] == null) hardChords[texti] = '';
+    });
+    hardChords.forEach((text, texti) => (com.c[texti] ||= text));
   }
 
-  return com.c1;
+  return hardChords;
+};
+
+const collapseIdenticalHardChords = (com: IExportableCom) => {
+  if (!com.c1) return;
+
+  const hardChords = com.c1;
+
+  hardChords.forEach((block, i) => {
+    if (block && block === com.c[i]) hardChords[i] = '';
+  });
+  if (hardChords.every(block => !block)) com.c1 = null;
 };

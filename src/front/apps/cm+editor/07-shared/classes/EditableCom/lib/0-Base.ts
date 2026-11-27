@@ -18,15 +18,16 @@ export class EditableComBase extends CmCom {
 
     if (cmComChordsErrorDict[this.wid]) this.chords = [];
     else if (this.isHardChords && this.top.c1) {
+      const hardBlocks = this.top.c1.map((block, i) => block || this.top.c[i] || '');
       const chordHeap = this.top.c.map(chords => chords.split('\n').map(line => line.split(' ')));
 
-      this.chords = this.top.c1.some((chordBlock, chordBlocki) => {
+      this.chords = hardBlocks.some((chordBlock, chordBlocki) => {
         return chordBlock
           .split('\n')
           .some((line, linei) => line.split(' ').length !== chordHeap[chordBlocki]?.[linei]?.length);
       })
         ? []
-        : this.top.c1;
+        : hardBlocks;
     }
   }
 
@@ -43,7 +44,7 @@ export class EditableComBase extends CmCom {
   }
 
   transposedHardChords = (delta?: number) => {
-    return this.transposedBlocks(delta, this.top.c1 ?? this.top.c);
+    return this.transposedBlocks(delta, this.top.c1?.map((block, i) => block || this.top.c[i] || '') ?? this.top.c);
   };
 
   transposedSimpleChords = (delta?: number) => {

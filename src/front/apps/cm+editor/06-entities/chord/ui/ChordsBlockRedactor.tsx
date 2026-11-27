@@ -38,7 +38,7 @@ export const CmEditorChordBlockRedactor = ({ text, texti, ccom, isDisabled, notE
       <InputWithLoadingIcon
         multiline
         icon="Playlist03"
-        inputClassName={isHardChords && !ccom.top.c1 ? 'bg-x2!' : 'bg-x1!'}
+        inputClassName={isHardChords && !ccom.top.c1?.[texti] ? 'bg-x2!' : 'bg-x1!'}
         value={value}
         onChanged={value => ccom.changeChordsBlock(texti, value)}
         onInput={setValue}
