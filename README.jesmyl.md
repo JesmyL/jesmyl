@@ -34,6 +34,7 @@ Project-specific instructions for the jesmyl repo — read together with the uni
 ## Routes
 
 - Route placement applies to ALL route areas, not just `!other/$appName`: every page must live in the proper area of `src/front/routes/tree/` matching its app/feature slice — never create root-level routes for pages belonging to a specific area, e.g. `/schedule-users/1704636528751` goes under `src/front/routes/tree/!other.$appName/...` (substitute the correct area for each case).
+- When a task requires creating a new section/page, ALWAYS ask the developer first what route (path) should be used for that new section — never choose the route yourself. (Когда задача требует создать новый раздел/страницу — всегда сначала спроси у разработчика, какой путь (route) сделать к этому разделу.)
 
 ## TSJRPC versioning
 
