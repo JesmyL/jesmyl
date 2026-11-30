@@ -930,4 +930,8 @@ export const localeBaseUa = convertObjectToArray<LocaleBase<Langi.Ua>>({
   [BaseLocaleKey.DownFilesRemoveAllButton]: 'Видалити файли /down',
   [BaseLocaleKey.DownFilesRemoveConfirm]: 'Підтверди видалення $c',
   [BaseLocaleKey.DownFilesRemoved]: 'Файли /down видалено',
+
+  ...baseLocaleTemplate(
+    BaseLocaleKey.CmComFavCachedTracksToast,
+  )`У цій пісні є $n ${FUNCTION('dec')('$n', 'закешований трек', 'закешовані треки', 'закешованих треків')}`,
 });

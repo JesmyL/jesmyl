@@ -896,6 +896,7 @@ export type LocaleBase<L extends Langi> = {
   [BaseLocaleKey.DownFilesRemoveAllButton]: LocaleSimpleString;
   [BaseLocaleKey.DownFilesRemoveConfirm]: StringTemplaterInterpolation<{ c: number }>;
   [BaseLocaleKey.DownFilesRemoved]: LocaleSimpleString;
+  [BaseLocaleKey.CmComFavCachedTracksToast]: StringTemplaterInterpolation<{ n: number }>;
 };
 
 export type UsedBaseLocaleKey = BaseLocaleKey;

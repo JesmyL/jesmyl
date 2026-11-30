@@ -928,4 +928,6 @@ export const localeBaseKz = convertObjectToArray<LocaleBase<Langi.Kz>>({
   [BaseLocaleKey.DownFilesRemoveAllButton]: '/down файлдарын жою',
   [BaseLocaleKey.DownFilesRemoveConfirm]: '$c жоюды растаңыз',
   [BaseLocaleKey.DownFilesRemoved]: '/down файлдары жойылды',
+
+  [BaseLocaleKey.CmComFavCachedTracksToast]: 'Бұл әуенде $n кэштелген трек бар',
 });

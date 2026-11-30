@@ -928,4 +928,8 @@ export const localeBaseEn = convertObjectToArray<LocaleBase<Langi.En>>({
   [BaseLocaleKey.DownFilesRemoveAllButton]: 'Delete /down files',
   [BaseLocaleKey.DownFilesRemoveConfirm]: 'Confirm deletion $c',
   [BaseLocaleKey.DownFilesRemoved]: '/down files removed',
+
+  ...baseLocaleTemplate(
+    BaseLocaleKey.CmComFavCachedTracksToast,
+  )`This com has $n cached track${FUNCTION('dec')('$n', '', 's')}`,
 });

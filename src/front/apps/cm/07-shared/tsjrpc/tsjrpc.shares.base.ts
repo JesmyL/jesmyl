@@ -1,5 +1,6 @@
 import { constantsConfigAtom } from '#basis/state/constantsAtom';
 import { TsjrpcBaseClient } from '#basis/tsjrpc/TsjrpcBase.client';
+import { cmComAudioPlayerShowCachedTracksToast } from '$cm/entities/com-audio-player';
 import { cmComCommentRegisteredAltKeysAtom } from '$cm/entities/com-comment';
 import { cmComFavoriteComwsAtom, cmComTopToolsAtom } from '$cm/entities/index';
 import { ComsInSchEventComwsPack, ScheduleWidgetWid } from 'shared/api';
@@ -78,8 +79,10 @@ export const cmShareTsjrpcBaseClient = new (class CmShareTsjrpcBaseClient extend
           const prevSet = new Set(cmComFavoriteComwsAtom.get());
 
           mapObjectEntries(fav, (comw, is) => {
-            if (is) prevSet.add(extractNumber(comw));
-            else prevSet.delete(extractNumber(comw));
+            const comwNum = extractNumber(comw);
+
+            if (is) prevSet.add(comwNum);
+            else if (prevSet.delete(comwNum)) void cmComAudioPlayerShowCachedTracksToast(comwNum);
           });
 
           cmComFavoriteComwsAtom.set(Array.from(prevSet).sort(itNumSort));
@@ -88,6 +91,11 @@ export const cmShareTsjrpcBaseClient = new (class CmShareTsjrpcBaseClient extend
         },
 
         refreshComFavs: async ({ comws, mod }) => {
+          const prev = cmComFavoriteComwsAtom.get();
+          const newSet = new Set(comws);
+
+          prev.filter(comw => !newSet.has(comw)).forEach(comw => void cmComAudioPlayerShowCachedTracksToast(comw));
+
           cmComFavoriteComwsAtom.set(comws);
           updateMod(mod);
         },

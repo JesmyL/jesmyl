@@ -1,7 +1,7 @@
 import { translateBase } from '#basis/locale';
 import { constantsConfigAtom } from '#basis/state/constantsAtom';
 import { makeToastKOMoodConfig } from '#shared/ui/modal';
-import { cmComAudioPlayerUncacheCom } from '$cm/entities/com-audio-player';
+import { cmComAudioPlayerShowCachedTracksToast } from '$cm/entities/com-audio-player';
 import { cmComFavoriteComwsAtom } from '$cm/entities/index';
 import { cmUserStoreTsjrpcClient } from '$cm/shared/tsjrpc';
 import { authIDB } from '$index/shared/state';
@@ -72,7 +72,7 @@ export const cmComFavouriteToggle = (comw: CmComWid) => {
     return;
   }
 
-  if (isFav) void cmComAudioPlayerUncacheCom(comw);
+  if (isFav) void cmComAudioPlayerShowCachedTracksToast(comw);
 
   void authIDB.get.auth().then(({ login }) => {
     if (!login) return;

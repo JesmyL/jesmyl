@@ -966,4 +966,6 @@ export const enum BaseLocaleKey {
   DownFilesRemoveConfirm = 865,
   /** Файлы /down удалены */
   DownFilesRemoved = 866,
+  /** В этой песне есть $n закешированный трек */
+  CmComFavCachedTracksToast = 867,
 }

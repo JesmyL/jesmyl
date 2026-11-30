@@ -2,6 +2,7 @@ import './lib/mediaSession';
 
 export * from './lib/adjacent-coms';
 export * from './lib/audioCache';
+export * from './lib/comCachedTracksToast';
 export * from './lib/random-list';
 export * from './model';
 export * from './state/atoms';

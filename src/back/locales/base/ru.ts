@@ -932,4 +932,8 @@ export const localeBaseRu = convertObjectToArray<LocaleBase<Langi.Ru>>({
   [BaseLocaleKey.DownFilesRemoveAllButton]: 'Удалить файлы /down',
   [BaseLocaleKey.DownFilesRemoveConfirm]: 'Подтверди удаление $c',
   [BaseLocaleKey.DownFilesRemoved]: 'Файлы /down удалены',
+
+  ...baseLocaleTemplate(
+    BaseLocaleKey.CmComFavCachedTracksToast,
+  )`В этой песне есть $n ${FUNCTION('dec')('$n', 'закешированный трек', 'закешированных трека', 'закешированных треков')}`,
 });
