@@ -164,7 +164,7 @@ Payload может быть встроен в более длинный текс
 
 **Смена языка.** `LangiPickerModal` (`src/front/basis/locale/LangiPickerModal.tsx`) пишет `currentLangiAtom`, сбрасывает `localeLastModifiedAtAtom` и перезагружает страницу; дальше сервер видит новый `visitInfo.langi` и присылает словари заново.
 
-**Ограничитель версии.** `baseLocaleMinVersion` и `editorLocaleMinVersion` (`src/back/apps/index/tsjrpc.base/lib/requestFreshes.ts`, обе равны `1341`) сравниваются с `visitInfo.version` — версией клиента (`jversion.num`, которую фронт отправляет при подключении). Клиент старее порога словарей не получает. `baseLocaleMinVersion` проверяется в `requestFreshes`, `requestFreshLocales` и `reqLocaleBaseConfig`; `editorLocaleMinVersion` — только в `reqLocaleEditorConfig`. Обе константы больше не поднимаются: повышение отрезало бы словари от старых фронтов.
+**Ограничитель версии.** `baseLocaleMinVersion` и `editorLocaleMinVersion` (`src/back/apps/index/tsjrpc.base/lib/locale-version-blockers.ts`, обе равны `1341`) сравниваются с `visitInfo.version` — версией клиента (`jversion.num`, которую фронт отправляет при подключении). Клиент старее порога словарей не получает. `baseLocaleMinVersion` проверяется в `requestFreshes`, `requestFreshLocales` и `reqLocaleBaseConfig`; `editorLocaleMinVersion` — только в `reqLocaleEditorConfig`. Обе константы больше не поднимаются: повышение отрезало бы словари от старых фронтов.
 
 **Инициализация.** `src/front/app/app-initial-invokes.ts` вызывает `requestFreshLocales` после авторизации и на каждом открытии соединения; `src/front/app/AppComponent.tsx` перемонтирует дерево, когда приходит словарь без текстов (или в первые 20 секунд после старта).
 

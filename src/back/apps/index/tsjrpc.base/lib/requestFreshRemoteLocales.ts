@@ -2,7 +2,7 @@ import { ServerTsjrpcSatisfy } from 'back/complect/model/tsjrpc.satisfy';
 import { langLocaleRemoteFileStoragesLazy } from 'back/locales/file-storages';
 import { Langi } from 'shared/api';
 import { IndexTsjrpcModel } from 'shared/api/tsjrpc/index/basics.tsjrpc.model';
-import { baseLocaleMinVersion } from './requestFreshes';
+import { baseLocaleMinVersion } from './locale-version-blockers';
 import { takeFreshBaseLocalePayload } from './takeFreshBaseLocalePayload';
 
 export const indexTSJRPCBaseRequestFreshRemoteLocales = {

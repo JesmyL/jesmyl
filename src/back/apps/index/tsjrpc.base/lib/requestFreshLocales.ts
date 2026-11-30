@@ -4,7 +4,8 @@ import { Langi } from 'shared/api';
 import { IndexTsjrpcModel } from 'shared/api/tsjrpc/index/basics.tsjrpc.model';
 import { checkIsNotNil } from 'shared/utils/checkIs';
 import { indexServerTsjrpcShareMethods } from '../../tsjrpc.methods';
-import { baseLocaleMinVersion, throwIfNoEditorLocaleAccess } from './requestFreshes';
+import { baseLocaleMinVersion } from './locale-version-blockers';
+import { throwIfNoEditorLocaleAccess } from './requestFreshes';
 import { takeFreshBaseLocalePayload } from './takeFreshBaseLocalePayload';
 
 export const indexTSJRPCBaseRequestFreshLocales = {

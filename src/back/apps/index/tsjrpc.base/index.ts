@@ -47,6 +47,7 @@ import { resetUserTiny, takeUserTiny } from '../tinies/userTiny';
 import { textTransferTsjrpcServer } from '../text-transfer.tsjrpc';
 import { indexServerTsjrpcShareMethods } from '../tsjrpc.methods';
 import { indexTSJRPCBaseGetIconExistsPacks } from './lib/getIconExistsPacks';
+import { baseLocaleMinVersion, editorLocaleMinVersion } from './lib/locale-version-blockers';
 import { indexAuthByTgUser } from './lib/makeAuthFromUser';
 import { makeUserAccessRights } from './lib/makeUserAccessRights';
 import { indexTSJRPCBaseOtherFooterIcons } from './lib/otherFooterIcons';
@@ -54,12 +55,7 @@ import { otpTSJRPCMethods } from './lib/otp.methods';
 import { indexPushMethods } from './lib/push.methods';
 import { indexTSJRPCBaseRequestFreshLocales } from './lib/requestFreshLocales';
 import { indexTSJRPCBaseRequestFreshRemoteLocales } from './lib/requestFreshRemoteLocales';
-import {
-  indexTSJRPCBaseRequestFreshes,
-  editorLocaleMinVersion,
-  baseLocaleMinVersion,
-  throwIfNoEditorLocaleAccess,
-} from './lib/requestFreshes';
+import { indexTSJRPCBaseRequestFreshes, throwIfNoEditorLocaleAccess } from './lib/requestFreshes';
 import { indexTSJRPCBaseUpdateUserAccessRight } from './lib/updateUserAccessRight';
 
 const deviceIdPostfixSymbols = '!@#$%^&*;.,?/|\\+=-'.split('');
