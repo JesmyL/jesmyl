@@ -227,5 +227,4 @@ export const localeEditorRu = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.VisitsRecipientsSaved]: 'Список получателей сохранён',
   [EditorLocaleKey.PushCheck]: 'Проверка PUSH-уведомлений',
   ...editorLocaleTemplate(EditorLocaleKey.CmEditBroadcastCopyNl, ['$t'])`Копировать из «$t»`,
-  [EditorLocaleKey.CmEditorSmartSearchParam]: 'Параметр',
 });

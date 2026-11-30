@@ -27,5 +27,4 @@
 ## Умный поиск
 
 - `BackLocaleKey.CmSmartSearchChordsMismatch` (**Количество аккордов не равно аппликатуре**): _ком отбирается, если у какого-либо его орда есть индекс блока `c` и позиции аппликатуры `p`, а в блоке `c[ord.c]` хотя бы в одной строке, кроме последней, число аккордов (непустые фрагменты `line.trim().split(' ')`) не равно числу позиций `ord.p[linei]`; пустые строки пропускаются._
-- `BackLocaleKey.CmSmartSearchUnknownChords` (**С неизвестными аккордами**): _собирает аккорды из `transposedBlocks()`, разбивая каждый блок по `/[\s.-]+/`, вычитает известные аккорды — ключи `chordPackFileStore`; ком отбирается, если разница непуста, а при ошибке разбора ком пропускается._
-- Оба фильтра выполняются на сервере: ветки `getSmartSearchComws_1` вызывают `takeChordsMismatchComws` / `takeUnknownChordsComws` из `src/back/apps/cm/smart-search/*`.
+- Оба фильтра выполняются на сервере: ветка `getSmartSearchComws_1` вызывает `takeChordsMismatchComws` из `src/back/apps/cm/smart-search/*`.

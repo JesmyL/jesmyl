@@ -224,5 +224,4 @@ export const localeEditorUa = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.VisitsRecipientsSaved]: 'Список отримувачів збережено',
   [EditorLocaleKey.PushCheck]: 'Перевірка PUSH-повідомлень',
   ...editorLocaleTemplate(EditorLocaleKey.CmEditBroadcastCopyNl, ['$t'])`Копіювати з «$t»`,
-  [EditorLocaleKey.CmEditorSmartSearchParam]: 'Параметр',
 });

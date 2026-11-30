@@ -1,7 +1,6 @@
 import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
 import { comDB } from 'back/drizzle.schema';
 import { db } from 'back/drizzle/drizzle.db';
-import { constantsConfigFileStore } from 'back/apps/index/schedules/file-stores';
 import { backLocaleError, translateBackTexts } from 'back/locales/back';
 import { TsjrpcBaseServer } from 'back/tsjrpc.base.server';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
@@ -20,11 +19,7 @@ import { chordPackFileStore, eePackFileStore, mp3ResourcesFileStorage } from './
 import {
   takeChordsMismatchComws,
   takeIncorrectYoYeComws,
-  takeLineLengthMoreComws,
-  takeMatchInRepeatedComws,
   takeNoAudioComws,
-  takeRepeatsMatchComws,
-  takeUnknownChordsComws,
 } from './smart-search';
 import { cmShareServerTsjrpcMethods } from './tsjrpc.shares';
 
@@ -146,26 +141,8 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
                 title: translateBackTexts(visitInfo?.langi, BackLocaleKey.CmSmartSearchNoAudio),
               },
               {
-                id: BackLocaleKey.CmSmartSearchLineLengthMore,
-                title: translateBackTexts(visitInfo?.langi, BackLocaleKey.CmSmartSearchLineLengthMore, {
-                  n: '' + constantsConfigFileStore.getValue().maxAvailableComLineLength,
-                }),
-              },
-              {
-                id: BackLocaleKey.CmSmartSearchRepeatsByRegExp,
-                title: translateBackTexts(visitInfo?.langi, BackLocaleKey.CmSmartSearchRepeatsByRegExp),
-              },
-              {
-                id: BackLocaleKey.CmSmartSearchMatchInRepeated,
-                title: translateBackTexts(visitInfo?.langi, BackLocaleKey.CmSmartSearchMatchInRepeated),
-              },
-              {
                 id: BackLocaleKey.CmSmartSearchChordsMismatch,
                 title: translateBackTexts(visitInfo?.langi, BackLocaleKey.CmSmartSearchChordsMismatch),
-              },
-              {
-                id: BackLocaleKey.CmSmartSearchUnknownChords,
-                title: translateBackTexts(visitInfo?.langi, BackLocaleKey.CmSmartSearchUnknownChords),
               },
               {
                 id: BackLocaleKey.CmSmartSearchIncorrectYoYe,
@@ -174,9 +151,8 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
             ],
           },
         }),
-        getSmartSearchComws_1: async ({ filterId, param }, { auth }) => {
+        getSmartSearchComws_1: async ({ filterId }, { auth }) => {
           if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EDIT', 'R')) throw '';
-          if (param != null && param.length > 100) throw backLocaleError(BackLocaleKey.CmSmartSearchParamTooLong);
 
           let comws: CmComWid[];
 
@@ -281,20 +257,8 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
             case BackLocaleKey.CmSmartSearchNoAudio:
               comws = await takeNoAudioComws();
               break;
-            case BackLocaleKey.CmSmartSearchLineLengthMore:
-              comws = await takeLineLengthMoreComws(param);
-              break;
-            case BackLocaleKey.CmSmartSearchRepeatsByRegExp:
-              comws = await takeRepeatsMatchComws(param);
-              break;
-            case BackLocaleKey.CmSmartSearchMatchInRepeated:
-              comws = await takeMatchInRepeatedComws(param);
-              break;
             case BackLocaleKey.CmSmartSearchChordsMismatch:
               comws = await takeChordsMismatchComws();
-              break;
-            case BackLocaleKey.CmSmartSearchUnknownChords:
-              comws = await takeUnknownChordsComws();
               break;
             case BackLocaleKey.CmSmartSearchIncorrectYoYe:
               comws = await takeIncorrectYoYeComws();

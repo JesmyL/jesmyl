@@ -216,5 +216,4 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.PushCheck]: LocaleSimpleString;
   [EditorLocaleKey.CmEditBroadcastCopyNl]: StringTemplaterInterpolation<{ t: string }>;
   [EditorLocaleKey.CmEditorBemoleToDiez]: LocaleSimpleString;
-  [EditorLocaleKey.CmEditorSmartSearchParam]: LocaleSimpleString;
 };

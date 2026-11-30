@@ -223,5 +223,4 @@ export const localeEditorEn = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.VisitsRecipientsSaved]: 'Recipients saved',
   [EditorLocaleKey.PushCheck]: 'PUSH notification check',
   ...editorLocaleTemplate(EditorLocaleKey.CmEditBroadcastCopyNl, ['$t'])`Copy from "$t"`,
-  [EditorLocaleKey.CmEditorSmartSearchParam]: 'Parameter',
 });

@@ -225,5 +225,4 @@ export const localeEditorKz = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.VisitsRecipientsSaved]: 'Алушылар тізімі сақталды',
   [EditorLocaleKey.PushCheck]: 'PUSH хабарламаларын тексеру',
   ...editorLocaleTemplate(EditorLocaleKey.CmEditBroadcastCopyNl, ['$t'])`«$t» ішінен көшіру`,
-  [EditorLocaleKey.CmEditorSmartSearchParam]: 'Параметр',
 });

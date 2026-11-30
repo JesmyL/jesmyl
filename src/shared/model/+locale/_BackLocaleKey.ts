@@ -505,27 +505,17 @@ export const enum BackLocaleKey {
   VisitReportMinVersionColumn = 486,
   /** Песни без аудио */
   CmSmartSearchNoAudio = 487,
-  /** Со строкой больше чем:элементов[$n;] */
-  CmSmartSearchLineLengthMore = 488,
-  /** Ключи повторений по регулярке:/~/i */
-  CmSmartSearchRepeatsByRegExp = 489,
-  /** Поиск по блоку с повторениями:/\/\//i */
-  CmSmartSearchMatchInRepeated = 490,
   /** Количество аккордов не равно аппликатуре */
-  CmSmartSearchChordsMismatch = 491,
-  /** С неизвестными аккордами */
-  CmSmartSearchUnknownChords = 492,
+  CmSmartSearchChordsMismatch = 488,
   /** Некорректные Ё-Е */
-  CmSmartSearchIncorrectYoYe = 493,
-  /** Параметр фильтра слишком длинный */
-  CmSmartSearchParamTooLong = 494,
+  CmSmartSearchIncorrectYoYe = 489,
 
   /** Сервер недоступен */
-  WatchdogDowntimePushTitle = 495,
+  WatchdogDowntimePushTitle = 490,
   /** Сервис jesmyl_soki не работает уже $m мин. */
-  WatchdogDowntimePushBody = 496,
+  WatchdogDowntimePushBody = 491,
   /** JesmyL: сервер недоступен уже $m мин. */
-  WatchdogDowntimeEmailSubject = 497,
+  WatchdogDowntimeEmailSubject = 492,
   /** Сервис jesmyl_soki не запущен уже $m мин. Проверка выполняется каждые 10 минут. */
-  WatchdogDowntimeEmailHtml = 498,
+  WatchdogDowntimeEmailHtml = 493,
 }
