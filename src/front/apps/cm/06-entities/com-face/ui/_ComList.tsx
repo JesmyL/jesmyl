@@ -67,7 +67,7 @@ const CmComFaceListItem = memo(function CmComFaceListItem(props: ComListItemProp
   );
 });
 
-const CmComFaceLikeMark = ({ comw }: { comw: CmComWid }) => {
+export const CmComFaceLikeMark = ({ comw }: { comw: CmComWid }) => {
   const { isFavourite, toggleFavourite } = useCmComFavouriteList();
 
   return (

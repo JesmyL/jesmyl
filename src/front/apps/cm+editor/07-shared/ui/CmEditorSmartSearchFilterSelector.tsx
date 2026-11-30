@@ -1,5 +1,9 @@
 import { translateBase } from '#basis/locale';
-import { smartSearchComwsAtom, smartSearchFilterIdAtom } from '#basis/state/isNumberSearchAtom';
+import {
+  smartSearchComDescriptionsAtom,
+  smartSearchComwsAtom,
+  smartSearchFilterIdAtom,
+} from '#basis/state/isNumberSearchAtom';
 import { Dropdown } from '#shared/ui/dropdown/Dropdown';
 import { makeToastKOMoodConfig } from '#shared/ui/modal';
 import { StyledLoadingSpinner } from '#shared/ui/the-icon/IconLoading';
@@ -16,14 +20,18 @@ export const CmEditorSmartSearchFilterSelector = () => {
 
   useEffect(() => {
     smartSearchComwsAtom.set(null);
+    smartSearchComDescriptionsAtom.set(null);
 
     if (selectedId == null) return;
 
     let isActual = true;
     cmEditorClientTsjrpcMethods
       .getSmartSearchComws_1({ filterId: selectedId })
-      .then(({ comws }) => {
-        if (isActual) smartSearchComwsAtom.set(comws);
+      .then(({ comws, descriptions }) => {
+        if (isActual) {
+          smartSearchComwsAtom.set(comws);
+          smartSearchComDescriptionsAtom.set(descriptions ?? null);
+        }
       })
       .catch(error => {
         if (isActual) toast('' + error, makeToastKOMoodConfig());

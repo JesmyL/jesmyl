@@ -18,7 +18,10 @@ export type CmEditorTsjrpcModel = {
   setMp3Rule: (args: { rule: CmMp3Rule }) => void;
 
   getSmartSearchFilters: () => { filters: { id: BackLocaleKey; title: string }[] };
-  getSmartSearchComws_1: (args: { filterId: BackLocaleKey }) => { comws: CmComWid[] };
+  getSmartSearchComws_1: (args: { filterId: BackLocaleKey }) => {
+    comws: CmComWid[];
+    descriptions?: PRecord<CmComWid, string>;
+  };
 
   watchComBusies: (args: { comw: CmComWid }) => void;
   unwatchComBusies: () => void;

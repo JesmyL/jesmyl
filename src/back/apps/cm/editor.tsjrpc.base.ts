@@ -4,13 +4,15 @@ import { db } from 'back/drizzle/drizzle.db';
 import { backLocaleError, translateBackTexts } from 'back/locales/back';
 import { TsjrpcBaseServer } from 'back/tsjrpc.base.server';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
-import { CmComWid, EeStorePack } from 'shared/api';
+import { CmAudioSrc, CmComAudioMarkPack, CmComOrderWidNever, CmComWid, EeStorePack } from 'shared/api';
 import { CmEditorTsjrpcModel } from 'shared/api/tsjrpc/cm/editor.tsjrpc.model';
 import { CmCom } from 'shared/const/cm/Com';
 import { Bool } from 'shared/enums';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
+import { CmBroadcastMonolineSlide } from 'shared/model/cm/broadcast';
 import { chordsBlockIncorrectMessage } from 'shared/utils/cm/com/chordsBlockIncorrectMessage';
 import { eeTextIncorrects } from 'shared/utils/cm/com/eeTextIncorrects';
+import { convertCmBroadcastMonolineSlideOrdLineId } from 'shared/utils/cm/com/makeCmBroadcastMonolineSlideOrdId';
 import { forEachObjectEntries, objectKeys, objectLength, objectValues } from 'shared/utils/object.utils';
 import { cmEditComBusyTsjrpcMethods } from './complect/edit-com-busy';
 import { cmGetResourceHTMLString } from './complect/mp3-rules';
@@ -22,6 +24,9 @@ import {
   takeNoAudioComws,
 } from './smart-search';
 import { cmShareServerTsjrpcMethods } from './tsjrpc.shares';
+
+const takeTupleMarksCount = (pack: CmComAudioMarkPack[CmAudioSrc] | nil) =>
+  objectValues(pack).filter(Array.isArray).length;
 
 export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseServer<CmEditorTsjrpcModel> {
   constructor() {
@@ -155,6 +160,7 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
           if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EDIT', 'R')) throw '';
 
           let comws: CmComWid[];
+          let descriptions: PRecord<CmComWid, string> | nil = null;
 
           switch (filterId) {
             case BackLocaleKey.CmSmartSearchNoSecondTextSplit:
@@ -190,41 +196,87 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
               break;
             case BackLocaleKey.CmSmartSearchTooFewSlides: {
               const comRows = await db
-                .select({ w: comDB.w, nl: comDB.nl, am: comDB.am })
+                .select({ w: comDB.w, nl: comDB.nl, al: comDB.al, am: comDB.am })
                 .from(comDB)
                 .where(eq(comDB.isRemoved, Bool.False))
                 .orderBy(asc(comDB.w));
               const candidateWids = comRows
                 .filter(
-                  ({ nl, am }) => nl?.[0] != null || (am != null && objectValues(am).some(src => objectLength(src))),
+                  ({ nl, al, am }) =>
+                    (nl?.[0] != null || nl?.[1] != null) && (al ?? []).some(src => takeTupleMarksCount(am?.[src]) >= 3),
                 )
                 .map(({ w }) => w);
               const candidateComRows = candidateWids.length
                 ? await db.select().from(comDB).where(inArray(comDB.w, candidateWids)).orderBy(asc(comDB.w))
                 : [];
 
-              comws = candidateComRows
-                .filter(comRow => {
-                  const { nl, am } = comRow;
-                  const markCounts = am ? objectValues(am).map(objectLength) : [];
-                  const hasMarks = markCounts.some(count => count > 0);
+              const foundComws: CmComWid[] = [];
+              const foundDescriptions: PRecord<CmComWid, string> = {};
 
-                  if (nl?.[0] == null && !hasMarks) return false;
+              candidateComRows.forEach(comRow => {
+                const { w, nl, al, am } = comRow;
+                const tracks = al ?? [];
+                const takeTrackTupleMarks = (tracki: number) => takeTupleMarksCount(am?.[tracks[tracki]]);
 
-                  try {
-                    const com = new CmCom(comRow, null, null, Bool.False);
-                    const expandLines = com.makeExpandLines(null);
-                    const slides1 = com.makeExpandSlides([1], true, undefined, expandLines).length;
+                try {
+                  const com = new CmCom(comRow, null, null, Bool.False);
+                  const expandLines = com.makeExpandLines(null);
+                  const has0 = nl?.[0] != null;
+                  const has1 = nl?.[1] != null;
+                  let descriptionTracki: number | nil = null;
 
-                    if (nl?.[0] != null && com.makeExpandSlides([0], true, undefined, expandLines).length * 2 < slides1)
-                      return true;
+                  if (!has0 && !has1) return;
 
-                    return hasMarks && Math.max(...markCounts) * 2 < slides1;
-                  } catch (_error) {
-                    return false;
+                  if (has0 && has1) {
+                    const slides0 = com.makeExpandSlides([0], true, undefined, expandLines);
+                    const slides1 = com.makeExpandSlides([1], true, undefined, expandLines);
+                    const markedIds = new Set<string>();
+
+                    objectValues(am).forEach(pack => {
+                      objectValues(pack).forEach(mark => {
+                        if (Array.isArray(mark)) markedIds.add(convertCmBroadcastMonolineSlideOrdLineId(mark));
+                      });
+                    });
+
+                    const isMarked = (slide: CmBroadcastMonolineSlide) =>
+                      markedIds.has(slide.id) || [...slide.ids].some(id => markedIds.has(id));
+
+                    if (
+                      !slides1.some(
+                        slide =>
+                          slide.ord.wid !== CmComOrderWidNever &&
+                          !isMarked(slide) &&
+                          slides0.some(s0 => s0.ids.has(slide.id) && isMarked(s0)),
+                      )
+                    )
+                      return;
+
+                    if (tracks.length > 1) {
+                      const digitTracki = tracks.findIndex(
+                        (_, tracki) => takeTrackTupleMarks(tracki) * 1.5 < slides1.length,
+                      );
+                      if (digitTracki >= 0) descriptionTracki = digitTracki;
+                    }
+                  } else {
+                    const slidesCount = com.makeExpandSlides([has0 ? 0 : 1], true, undefined, expandLines).length;
+                    const mismatchi = tracks.findIndex((_, tracki) => {
+                      const marksCount = takeTrackTupleMarks(tracki);
+                      return marksCount >= 3 && slidesCount > marksCount * 1.5;
+                    });
+
+                    if (mismatchi < 0) return;
+                    if (tracks.length > 1) descriptionTracki = mismatchi;
                   }
-                })
-                .map(it => it.w);
+
+                  foundComws.push(w);
+                  if (descriptionTracki != null) foundDescriptions[w] = `${descriptionTracki + 1}`;
+                } catch (_error) {
+                  return;
+                }
+              });
+
+              comws = foundComws;
+              if (objectLength(foundDescriptions)) descriptions = foundDescriptions;
               break;
             }
             case BackLocaleKey.CmSmartSearchImpreciseMarkTimes:
@@ -267,7 +319,7 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
               throw backLocaleError(BackLocaleKey.CmSmartSearchUnknownFilter);
           }
 
-          return { value: { comws } };
+          return { value: descriptions ? { comws, descriptions } : { comws } };
         },
         addMp3Rule: async ({ rule }, { auth }) => {
           if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'MP3', 'U')) throw '';

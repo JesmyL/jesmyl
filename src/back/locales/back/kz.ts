@@ -5,7 +5,7 @@ export const backLocalesKz: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmSmartSearchNoSecondTextSplit]: 'Тек мәтіндер слайдтарға бірінші рет бөлінген',
   [BackLocaleKey.CmSmartSearchNoTextSplits]: 'Мәтіндер слайдтарға бөлінбеген',
   [BackLocaleKey.CmSmartSearchIncorrectChords]: 'Дұрыс емес аккордтар',
-  [BackLocaleKey.CmSmartSearchTooFewSlides]: 'Трекке слайдтар аз',
+  [BackLocaleKey.CmSmartSearchTooFewSlides]: 'Уақыт белгілері барлық слайдтарда емес',
   [BackLocaleKey.CmSmartSearchImpreciseMarkTimes]: 'Дәл емес слайд белгі уақыты',
   [BackLocaleKey.CmSmartSearchAnchorsAndAnchorPlus]: 'Якорь мен якорь+ бар әндер',
   [BackLocaleKey.CmSmartSearchNoAudio]: 'Аудиосыз әндер',

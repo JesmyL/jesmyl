@@ -5,7 +5,7 @@ export const backLocalesEn: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmSmartSearchNoSecondTextSplit]: 'Only with first texts split into slides',
   [BackLocaleKey.CmSmartSearchNoTextSplits]: 'No texts split into slides',
   [BackLocaleKey.CmSmartSearchIncorrectChords]: 'Incorrect chords',
-  [BackLocaleKey.CmSmartSearchTooFewSlides]: 'Too few slides per track',
+  [BackLocaleKey.CmSmartSearchTooFewSlides]: 'Not all slides have timemarks',
   [BackLocaleKey.CmSmartSearchImpreciseMarkTimes]: 'Imprecise slide mark times',
   [BackLocaleKey.CmSmartSearchAnchorsAndAnchorPlus]: 'Coms with anchors and anchor+',
   [BackLocaleKey.CmSmartSearchNoAudio]: 'Songs without audio',

@@ -13,3 +13,4 @@ export const searchModeAtom = atom(SearchMode.Text, 'index:searchMode');
 export const smartSearchFilterIdAtom = atom<BackLocaleKey | nil>(null);
 
 export const smartSearchComwsAtom = atom<CmComWid[] | nil>(null);
+export const smartSearchComDescriptionsAtom = atom<PRecord<CmComWid, string> | nil>(null);

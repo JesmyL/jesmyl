@@ -41,6 +41,7 @@
 ## Умный поиск
 
 - `BackLocaleKey.CmSmartSearchNoAudio` (**Песни без аудио**): _отбирает комы, у которых пуст или отсутствует список аудио `al` (колонка `al` в `comDB`); выполняется на сервере — ветка `getSmartSearchComws_1` в `src/back/apps/cm/editor.tsjrpc.base.ts` вызывает `takeNoAudioComws` из `src/back/apps/cm/smart-search/takeNoAudioComws.ts`._
+- Фильтр «Не все слайды с временными метками» (`BackLocaleKey.CmSmartSearchTooFewSlides`, подробности — в `README.cm-smart-search.md`): _считает кортежные метки из паков `am` (только массивные селекторы; строковые подписи и `''` не считаются) и требует минимум три кортежные метки хотя бы в одном треке._
 
 ## Запись пака
 

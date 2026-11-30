@@ -5,7 +5,7 @@ export const backLocalesUa: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmSmartSearchNoSecondTextSplit]: 'Лише з першою розбивкою текстів на слайди',
   [BackLocaleKey.CmSmartSearchNoTextSplits]: 'Без разбивок текстів на слайди',
   [BackLocaleKey.CmSmartSearchIncorrectChords]: 'Некоректні аккорди',
-  [BackLocaleKey.CmSmartSearchTooFewSlides]: 'Мало слайдів на трек',
+  [BackLocaleKey.CmSmartSearchTooFewSlides]: 'Не всі слайди з часовими мітками',
   [BackLocaleKey.CmSmartSearchImpreciseMarkTimes]: 'Неточний час міток для слайдів',
   [BackLocaleKey.CmSmartSearchAnchorsAndAnchorPlus]: 'Пісні з якорями та якір+',
   [BackLocaleKey.CmSmartSearchNoAudio]: 'Пісні без аудіо',
