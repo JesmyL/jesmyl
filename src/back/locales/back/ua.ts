@@ -9,6 +9,7 @@ export const backLocalesUa: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmSmartSearchImpreciseMarkTimes]: 'Неточний час міток для слайдів',
   [BackLocaleKey.CmSmartSearchAnchorsAndAnchorPlus]: 'Пісні з якорями та якір+',
   [BackLocaleKey.CmSmartSearchNoAudio]: 'Пісні без аудіо',
+  [BackLocaleKey.CmSmartSearchNoTrackTimemarks]: 'Без міток для треку',
   [BackLocaleKey.CmSmartSearchChordsMismatch]: 'Кількість акордів не дорівнює аплікатурі',
   [BackLocaleKey.CmSmartSearchIncorrectYoYe]: 'Некоректні Ї-Е',
   [BackLocaleKey.CmChordBlockIncorrectChords]: `Некоректн${FUNCTION('dec')('$n', 'ий', 'і')} аккорд${FUNCTION('dec')('$n', '', 'и')}: $c`,

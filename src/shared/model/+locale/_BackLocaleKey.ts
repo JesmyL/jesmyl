@@ -519,4 +519,6 @@ export const enum BackLocaleKey {
   WatchdogDowntimeEmailSubject = 492,
   /** Сервис jesmyl_soki не запущен уже $m мин. Проверка выполняется каждые 10 минут. */
   WatchdogDowntimeEmailHtml = 493,
+  /** Без timemarks для трека */
+  CmSmartSearchNoTrackTimemarks = 496,
 }

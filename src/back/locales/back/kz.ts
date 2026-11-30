@@ -9,6 +9,7 @@ export const backLocalesKz: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmSmartSearchImpreciseMarkTimes]: 'Дәл емес слайд белгі уақыты',
   [BackLocaleKey.CmSmartSearchAnchorsAndAnchorPlus]: 'Якорь мен якорь+ бар әндер',
   [BackLocaleKey.CmSmartSearchNoAudio]: 'Аудиосыз әндер',
+  [BackLocaleKey.CmSmartSearchNoTrackTimemarks]: 'Трек үшін белгі уақыты жоқ',
   [BackLocaleKey.CmSmartSearchChordsMismatch]: 'Аккордтар саны аппликатураға сәйкес емес',
   [BackLocaleKey.CmSmartSearchIncorrectYoYe]: 'Қате Ё-Е',
   [BackLocaleKey.CmChordBlockIncorrectChords]: 'Дұрыс емес аккордтар: $c',

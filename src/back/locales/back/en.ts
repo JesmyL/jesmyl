@@ -9,6 +9,7 @@ export const backLocalesEn: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmSmartSearchImpreciseMarkTimes]: 'Imprecise slide mark times',
   [BackLocaleKey.CmSmartSearchAnchorsAndAnchorPlus]: 'Coms with anchors and anchor+',
   [BackLocaleKey.CmSmartSearchNoAudio]: 'Songs without audio',
+  [BackLocaleKey.CmSmartSearchNoTrackTimemarks]: 'No timemarks for a track',
   [BackLocaleKey.CmSmartSearchChordsMismatch]: 'The number of chords does not match the fingering',
   [BackLocaleKey.CmSmartSearchIncorrectYoYe]: 'Incorrect Yo-Ye',
   [BackLocaleKey.CmChordBlockIncorrectChords]: `Incorrect chord${FUNCTION('dec')('$n', '', 's')}: $c`,

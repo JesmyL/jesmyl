@@ -8,7 +8,7 @@
 - `getSmartSearchFilters` возвращает список фильтров `{ id, title }`, `getSmartSearchComws_1` — комы под выбранный фильтр; оба метода живут в `src/back/apps/cm/editor.tsjrpc.base.ts`.
 - `id` фильтра — ключ `BackLocaleKey`, а заголовок сервер переводит сам по языку посетителя (`translateBackTexts(visitInfo?.langi, ...)`); на фронт приходит готовый текст, собственных подписей фильтров фронт не хранит.
 - Отбор всегда идёт по `comDB` только среди неудалённых комов (`isRemoved = false`) и возвращает `CmComWid[]` по возрастанию `w`.
-- Три фильтра вынесены в `src/back/apps/cm/smart-search/*` (`takeChordsMismatchComws`, `takeIncorrectYoYeComws`, `takeNoAudioComws`; экспорт через `index.ts`), остальные шесть реализованы ветками `switch` прямо в `getSmartSearchComws_1`; неизвестный `filterId` бросает `BackLocaleKey.CmSmartSearchUnknownFilter` (**Неизвестный фильтр умного поиска**).
+- Четыре фильтра вынесены в `src/back/apps/cm/smart-search/*` (`takeNoAudioComws`, `takeNoTrackTimemarksComws`, `takeChordsMismatchComws`, `takeIncorrectYoYeComws`; экспорт через `index.ts`), остальные шесть реализованы ветками `switch` прямо в `getSmartSearchComws_1`; неизвестный `filterId` бросает `BackLocaleKey.CmSmartSearchUnknownFilter` (**Неизвестный фильтр умного поиска**).
 - Список фильтров фронт кеширует на сессию (`filtersCache` в `useCmEditorSmartSearchFilters`).
 - Подробности по фильтрам, привязанным к своим фичам, — в `README.com-audio.md`, `README.cm-ord-visibility.md`, `README.cm-chords.md` и `README.cm-ee-rules.md`.
 
@@ -23,6 +23,7 @@
 | `CmSmartSearchImpreciseMarkTimes` | **Неточное время временных меток для слайдов**               |
 | `CmSmartSearchAnchorsAndAnchorPlus` | **Песни с якорями и якорь+**                              |
 | `CmSmartSearchNoAudio`           | **Песни без аудио**                                          |
+| `CmSmartSearchNoTrackTimemarks`  | **Без timemarks для трека**                                  |
 | `CmSmartSearchChordsMismatch`    | **Количество аккордов не равно аппликатуре**                 |
 | `CmSmartSearchIncorrectYoYe`     | **Некорректные Ё-Е**                                         |
 
@@ -52,7 +53,7 @@
 
 ## Проверка
 
-- [ ] Все девять фильтров отдают комы только среди `isRemoved = false`.
+- [ ] Все десять фильтров отдают комы только среди `isRemoved = false`.
 - [ ] Заголовки приходят с сервера уже переведёнными на язык посетителя.
 - [ ] «Не все слайды с временными метками» отсекает комы, у которых ни в одном треке нет трёх кортежных меток.
 - [ ] В метки идут только кортежные (массивные) селекторы: строковые подписи и `''` не считаются.

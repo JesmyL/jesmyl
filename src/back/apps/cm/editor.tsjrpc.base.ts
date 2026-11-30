@@ -22,6 +22,7 @@ import {
   takeChordsMismatchComws,
   takeIncorrectYoYeComws,
   takeNoAudioComws,
+  takeNoTrackTimemarksComws,
 } from './smart-search';
 import { cmShareServerTsjrpcMethods } from './tsjrpc.shares';
 
@@ -144,6 +145,10 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
               {
                 id: BackLocaleKey.CmSmartSearchNoAudio,
                 title: translateBackTexts(visitInfo?.langi, BackLocaleKey.CmSmartSearchNoAudio),
+              },
+              {
+                id: BackLocaleKey.CmSmartSearchNoTrackTimemarks,
+                title: translateBackTexts(visitInfo?.langi, BackLocaleKey.CmSmartSearchNoTrackTimemarks),
               },
               {
                 id: BackLocaleKey.CmSmartSearchChordsMismatch,
@@ -308,6 +313,9 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
               break;
             case BackLocaleKey.CmSmartSearchNoAudio:
               comws = await takeNoAudioComws();
+              break;
+            case BackLocaleKey.CmSmartSearchNoTrackTimemarks:
+              comws = await takeNoTrackTimemarksComws();
               break;
             case BackLocaleKey.CmSmartSearchChordsMismatch:
               comws = await takeChordsMismatchComws();
