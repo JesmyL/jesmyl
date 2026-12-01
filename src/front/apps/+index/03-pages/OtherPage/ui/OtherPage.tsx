@@ -10,7 +10,7 @@ import { PageContainerConfigurer } from '#shared/ui/phase-container/PageContaine
 import { LazyIcon } from '#shared/ui/the-icon/LazyIcon';
 import { isElectronApp } from '#shared/tsjrpc.electron/tsjrpc.electron.client';
 import { ScheduleWidgetAlarm } from '#widgets/schedule/alarm/Alarm';
-import { routingApps } from '$app/lib/configs';
+import { routingApps, takeKnownAppNames } from '$app/lib/configs';
 import { IndexAppFace } from '$index/entities/AppFace/ui/AppFace';
 import { IndexAuthorizeTelegramInlineAuthButton } from '$index/entities/Authorize/ui/IndexTelegramInlineAuthButton';
 import { IndexProfileInfo } from '$index/entities/ProfileInfo/ui/ProfileInfo';
@@ -30,7 +30,7 @@ export const IndexOtherPage = () => {
   const currentAppName = useAppNameContext();
   const linkParams = { appName: currentAppName };
   const checkAccess = useCheckUserAccessRightsInScope();
-  const favouriteApps = useAtomValue(indexFavouriteAppsAtom);
+  const favouriteApps = takeKnownAppNames(useAtomValue(indexFavouriteAppsAtom));
 
   const auth = useAuth();
   const connectionStateNode = useConnectionState();

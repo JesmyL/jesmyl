@@ -1,4 +1,4 @@
-import { AppName } from '#basis/model/App.model';
+import { AppName, appNames } from '#basis/model/App.model';
 import { bibleRoutingApp } from '$bible/app/bibleRoutingApp';
 import { cmRoutingApp } from '$cm/shared/const';
 import { gamerRoutingApp } from '$gamer/app/gamerRoutingApp';
@@ -25,3 +25,6 @@ export const routingApps: Partial<Record<AppName | 'remote', RoutingAppConfig>> 
   presentations: presentationsRoutingApp,
   remote: remoteRoutingApp,
 };
+
+export const takeKnownAppNames = (names: AppName[]) =>
+  names.filter(appName => appNames.includes(appName) && routingApps[appName] != null);

@@ -1,7 +1,7 @@
 import { FooterPlacementManager } from '#basis/lib/FooterPlacementManager';
 import { backSwipableContainerMaker } from '#shared/lib/backSwipableContainerMaker';
 import { LazyIcon } from '#shared/ui/the-icon/LazyIcon';
-import { routingApps } from '$app/lib/configs';
+import { routingApps, takeKnownAppNames } from '$app/lib/configs';
 import { indexFavouriteAppsAtom } from '$index/shared/state';
 import { useNavigate } from '@tanstack/react-router';
 import { useAtomValue } from 'atomaric';
@@ -15,7 +15,7 @@ type Props = {
 };
 
 export default function AppFooterSwipeable(props: Props) {
-  const favouriteApps: SokiAppName[] = useAtomValue(indexFavouriteAppsAtom);
+  const favouriteApps = takeKnownAppNames(useAtomValue(indexFavouriteAppsAtom));
   const navigate = useNavigate();
 
   if (favouriteApps.length < 2) return <props.Div>{props.children}</props.Div>;
