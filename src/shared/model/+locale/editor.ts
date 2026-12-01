@@ -137,18 +137,6 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CmEditorLinkPartHide]: StringTemplaterInterpolation<{ n: string; h: string }>;
   [EditorLocaleKey.CmEditorLinkPartShow]: StringTemplaterInterpolation<{ n: string; h: string }>;
   [EditorLocaleKey.CmEditorAppliqueDestroyed]: LocaleSimpleString;
-  [EditorLocaleKey.CmEditorPreparation]: LocaleSimpleString;
-  [EditorLocaleKey.CmEditorReadTexts]: LocaleSimpleString;
-  [EditorLocaleKey.CmEditorMonolith]: LocaleSimpleString;
-  [EditorLocaleKey.CmEditorToLower]: LocaleSimpleString;
-  [EditorLocaleKey.CmEditorTrimNonSlavic]: LocaleSimpleString;
-  [EditorLocaleKey.CmEditorReplaceYoWithYe]: LocaleSimpleString;
-  [EditorLocaleKey.CmEditorToWordList]: LocaleSimpleString;
-  [EditorLocaleKey.CmEditorFilterUnique]: LocaleSimpleString;
-  [EditorLocaleKey.CmEditorPickWordsWithYe]: LocaleSimpleString;
-  [EditorLocaleKey.CmEditorSortWords]: LocaleSimpleString;
-  [EditorLocaleKey.CmEditorRenderList]: StringTemplaterInterpolation<{ n: string }>;
-  [EditorLocaleKey.CmEditorWordChecked]: StringTemplaterInterpolation<{ w: string }>;
   [EditorLocaleKey.CmEditorHtmlMode]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorCategories]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorCategoryCreate]: LocaleSimpleString;

@@ -1,4 +1,5 @@
 export { takeChordsMismatchComws } from './takeChordsMismatchComws';
+export { invalidateEeWordsCache, prepareEeWordsList, takeEeWordsPage } from './eeWordsPage';
 export { takeIncorrectYoYeComws } from './takeIncorrectYoYeComws';
 export { takeNoAudioComws } from './takeNoAudioComws';
 export { takeNoTrackTimemarksComws } from './takeNoTrackTimemarksComws';

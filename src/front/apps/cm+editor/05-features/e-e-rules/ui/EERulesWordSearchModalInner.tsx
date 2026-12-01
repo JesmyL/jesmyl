@@ -1,4 +1,3 @@
-import { useActualRef } from '#shared/lib/hooks/useActualRef';
 import { ModalBody } from '#shared/ui/modal';
 import { TextInput } from '#shared/ui/TextInput';
 import { useEeWordsSlice } from '$cm+editor/shared/lib/useEeWordsSlice';
@@ -14,7 +13,7 @@ type Props = {
 
 export const CmEditorEERulesWordSearchModalInner = ({ editedWordsRef, setEditedWords, ignoredWordsSetRef }: Props) => {
   const [word, setWord] = useState('');
-  const eeStoreRef = useActualRef(useEeWordsSlice(word ? [word] : []));
+  const slice = useEeWordsSlice(word ? [word] : []);
 
   return (
     <ModalBody className="min-h-[30vmax]">
@@ -27,7 +26,7 @@ export const CmEditorEERulesWordSearchModalInner = ({ editedWordsRef, setEditedW
         <CmEditorEERulesWord
           key={word}
           word={word}
-          eeStoreRef={eeStoreRef}
+          eeStore={slice}
           ignoredWordsSetRef={ignoredWordsSetRef}
           setEditedWords={setEditedWords}
           editedWordsRef={editedWordsRef}

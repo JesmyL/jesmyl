@@ -1,5 +1,4 @@
 import { translateBase } from '#basis/locale';
-import { useActualRef } from '#shared/lib/hooks/useActualRef';
 import { Badge } from '#shared/components/ui/badge';
 import { Button } from '#shared/components/ui/button';
 import { ButtonGroup } from '#shared/components/ui/button-group';
@@ -12,11 +11,13 @@ import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { useEeWordsSlice } from '$cm+editor/shared/lib/useEeWordsSlice';
 
 type Props = {
-  list: string[];
+  words: string[];
+  pageFirstWords: string[];
   total: number;
+  candidatesTotal: number;
   pageSize: number;
   currentPage: number;
-  setPage: (page: number) => void;
+  onPageSelect: (page: number) => void;
   setPageSize: (size: number) => void;
   editedWordsRef: { current: EeStorePack };
   setEditedWords: (setter: (words: EeStorePack) => EeStorePack) => void;
@@ -25,23 +26,22 @@ type Props = {
 };
 
 export const CmEditorEERulesPageList = ({
-  list,
+  words,
+  pageFirstWords,
   total,
+  candidatesTotal,
   pageSize,
   currentPage,
-  setPage,
+  onPageSelect,
   setPageSize,
   editedWordsRef,
   setEditedWords,
   ignoredWordsSetRef,
   sharedWords,
 }: Props) => {
-  const visibleWords = useMemo(
-    () => list.slice(currentPage * pageSize, currentPage * pageSize + pageSize),
-    [list, currentPage, pageSize],
-  );
-  const slice = useEeWordsSlice(visibleWords);
-  const eeStoreRef = useActualRef(useMemo(() => ({ ...slice, ...sharedWords }), [slice, sharedWords]));
+  const slice = useEeWordsSlice(words);
+  const eeStore = useMemo(() => ({ ...slice, ...sharedWords }), [slice, sharedWords]);
+  const percent = candidatesTotal ? ` (${((total / candidatesTotal) * 100).toFixed(3)}%)` : '';
 
   return (
     <>
@@ -57,29 +57,27 @@ export const CmEditorEERulesPageList = ({
         ))}
       </ButtonGroup.Root>
       <Badge className="mr-2 mb-2">
-        {translateBase(BaseLocaleKey.Word)}: {total} / {list.length} ({((total / list.length) * 100).toFixed(3)}%)
+        {translateBase(BaseLocaleKey.Word)}: {total} / {candidatesTotal}
+        {percent}
       </Badge>
       <Dropdown
-        onSelect={({ id }) => setPage(id)}
-        items={Array(Math.ceil(list.length / pageSize))
-          .fill(0)
-          .map((_, page): DropdownItem<number> => {
-            const words = list.slice(page * pageSize, page * pageSize + pageSize);
-
-            return {
-              title: words[0],
-              id: page,
-              disabled: currentPage === page,
-            };
-          })}
+        id={currentPage}
+        onSelect={({ id }) => onPageSelect(id)}
+        items={pageFirstWords.map(
+          (title, page): DropdownItem<number> => ({
+            title,
+            id: page,
+            disabled: currentPage === page,
+          }),
+        )}
       />
-      {visibleWords.map(word => (
+      {words.map(word => (
         <CmEditorEERulesWord
           key={word}
           word={word}
           setEditedWords={setEditedWords}
           ignoredWordsSetRef={ignoredWordsSetRef}
-          eeStoreRef={eeStoreRef}
+          eeStore={eeStore}
           editedWordsRef={editedWordsRef}
         />
       ))}

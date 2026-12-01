@@ -9,6 +9,11 @@ export type CmEditorTsjrpcModel = {
   setEEWords: (args: { words: EeStorePack }) => EeStorePack;
   checkTextEe: (args: { texts: string[] }) => IIncorrects[];
   getEEWords: (args: { words: string[] }) => EeStorePack;
+  prepareEeWordsList: (args: { isCheckBible: boolean; pageSize: number }) => {
+    total: number;
+    pageFirstWords: string[];
+  };
+  takeEeWordsPage: (args: { page: number; pageSize: number; isCheckBible: boolean }) => { words: string[] };
   searchEEWords: (args: { query: string; limit: number }) => { words: EeStorePack; total: number };
   getIncorrectEeWords: () => { words: string[] };
   getResourceHTMLString: (args: { src: string }) => CmMp3ContainsPageResult;

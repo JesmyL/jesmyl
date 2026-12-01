@@ -5,8 +5,8 @@ import { BibleTranslateName } from 'shared/model/bible';
 export const makeBibleTranslateFileName = (tName: BibleTranslateName) =>
   `${__dirname}${backConfig.fileStoreDir}/apps/bible/${tName}.json`;
 
-export const getBibleTranslateTexts = () => {
-  return JSON.parse('' + fs.readFileSync(makeBibleTranslateFileName(BibleTranslateName.nrt))) as {
+export const getBibleTranslateTexts = (tName: BibleTranslateName = BibleTranslateName.nrt) => {
+  return JSON.parse('' + fs.readFileSync(makeBibleTranslateFileName(tName))) as {
     chapters: string[][][];
   };
 };

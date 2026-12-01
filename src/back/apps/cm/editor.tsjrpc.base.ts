@@ -19,7 +19,10 @@ import { cmGetResourceHTMLString } from './complect/mp3-rules';
 import { cmShareEditorServerTsjrpcMethods } from './editor.tsjrpc.shares';
 import { chordPackFileStore, eePackFileStore, mp3ResourcesFileStorage } from './file-stores';
 import {
+  invalidateEeWordsCache,
+  prepareEeWordsList,
   takeChordsMismatchComws,
+  takeEeWordsPage,
   takeIncorrectYoYeComws,
   takeNoAudioComws,
   takeNoTrackTimemarksComws,
@@ -53,6 +56,7 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
           if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EE', 'U')) throw '';
 
           eePackFileStore.setValue({ ...eePackFileStore.getValue(), ...words });
+          invalidateEeWordsCache();
           const modifiedAt = eePackFileStore.fileModifiedAt();
           cmShareEditorServerTsjrpcMethods.editedEEWords(
             {
@@ -89,6 +93,16 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
           });
 
           return { value: words };
+        },
+        prepareEeWordsList: async ({ isCheckBible, pageSize }, { auth }) => {
+          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EE', 'R')) throw '';
+
+          return { value: await prepareEeWordsList({ isCheckBible, pageSize }) };
+        },
+        takeEeWordsPage: async ({ page, pageSize, isCheckBible }, { auth }) => {
+          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EE', 'R')) throw '';
+
+          return { value: await takeEeWordsPage({ page, pageSize, isCheckBible }) };
         },
         searchEEWords: async ({ query, limit }) => {
           const search = query.toLowerCase().replaceAll('ё', 'е');

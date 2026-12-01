@@ -266,154 +266,130 @@ export const enum EditorLocaleKey {
   CmEditorLinkPartShow = 131,
   /** Это действие повлечёт за собой уничтожение аппликатуры в данном блоке. */
   CmEditorAppliqueDestroyed = 132,
-  /** Подготовка */
-  CmEditorPreparation = 140,
-  /** Считывание текстов */
-  CmEditorReadTexts = 141,
-  /** Преобразование в монолит */
-  CmEditorMonolith = 142,
-  /** В нижний регистр */
-  CmEditorToLower = 143,
-  /** Обрезка неславянских символов */
-  CmEditorTrimNonSlavic = 144,
-  /** Глобальная замена ё на е */
-  CmEditorReplaceYoWithYe = 145,
-  /** Преобразование в список отдельных слов */
-  CmEditorToWordList = 146,
-  /** Отсеивание неуникальных слов */
-  CmEditorFilterUnique = 147,
-  /** Отбор слов содержащих буквы "е" */
-  CmEditorPickWordsWithYe = 148,
-  /** Сортировка слов */
-  CmEditorSortWords = 149,
-  /** Отрисовка списка $n */
-  CmEditorRenderList = 150,
-  /** Проверено слово $w */
-  CmEditorWordChecked = 151,
   /** innerHTML (Не innerText): */
-  CmEditorHtmlMode = 152,
+  CmEditorHtmlMode = 133,
   /** Категории */
-  CmEditorCategories = 153,
+  CmEditorCategories = 134,
   /** Создать категорию */
-  CmEditorCategoryCreate = 154,
+  CmEditorCategoryCreate = 135,
   /** Вид категории */
-  CmEditorCategoryKind = 155,
+  CmEditorCategoryKind = 136,
   /** Название категории */
-  CmEditorCategoryTitle = 156,
+  CmEditorCategoryTitle = 137,
   /** Песен: $c */
-  CmEditorCategoryComsCount = 157,
+  CmEditorCategoryComsCount = 138,
   /** Редактировать категорию */
-  CmEditorCategoryEdit = 158,
+  CmEditorCategoryEdit = 139,
   /** Удалённые категории */
-  CmEditorRemovedCats = 159,
+  CmEditorRemovedCats = 140,
   /** Посмотреть JSON */
-  LookJSON = 160,
+  LookJSON = 141,
   /** Вернуться к редактированию */
-  BackToEdit = 161,
+  BackToEdit = 142,
 
   /** Вид нельзя изменить: в категории есть песни */
-  CmEditorCategoryKindLocked = 162,
+  CmEditorCategoryKindLocked = 143,
   /** Удалить $x */
-  DeleteX = 163,
+  DeleteX = 144,
   /** Изменений нет */
-  NoChanges = 164,
+  NoChanges = 145,
   /** Отправить $s */
-  ToSendSomething = 165,
+  ToSendSomething = 146,
   /** Некорректное название */
-  IncorrectName = 166,
+  IncorrectName = 147,
   /** Тексты */
-  Texts = 167,
+  Texts = 148,
   /** Много строк */
-  ManyLines = 168,
+  ManyLines = 149,
   /** Максимальное количество строк */
-  MaximumLinesCount = 169,
+  MaximumLinesCount = 150,
   /** Мало строк */
-  FewLines = 170,
+  FewLines = 151,
   /** Сборники */
-  Collections = 171,
+  Collections = 152,
   /** Запрещено */
-  Denied = 172,
+  Denied = 153,
   /** Язык */
-  Language = 173,
+  Language = 154,
 
   /** Дашборд */
-  VisitsDashboard = 174,
+  VisitsDashboard = 155,
   /** Онлайн */
-  VisitsOnline = 175,
+  VisitsOnline = 156,
   /** Визитов сегодня */
-  VisitsToday = 176,
+  VisitsToday = 157,
   /** Уникальных посетителей */
-  VisitsUnique = 177,
+  VisitsUnique = 158,
   /** Посещения за сегодня, по часам */
-  VisitsTodayByHour = 178,
+  VisitsTodayByHour = 159,
   /** Поддержка */
-  VisitsSupport = 179,
+  VisitsSupport = 160,
   /** Лог */
-  VisitsLog = 180,
+  VisitsLog = 161,
   /** Ошибки */
-  VisitsErrors = 181,
+  VisitsErrors = 162,
   /** аноним */
-  VisitsAnonymous = 182,
+  VisitsAnonymous = 163,
   /** Отметить прочитанным */
-  VisitsMarkAllRead = 183,
+  VisitsMarkAllRead = 164,
   /** Загрузить более старые */
-  VisitsOlderMessages = 184,
+  VisitsOlderMessages = 165,
   /** Система */
-  VisitsSystem = 185,
+  VisitsSystem = 166,
   /** $f-$t - $c посещений */
-  VisitsHourPeriod = 186,
+  VisitsHourPeriod = 167,
   /** История посещений */
-  VisitsHistory = 187,
+  VisitsHistory = 168,
   /** Дни */
-  VisitsPeriodDay = 188,
+  VisitsPeriodDay = 169,
   /** Недели */
-  VisitsPeriodWeek = 189,
+  VisitsPeriodWeek = 170,
   /** Месяцы */
-  VisitsPeriodMonth = 190,
+  VisitsPeriodMonth = 171,
   /** Годы */
-  VisitsPeriodYear = 191,
+  VisitsPeriodYear = 172,
   /** $l - $c посещений */
-  VisitsHistoryCount = 192,
+  VisitsHistoryCount = 173,
   /** Средние посещения */
-  VisitsAverage = 193,
+  VisitsAverage = 174,
   /** $l - $c в среднем в день */
-  VisitsAveragePeriod = 194,
+  VisitsAveragePeriod = 175,
   /** Визиты */
-  VisitsVisitErrors = 195,
+  VisitsVisitErrors = 176,
   /** $u уникальных, $v посещений */
-  VisitsAnonSummary = 196,
+  VisitsAnonSummary = 177,
   /** Визиты по версиям */
-  VisitsVersions = 197,
+  VisitsVersions = 178,
   /** Минимальные версии по дням */
-  VisitsMinVersions = 198,
+  VisitsMinVersions = 179,
   /** Отправить отчёт на e-mail */
-  VisitsSendReport = 199,
+  VisitsSendReport = 180,
   /** Отправлено на $e */
-  VisitsReportSent = 200,
+  VisitsReportSent = 181,
   /** Онлайн по часам */
-  VisitsOnlineByHour = 201,
+  VisitsOnlineByHour = 182,
   /** $f-$t - мин $n — макс $x */
-  VisitsOnlineHourPeriod = 202,
+  VisitsOnlineHourPeriod = 183,
   /** Изменения */
-  VisitsChanges = 203,
+  VisitsChanges = 184,
   /** Получатели отчёта */
-  VisitsReportRecipients = 204,
+  VisitsReportRecipients = 185,
   /** Список получателей сохранён */
-  VisitsRecipientsSaved = 205,
+  VisitsRecipientsSaved = 186,
   /** Не отправлено: $e */
-  VisitsReportNotSent = 206,
+  VisitsReportNotSent = 187,
   /** Удалить получателя $e из списка? */
-  VisitsReportRecipientRemoveConfirm = 207,
+  VisitsReportRecipientRemoveConfirm = 188,
   /** @deprecated 1370 */
-  CmEditorHardChordsComplexHint = 208,
+  CmEditorHardChordsComplexHint = 189,
   /** Проверка PUSH-уведомлений */
-  PushCheck = 209,
+  PushCheck = 190,
   /** Копировать из «$t» */
-  CmEditBroadcastCopyNl = 210,
+  CmEditBroadcastCopyNl = 191,
   /** b-># */
-  CmEditorBemoleToDiez = 211,
+  CmEditorBemoleToDiez = 192,
   /** Отчёт */
-  VisitsReportKindReport = 212,
+  VisitsReportKindReport = 193,
   /** Простой сервисов */
-  VisitsReportKindWatchdog = 213,
+  VisitsReportKindWatchdog = 194,
 }

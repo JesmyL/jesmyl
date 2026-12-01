@@ -2,15 +2,14 @@ import { translateEditorBase } from '#basis/locale';
 import { Button } from '#shared/components/ui/button';
 import { Modal } from '#shared/ui/modal';
 import { IconCheckbox } from '#shared/ui/the-icon/IconCheckbox';
+import { StyledLoadingSpinner } from '#shared/ui/the-icon/IconLoading';
 import { TheIconButton } from '#shared/ui/the-icon/TheIconButton';
 import { CmEditorEERulesWordSearchModalInner } from '$cm+editor/features/e-e-rules';
 import { EeStorePack } from 'shared/api';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
-import { CmEditorEERulesListComputer } from './EERulesListComputer';
+import { cmEditorEERulesLoadEeWordsList, cmEditorEERulesLoadEeWordsPage } from '../lib/loadEeWords';
 import { CmEditorEERulesPageList } from './EERulesPageList';
 import {
-  cmEditorEERulesCurrentPageAtom,
-  cmEditorEERulesListBox,
   cmEditorEERulesEditedWordsAtom,
   cmEditorEERulesIsCheckBibleAtom,
   cmEditorEERulesIsOpenSearchWordAtom,
@@ -18,35 +17,37 @@ import {
 } from './EERulesPageState';
 
 type Props = {
-  isShowListComputer: boolean;
-  setIsShowListComputer: (is: boolean) => void;
   isCheckBible: boolean;
   pageSize: number;
   currentPage: number;
   total: number;
+  pageWords: string[];
+  pageFirstWords: string[];
+  candidatesTotal: number;
+  isLoading: boolean;
   editedWordsRef: { current: EeStorePack };
   ignoredWordsSetRef: { current: Set<string> };
   sharedWords: EeStorePack;
-  setUpdates: React.Dispatch<React.SetStateAction<number>>;
 };
 
 export const CmEditorEERulesPageContent = ({
-  isShowListComputer,
-  setIsShowListComputer,
   isCheckBible,
   pageSize,
   currentPage,
   total,
+  pageWords,
+  pageFirstWords,
+  candidatesTotal,
+  isLoading,
   editedWordsRef,
   ignoredWordsSetRef,
   sharedWords,
-  setUpdates,
 }: Props) => (
   <>
     <div className="flex gap-2">
       <Button
         className="m-2"
-        onClick={() => setIsShowListComputer(true)}
+        onClick={cmEditorEERulesLoadEeWordsList}
       >
         {translateEditorBase(EditorLocaleKey.CmEditorCheck)}
       </Button>
@@ -58,23 +59,25 @@ export const CmEditorEERulesPageContent = ({
     <IconCheckbox
       postfix={translateEditorBase(EditorLocaleKey.CmEditorIncludeBibleWords)}
       checked={isCheckBible}
+      disabled={isLoading}
       onChange={cmEditorEERulesIsCheckBibleAtom.set}
     />
-    {isShowListComputer ? (
-      <CmEditorEERulesListComputer
-        isCheckBible={isCheckBible}
-        setUpdates={setUpdates}
-        listBox={cmEditorEERulesListBox}
-      />
+    {isLoading ? (
+      <StyledLoadingSpinner icon="Loading03" />
     ) : (
-      !cmEditorEERulesListBox.list.length || (
+      !pageWords.length || (
         <CmEditorEERulesPageList
-          list={cmEditorEERulesListBox.list}
+          words={pageWords}
+          pageFirstWords={pageFirstWords}
           total={total}
+          candidatesTotal={candidatesTotal}
           pageSize={pageSize}
           currentPage={currentPage}
-          setPage={cmEditorEERulesCurrentPageAtom.set}
-          setPageSize={cmEditorEERulesPageSizeAtom.set}
+          onPageSelect={cmEditorEERulesLoadEeWordsPage}
+          setPageSize={size => {
+            cmEditorEERulesPageSizeAtom.set(size);
+            cmEditorEERulesLoadEeWordsList();
+          }}
           editedWordsRef={editedWordsRef}
           setEditedWords={cmEditorEERulesEditedWordsAtom.set}
           ignoredWordsSetRef={ignoredWordsSetRef}
