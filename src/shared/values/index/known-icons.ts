@@ -211,6 +211,8 @@ export const knownStameskaIconNames = {
   SquareArrowMoveDownLeft: 0,
   SquareArrowMoveLeftUp: 0,
   SquareArrowMoveRightUp: 0,
+  SquareLock01: 0,
+  SquareUnlock01: 0,
   Star: 0,
   TaskEdit01: 0,
   Teacher: 0,

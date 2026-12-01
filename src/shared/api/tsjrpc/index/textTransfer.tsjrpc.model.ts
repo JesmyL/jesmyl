@@ -4,9 +4,9 @@ import { TextTransferFile, TextTransferWindow } from './textTransfer.model';
 export type TextTransferTsjrpcModel = {
   join: () => { windows: TextTransferWindow[]; count: number };
   leave: () => void;
-  putText: (args: { text: string }) => void;
+  putText: (args: { text: string; isEncrypted: boolean }) => void;
   // Новый файл устройства: `data` приходит чистым base64 без data-url префикса.
-  putFile: (args: { name: string; type: string; data: string }) => void;
+  putFile: (args: { name: string; type: string; data: string; isEncrypted: boolean }) => void;
   // Запрос скачивания файла устройства: сервер пришлёт данные кусками через share-пуш `fileChunk`.
   takeFile: (args: { deviceId: DeviceId }) => void;
   getDevices: () => {

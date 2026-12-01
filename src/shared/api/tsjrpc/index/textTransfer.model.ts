@@ -3,6 +3,8 @@ import { DeviceId, SokiDeviceType } from 'shared/api/complect/enums';
 export type TextTransferWindow = {
   deviceId: DeviceId;
   text: string;
+  /** Текст зашифрован на устройстве отправителя. */
+  isEncrypted: boolean;
   emoji: string;
   type: SokiDeviceType;
   browser: string;
@@ -15,5 +17,7 @@ export type TextTransferWindow = {
 export type TextTransferFile = {
   deviceId: DeviceId;
   name: string;
+  /** Имя и данные файла зашифрованы на устройстве отправителя. */
+  isEncrypted: boolean;
   size: number;
 };

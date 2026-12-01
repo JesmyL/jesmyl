@@ -6,7 +6,6 @@ import {
   SokiAppName,
   SokiAuthLogin,
   TextTransferFile,
-  TextTransferTsjrpcModel,
   TextTransferWindow,
   UserInfoUnsecure,
   UserLogin,
@@ -36,15 +35,10 @@ export const textTransferFilesAtom = atom<TextTransferFile[]>([]);
 export const textTransferDownloadAtom = atom<{
   deviceId: DeviceId;
   name: string;
+  isEncrypted: boolean;
   loaded: number;
   count: number;
 } | null>(null);
-export const textTransferCountAtom = atom(0);
-export const textTransferDevicesAtom = atom<Awaited<ReturnType<TextTransferTsjrpcModel['getDevices']>>>({
-  owner: '',
-  devices: [],
-});
-export const textTransferDevicesOpenAtom = atom(false);
 
 export const useIndexSchedules = () => useLiveQuery(() => indexIDB.db.schs.toArray());
 

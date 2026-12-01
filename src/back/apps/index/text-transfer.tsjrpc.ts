@@ -13,6 +13,7 @@ import {
   TextTransferTsjrpcSharesModel,
   TextTransferWindow,
 } from 'shared/api';
+import { howMillisecondsInMin } from 'shared/const/ms';
 import { lazyInit } from 'shared/utils/lazyInit';
 import { objectKeys } from 'shared/utils/object.utils';
 import { takeUserAuthName } from 'shared/utils/user.utils';
@@ -30,8 +31,14 @@ type TextTransferClient = {
   version: number;
 };
 
+type TextTransferStoredText = {
+  text: string;
+  isEncrypted: boolean;
+  leftAt: number | nil;
+};
+
 type TextTransferRoom = {
-  texts: Map<DeviceId, string>;
+  texts: Map<DeviceId, TextTransferStoredText>;
   // По одному последнему файлу на устройство: новый файл заменяет предыдущий.
   files: Map<DeviceId, TextTransferStoredFile>;
   clients: Set<WebSocket>;
@@ -42,12 +49,19 @@ type TextTransferRoom = {
 type TextTransferStoredFile = TextTransferFile & {
   type: string;
   data: string;
+  leftAt: number | nil;
 };
 
 const textTransferRooms = new Map<SokiAuthLogin, TextTransferRoom>();
 
 /** Размер base64-куска: 256 КБ строки уверенно помещается в ws-сообщение и не упирается в лимиты прокси. */
 const textTransferFileChunkSize = 256 * 1024;
+
+/** Данные отключённого устройства хранятся пять минут — столько же, сколько ждём его возможного возврата. */
+const textTransferKeepAfterLeaveMs = 5 * howMillisecondsInMin;
+
+const isTextTransferEntryExpired = (entry: { leftAt: number | nil }) =>
+  entry.leftAt != null && Date.now() - entry.leftAt > textTransferKeepAfterLeaveMs;
 
 /** Длина чистого base64 в байтах: учитываем хвостовые символы выравнивания. */
 const takeBase64ByteLength = (base64: string) => {
@@ -145,13 +159,13 @@ const takeActualDevice = (room: TextTransferRoom, client: WebSocket) => {
   const text = room.texts.get(device.deviceId);
   if (text != null) {
     room.texts.delete(device.deviceId);
-    room.texts.set(visit.deviceId, text);
+    room.texts.set(visit.deviceId, { ...text, leftAt: null });
   }
 
   const file = room.files.get(device.deviceId);
   if (file != null) {
     room.files.delete(device.deviceId);
-    room.files.set(visit.deviceId, { ...file, deviceId: visit.deviceId });
+    room.files.set(visit.deviceId, { ...file, deviceId: visit.deviceId, leftAt: null });
   }
 
   const actualDevice = takeClient(visit, client);
@@ -167,6 +181,8 @@ const takeWindows = (room: TextTransferRoom) => {
     const device = takeActualDevice(room, client);
     if (device == null || windows.has(device.deviceId)) return;
 
+    const storedText = room.texts.get(device.deviceId);
+
     windows.set(device.deviceId, {
       deviceId: device.deviceId,
       emoji: device.emoji,
@@ -175,7 +191,8 @@ const takeWindows = (room: TextTransferRoom) => {
       os: device.os,
       ip: device.ip,
       version: device.version,
-      text: room.texts.get(device.deviceId) ?? '',
+      text: storedText?.text ?? '',
+      isEncrypted: storedText?.isEncrypted === true,
     });
   });
 
@@ -193,7 +210,12 @@ const takeFiles = (room: TextTransferRoom) => {
     const file = room.files.get(device.deviceId);
     if (file == null) return;
 
-    files.set(device.deviceId, { deviceId: device.deviceId, name: file.name, size: file.size });
+    files.set(device.deviceId, {
+      deviceId: device.deviceId,
+      name: file.name,
+      size: file.size,
+      isEncrypted: file.isEncrypted === true,
+    });
   });
 
   return [...files.values()];
@@ -219,6 +241,35 @@ const shareFiles = (login: SokiAuthLogin) => {
   textTransferTsjrpcSharesServer.files({ files: takeFiles(room) }, room.clients);
 };
 
+const purgeExpiredEntries = (room: TextTransferRoom) => {
+  let isPurged = false;
+  const purge = <Entry extends { leftAt: number | nil }>(entries: Map<DeviceId, Entry>) =>
+    entries.forEach((entry, deviceId) => {
+      if (!isTextTransferEntryExpired(entry)) return;
+      entries.delete(deviceId);
+      isPurged = true;
+    });
+
+  purge(room.texts);
+  purge(room.files);
+
+  return isPurged;
+};
+
+const purgeRoom = (login: SokiAuthLogin, room: TextTransferRoom) => {
+  const isPurged = purgeExpiredEntries(room);
+
+  if (room.clients.size === 0 && room.texts.size === 0 && room.files.size === 0) {
+    textTransferRooms.delete(login);
+    return;
+  }
+
+  if (!isPurged || room.clients.size === 0) return;
+
+  shareTexts(login);
+  shareFiles(login);
+};
+
 const leaveRoom = (login: SokiAuthLogin, client: WebSocket) => {
   const room = textTransferRooms.get(login);
   if (room == null || !room.clients.delete(client)) return;
@@ -226,24 +277,26 @@ const leaveRoom = (login: SokiAuthLogin, client: WebSocket) => {
   const leavingDevice = takeActualDevice(room, client);
   room.devices.delete(client);
 
-  if (room.clients.size === 0) {
-    textTransferRooms.delete(login);
-    return;
-  }
-
-  // Устройство ушло окончательно — удаляем и его текст, и его файл, затем обновляем остальных.
+  // Устройство ушло окончательно — его текст и файл остаются на сервере до истечения срока хранения.
   if (
     leavingDevice != null &&
     ![...room.clients].some(client => room.devices.get(client)?.deviceId === leavingDevice.deviceId)
   ) {
-    room.texts.delete(leavingDevice.deviceId);
-    room.files.delete(leavingDevice.deviceId);
+    const leftAt = Date.now();
+    const text = room.texts.get(leavingDevice.deviceId);
+    if (text != null) text.leftAt = leftAt;
+    const file = room.files.get(leavingDevice.deviceId);
+    if (file != null) file.leftAt = leftAt;
   }
 
   shareCount(login);
   shareTexts(login);
   shareFiles(login);
 };
+
+setInterval(() => {
+  textTransferRooms.forEach((room, login) => purgeRoom(login, room));
+}, howMillisecondsInMin);
 
 sokiServer.onClientCloseEvent.listen(client => {
   textTransferRooms.forEach((room, login) => {
@@ -283,8 +336,15 @@ export const textTransferTsjrpcServer = new (class TextTransfer extends TsjrpcBa
           if (visit == null) throw backLocaleError(BackLocaleKey.ClientNotFound);
 
           const room = takeRoom(auth.login);
+          purgeExpiredEntries(room);
           room.clients.add(client);
           room.devices.set(client, takeClient(visit, client));
+
+          const storedText = room.texts.get(visit.deviceId);
+          if (storedText != null) storedText.leftAt = null;
+          const storedFile = room.files.get(visit.deviceId);
+          if (storedFile != null) storedFile.leftAt = null;
+
           shareCount(auth.login);
           shareTexts(auth.login);
           shareFiles(auth.login);
@@ -297,7 +357,7 @@ export const textTransferTsjrpcServer = new (class TextTransfer extends TsjrpcBa
           leaveRoom(auth.login, client);
         },
 
-        putText: async ({ text }, { auth, client }) => {
+        putText: async ({ text, isEncrypted }, { auth, client }) => {
           if (auth?.login == null) throw backLocaleError(BackLocaleKey.NotRegistered);
           if (!(client instanceof WebSocket)) throw backLocaleError(BackLocaleKey.ClientNotFound);
 
@@ -307,11 +367,11 @@ export const textTransferTsjrpcServer = new (class TextTransfer extends TsjrpcBa
           const device = takeActualDevice(room, client);
           if (device == null) return;
 
-          room.texts.set(device.deviceId, text);
+          room.texts.set(device.deviceId, { text, isEncrypted: isEncrypted === true, leftAt: null });
           shareTexts(auth.login);
         },
 
-        putFile: async ({ name, type, data }, { auth, client }) => {
+        putFile: async ({ name, type, data, isEncrypted }, { auth, client }) => {
           if (auth?.login == null) throw backLocaleError(BackLocaleKey.NotRegistered);
           if (!(client instanceof WebSocket)) throw backLocaleError(BackLocaleKey.ClientNotFound);
 
@@ -330,7 +390,15 @@ export const textTransferTsjrpcServer = new (class TextTransfer extends TsjrpcBa
           const maxBytes = constantsConfigFileStore.getValue().maxTransferFileSize * 1024 * 1024;
           if (size > maxBytes) throw backLocaleError(BackLocaleKey.TextTransferFileTooLarge);
 
-          room.files.set(device.deviceId, { deviceId: device.deviceId, name, type, data, size });
+          room.files.set(device.deviceId, {
+            deviceId: device.deviceId,
+            name,
+            type,
+            data,
+            size,
+            isEncrypted: isEncrypted === true,
+            leftAt: null,
+          });
           shareFiles(auth.login);
         },
 
@@ -346,7 +414,7 @@ export const textTransferTsjrpcServer = new (class TextTransfer extends TsjrpcBa
           if (device == null) throw backLocaleError(BackLocaleKey.ValueNotFound);
 
           const file = room.files.get(deviceId);
-          if (file == null) throw backLocaleError(BackLocaleKey.ValueNotFound);
+          if (file == null || isTextTransferEntryExpired(file)) throw backLocaleError(BackLocaleKey.ValueNotFound);
 
           // Режем чистый base64 на куски и шлём их только запросившему клиенту, не всей комнате.
           const count = Math.max(1, Math.ceil(file.data.length / textTransferFileChunkSize));

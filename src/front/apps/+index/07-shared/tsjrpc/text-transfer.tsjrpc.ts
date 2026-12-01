@@ -4,16 +4,15 @@ import { makeToastKOMoodConfig } from '#shared/ui/modal';
 import { TextTransferFile, TextTransferTsjrpcModel, TextTransferTsjrpcSharesModel } from 'shared/api';
 import { Eventer } from 'shared/utils';
 import { toast } from 'sonner';
-import {
-  textTransferCountAtom,
-  textTransferDownloadAtom,
-  textTransferFilesAtom,
-  textTransferWindowsAtom,
-} from '../state';
+import { textTransferDownloadAtom, textTransferFilesAtom, textTransferWindowsAtom } from '../state';
 
 export const textTransferKickEvent = Eventer.createValue();
 // Готовый файл: страница получает собранный base64 и скачивает его через временную ссылку.
-export const textTransferFileReadyEvent = Eventer.createValue<{ name: string; data: string }>();
+export const textTransferFileReadyEvent = Eventer.createValue<{
+  name: string;
+  data: string;
+  isEncrypted: boolean;
+}>();
 
 // Куски текущего скачивания копятся в модуле; в реактивном атоме держим только прогресс.
 let downloadedFileChunks: string[] = [];
@@ -46,7 +45,7 @@ export const textTransferTsjrpcBaseClient =
             const loaded = downloadedChunkIndexes.size;
 
             if (loaded < count) {
-              textTransferDownloadAtom.set({ deviceId, name, loaded, count });
+              textTransferDownloadAtom.set({ deviceId, name, isEncrypted: download.isEncrypted, loaded, count });
               return;
             }
 
@@ -54,9 +53,9 @@ export const textTransferTsjrpcBaseClient =
             downloadedFileChunks = [];
             downloadedChunkIndexes = new Set();
             textTransferDownloadAtom.set(null);
-            textTransferFileReadyEvent.invoke({ name, data });
+            textTransferFileReadyEvent.invoke({ name, data, isEncrypted: download.isEncrypted });
           },
-          count: async ({ count }) => textTransferCountAtom.set(count),
+          count: async () => {},
           kick: async () => textTransferKickEvent.invoke(),
         },
       });
@@ -69,7 +68,13 @@ export const startTextTransferFileDownload = (file: TextTransferFile) => {
 
   downloadedFileChunks = [];
   downloadedChunkIndexes = new Set();
-  textTransferDownloadAtom.set({ deviceId: file.deviceId, name: file.name, loaded: 0, count: 0 });
+  textTransferDownloadAtom.set({
+    deviceId: file.deviceId,
+    name: file.name,
+    isEncrypted: file.isEncrypted,
+    loaded: 0,
+    count: 0,
+  });
 
   textTransferTsjrpcClient.takeFile({ deviceId: file.deviceId }).catch(error => {
     textTransferDownloadAtom.set(null);

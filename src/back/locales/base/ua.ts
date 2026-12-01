@@ -714,6 +714,10 @@ export const localeBaseUa = convertObjectToArray<LocaleBase<Langi.Ua>>({
   [BaseLocaleKey.Downloads]: 'Завантаження',
   [BaseLocaleKey.TextTransfer]: 'Трансфер',
   [BaseLocaleKey.TextTransferPc]: 'ПК',
+  [BaseLocaleKey.TextTransferSecretKey]: 'Секретний ключ',
+  [BaseLocaleKey.TextTransferKeyMismatch]: 'Ключ розшифрування не збігся',
+  [BaseLocaleKey.TextTransferPlainFilePrompt]:
+    'Ви намагаєтеся надіслати незашифрований файл. Введіть шифр (необов’язково)',
   [BaseLocaleKey.Constants]: 'Константи',
   [BaseLocaleKey.OneForTwo]: '$o для $t',
   [BaseLocaleKey.NewVersion]: ' (Нова - v$v;)',

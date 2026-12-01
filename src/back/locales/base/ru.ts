@@ -715,6 +715,10 @@ export const localeBaseRu = convertObjectToArray<LocaleBase<Langi.Ru>>({
   [BaseLocaleKey.Downloads]: 'Загрузки',
   [BaseLocaleKey.TextTransfer]: 'Трансфер',
   [BaseLocaleKey.TextTransferPc]: 'ПК',
+  [BaseLocaleKey.TextTransferSecretKey]: 'Секретный ключ',
+  [BaseLocaleKey.TextTransferKeyMismatch]: 'Ключ расшифровки не совпал',
+  [BaseLocaleKey.TextTransferPlainFilePrompt]:
+    'Вы пытаетесь отправить незашифрованный файл. Впишите шифр (опционально)',
   [BaseLocaleKey.Constants]: 'Константы',
   [BaseLocaleKey.OneForTwo]: '$o для $t',
   [BaseLocaleKey.NewVersion]: ' (Новая - v$v;)',

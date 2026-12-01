@@ -785,6 +785,7 @@ export const enum BaseLocaleKey {
   CmUkulele = 763,
 
   TextTransfer = 764,
+  /** @deprecated 1375 */
   TextTransferPc = 765,
 
   /** @deprecated 1363 */
@@ -872,6 +873,7 @@ export const enum BaseLocaleKey {
 
   TextTransferFileTooLarge = 813,
 
+  /** @deprecated 1375 */
   TextTransferFileHint = 814,
 
   Download = 815,
@@ -966,6 +968,12 @@ export const enum BaseLocaleKey {
   DownFilesRemoveConfirm = 865,
   /** Файлы /down удалены */
   DownFilesRemoved = 866,
+  /** Секретный ключ */
+  TextTransferSecretKey = 860,
+  /** Ключ расшифровки не совпал */
+  TextTransferKeyMismatch = 861,
   /** В этой песне есть $n закешированный трек */
   CmComFavCachedTracksToast = 867,
+  /** Вы пытаетесь отправить незашифрованный файл. Впишите шифр (опционально) */
+  TextTransferPlainFilePrompt = 863,
 }

@@ -712,6 +712,10 @@ export const localeBaseKz = convertObjectToArray<LocaleBase<Langi.Kz>>({
   [BaseLocaleKey.Downloads]: 'Жүктеулер',
   [BaseLocaleKey.TextTransfer]: 'Трансфер',
   [BaseLocaleKey.TextTransferPc]: 'Компьютер',
+  [BaseLocaleKey.TextTransferSecretKey]: 'Құпия кілт',
+  [BaseLocaleKey.TextTransferKeyMismatch]: 'Шифрды шешу кілті сәйкес келмеді',
+  [BaseLocaleKey.TextTransferPlainFilePrompt]:
+    'Сіз шифрланбаған файл жібергелі отырсыз. Шифрды енгізіңіз (міндетті емес)',
   [BaseLocaleKey.Constants]: 'Константалар',
   [BaseLocaleKey.OneForTwo]: '$t үшін $o',
   [BaseLocaleKey.NewVersion]: ' (Жаңа - v$v;)',

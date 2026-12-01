@@ -19,7 +19,12 @@ export const usePrompt = () => {
   const setContent = useSetRootAnchoredContent(isOpenAtom);
 
   return useCallback(
-    (content: ReactNode, header?: ReactNode, defaultValue = '', { multiline }: { multiline?: boolean } = {}) => {
+    (
+      content: ReactNode,
+      header?: ReactNode,
+      defaultValue = '',
+      { multiline, placeholder }: { multiline?: boolean; placeholder?: string } = {},
+    ) => {
       const resolvers = Promise.withResolvers<string | null>();
       isOpenAtom.set(true);
 
@@ -46,6 +51,7 @@ export const usePrompt = () => {
             {content}
             <TextInput
               defaultValue={defaultValue}
+              placeholder={placeholder}
               selectOnFocus={!multiline}
               multiline={multiline}
               onInput={eventValue => (defaultValue = eventValue)}
