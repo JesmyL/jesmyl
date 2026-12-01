@@ -286,7 +286,6 @@ export type LocaleBase<L extends Langi> = {
   [BaseLocaleKey.ScheduleMakeFirstDayUsual]: LocaleSimpleString;
   [BaseLocaleKey.ScheduleFirstDayPrep]: LocaleSimpleString;
   [BaseLocaleKey.ScheduleAllowRemoteControls]: StringTemplaterInterpolation<{ v: boolean | Bool }>;
-  [BaseLocaleKey.ScheduleDisallowRemoteControls]?: LocaleSimpleString;
   [BaseLocaleKey.ScheduleDefaultRights]: LocaleSimpleString;
   [BaseLocaleKey.ScheduleSmallFontStatements]: LocaleSimpleString;
   [BaseLocaleKey.ScheduleNewUser]: LocaleSimpleString;
@@ -470,8 +469,6 @@ export type LocaleBase<L extends Langi> = {
   [BaseLocaleKey.NewCard]: LocaleSimpleString;
   [BaseLocaleKey.Role]: LocaleSimpleString;
   [BaseLocaleKey.WithoutRole]: LocaleSimpleString;
-  [BaseLocaleKey.EnterRoleName]: LocaleSimpleString;
-  [BaseLocaleKey.NewRole]: LocaleSimpleString;
   [BaseLocaleKey.Interactive]: LocaleSimpleString;
   [BaseLocaleKey.MyFiles]: LocaleSimpleString;
   [BaseLocaleKey.Downloads]: LocaleSimpleString;
@@ -651,7 +648,6 @@ export type LocaleBase<L extends Langi> = {
   [BaseLocaleKey.GamerRemoveImageConfirm]: LocaleSimpleString;
   [BaseLocaleKey.GamerSeconds]: StringTemplaterInterpolation<{ n: string }>;
   [BaseLocaleKey.TunerTitle]: LocaleSimpleString;
-  [BaseLocaleKey.IndexConsole]: LocaleSimpleString;
   [BaseLocaleKey.IndexNounPronounRedact]: LocaleSimpleString;
   [BaseLocaleKey.IndexNounPronouns]: LocaleSimpleString;
   [BaseLocaleKey.IndexNoun]: LocaleSimpleString;
@@ -781,18 +777,11 @@ export type LocaleBase<L extends Langi> = {
   [BaseLocaleKey.PushNotifications]: LocaleSimpleString;
   [BaseLocaleKey.CmComNotInList]: StringTemplaterInterpolation<{ l: string }>;
   [BaseLocaleKey.OtherFooterIconUnknown]: StringTemplaterInterpolation<{ n: string }>;
-  [BaseLocaleKey.OtherFooterIconTitle]: StringTemplaterInterpolation<{ n: string }>;
   [BaseLocaleKey.OtherFooterIconListEmpty]: LocaleSimpleString;
   [BaseLocaleKey.InvalidChordName]: StringTemplaterInterpolation<{ n: string }>;
-  [BaseLocaleKey.CmPickChord]: LocaleSimpleString;
   [BaseLocaleKey.CmGuitar]: LocaleSimpleString;
   [BaseLocaleKey.CmUkulele]: LocaleSimpleString;
   [BaseLocaleKey.TextTransfer]: LocaleSimpleString;
-  [BaseLocaleKey.TextTransferPc]: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlStart]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlStop]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlScanQr]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlBuildMissing]?: LocaleSimpleString;
   [BaseLocaleKey.PushTestSendTooltip]: LocaleSimpleString;
   [BaseLocaleKey.ScheduleRightReadRemoteControls]: LocaleSimpleString;
   [BaseLocaleKey.ScheduleRightReadRemoteControlsRole]: LocaleSimpleString;
@@ -801,16 +790,7 @@ export type LocaleBase<L extends Langi> = {
 
   [BaseLocaleKey.Users]: LocaleSimpleString;
 
-  [BaseLocaleKey.RemoteControlHttpsBlocked]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlOpenHttp]?: LocaleSimpleString;
-
-  [BaseLocaleKey.RemoteControlCertHost]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlTlsEnabled]?: StringTemplaterInterpolation<{ h: string }>;
-  [BaseLocaleKey.RemoteControlCertInvalid]?: StringTemplaterInterpolation<{ h: string }>;
-
   [BaseLocaleKey.TextTransferFileTooLarge]: StringTemplaterInterpolation<{ s: number }>;
-
-  [BaseLocaleKey.TextTransferFileHint]: StringTemplaterInterpolation<{ s: number }>;
 
   [BaseLocaleKey.Download]: LocaleSimpleString;
 
@@ -843,63 +823,16 @@ export type LocaleBase<L extends Langi> = {
   [BaseLocaleKey.CmIncorrectSymbolsPresent]: StringTemplaterInterpolation<{ m: string; t: string }>;
   [BaseLocaleKey.CmUnpairedQuotesWarning]: StringTemplaterInterpolation<{ n: number; o: boolean | Bool }>;
 
-  [BaseLocaleKey.RemoteControlTlsCertHost]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlTlsCertHostHint]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlTlsActive]: StringTemplaterInterpolation<{ h: string }>;
-  [BaseLocaleKey.RemoteControlTlsCertNotFound]: StringTemplaterInterpolation<{ h: string }>;
-
-  [BaseLocaleKey.RemoteSearchByBible]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControl]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlPort]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlClients]?: StringTemplaterInterpolation<{ n: number }>;
-  [BaseLocaleKey.RemoteControlConnected]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlDisconnected]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlReconnecting]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlHideText]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlShowText]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlPortBusy]?: StringTemplaterInterpolation<{ p: number }>;
-  [BaseLocaleKey.RemoteControlPortBusyPrompt]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlNoLan]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlUnknownError]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlBook]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlVerse]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlAvailableList]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlEmptyList]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlConnect]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlListLoadError]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlBanned]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlControllersList]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlNoControllers]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlBan]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlUnban]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlBannedList]?: LocaleSimpleString;
-  [BaseLocaleKey.CmConnectToRemoteControl]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlNotFound]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlAppTitle]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteNoTranslationLine1]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteNoTranslationLine3]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteNoTranslationNoTarget]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlActiveBroadcasts]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlNoActiveBroadcasts]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteOnScreenNow]?: StringTemplaterInterpolation<{ a: string }>;
-  [BaseLocaleKey.RemoteSwitchApp]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlTranslation]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlJoinVerses]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlVersionMismatch]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlPendingApproval]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlLoginRequired]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlLogin]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlApproveRequest]?: StringTemplaterInterpolation<{ n: string }>;
-  [BaseLocaleKey.RemoteControlApprove]?: LocaleSimpleString;
-  [BaseLocaleKey.RemoteControlPendingList]?: LocaleSimpleString;
-
+  [BaseLocaleKey.IndexConsole]: LocaleSimpleString;
+  [BaseLocaleKey.OtherFooterIconTitle]: StringTemplaterInterpolation<{ n: string }>;
   [BaseLocaleKey.DownFilesRemoveAllButton]: LocaleSimpleString;
   [BaseLocaleKey.DownFilesRemoveConfirm]: StringTemplaterInterpolation<{ c: number }>;
   [BaseLocaleKey.DownFilesRemoved]: LocaleSimpleString;
   [BaseLocaleKey.TextTransferSecretKey]: LocaleSimpleString;
   [BaseLocaleKey.TextTransferKeyMismatch]: LocaleSimpleString;
-  [BaseLocaleKey.TextTransferPlainFilePrompt]: LocaleSimpleString;
   [BaseLocaleKey.CmComFavCachedTracksToast]: StringTemplaterInterpolation<{ n: number }>;
+  [BaseLocaleKey.TextTransferPlainFilePrompt]: LocaleSimpleString;
+  [BaseLocaleKey.Save]: LocaleSimpleString;
 };
 
 export type UsedBaseLocaleKey = BaseLocaleKey;

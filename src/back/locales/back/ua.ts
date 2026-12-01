@@ -89,11 +89,7 @@ export const backLocalesUa: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmComOrdRefRemoved]: 'видалено посилання на $b',
   [BackLocaleKey.CmComOrdTextAttached]: 'до порядкового блоку $b прикріплено $i-й текст',
   [BackLocaleKey.CmComOrdMiniLinkVisible]: STR`посилання на блок $b зроблено ${IF('$v').THEN`видим`.ELSE`невидим`}им у міні-режимі`,
-  /** @deprecated 1341 */
-  [BackLocaleKey.CmComOrdMiniLinkInvisible]: 'посилання на блок $b зроблено невидимим у міні-режимі',
   [BackLocaleKey.CmComOrdTitleVisible]: STR`заголовок у порядковому блоці $b зроблено ${IF('$v').THEN`видим`.ELSE`невидим`}им`,
-  /** @deprecated 1341 */
-  [BackLocaleKey.CmComOrdTitleInvisible]: 'заголовок у порядковому блоці $b зроблено невидимим',
   [BackLocaleKey.CmComOrdApplikaturaChanged]: 'у блоці $b змінено аплікатуру в $i-му рядку: $v',
   [BackLocaleKey.CmComOrdApplikaturaTrimmed]: 'у блоці $b видалено зайві рядки аплікатури',
   [BackLocaleKey.CmComOrdModulationSet]: 'встановлено значення модуляції блоку $b - $v',
@@ -324,19 +320,12 @@ export const backLocalesUa: Record<BackLocaleKey, string> = {
   [BackLocaleKey.SchPausedDisabled]: 'У розкладі $t вимкнено',
   [BackLocaleKey.SchPausedEnabled]: 'У розкладі $t увімкнено',
   [BackLocaleKey.SchRemoteControlsAllowed]: STR`У розкладі $t ${IF('$v').THEN`дозволено`.ELSE`заборонено`} підключення пультів`,
-  [BackLocaleKey.SchRemoteControlsDisallowed]: 'У розкладі $t заборонено підключення пультів',
   [BackLocaleKey.SchStartTimeSet]: 'У розкладі $t встановлено дату початку - $d',
   [BackLocaleKey.SchPeriodChanged]: 'У розкладі $t змінено періодичність',
   [BackLocaleKey.SchAppInformDisabled]: STR`У розкладі $t сповіщення в застосунку ${IF('$m').THEN`увімкнено (${IF(isUtil.GT('$m', '1')).THEN`за $m хв. і `.ELSE`лише `}на початку)`.ELSE`вимкнено`}`,
-  /** @deprecated 1341 */
-  [BackLocaleKey.SchAppInformStartOnly]: 'У розкладі $t сповіщення в застосунку увімкнено (лише на початку)',
-  /** @deprecated 1341 */
-  [BackLocaleKey.SchAppInformBefore]: 'У розкладі $t сповіщення в застосунку увімкнено (за $n хв. і на початку)',
   [BackLocaleKey.SchRemoved]: 'Розклад $t видалено',
   [BackLocaleKey.SchCopied]: 'Розклад $f скопійовано в $t',
   [BackLocaleKey.SchRegTypeChanged]: STR`У розкладі <b>$t</b> зміна типу${IF('$l').THEN`:\n\n$l`}`,
-  /** @deprecated 1341 */
-  [BackLocaleKey.SchRegTypeChangedList]: `У розкладі <b>$t</b> зміна типу:\n\n$l`,
   [BackLocaleKey.SchDefaultRightsSet]: 'У розкладі $t для нових учасників встановлено права за замовчуванням: $r',
   [BackLocaleKey.SchUnknownRole]: 'Невідомий',
   [BackLocaleKey.SchUnknownRoleGenitive]: 'Невідомого',
@@ -391,8 +380,6 @@ export const backLocalesUa: Record<BackLocaleKey, string> = {
   [BackLocaleKey.SchGameCriteriaAdded]: 'У розкладі $t додано новий критерій сортування для ігор',
   [BackLocaleKey.SchGameCriteriaRenamed]: 'У розкладі $t критерій сортування для ігор "$p" перейменовано на "$v"',
   [BackLocaleKey.SchGameCriteriaSorted]: 'У розкладі $t для критерію сортування ігор "$c" відсортовано учасників',
-  /** @deprecated 1341 */
-  [BackLocaleKey.SchGamePlayerExcluded]: 'У розкладі $t учасника $u виключено зі списку гравців',
   [BackLocaleKey.SchGamePlayerIncluded]: STR`У розкладі $t учасника $u ${IF('$v').THEN`включено до`.ELSE`виключено зі`} списку гравців`,
   [BackLocaleKey.SchPhotosUploaded]: `Було надіслано фото для розкладу $t\nЗавантажено: $l\nНових: $n`,
   [BackLocaleKey.SchPhotosRequested]: 'Запит списку фото для розкладу $t. Надіслано $n шт',
@@ -449,7 +436,6 @@ export const backLocalesUa: Record<BackLocaleKey, string> = {
     'У розкладі $t $u доданий до списку для редагування вкладень із типом "$a"',
   [BackLocaleKey.SchAttTypeUserRedactRemoved]:
     'У розкладі $t $u видалений зі списку для редагування вкладень із типом "$a"',
-  [BackLocaleKey.DashChangesEmailSubject]: 'JesmyL - зміни',
   [BackLocaleKey.OtpBibleChapterIntro1]: 'Випадковий розділ з Писання',
   [BackLocaleKey.OtpBibleChapterIntro2]: 'Випадковий текст з Біблії',
   [BackLocaleKey.OtpBibleChapterIntro3]: 'Біблійний текст',

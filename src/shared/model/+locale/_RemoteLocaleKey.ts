@@ -45,56 +45,52 @@ export const enum RemoteLocaleKey {
   Translation = 21,
   /** Объединить */
   JoinVerses = 22,
-  /** @deprecated 1363 */
-  VersionMismatch = 23,
   /** Подключение ожидает подтверждения на компьютере */
-  PendingApproval = 24,
+  PendingApproval = 23,
   /** Войдите в аккаунт JesmyL, чтобы подключаться к пульту */
-  LoginRequired = 25,
+  LoginRequired = 24,
   /** Войти */
-  Login = 26,
+  Login = 25,
   /** Подключение неавторизованного устройства $n — разрешить? */
-  ApproveRequest = 27,
+  ApproveRequest = 26,
   /** Разрешить */
-  Approve = 28,
+  Approve = 27,
   /** Ожидают подтверждения */
-  PendingList = 29,
-  /** @deprecated 1368 */
-  Clients = 30,
+  PendingList = 28,
   /** Порт */
-  Port = 31,
+  Port = 29,
   /** Порт $p уже занят. Выберите другой порт. */
-  PortBusy = 32,
+  PortBusy = 30,
   /** Порт занят — укажите новый */
-  PortBusyPrompt = 33,
+  PortBusyPrompt = 31,
   /** Скопировано $a */
-  Copied = 34,
+  Copied = 32,
   /** Представьтесь */
-  PresentYourself = 35,
+  PresentYourself = 33,
   /** Неверный или использованный код подключения */
-  InvalidCode = 36,
+  InvalidCode = 34,
   /** Доступные пульты */
-  AvailableList = 37,
+  AvailableList = 35,
   /** Подключённые устройства */
-  ControllersList = 38,
+  ControllersList = 36,
   /** Нет подключённых устройств */
-  NoControllers = 39,
+  NoControllers = 37,
   /** Заблокировать */
-  Ban = 40,
+  Ban = 38,
   /** Разблокировать */
-  Unban = 41,
+  Unban = 39,
   /** Заблокированные устройства */
-  BannedList = 42,
+  BannedList = 40,
   /** Подключиться к удалённому управлению */
-  ConnectToRemoteControl = 43,
+  ConnectToRemoteControl = 41,
   /** На экране сейчас: $a */
-  OnScreenNow = 44,
+  OnScreenNow = 42,
   /** Переключить */
-  SwitchApp = 45,
+  SwitchApp = 43,
   /** Поиск по Библии */
-  SearchByBible = 46,
-  /** $a !== $b — версии экрана и пульта */
-  VersionsNotEqual = 47,
+  SearchByBible = 44,
+  /** $a !== $b */
+  VersionsNotEqual = 45,
   /** Доступна новая версия пульта */
-  NewPultVersionAvailable = 48,
+  NewPultVersionAvailable = 46,
 }

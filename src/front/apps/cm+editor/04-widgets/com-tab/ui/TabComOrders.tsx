@@ -89,20 +89,11 @@ export const CmEditorComTabComOrders = ({ ccom }: { ccom: EditableCom }) => {
                     icon={ord.isVisible ? 'View' : 'ViewOffSlash'}
                     confirm={
                       <>
-                        {translateEditorBase(
-                          it => {
-                            const leadOrd = ord.me.leadOrd;
-                            if (leadOrd == null) return it[EditorLocaleKey.CmEditorLinkPartShow];
-
-                            return leadOrd.top._v?.[ord.me.anchorInheritIndex ?? 0] == null
-                              ? it[EditorLocaleKey.CmEditorLinkPartHide]
-                              : it[EditorLocaleKey.CmEditorLinkPartShow];
-                          },
-                          {
-                            n: '' + (ord.me.anchorInheritIndex + 2),
-                            h: ord.me.leadOrd.me.header(),
-                          },
-                        )}
+                        {translateEditorBase(EditorLocaleKey.CmEditorLinkPartVisibility, {
+                          n: '' + (ord.me.anchorInheritIndex + 2),
+                          h: ord.me.leadOrd.me.header(),
+                          v: ord.me.leadOrd != null && ord.me.leadOrd.top._v?.[ord.me.anchorInheritIndex ?? 0] == null,
+                        })}
                       </>
                     }
                     onClick={() =>

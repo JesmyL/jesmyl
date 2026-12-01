@@ -131,7 +131,6 @@ export const localeBaseRu = convertObjectToArray<LocaleBase<Langi.Ru>>({
   [BaseLocaleKey.CmCreateNextChordRule]: 'Создать правило для следующего аккорда',
   [BaseLocaleKey.CmUnknownChord]: 'Неизвестный аккорд',
   [BaseLocaleKey.InvalidChordName]: 'Некорректное имя аккорда $n',
-  [BaseLocaleKey.CmPickChord]: 'Подобрать аккорд',
   [BaseLocaleKey.CmGuitar]: 'Гитара',
   [BaseLocaleKey.CmUkulele]: 'Укулеле',
   [BaseLocaleKey.CmMaximumChordsCount]: 'Максимальное количество аккордов',
@@ -630,7 +629,6 @@ export const localeBaseRu = convertObjectToArray<LocaleBase<Langi.Ru>>({
 
   [BaseLocaleKey.TunerTitle]: 'Тюнер',
 
-  [BaseLocaleKey.IndexConsole]: 'Консоль',
   [BaseLocaleKey.IndexNounPronounRedact]: 'Сущ/прил редактор',
   [BaseLocaleKey.IndexNounPronouns]: 'Сущ/Прил',
   [BaseLocaleKey.IndexNoun]: 'Существительное (М! Ж: Ср. мн, "к)',
@@ -698,7 +696,6 @@ export const localeBaseRu = convertObjectToArray<LocaleBase<Langi.Ru>>({
   [BaseLocaleKey.AccessRights]: 'Права доступа',
   [BaseLocaleKey.Inoe]: 'Иное',
   [BaseLocaleKey.OtherFooterIconUnknown]: 'Неизвестное имя иконки: $n',
-  [BaseLocaleKey.OtherFooterIconTitle]: 'Иконка для раздела «$n;»',
   [BaseLocaleKey.OtherFooterIconListEmpty]: 'Список иконок пуст',
   [BaseLocaleKey.Name]: 'Название',
   [BaseLocaleKey.Description]: 'Описание',
@@ -708,13 +705,10 @@ export const localeBaseRu = convertObjectToArray<LocaleBase<Langi.Ru>>({
   [BaseLocaleKey.NewCard]: 'Новая карточка',
   [BaseLocaleKey.Role]: 'Роль',
   [BaseLocaleKey.WithoutRole]: 'Без роли',
-  [BaseLocaleKey.EnterRoleName]: 'Введите название для роли',
-  [BaseLocaleKey.NewRole]: 'Новая роль',
   [BaseLocaleKey.Interactive]: 'Взаимодействие',
   [BaseLocaleKey.MyFiles]: 'Мои файлы',
   [BaseLocaleKey.Downloads]: 'Загрузки',
   [BaseLocaleKey.TextTransfer]: 'Трансфер',
-  [BaseLocaleKey.TextTransferPc]: 'ПК',
   [BaseLocaleKey.TextTransferSecretKey]: 'Секретный ключ',
   [BaseLocaleKey.TextTransferKeyMismatch]: 'Ключ расшифровки не совпал',
   [BaseLocaleKey.TextTransferPlainFilePrompt]:
@@ -803,6 +797,7 @@ export const localeBaseRu = convertObjectToArray<LocaleBase<Langi.Ru>>({
   [BaseLocaleKey.NumberDay]: '$n;-й день',
   [BaseLocaleKey.SavedLocally]: 'Сохранено локально',
   [BaseLocaleKey.Create]: 'Создать',
+  [BaseLocaleKey.Save]: 'Сохранить',
   [BaseLocaleKey.Redact]: 'Редактировать',
   [BaseLocaleKey.NoAccess]: 'Нет доступа',
   [BaseLocaleKey.DurationMinutes]: 'Продолжительность, мин',
@@ -889,8 +884,6 @@ export const localeBaseRu = convertObjectToArray<LocaleBase<Langi.Ru>>({
 
   [BaseLocaleKey.TextTransferFileTooLarge]: 'Файл больше $s МБ',
 
-  [BaseLocaleKey.TextTransferFileHint]: 'Параллельно с текстом: один файл (до $s МБ)',
-
   [BaseLocaleKey.Download]: 'Скачать',
 
   [BaseLocaleKey.DatabaseBlockedByAnotherTab]: 'Доступ к базе данных заблокирован другой вкладкой.',
@@ -929,10 +922,9 @@ export const localeBaseRu = convertObjectToArray<LocaleBase<Langi.Ru>>({
   ...baseLocaleTemplate(
     BaseLocaleKey.CmUnpairedQuotesWarning,
   )`В тексте присутствует непарное количество кавычек.\nНеобходимо добавить $n ${IF('$o').THEN`открывающ`.ELSE`закрывающ`}${FUNCTION('dec')('$n', 'ую кавычку', 'их кавычки', 'их кавычек')}`,
-  [BaseLocaleKey.RemoteControlTlsActive]: 'Пульт работает по https/wss: $h',
-  [BaseLocaleKey.RemoteControlTlsCertNotFound]:
-    'Файлы сертификата для $h не найдены: проверьте <certDir>/$h/privkey.pem и fullchain.pem.',
 
+  [BaseLocaleKey.IndexConsole]: 'Консоль',
+  [BaseLocaleKey.OtherFooterIconTitle]: 'Иконка для раздела «$n;»',
   [BaseLocaleKey.DownFilesRemoveAllButton]: 'Удалить файлы /down',
   [BaseLocaleKey.DownFilesRemoveConfirm]: 'Подтверди удаление $c',
   [BaseLocaleKey.DownFilesRemoved]: 'Файлы /down удалены',

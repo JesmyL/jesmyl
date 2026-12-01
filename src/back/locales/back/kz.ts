@@ -89,11 +89,7 @@ export const backLocalesKz: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmComOrdRefRemoved]: '$b сілтемесі жойылды',
   [BackLocaleKey.CmComOrdTextAttached]: '$b реттік блогына $i-ші мәтін бекітілді',
   [BackLocaleKey.CmComOrdMiniLinkVisible]: STR`$b блогына сілтеме шағын режимде көрін${IF('$v').THEN`етін`.ELSE`бейтін`} болды`,
-  /** @deprecated 1341 */
-  [BackLocaleKey.CmComOrdMiniLinkInvisible]: '$b блогына сілтеме шағын режимде көрінбейтін болды',
   [BackLocaleKey.CmComOrdTitleVisible]: STR`$b реттік блогындағы тақырып көрін${IF('$v').THEN`етін`.ELSE`бейтін`} болды`,
-  /** @deprecated 1341 */
-  [BackLocaleKey.CmComOrdTitleInvisible]: '$b реттік блогындағы тақырып көрінбейтін болды',
   [BackLocaleKey.CmComOrdApplikaturaChanged]: '$b блогында $i-ші жолдағы аппликатура өзгертілді: $v',
   [BackLocaleKey.CmComOrdApplikaturaTrimmed]: '$b блогында артық аппликатура жолдары жойылды',
   [BackLocaleKey.CmComOrdModulationSet]: '$b блогының модуляция мәні $v болып орнатылды',
@@ -323,19 +319,12 @@ export const backLocalesKz: Record<BackLocaleKey, string> = {
   [BackLocaleKey.SchPausedDisabled]: '$t кестесі өшірілді',
   [BackLocaleKey.SchPausedEnabled]: '$t кестесі қосылды',
   [BackLocaleKey.SchRemoteControlsAllowed]: STR`$t кестесінде пульттерді қосуға ${IF('$v').THEN`рұқсат берілді`.ELSE`тыйым салынды`}`,
-  [BackLocaleKey.SchRemoteControlsDisallowed]: '$t кестесінде пульттерді қосуға тыйым салынды',
   [BackLocaleKey.SchStartTimeSet]: '$t кестесінде басталу күні орнатылды - $d',
   [BackLocaleKey.SchPeriodChanged]: '$t кестесінде мерзімділік өзгертілді',
   [BackLocaleKey.SchAppInformDisabled]: STR`$t кестесінде қосымшадағы хабарламалар ${IF('$m').THEN`қосылды (${IF(isUtil.GT('$m', '1')).THEN`$m мин. бұрын және `.ELSE`тек `}басында)`.ELSE`өшірілді`}`,
-  /** @deprecated 1341 */
-  [BackLocaleKey.SchAppInformStartOnly]: '$t кестесінде қосымшадағы хабарламалар қосылды (тек басында)',
-  /** @deprecated 1341 */
-  [BackLocaleKey.SchAppInformBefore]: '$t кестесінде қосымшадағы хабарламалар қосылды ($n мин. бұрын және басында)',
   [BackLocaleKey.SchRemoved]: '$t кестесі жойылды',
   [BackLocaleKey.SchCopied]: '$f кестесі $t кестесіне көшірілді',
   [BackLocaleKey.SchRegTypeChanged]: STR`<b>$t</b> кестесінде түр өзгерісі${IF('$l').THEN`:\n\n$l`}`,
-  /** @deprecated 1341 */
-  [BackLocaleKey.SchRegTypeChangedList]: `<b>$t</b> кестесінде түр өзгерісі:\n\n$l`,
   [BackLocaleKey.SchDefaultRightsSet]: '$t кестесінде жаңа қатысушылар үшін әдепкі құқықтар орнатылды: $r',
   [BackLocaleKey.SchUnknownRole]: 'Белгісіз',
   [BackLocaleKey.SchUnknownRoleGenitive]: 'Белгісіз',
@@ -388,8 +377,6 @@ export const backLocalesKz: Record<BackLocaleKey, string> = {
   [BackLocaleKey.SchGameCriteriaAdded]: '$t кестесіне ойындар үшін жаңа сұрыптау критерийі қосылды',
   [BackLocaleKey.SchGameCriteriaRenamed]: '$t кестесінде ойындар үшін "$p" сұрыптау критерийі "$v" болып өзгертілді',
   [BackLocaleKey.SchGameCriteriaSorted]: '$t кестесінде "$c" ойын сұрыптау критерийі үшін қатысушылар сұрыпталды',
-  /** @deprecated 1341 */
-  [BackLocaleKey.SchGamePlayerExcluded]: '$t кестесінде $u қатысушысы ойыншылар тізімінен шығарылды',
   [BackLocaleKey.SchGamePlayerIncluded]: STR`$t кестесінде $u қатысушысы ойыншылар тізімі${IF('$v').THEN`не қосылды`.ELSE`нен шығарылды`}`,
   [BackLocaleKey.SchPhotosUploaded]: `$t кестесі үшін фото жіберілді\nЖүктелді: $l\nЖаңа: $n`,
   [BackLocaleKey.SchPhotosRequested]: '$t кестесі үшін фото тізімі сұралды. $n дана жіберілді',
@@ -446,7 +433,6 @@ export const backLocalesKz: Record<BackLocaleKey, string> = {
   [BackLocaleKey.SchAttTypeUserReadRemoved]: '$t кестесінде $u "$a" тіркеме түрін оқу тізімінен жойылды',
   [BackLocaleKey.SchAttTypeUserRedactAdded]: '$t кестесінде $u "$a" тіркеме түрін өңдеу тізіміне қосылды',
   [BackLocaleKey.SchAttTypeUserRedactRemoved]: '$t кестесінде $u "$a" тіркеме түрін өңдеу тізімінен жойылды',
-  [BackLocaleKey.DashChangesEmailSubject]: 'JesmyL - өзгерістер',
   [BackLocaleKey.OtpBibleChapterIntro1]: 'Киелі жазбадан кездейсоқ тарау',
   [BackLocaleKey.OtpBibleChapterIntro2]: 'Киеден кездейсоқ мәтін',
   [BackLocaleKey.OtpBibleChapterIntro3]: 'Киелі кітап мәтіні',

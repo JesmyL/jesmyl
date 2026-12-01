@@ -65,8 +65,6 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CmEditorNoReferences]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorResetBounds]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorStartFret]: LocaleSimpleString;
-  [EditorLocaleKey.CmEditorUrl]: LocaleSimpleString;
-  [EditorLocaleKey.CmEditorUrlColon]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorObserveUrl]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorKnownResources]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorMp3]: LocaleSimpleString;
@@ -94,8 +92,6 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CmEditorReset]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorResetRepeats]: StringTemplaterInterpolation<{ h: string }>;
   [EditorLocaleKey.CmEditorClearOwnRepeats]: LocaleSimpleString;
-  [EditorLocaleKey.CmEditorInsertBlockStart]: LocaleSimpleString;
-  [EditorLocaleKey.CmEditorInsertBlockHere]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorRemoveReference]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorMoveOutGroup]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorStatistics]: LocaleSimpleString;
@@ -119,8 +115,6 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CmEditorTonalityTypeWillBe]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorSharp]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorFlat]: LocaleSimpleString;
-  [EditorLocaleKey.CmEditorComSharp]: LocaleSimpleString;
-  [EditorLocaleKey.CmEditorComFlat]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorTonalityTypeIs]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorComTonalityLabel]: StringTemplaterInterpolation<{ t: string }>;
   [EditorLocaleKey.CmEditorComNotPlaying]: LocaleSimpleString;
@@ -134,8 +128,6 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CmEditorInterpretationEdit]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorIncludeBibleWords]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorSendWords]: StringTemplaterInterpolation<{ n: string }>;
-  [EditorLocaleKey.CmEditorLinkPartHide]: StringTemplaterInterpolation<{ n: string; h: string }>;
-  [EditorLocaleKey.CmEditorLinkPartShow]: StringTemplaterInterpolation<{ n: string; h: string }>;
   [EditorLocaleKey.CmEditorAppliqueDestroyed]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorHtmlMode]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorCategories]: LocaleSimpleString;
@@ -200,8 +192,14 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.VisitsRecipientsSaved]: LocaleSimpleString;
   [EditorLocaleKey.VisitsReportNotSent]: StringTemplaterInterpolation<{ e: string }>;
   [EditorLocaleKey.VisitsReportRecipientRemoveConfirm]: StringTemplaterInterpolation<{ e: string }>;
-  [EditorLocaleKey.CmEditorHardChordsComplexHint]: LocaleSimpleString;
   [EditorLocaleKey.PushCheck]: LocaleSimpleString;
   [EditorLocaleKey.CmEditBroadcastCopyNl]: StringTemplaterInterpolation<{ t: string }>;
-  [EditorLocaleKey.CmEditorBemoleToDiez]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorLinkPartVisibility]: StringTemplaterInterpolation<{
+    n: string;
+    h: string;
+    v: boolean;
+  }>;
+  [EditorLocaleKey.CmEditorUrlText]: StringTemplaterInterpolation<{ v: Bool }>;
+  [EditorLocaleKey.CmEditorInsertNewBlock]: StringTemplaterInterpolation<{ v: Bool }>;
+  [EditorLocaleKey.CmEditorComTone]: StringTemplaterInterpolation<{ v: boolean }>;
 };

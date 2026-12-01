@@ -131,7 +131,6 @@ export const localeBaseKz = convertObjectToArray<LocaleBase<Langi.Kz>>({
   [BaseLocaleKey.CmCreateNextChordRule]: 'Келесі аккорд үшін ереже жасау',
   [BaseLocaleKey.CmUnknownChord]: 'Белгісіз аккорд',
   [BaseLocaleKey.InvalidChordName]: 'Аккорд атауы қате $n',
-  [BaseLocaleKey.CmPickChord]: 'Аккорд табу',
   [BaseLocaleKey.CmGuitar]: 'Гитара',
   [BaseLocaleKey.CmUkulele]: 'Укулеле',
   [BaseLocaleKey.CmMaximumChordsCount]: 'Аккордтардың maximalды саны',
@@ -625,7 +624,6 @@ export const localeBaseKz = convertObjectToArray<LocaleBase<Langi.Kz>>({
 
   [BaseLocaleKey.TunerTitle]: 'Тюнер',
 
-  [BaseLocaleKey.IndexConsole]: 'Консоль',
   [BaseLocaleKey.IndexNounPronounRedact]: 'Зат есім/сын есім редакторы',
   [BaseLocaleKey.IndexNounPronouns]: 'Зат есім/Сын есім',
   [BaseLocaleKey.IndexNoun]: 'Зат есім (Е! Ә: Ор. көп, "к)',
@@ -695,7 +693,6 @@ export const localeBaseKz = convertObjectToArray<LocaleBase<Langi.Kz>>({
   [BaseLocaleKey.AccessRights]: 'Қолжетімділік құқықтары',
   [BaseLocaleKey.Inoe]: 'Басқа',
   [BaseLocaleKey.OtherFooterIconUnknown]: 'Белгісіз белгіше атауы: $n',
-  [BaseLocaleKey.OtherFooterIconTitle]: '«$n;» бөлімі үшін белгіше',
   [BaseLocaleKey.OtherFooterIconListEmpty]: 'Белгішелер тізімі бос',
   [BaseLocaleKey.Name]: 'Атауы',
   [BaseLocaleKey.Description]: 'Сипаттама',
@@ -705,13 +702,10 @@ export const localeBaseKz = convertObjectToArray<LocaleBase<Langi.Kz>>({
   [BaseLocaleKey.NewCard]: 'Жаңа карточка',
   [BaseLocaleKey.Role]: 'Рөл',
   [BaseLocaleKey.WithoutRole]: 'Рөлсіз',
-  [BaseLocaleKey.EnterRoleName]: 'Рөл үшін атау енгізіңіз',
-  [BaseLocaleKey.NewRole]: 'Жаңа рөл',
   [BaseLocaleKey.Interactive]: 'Өзра әрекеттесу',
   [BaseLocaleKey.MyFiles]: 'Менің файлдарым',
   [BaseLocaleKey.Downloads]: 'Жүктеулер',
   [BaseLocaleKey.TextTransfer]: 'Трансфер',
-  [BaseLocaleKey.TextTransferPc]: 'Компьютер',
   [BaseLocaleKey.TextTransferSecretKey]: 'Құпия кілт',
   [BaseLocaleKey.TextTransferKeyMismatch]: 'Шифрды шешу кілті сәйкес келмеді',
   [BaseLocaleKey.TextTransferPlainFilePrompt]:
@@ -799,6 +793,7 @@ export const localeBaseKz = convertObjectToArray<LocaleBase<Langi.Kz>>({
   [BaseLocaleKey.NumberDay]: '$n-күн',
   [BaseLocaleKey.SavedLocally]: 'Жергілікті сақталды',
   [BaseLocaleKey.Create]: 'Жасау',
+  [BaseLocaleKey.Save]: 'Сақтау',
   [BaseLocaleKey.Redact]: 'Редакциялау',
   [BaseLocaleKey.NoAccess]: 'Қолжетімділік жоқ',
   [BaseLocaleKey.DurationMinutes]: 'Ұзақтығы, мин',
@@ -885,8 +880,6 @@ export const localeBaseKz = convertObjectToArray<LocaleBase<Langi.Kz>>({
 
   [BaseLocaleKey.TextTransferFileTooLarge]: 'Файл $s МБ-тан үлкен',
 
-  [BaseLocaleKey.TextTransferFileHint]: 'Мәтінмен қатар: бір файл ($s МБ дейін)',
-
   [BaseLocaleKey.Download]: 'Жүктеу',
 
   [BaseLocaleKey.DatabaseBlockedByAnotherTab]: 'Деректер базасына кіруге басқа қойынды кедергі болды.',
@@ -925,10 +918,9 @@ export const localeBaseKz = convertObjectToArray<LocaleBase<Langi.Kz>>({
   ...baseLocaleTemplate(
     BaseLocaleKey.CmUnpairedQuotesWarning,
   )`Мәтінде тырнақшалардың жұптаспаған саны бар.\n$n ${IF('$o').THEN`ашылатын`.ELSE`жабылатын`} тырнақшаны қосу қажет`,
-  [BaseLocaleKey.RemoteControlTlsActive]: 'Пульт https/wss арқылы жұмыс істеп тұр: $h',
-  [BaseLocaleKey.RemoteControlTlsCertNotFound]:
-    '$h сертификатының файлдары табылмады: <certDir>/$h/privkey.pem және fullchain.pem файлдарын тексеріңіз.',
 
+  [BaseLocaleKey.IndexConsole]: 'Консоль',
+  [BaseLocaleKey.OtherFooterIconTitle]: '«$n;» бөлімі үшін белгіше',
   [BaseLocaleKey.DownFilesRemoveAllButton]: '/down файлдарын жою',
   [BaseLocaleKey.DownFilesRemoveConfirm]: '$c жоюды растаңыз',
   [BaseLocaleKey.DownFilesRemoved]: '/down файлдары жойылды',

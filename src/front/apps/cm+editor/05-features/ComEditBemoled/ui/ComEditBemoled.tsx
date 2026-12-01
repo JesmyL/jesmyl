@@ -11,9 +11,7 @@ export const CmEditorComEditBemoled = (props: {
     icon="Grid"
     confirm={
       <>
-        {props.value
-          ? translateEditorBase(EditorLocaleKey.CmEditorComFlat)
-          : translateEditorBase(EditorLocaleKey.CmEditorComSharp)}
+        {translateEditorBase(EditorLocaleKey.CmEditorComTone, { v: !!props.value })}
       </>
     }
     postfix={

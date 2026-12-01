@@ -4,6 +4,7 @@ import { useCmMp3Rules } from '$cm+editor/shared/lib/useCmMp3Rules';
 import { ReactNode, useState } from 'react';
 import { StrRegExp, makeRegExp } from 'regexpert';
 import { CmMp3Rule } from 'shared/api';
+import { Bool } from 'shared/enums';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { CmEditorMp3RuleTextLine } from './TextLine';
 
@@ -36,7 +37,7 @@ export const CmEditorMp3RuleEditor = (
     <>
       <div className="flex flex-col m-5">
         <CmEditorMp3RuleTextLine
-          label={translateEditorBase(EditorLocaleKey.CmEditorUrlColon)}
+          label={translateEditorBase(EditorLocaleKey.CmEditorUrlText, { v: Bool.True })}
           isRedact={isRedact}
           text={url}
           error={errorMessage}

@@ -129,7 +129,6 @@ export const localeBaseEn = convertObjectToArray<LocaleBase<Langi.En>>({
   [BaseLocaleKey.CmCreateNextChordRule]: 'Create a rule for the next chord',
   [BaseLocaleKey.CmUnknownChord]: 'Unknown chord',
   [BaseLocaleKey.InvalidChordName]: 'Invalid chord name $n',
-  [BaseLocaleKey.CmPickChord]: 'Pick a chord',
   [BaseLocaleKey.CmGuitar]: 'Guitar',
   [BaseLocaleKey.CmUkulele]: 'Ukulele',
   [BaseLocaleKey.CmMaximumChordsCount]: 'Maximum number of chords',
@@ -624,7 +623,6 @@ export const localeBaseEn = convertObjectToArray<LocaleBase<Langi.En>>({
 
   [BaseLocaleKey.TunerTitle]: 'Tuner',
 
-  [BaseLocaleKey.IndexConsole]: 'Console',
   [BaseLocaleKey.IndexNounPronounRedact]: 'Noun/adjective editor',
   [BaseLocaleKey.IndexNounPronouns]: 'Noun/Adjective',
   [BaseLocaleKey.IndexNoun]: 'Noun (M! F: Nt. pl, "k)',
@@ -694,7 +692,6 @@ export const localeBaseEn = convertObjectToArray<LocaleBase<Langi.En>>({
   [BaseLocaleKey.AccessRights]: 'Access rights',
   [BaseLocaleKey.Inoe]: 'Other',
   [BaseLocaleKey.OtherFooterIconUnknown]: 'Unknown icon name: $n',
-  [BaseLocaleKey.OtherFooterIconTitle]: 'Icon for the "$n;" section',
   [BaseLocaleKey.OtherFooterIconListEmpty]: 'Icon list is empty',
   [BaseLocaleKey.Name]: 'Name',
   [BaseLocaleKey.Description]: 'Description',
@@ -704,13 +701,10 @@ export const localeBaseEn = convertObjectToArray<LocaleBase<Langi.En>>({
   [BaseLocaleKey.NewCard]: 'New card',
   [BaseLocaleKey.Role]: 'Role',
   [BaseLocaleKey.WithoutRole]: 'Without role',
-  [BaseLocaleKey.EnterRoleName]: 'Enter a name for the role',
-  [BaseLocaleKey.NewRole]: 'New role',
   [BaseLocaleKey.Interactive]: 'Interaction',
   [BaseLocaleKey.MyFiles]: 'My files',
   [BaseLocaleKey.Downloads]: 'Downloads',
   [BaseLocaleKey.TextTransfer]: 'Transfer',
-  [BaseLocaleKey.TextTransferPc]: 'PC',
   [BaseLocaleKey.TextTransferSecretKey]: 'Secret key',
   [BaseLocaleKey.TextTransferKeyMismatch]: 'Decryption key mismatch',
   [BaseLocaleKey.TextTransferPlainFilePrompt]: 'You are about to send an unencrypted file. Enter a cipher (optional)',
@@ -796,6 +790,7 @@ export const localeBaseEn = convertObjectToArray<LocaleBase<Langi.En>>({
   [BaseLocaleKey.NumberDay]: 'Day $n',
   [BaseLocaleKey.SavedLocally]: 'Saved locally',
   [BaseLocaleKey.Create]: 'Create',
+  [BaseLocaleKey.Save]: 'Save',
   [BaseLocaleKey.Redact]: 'Edit',
   [BaseLocaleKey.NoAccess]: 'No access',
   [BaseLocaleKey.DurationMinutes]: 'Duration, min',
@@ -884,8 +879,6 @@ export const localeBaseEn = convertObjectToArray<LocaleBase<Langi.En>>({
 
   [BaseLocaleKey.TextTransferFileTooLarge]: 'File is larger than $s MB',
 
-  [BaseLocaleKey.TextTransferFileHint]: 'Alongside the text: one file (up to $s MB)',
-
   [BaseLocaleKey.Download]: 'Download',
 
   [BaseLocaleKey.DatabaseBlockedByAnotherTab]: 'Database access is blocked by another tab.',
@@ -924,10 +917,9 @@ export const localeBaseEn = convertObjectToArray<LocaleBase<Langi.En>>({
   ...baseLocaleTemplate(
     BaseLocaleKey.CmUnpairedQuotesWarning,
   )`The text contains an unpaired number of quotes.\nAdd $n ${IF('$o').THEN`open`.ELSE`clos`}ing quote${FUNCTION('dec')('$n', '', 's')}`,
-  [BaseLocaleKey.RemoteControlTlsActive]: 'The remote is running over https/wss: $h',
-  [BaseLocaleKey.RemoteControlTlsCertNotFound]:
-    'Certificate files for $h were not found: check <certDir>/$h/privkey.pem and fullchain.pem.',
 
+  [BaseLocaleKey.IndexConsole]: 'Console',
+  [BaseLocaleKey.OtherFooterIconTitle]: 'Icon for the "$n;" section',
   [BaseLocaleKey.DownFilesRemoveAllButton]: 'Delete /down files',
   [BaseLocaleKey.DownFilesRemoveConfirm]: 'Confirm deletion $c',
   [BaseLocaleKey.DownFilesRemoved]: '/down files removed',

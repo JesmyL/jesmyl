@@ -15,6 +15,7 @@ import {
   CmEditorComTabTextBlockPrevValueButton,
   CmEditorComTabTextBlockPrevValueUpdateModal,
 } from '../sub-ui/TextBlockPrevValueHistory';
+import { Bool } from 'shared/enums';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { CmEditorComTabTextBlockRedactor } from '../sub-ui/TextBlockRedactor';
 import { CmEditorComTabTextBlockWordLetterLowerer } from '../sub-ui/TextBlockWordLetterLowerer';
@@ -56,7 +57,7 @@ export const CmEditorComTabTextBlocks = ({ ccom }: { ccom: EditableCom }) => {
       {checkAccess('cm', 'COM_TXT', 'C') && (
         <TheIconButton
           icon="PlusSignCircle"
-          confirm={translateEditorBase(EditorLocaleKey.CmEditorInsertBlockStart)}
+          confirm={translateEditorBase(EditorLocaleKey.CmEditorInsertNewBlock, { v: Bool.True })}
           onClick={() =>
             cmEditComClientTsjrpcMethods.insertTextBlock({
               value: '',
@@ -119,7 +120,7 @@ export const CmEditorComTabTextBlocks = ({ ccom }: { ccom: EditableCom }) => {
             {checkAccess('cm', 'COM_TXT', 'C') && (
               <TheIconButton
                 icon="PlusSignCircle"
-                confirm={translateEditorBase(EditorLocaleKey.CmEditorInsertBlockHere)}
+                confirm={translateEditorBase(EditorLocaleKey.CmEditorInsertNewBlock, { v: Bool.False })}
                 onClick={() =>
                   cmEditComClientTsjrpcMethods.insertTextBlock({
                     value: '',

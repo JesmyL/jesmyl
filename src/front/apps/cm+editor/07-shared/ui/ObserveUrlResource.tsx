@@ -4,6 +4,7 @@ import { TextInput } from '#shared/ui/TextInput';
 import { LazyIcon } from '#shared/ui/the-icon/LazyIcon';
 import { useEffect, useState } from 'react';
 import { CmMp3ContainsPageResult } from 'shared/api';
+import { Bool } from 'shared/enums';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { itInvokeIt, itIt } from 'shared/utils';
 import { cmEditorClientTsjrpcMethods } from '../lib/cm-editor.tsjrpc.methods';
@@ -39,7 +40,7 @@ export const ObserveUrlResource = ({
         <TextInput
           className="url-observer-input-wrapper w-[50%]"
           st-mood="2"
-          placeholder={translateEditorBase(EditorLocaleKey.CmEditorUrl)}
+          placeholder={translateEditorBase(EditorLocaleKey.CmEditorUrlText, { v: Bool.False })}
           defaultValue={url}
           onInput={setUrl}
         />

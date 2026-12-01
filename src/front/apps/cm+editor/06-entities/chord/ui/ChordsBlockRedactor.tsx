@@ -51,7 +51,7 @@ export const CmEditorChordBlockRedactor = ({ text, texti, ccom, isDisabled, notE
           disabled={isDisabled}
           onClick={replaceBemoles}
         >
-          {translateEditorBase(EditorLocaleKey.CmEditorBemoleToDiez)}
+          b-&gt;#
         </Button>
       )}
       {notEqLenInLine && (

@@ -1,8 +1,6 @@
-import { translateEditorBase } from '#basis/locale';
 import { Button } from '#shared/components';
 import { TextInput } from '#shared/ui/TextInput';
 import { CmEditorTextCorrectMessages } from '$cm+editor/entities/text';
-import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { IIncorrect, IIncorrects } from 'shared/model/cm/Incorrects';
 import { includesBemoleChord, replaceBemoleChords } from 'shared/utils/cm/com/replaceBemoleChords';
 import { replaceWordOccurrence } from 'shared/utils/cm/com/replaceWordOccurrence';
@@ -66,7 +64,7 @@ const CmEditorComCreateComTextableListRedactorItem = ({ text, texti, onInput, co
           size="sx"
           onClick={() => onBemoleFix?.(texti, replaceBemoleChords(text))}
         >
-          {translateEditorBase(EditorLocaleKey.CmEditorBemoleToDiez)}
+          b-&gt;#
         </Button>
       )}
     </div>

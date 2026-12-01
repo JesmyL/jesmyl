@@ -131,7 +131,6 @@ export const localeBaseUa = convertObjectToArray<LocaleBase<Langi.Ua>>({
   [BaseLocaleKey.CmCreateNextChordRule]: 'Створити правило для наступного акорду',
   [BaseLocaleKey.CmUnknownChord]: 'Невідомий акорд',
   [BaseLocaleKey.InvalidChordName]: 'Некоректна назва акорду $n',
-  [BaseLocaleKey.CmPickChord]: 'Підібрати аккорд',
   [BaseLocaleKey.CmGuitar]: 'Гітара',
   [BaseLocaleKey.CmUkulele]: 'Укулеле',
   [BaseLocaleKey.CmMaximumChordsCount]: 'Максимальна кількість акордів',
@@ -629,7 +628,6 @@ export const localeBaseUa = convertObjectToArray<LocaleBase<Langi.Ua>>({
 
   [BaseLocaleKey.TunerTitle]: 'Тюнер',
 
-  [BaseLocaleKey.IndexConsole]: 'Консоль',
   [BaseLocaleKey.IndexNounPronounRedact]: 'Редактор іменників/прикметників',
   [BaseLocaleKey.IndexNounPronouns]: 'Іменник/Прикметник',
   [BaseLocaleKey.IndexNoun]: 'Іменник (Ч! Ж: Сер. мн, "к)',
@@ -697,7 +695,6 @@ export const localeBaseUa = convertObjectToArray<LocaleBase<Langi.Ua>>({
   [BaseLocaleKey.AccessRights]: 'Права доступу',
   [BaseLocaleKey.Inoe]: 'Інше',
   [BaseLocaleKey.OtherFooterIconUnknown]: 'Невідома назва іконки: $n',
-  [BaseLocaleKey.OtherFooterIconTitle]: 'Іконка для розділу «$n;»',
   [BaseLocaleKey.OtherFooterIconListEmpty]: 'Список іконок порожній',
   [BaseLocaleKey.Name]: 'Назва',
   [BaseLocaleKey.Description]: 'Опис',
@@ -707,13 +704,10 @@ export const localeBaseUa = convertObjectToArray<LocaleBase<Langi.Ua>>({
   [BaseLocaleKey.NewCard]: 'Нова картка',
   [BaseLocaleKey.Role]: 'Роль',
   [BaseLocaleKey.WithoutRole]: 'Без ролі',
-  [BaseLocaleKey.EnterRoleName]: 'Введіть назву для ролі',
-  [BaseLocaleKey.NewRole]: 'Нова роль',
   [BaseLocaleKey.Interactive]: 'Взаємодія',
   [BaseLocaleKey.MyFiles]: 'Мої файли',
   [BaseLocaleKey.Downloads]: 'Завантаження',
   [BaseLocaleKey.TextTransfer]: 'Трансфер',
-  [BaseLocaleKey.TextTransferPc]: 'ПК',
   [BaseLocaleKey.TextTransferSecretKey]: 'Секретний ключ',
   [BaseLocaleKey.TextTransferKeyMismatch]: 'Ключ розшифрування не збігся',
   [BaseLocaleKey.TextTransferPlainFilePrompt]:
@@ -801,6 +795,7 @@ export const localeBaseUa = convertObjectToArray<LocaleBase<Langi.Ua>>({
   [BaseLocaleKey.NumberDay]: '$n;-й день',
   [BaseLocaleKey.SavedLocally]: 'Збережено локально',
   [BaseLocaleKey.Create]: 'Створити',
+  [BaseLocaleKey.Save]: 'Зберегти',
   [BaseLocaleKey.Redact]: 'Редагувати',
   [BaseLocaleKey.NoAccess]: 'Немає доступу',
   [BaseLocaleKey.DurationMinutes]: 'Тривалість, хв',
@@ -887,8 +882,6 @@ export const localeBaseUa = convertObjectToArray<LocaleBase<Langi.Ua>>({
 
   [BaseLocaleKey.TextTransferFileTooLarge]: 'Файл більший за $s МБ',
 
-  [BaseLocaleKey.TextTransferFileHint]: 'Паралельно з текстом: один файл (до $s МБ)',
-
   [BaseLocaleKey.Download]: 'Завантажити',
 
   [BaseLocaleKey.DatabaseBlockedByAnotherTab]: 'Доступ до бази даних заблоковано іншою вкладкою.',
@@ -927,10 +920,9 @@ export const localeBaseUa = convertObjectToArray<LocaleBase<Langi.Ua>>({
   ...baseLocaleTemplate(
     BaseLocaleKey.CmUnpairedQuotesWarning,
   )`У тексті є непарна кількість лапок.\nПотрібно додати $n ${IF('$o').THEN`відкривальн`.ELSE`закривальн`}${FUNCTION('dec')('$n', 'у лапку', 'і лапки', 'их лапок')}`,
-  [BaseLocaleKey.RemoteControlTlsActive]: 'Пульт працює через https/wss: $h',
-  [BaseLocaleKey.RemoteControlTlsCertNotFound]:
-    'Файли сертифіката для $h не знайдено: перевірте <certDir>/$h/privkey.pem і fullchain.pem.',
 
+  [BaseLocaleKey.IndexConsole]: 'Консоль',
+  [BaseLocaleKey.OtherFooterIconTitle]: 'Іконка для розділу «$n;»',
   [BaseLocaleKey.DownFilesRemoveAllButton]: 'Видалити файли /down',
   [BaseLocaleKey.DownFilesRemoveConfirm]: 'Підтверди видалення $c',
   [BaseLocaleKey.DownFilesRemoved]: 'Файли /down видалено',

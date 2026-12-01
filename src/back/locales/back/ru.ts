@@ -89,11 +89,7 @@ export const backLocalesRu: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmComOrdRefRemoved]: 'удалена ссылка на $b',
   [BackLocaleKey.CmComOrdTextAttached]: 'к порядковому блоку $b прикреплён $i-й текст',
   [BackLocaleKey.CmComOrdMiniLinkVisible]: STR`ссылка на блок $b сделана ${IF('$v').THEN`видим`.ELSE`невидим`}ой в мини-режиме`,
-  /** @deprecated 1341 */
-  [BackLocaleKey.CmComOrdMiniLinkInvisible]: 'ссылка на блок $b сделана невидимой в мини-режиме',
   [BackLocaleKey.CmComOrdTitleVisible]: STR`заголовок в порядковом блоке $b сделан ${IF('$v').THEN`видим`.ELSE`невидим`}ым`,
-  /** @deprecated 1341 */
-  [BackLocaleKey.CmComOrdTitleInvisible]: 'заголовок в порядковом блоке $b сделан невидимым',
   [BackLocaleKey.CmComOrdApplikaturaChanged]: 'в блоке $b изменена аппликатура в $i-й строке: $v',
   [BackLocaleKey.CmComOrdApplikaturaTrimmed]: 'в блоке $b удалены лишние строки аппликатуры',
   [BackLocaleKey.CmComOrdModulationSet]: 'установлено значение модулирования блока $b - $v',
@@ -325,19 +321,12 @@ export const backLocalesRu: Record<BackLocaleKey, string> = {
   [BackLocaleKey.SchPausedDisabled]: 'В расписании $t отключено',
   [BackLocaleKey.SchPausedEnabled]: 'В расписании $t включено',
   [BackLocaleKey.SchRemoteControlsAllowed]: STR`В расписании $t ${IF('$v').THEN`разрешено`.ELSE`запрещено`} подключение пультов`,
-  [BackLocaleKey.SchRemoteControlsDisallowed]: 'В расписании $t запрещено подключение пультов',
   [BackLocaleKey.SchStartTimeSet]: 'В расписании $t установлена дата начала - $d',
   [BackLocaleKey.SchPeriodChanged]: 'В расписании $t изменена периодичность',
   [BackLocaleKey.SchAppInformDisabled]: STR`В расписании $t уведомления в приложении ${IF('$m').THEN`включены (${IF(isUtil.GT('$m', '1')).THEN`за $m мин. и `.ELSE`только `}в начале)`.ELSE`отключены`}`,
-  /** @deprecated 1341 */
-  [BackLocaleKey.SchAppInformStartOnly]: 'В расписании $t уведомления в приложении включены (только в начале)',
-  /** @deprecated 1341 */
-  [BackLocaleKey.SchAppInformBefore]: 'В расписании $t уведомления в приложении включены (за $n мин. и в начале)',
   [BackLocaleKey.SchRemoved]: 'Расписание $t удалено',
   [BackLocaleKey.SchCopied]: 'Расписание $f скопировано в $t',
   [BackLocaleKey.SchRegTypeChanged]: STR`В расписании <b>$t</b> изменение типа${IF('$l').THEN`:\n\n$l`}`,
-  /** @deprecated 1341 */
-  [BackLocaleKey.SchRegTypeChangedList]: `В расписании <b>$t</b> изменение типа:\n\n$l`,
   [BackLocaleKey.SchDefaultRightsSet]: 'В расписании $t для новых участников установлены права по умолчанию: $r',
   [BackLocaleKey.SchUnknownRole]: 'Неизвестный',
   [BackLocaleKey.SchUnknownRoleGenitive]: 'Неизвестного',
@@ -394,8 +383,6 @@ export const backLocalesRu: Record<BackLocaleKey, string> = {
   [BackLocaleKey.SchGameCriteriaAdded]: 'В расписании $t добавлен новый критерий сортировки для игр',
   [BackLocaleKey.SchGameCriteriaRenamed]: 'В расписании $t критерий сортировки для игр "$p" переименован на "$v"',
   [BackLocaleKey.SchGameCriteriaSorted]: 'В расписании $t для критерия сортировки игр "$c" отсортированы участники',
-  /** @deprecated 1341 */
-  [BackLocaleKey.SchGamePlayerExcluded]: 'В расписании $t участник $u исключён из списка игроков',
   [BackLocaleKey.SchGamePlayerIncluded]: STR`В расписании $t участник $u ${IF('$v').THEN`включён в список`.ELSE`исключён из списка`} игроков`,
   [BackLocaleKey.SchPhotosUploaded]: `Были отправлены фото для расписания $t\nЗагружено: $l\nНовых: $n`,
   [BackLocaleKey.SchPhotosRequested]: 'Запрос списка фото для расписания $t. Отправлено $n шт',
@@ -457,7 +444,6 @@ export const backLocalesRu: Record<BackLocaleKey, string> = {
     'В расписании $t $u добавлен в список для редактирования вложений с типом "$a"',
   [BackLocaleKey.SchAttTypeUserRedactRemoved]:
     'В расписании $t $u удалён из списка для редактирования вложений с типом "$a"',
-  [BackLocaleKey.DashChangesEmailSubject]: 'JesmyL - изменения',
   [BackLocaleKey.OtpBibleChapterIntro1]: 'Случайная глава из Писания',
   [BackLocaleKey.OtpBibleChapterIntro2]: 'Случайный текст из Библии',
   [BackLocaleKey.OtpBibleChapterIntro3]: 'Библейский текст',

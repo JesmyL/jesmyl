@@ -1,6 +1,5 @@
 import type { Langi } from 'shared/api';
 import type { DynLocaleKey } from 'shared/model/+locale/_DynLocaleKey';
-import type { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import type { LocaleBase, UsedBaseLocaleKey } from 'shared/model/+locale/base';
 import type { LocaleDynamic } from 'shared/model/+locale/dynamic';
 import type { LocaleCmEditor } from 'shared/model/+locale/editor';
@@ -62,31 +61,31 @@ export function baseLocaleTemplate<const K extends UsedBaseLocaleKey, const SK e
   return makeBaseTpl<K, SK>(subKey ?? key, vars ?? []);
 }
 
-type EditorLocaleVal<K extends EditorLocaleKey> = LocaleCmEditor[K];
-type EditorSubKeys<K extends EditorLocaleKey> =
+type EditorLocaleVal<K extends keyof LocaleCmEditor> = LocaleCmEditor[K];
+type EditorSubKeys<K extends keyof LocaleCmEditor> =
   EditorLocaleVal<K> extends Record<infer Key extends string, unknown> ? Key : never;
-type EditorTplVal<K extends EditorLocaleKey, SK extends string | number> = Extract<
+type EditorTplVal<K extends keyof LocaleCmEditor, SK extends string | number> = Extract<
   [SK] extends [never] ? EditorLocaleVal<K> : EditorLocaleVal<K>[Extract<`${SK}`, keyof EditorLocaleVal<K>>],
   string
 >;
 
-const makeEditorTpl = <K extends EditorLocaleKey, SK extends string | number = never>(
+const makeEditorTpl = <K extends keyof LocaleCmEditor, SK extends string | number = never>(
   key: PropertyKey,
   vars: readonly VarKey[],
 ) => makeTpl<EditorTplVal<K, SK>, TplKey<K, SK>>(key, vars);
 
-export function editorLocaleTemplate<const K extends EditorLocaleKey>(
+export function editorLocaleTemplate<const K extends keyof LocaleCmEditor>(
   key: K,
   ...rest: [EditorSubKeys<K>] extends [never]
     ? [vars?: readonly VarKey[]]
     : [subKey: TplValidSubKey<EditorSubKeys<K>, never>]
 ): ReturnType<typeof makeEditorTpl<K>>;
-export function editorLocaleTemplate<const K extends EditorLocaleKey, const SK extends string | number>(
+export function editorLocaleTemplate<const K extends keyof LocaleCmEditor, const SK extends string | number>(
   key: K,
   subKey: SK & TplValidSubKey<EditorSubKeys<K>, SK>,
   vars?: readonly VarKey[],
 ): ReturnType<typeof makeEditorTpl<K, SK>>;
-export function editorLocaleTemplate<const K extends EditorLocaleKey, const SK extends string | number = never>(
+export function editorLocaleTemplate<const K extends keyof LocaleCmEditor, const SK extends string | number = never>(
   key: K,
   ...rest: TplRest<EditorSubKeys<K>, SK>
 ): ReturnType<typeof makeEditorTpl<K, SK>> {

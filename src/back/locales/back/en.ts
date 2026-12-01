@@ -89,11 +89,7 @@ export const backLocalesEn: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmComOrdRefRemoved]: 'reference to $b removed',
   [BackLocaleKey.CmComOrdTextAttached]: '$i-th text attached to order block $b',
   [BackLocaleKey.CmComOrdMiniLinkVisible]: STR`reference to block $b made ${IF('$v').THEN`vis`.ELSE`invis`}ible in mini mode`,
-  /** @deprecated 1341 */
-  [BackLocaleKey.CmComOrdMiniLinkInvisible]: 'reference to block $b made invisible in mini mode',
   [BackLocaleKey.CmComOrdTitleVisible]: STR`title in order block $b made ${IF('$v').THEN`vis`.ELSE`invis`}ible`,
-  /** @deprecated 1341 */
-  [BackLocaleKey.CmComOrdTitleInvisible]: 'title in order block $b made invisible',
   [BackLocaleKey.CmComOrdApplikaturaChanged]: 'applikatura changed in block $b, line $i: $v',
   [BackLocaleKey.CmComOrdApplikaturaTrimmed]: 'extra applikatura lines removed in block $b',
   [BackLocaleKey.CmComOrdModulationSet]: 'modulation value of block $b set to $v',
@@ -321,19 +317,12 @@ export const backLocalesEn: Record<BackLocaleKey, string> = {
   [BackLocaleKey.SchPausedDisabled]: 'Schedule $t disabled',
   [BackLocaleKey.SchPausedEnabled]: 'Schedule $t enabled',
   [BackLocaleKey.SchRemoteControlsAllowed]: STR`Remote control connections are ${IF('$v').THEN`allowed`.ELSE`disallowed`} in schedule $t`,
-  [BackLocaleKey.SchRemoteControlsDisallowed]: 'Remote control connections are disallowed in schedule $t',
   [BackLocaleKey.SchStartTimeSet]: 'Start date set in schedule $t - $d',
   [BackLocaleKey.SchPeriodChanged]: 'Periodicity changed in schedule $t',
   [BackLocaleKey.SchAppInformDisabled]: STR`In-app notifications ${IF('$m').THEN`enabled in schedule $t (${IF(isUtil.GT('$m', '1')).THEN`$m min. before and `.ELSE`only `}at the start)`.ELSE`disabled in schedule $t`}`,
-  /** @deprecated 1341 */
-  [BackLocaleKey.SchAppInformStartOnly]: 'In-app notifications enabled in schedule $t (only at the start)',
-  /** @deprecated 1341 */
-  [BackLocaleKey.SchAppInformBefore]: 'In-app notifications enabled in schedule $t ($n min. before and at the start)',
   [BackLocaleKey.SchRemoved]: 'Schedule $t deleted',
   [BackLocaleKey.SchCopied]: 'Schedule $f copied to $t',
   [BackLocaleKey.SchRegTypeChanged]: STR`Type change in schedule <b>$t</b>${IF('$l').THEN`:\n\n$l`}`,
-  /** @deprecated 1341 */
-  [BackLocaleKey.SchRegTypeChangedList]: `Type change in schedule <b>$t</b>:\n\n$l`,
   [BackLocaleKey.SchDefaultRightsSet]: 'Default rights set for new members in schedule $t: $r',
   [BackLocaleKey.SchUnknownRole]: 'Unknown',
   [BackLocaleKey.SchUnknownRoleGenitive]: 'Unknown',
@@ -387,8 +376,6 @@ export const backLocalesEn: Record<BackLocaleKey, string> = {
   [BackLocaleKey.SchGameCriteriaAdded]: 'New game sorting criterion added in schedule $t',
   [BackLocaleKey.SchGameCriteriaRenamed]: 'Game sorting criterion "$p" renamed to "$v" in schedule $t',
   [BackLocaleKey.SchGameCriteriaSorted]: 'Members sorted by game criterion "$c" in schedule $t',
-  /** @deprecated 1341 */
-  [BackLocaleKey.SchGamePlayerExcluded]: 'Member $u removed from players in schedule $t',
   [BackLocaleKey.SchGamePlayerIncluded]: STR`Member $u ${IF('$v').THEN`added to`.ELSE`removed from`} players in schedule $t`,
   [BackLocaleKey.SchPhotosUploaded]: `Photos for schedule $t were sent\nLoaded: $l\nNew: $n`,
   [BackLocaleKey.SchPhotosRequested]: 'Photo list request for schedule $t. Sent $n pcs',
@@ -439,7 +426,6 @@ export const backLocalesEn: Record<BackLocaleKey, string> = {
   [BackLocaleKey.SchAttTypeUserReadRemoved]: '$u removed from the read list of attachment type "$a" in schedule $t',
   [BackLocaleKey.SchAttTypeUserRedactAdded]: '$u added to the edit list of attachment type "$a" in schedule $t',
   [BackLocaleKey.SchAttTypeUserRedactRemoved]: '$u removed from the edit list of attachment type "$a" in schedule $t',
-  [BackLocaleKey.DashChangesEmailSubject]: 'JesmyL - changes',
   [BackLocaleKey.OtpBibleChapterIntro1]: 'A random chapter from the Scriptures',
   [BackLocaleKey.OtpBibleChapterIntro2]: 'A random passage from the Bible',
   [BackLocaleKey.OtpBibleChapterIntro3]: 'A Bible passage',

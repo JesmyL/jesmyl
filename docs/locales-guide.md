@@ -202,7 +202,7 @@ Payload может быть встроен в более длинный текс
 
 1. **`reqLocaleBaseConfig` не используется фронтом.** Доставка идёт через `requestFreshLocales` → `baseLocConf`/`editorLocConf`/`dynLocConf`. Три метода `reqLocale*` остаются в API и в собранном `src/back/back.index.cjs`, но клиентских вызовов нет.
 2. **OTP-письмо локализовано частично.** Тема (`OtpEmailSubject`), хвост об истечении кода (`OtpEmailExpireTail`) и push (`OtpPushTitle`) — на языке пользователя; основной текст — случайная русская фраза из `src/back/apps/index/tsjrpc.base/const/emailSentOTPLetters.ts`.
-3. **Тело письма `Changes` не локализовано.** `langi` влияет только на тему (`DashChangesEmailSubject`); HTML собирается call-site и на практике русский, как и тексты Telegram-бота.
+3. **Тело письма `Changes` не локализовано.** `langi` влияет только на тему письма; HTML собирается call-site и на практике русский, как и тексты Telegram-бота.
 4. **`EditorLocaleKey` не содержит `Langi`.** Язык редакторского словаря определяется только по базовому (`BaseLocaleKey.Langi`), отдельного поля нет.
 5. **У `BackLocaleKey` нет служебных полей.** Нумерация начинается сразу с текстов, поэтому индексы ошибок и `Langi` не связаны.
 6. **Заголовок загрузки локалей захардкожен.** `langCodeLoadingTitleDict` в `src/shared/const/+locale/index.ts` содержит четыре строки прямо в коде (используется в `AppComponent.tsx`) — единственное место интерфейса с инлайновыми переводами.
