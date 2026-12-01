@@ -853,4 +853,9 @@ export const enum BaseLocaleKey {
 
   /** Сохранить */
   Save = 803,
+
+  /** Версия */
+  VisitDetailsVersion = 804,
+  /** Страницы */
+  VisitDetailsPages = 805,
 }

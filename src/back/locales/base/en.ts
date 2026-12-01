@@ -927,4 +927,7 @@ export const localeBaseEn = convertObjectToArray<LocaleBase<Langi.En>>({
   ...baseLocaleTemplate(
     BaseLocaleKey.CmComFavCachedTracksToast,
   )`This com has $n cached track${FUNCTION('dec')('$n', '', 's')}`,
+
+  [BaseLocaleKey.VisitDetailsVersion]: 'Version',
+  [BaseLocaleKey.VisitDetailsPages]: 'Pages',
 });

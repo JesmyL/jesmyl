@@ -1,3 +1,4 @@
+import { unknownAuthUserName } from 'shared/const/unknownAuthUserName';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { FUNCTION, IF, isUtil, STR } from 'shared/utils/stringTemplater';
 
@@ -328,7 +329,7 @@ export const backLocalesRu: Record<BackLocaleKey, string> = {
   [BackLocaleKey.SchCopied]: 'Расписание $f скопировано в $t',
   [BackLocaleKey.SchRegTypeChanged]: STR`В расписании <b>$t</b> изменение типа${IF('$l').THEN`:\n\n$l`}`,
   [BackLocaleKey.SchDefaultRightsSet]: 'В расписании $t для новых участников установлены права по умолчанию: $r',
-  [BackLocaleKey.SchUnknownRole]: 'Неизвестный',
+  [BackLocaleKey.SchUnknownRole]: unknownAuthUserName,
   [BackLocaleKey.SchUnknownRoleGenitive]: 'Неизвестного',
   [BackLocaleKey.SchComsRightsUpdated]: 'В расписании $t обновлены права на списки композиций',
   [BackLocaleKey.SchUsersAddedFromExcel]: 'В расписании $t добавлены участники списком из Excel: $l',

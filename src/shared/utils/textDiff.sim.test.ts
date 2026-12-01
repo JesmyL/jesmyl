@@ -181,4 +181,24 @@ describe('real changes render path', () => {
     expect(countTag(body[0], 'b')).toBeGreaterThan(0);
     expect(countTag(body[1], 'span')).toBeGreaterThan(0);
   });
+
+  it('localizes an OTP request payload followed by ready HTML, both on the server and as a front fallback', () => {
+    const incident = `Неизвестный\n<code>Index.sendEmailOTP_v1</code>\n\n1 {"title":["Запрос ОТР кода на E-mail $e","Запит ОТР коду на E-mail $e","E-mail-ға ОТР кодын сурау $e","OTP code request to E-mail $e"],"intr":{"e":"mari.kartushina.91@mail.ru"}}\n\n\n<p>Для верификации вашего аккаунта в системе JesmyL необходимо ввести одноразовый код - 727563</p>`;
+    const serverMessage = makeDashMessageForViewer(incident, DashMessageKind.Support, Langi.Ru);
+
+    expect(serverMessage).not.toContain('{"title"');
+    expect(serverMessage).toContain('Запрос ОТР кода на E-mail mari.kartushina.91@mail.ru');
+    expect(serverMessage).toContain(
+      '<p>Для верификации вашего аккаунта в системе JesmyL необходимо ввести одноразовый код - 727563</p>',
+    );
+
+    const fromClient = makeDashboardMessageSectionHtml(incident, Langi.En);
+
+    expect(fromClient).not.toContain('{"title"');
+    expect(fromClient).toContain('OTP code request to E-mail mari.kartushina.91@mail.ru');
+    expect(fromClient).toContain(
+      '<p>Для верификации вашего аккаунта в системе JesmyL необходимо ввести одноразовый код - 727563</p>',
+    );
+    expect(fromClient.split('\n').slice(1).join('\n').split('\n')[0]).toBe('<code>Index.sendEmailOTP_v1</code>');
+  });
 });

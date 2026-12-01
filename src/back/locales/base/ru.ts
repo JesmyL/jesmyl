@@ -932,4 +932,7 @@ export const localeBaseRu = convertObjectToArray<LocaleBase<Langi.Ru>>({
   ...baseLocaleTemplate(
     BaseLocaleKey.CmComFavCachedTracksToast,
   )`В этой песне есть $n ${FUNCTION('dec')('$n', 'закешированный трек', 'закешированных трека', 'закешированных треков')}`,
+
+  [BaseLocaleKey.VisitDetailsVersion]: 'Версия',
+  [BaseLocaleKey.VisitDetailsPages]: 'Страницы',
 });

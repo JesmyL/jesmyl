@@ -3,6 +3,7 @@ import { languageSystemCode, translateBase, translateEditorBase } from '#basis/l
 import { makeChangesMessageHtml, makeDashboardMessageSectionHtml } from '#basis/locale/backLocaleError';
 import { QueryKey } from '#basis/model/QueryKey.model';
 import { useAppNameContext } from '#basis/state/contexts';
+import { takeBaseLanguageAtom } from '#basis/state/locale';
 import { otherFooterIconAtom, otherFooterIconNamesAtom } from '#basis/state/otherFooterIconAtom';
 import { Button } from '#shared/components/ui/button';
 import { addEventListenerPipe, hookEffectPipe } from '#shared/lib/hookEffectPipe';
@@ -18,6 +19,7 @@ import { Link } from '@tanstack/react-router';
 import { useAtomValue } from 'atomaric';
 import { useEffect, useRef, useState } from 'react';
 import { makeRegExp } from 'regexpert';
+import { unknownAuthUserName } from 'shared/const/unknownAuthUserName';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import {
@@ -35,6 +37,8 @@ import { toast } from 'sonner';
 import { StameskaIconName } from 'stameska-icon/pack';
 import { twMerge } from 'tailwind-merge';
 import { IndexVisitsDashboardDownFilesRemoveButton } from './DownFilesRemoveButton';
+import { IndexVisitsDashboardVisitDetails } from './VisitDetails';
+import { takeIndexVisitsDashboardVisit } from '../model/model';
 
 const messageTabs = [
   { kind: DashMessageKind.VisitError, title: EditorLocaleKey.VisitsVisitErrors },
@@ -140,6 +144,17 @@ const takeMessageSummary = (html: string) => {
   const text = html.split('\n')[0].replace(htmlTagsReg, ' ').replace(whitespaceReg, ' ').trim();
 
   return text.length > messageSummaryMaxLength ? `${text.slice(0, messageSummaryMaxLength)}…` : text;
+};
+
+const takeMessageSummaryLine = (message: DashMessage, body: string) => {
+  const identity = takeMessageUserName(message);
+
+  return (
+    body
+      .split('\n')
+      .map(line => line.trim())
+      .find(line => line && !line.startsWith(identity) && line !== unknownAuthUserName) ?? ''
+  );
 };
 
 const uniqById = <T extends { id: number }>(items: T[]) => [...new Map(items.map(item => [item.id, item])).values()];
@@ -443,8 +458,10 @@ const VisitsBarsChart = ({
 const DashboardMessages = () => {
   const [activeKind, setActiveKind] = useState<DashMessageKind>(DashMessageKind.Errors);
   const [openMessageIds, setOpenMessageIds] = useState<Set<number>>(() => new Set());
+  const [openVisitIds, setOpenVisitIds] = useState<Set<number>>(() => new Set());
   const queryClient = useQueryClient();
   const dashMessageVersion = useAtomValue(indexDashMessageVersionAtom);
+  const langi = useAtomValue(takeBaseLanguageAtom())[BaseLocaleKey.Langi];
   const isVisitErrorKind = activeKind === DashMessageKind.VisitError;
 
   const messagesQuery = useInfiniteQuery({
@@ -497,6 +514,17 @@ const DashboardMessages = () => {
     });
   };
 
+  const toggleVisit = (visitId: number) => {
+    setOpenVisitIds(ids => {
+      const next = new Set(ids);
+
+      if (next.has(visitId)) next.delete(visitId);
+      else next.add(visitId);
+
+      return next;
+    });
+  };
+
   return (
     <section className="min-w-0 max-w-full rounded-2xl border border-x2/60 bg-x1/50 p-2 sm:p-3">
       <div className="mb-2 flex flex-wrap items-center gap-1">
@@ -541,6 +569,8 @@ const DashboardMessages = () => {
           {isVisitErrorKind
             ? visits.map(visit => {
                 const isUnread = visit.createdAt > visitReadAt;
+                const isOpen = openVisitIds.has(visit.id);
+                const parsedVisit = takeIndexVisitsDashboardVisit(visit.visit);
 
                 return (
                   <article
@@ -551,20 +581,26 @@ const DashboardMessages = () => {
                     )}
                   >
                     {!isUnread || <span className="absolute right-2 top-2 size-1.5 rounded-full bg-chart-2/70" />}
-                    <span className="flex min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
-                      <span className="shrink-0 text-x4/80">
-                        {new Date(visit.createdAt).toLocaleString(languageSystemCode, {
-                          day: '2-digit',
-                          month: '2-digit',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                          second: '2-digit',
-                        })}
+                    <button
+                      className="pointer flex w-full min-w-0 flex-col gap-1 text-left"
+                      onClick={() => toggleVisit(visit.id)}
+                    >
+                      <span className="flex min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+                        <span className="shrink-0 text-x4/80">
+                          {new Date(visit.createdAt).toLocaleString(languageSystemCode, {
+                            day: '2-digit',
+                            month: '2-digit',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            second: '2-digit',
+                          })}
+                        </span>
+                        <span className="min-w-0 truncate font-medium text-x3">{takeUserName(visit.user)}</span>
+                        <span className="shrink-0 text-x4/80">v{visit.v}</span>
                       </span>
-                      <span className="min-w-0 truncate font-medium text-x3">{takeUserName(visit.user)}</span>
-                      <span className="shrink-0 text-x4/80">v{visit.v}</span>
-                    </span>
-                    <div className="min-w-0 max-w-full truncate text-xs text-x4">{visit.url}</div>
+                      <span className="block min-w-0 max-w-full truncate text-xs text-x4">{visit.url}</span>
+                    </button>
+                    {!isOpen || (parsedVisit && <IndexVisitsDashboardVisitDetails visit={parsedVisit} />)}
                   </article>
                 );
               })
@@ -572,10 +608,13 @@ const DashboardMessages = () => {
                 const isUnread = message.createdAt > (messageReads[activeKind] ?? 0);
                 const isOpen = openMessageIds.has(message.id);
                 const messageSections = message.m.split(dashMessageSectionSeparator);
-                const messageSummary = takeMessageSummary(
-                  makeChangesMessageHtml(messageSections[0]) ?? messageSections[0].split('\n').slice(1).join('\n'),
+                const messageSectionBodies = messageSections.map(section =>
+                  makeDashboardMessageSectionHtml(section, langi),
                 );
-                const messageSectionBodies = messageSections.map(makeDashboardMessageSectionHtml);
+                const changesMessageHtml = makeChangesMessageHtml(messageSections[0]);
+                const messageSummary = takeMessageSummary(
+                  changesMessageHtml ?? takeMessageSummaryLine(message, messageSectionBodies[0]),
+                );
 
                 return (
                   <article

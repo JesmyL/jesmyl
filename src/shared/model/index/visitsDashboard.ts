@@ -49,6 +49,7 @@ export type DashVisit = {
   createdAt: number;
   v: number;
   url: string;
+  visit: string;
   user: DashMessageUser;
 };
 

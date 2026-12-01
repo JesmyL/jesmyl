@@ -1,4 +1,6 @@
+import { Langi } from 'shared/api';
 import { parseChangesMessage } from 'shared/utils/changesMessage';
+import { mapBackLocalePayloadSegments, takeBackLocaleErrorTitleHtml } from 'shared/utils/locale/backLocaleError';
 import { escapeHtmlLazy } from 'shared/utils/string.utils';
 
 /**
@@ -14,5 +16,7 @@ export const makeChangesMessageHtml = (section: string) => {
   return changes.d ? `${title}\n${changes.d}` : title;
 };
 
-/** Секция сообщения для `innerHTML`: конверт Changes разворачивается, остальной текст сервер уже подготовил. */
-export const makeDashboardMessageSectionHtml = (section: string) => makeChangesMessageHtml(section) ?? section;
+/** Секция сообщения для `innerHTML`: конверт Changes разворачивается, оставшийся locale-payload локализуется. */
+export const makeDashboardMessageSectionHtml = (section: string, langi = Langi.Ru) =>
+  makeChangesMessageHtml(section) ??
+  mapBackLocalePayloadSegments(section, payload => takeBackLocaleErrorTitleHtml(payload, langi));

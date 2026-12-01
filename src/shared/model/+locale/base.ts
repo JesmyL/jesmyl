@@ -833,6 +833,8 @@ export type LocaleBase<L extends Langi> = {
   [BaseLocaleKey.CmComFavCachedTracksToast]: StringTemplaterInterpolation<{ n: number }>;
   [BaseLocaleKey.TextTransferPlainFilePrompt]: LocaleSimpleString;
   [BaseLocaleKey.Save]: LocaleSimpleString;
+  [BaseLocaleKey.VisitDetailsVersion]: LocaleSimpleString;
+  [BaseLocaleKey.VisitDetailsPages]: LocaleSimpleString;
 };
 
 export type UsedBaseLocaleKey = BaseLocaleKey;

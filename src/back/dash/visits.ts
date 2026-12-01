@@ -356,7 +356,11 @@ const visitorLogLimit = 10;
 
 type DayStatsLogVisitor = { name: string; count: number };
 
-const makeDayStatsText = (stats: ReturnType<typeof makeDayStats>, visitors: DayStatsLogVisitor[], langi: Langi) => {
+export const makeDayStatsText = (
+  stats: ReturnType<typeof makeDayStats>,
+  visitors: DayStatsLogVisitor[],
+  langi: Langi,
+) => {
   const currentVersion = appVersionFileStore.getValue().num;
   const minVersionText =
     stats.minVersion === null
@@ -367,21 +371,26 @@ const makeDayStatsText = (stats: ReturnType<typeof makeDayStats>, visitors: DayS
           c: currentVersion,
         });
   const anonVisitsText = translateBackTexts(langi, BackLocaleKey.VisitVisitCount, { n: stats.anonVisits });
-  const versionsText =
-    objectKeys(stats.versions)
-      .map(Number)
-      .sort((a, b) => b - a)
-      .map(version => `${version}: ${stats.versions[version]}`)
-      .join(', ') || '—';
+  const visitorLines = visitors.map(({ name, count }) => `${name} — ${count}`);
+  const versionLines = objectKeys(stats.versions)
+    .map(Number)
+    .sort((a, b) => b - a)
+    .map(version => `${version}: ${stats.versions[version]}`);
 
   return [
     translateBackTexts(langi, BackLocaleKey.VisitReportTitle, { d: takeLocalizedDate(stats.date, langi) }),
-    `${translateBackTexts(langi, BackLocaleKey.VisitReportTotal, { n: stats.total })}. ${translateBackTexts(langi, BackLocaleKey.VisitReportUniq, { n: stats.uniq })}`,
-    translateBackTexts(langi, BackLocaleKey.VisitReportMinVersion, { v: minVersionText }),
-    `${translateBackTexts(langi, BackLocaleKey.VisitReportByVisitors)}: ${visitors.map(({ name, count }) => `${name} — ${count}`).join(', ') || '—'}`,
+    [
+      `${translateBackTexts(langi, BackLocaleKey.VisitReportTotal, { n: stats.total })}. ${translateBackTexts(langi, BackLocaleKey.VisitReportUniq, { n: stats.uniq })}`,
+      translateBackTexts(langi, BackLocaleKey.VisitReportMinVersion, { v: minVersionText }),
+    ].join('\n'),
+    visitorLines.length
+      ? `${translateBackTexts(langi, BackLocaleKey.VisitReportByVisitors)}:\n${visitorLines.join('\n')}`
+      : `${translateBackTexts(langi, BackLocaleKey.VisitReportByVisitors)}: —`,
     `${translateBackTexts(langi, BackLocaleKey.VisitReportAnonymous)}: ${translateBackTexts(langi, BackLocaleKey.VisitReportUniqVisits, { u: stats.anonUniq, v: anonVisitsText })}`,
-    `${translateBackTexts(langi, BackLocaleKey.VisitReportVersions, { v: currentVersion })}: ${versionsText}`,
-  ].join('\n');
+    versionLines.length
+      ? `${translateBackTexts(langi, BackLocaleKey.VisitReportVersions, { v: currentVersion })}:\n${versionLines.join('\n')}`
+      : `${translateBackTexts(langi, BackLocaleKey.VisitReportVersions, { v: currentVersion })}: —`,
+  ].join('\n\n');
 };
 
 const makeDayStatsLogPayload = async (stats: ReturnType<typeof makeDayStats>) => {
@@ -413,8 +422,16 @@ export const insertVisit = (login: UserLogin | nil, visitInfo: SokiVisit) =>
         url: visitInfo.urls[0] ?? '',
         agent: visitInfo.agent,
         v: visitInfo.version,
+        visit: JSON.stringify(visitInfo),
       })
-      .returning({ id: visitDB.id, l: visitDB.l, url: visitDB.url, v: visitDB.v, createdAt: visitDB.createdAt })
+      .returning({
+        id: visitDB.id,
+        l: visitDB.l,
+        url: visitDB.url,
+        v: visitDB.v,
+        visit: visitDB.visit,
+        createdAt: visitDB.createdAt,
+      })
       .then(async ([row]) => {
         if (!row) return;
 
@@ -423,6 +440,7 @@ export const insertVisit = (login: UserLogin | nil, visitInfo: SokiVisit) =>
           createdAt: row.createdAt,
           v: row.v,
           url: row.url,
+          visit: row.visit,
           user: await takeUserInfo(row.l).catch(() => emptyDashUser),
         });
       });
@@ -812,7 +830,14 @@ export const takeDashMessages = async (
   const [visitRows, messageRows] = await Promise.all([
     isVisitErrorKind
       ? db
-          .select({ id: visitDB.id, l: visitDB.l, url: visitDB.url, v: visitDB.v, createdAt: visitDB.createdAt })
+          .select({
+            id: visitDB.id,
+            l: visitDB.l,
+            url: visitDB.url,
+            v: visitDB.v,
+            visit: visitDB.visit,
+            createdAt: visitDB.createdAt,
+          })
           .from(visitDB)
           .where(beforeId === null ? undefined : lt(visitDB.id, sql`${beforeId}`))
           .orderBy(desc(visitDB.id))
@@ -843,6 +868,7 @@ export const takeDashMessages = async (
       createdAt: visit.createdAt,
       v: visit.v,
       url: visit.url,
+      visit: visit.visit,
       user: await takeUserInfo(visit.l),
     })),
   );

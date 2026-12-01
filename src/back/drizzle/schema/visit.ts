@@ -16,6 +16,7 @@ export const visitDB = pgTable(
     url: text('url').notNull(),
     agent: text('agent').notNull(),
     v: integer('version').notNull(),
+    visit: text('visit').notNull().default(''),
 
     createdAt: bigint('createdAt', { mode: 'number' })
       .notNull()
