@@ -49,7 +49,7 @@ export function CopyTextButton({ text, disabled, description, className, message
           </span>
 
           <Modal openAtom={textToCopyAtom}>
-            <ModalHeader>{translateBase(BaseLocaleKey.CopyTextFailed)}</ModalHeader>
+            <ModalHeader>{translateBase(BaseLocaleKey.CopyTextFailed, { l: false })}</ModalHeader>
             <ModalBody className="user-select-all">{textToCopy}</ModalBody>
           </Modal>
         </>

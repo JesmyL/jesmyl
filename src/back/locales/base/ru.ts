@@ -741,7 +741,7 @@ export const localeBaseRu = convertObjectToArray<LocaleBase<Langi.Ru>>({
   [BaseLocaleKey.IncorrectCode]: 'Некорректный код',
   [BaseLocaleKey.Alert]: 'Предупреждение',
   [BaseLocaleKey.Slides]: 'Слайды',
-  [BaseLocaleKey.CopyTextFailed]: 'Не удалось скопировать текст:',
+  ...baseLocaleTemplate(BaseLocaleKey.CopyTextFailed)`Не удалось скопировать ${IF('$l').THEN`ссылку`.ELSE`текст`}`,
   [BaseLocaleKey.Copy]: 'Копировать',
   [BaseLocaleKey.ShareFailed]: 'Не удалось поделиться:',
   [BaseLocaleKey.CardNotFound]: 'Такой карточки нет',

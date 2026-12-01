@@ -736,7 +736,7 @@ export const localeBaseEn = convertObjectToArray<LocaleBase<Langi.En>>({
   [BaseLocaleKey.IncorrectCode]: 'Incorrect code',
   [BaseLocaleKey.Alert]: 'Warning',
   [BaseLocaleKey.Slides]: 'Slides',
-  [BaseLocaleKey.CopyTextFailed]: 'Failed to copy the text:',
+  ...baseLocaleTemplate(BaseLocaleKey.CopyTextFailed)`Failed to copy the ${IF('$l').THEN`link`.ELSE`text`}`,
   [BaseLocaleKey.Copy]: 'Copy',
   [BaseLocaleKey.ShareFailed]: 'Failed to share:',
   [BaseLocaleKey.CardNotFound]: 'No such card',

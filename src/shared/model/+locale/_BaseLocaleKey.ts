@@ -633,6 +633,7 @@ export const enum BaseLocaleKey {
   IncorrectCode = 616,
   Alert = 617,
   Slides = 618,
+  /** Не удалось скопировать ссылку или текст */
   CopyTextFailed = 619,
   ShareFailed = 620,
   CardNotFound = 621,

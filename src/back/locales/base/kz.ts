@@ -739,7 +739,7 @@ export const localeBaseKz = convertObjectToArray<LocaleBase<Langi.Kz>>({
   [BaseLocaleKey.IncorrectCode]: 'Қате код',
   [BaseLocaleKey.Alert]: 'Ескерту',
   [BaseLocaleKey.Slides]: 'Слайдтар',
-  [BaseLocaleKey.CopyTextFailed]: 'Мәтінді көшіру мүмкін болмады:',
+  ...baseLocaleTemplate(BaseLocaleKey.CopyTextFailed)`${IF('$l').THEN`сілтемені`.ELSE`мәтінді`} көшіру мүмкін болмады`,
   [BaseLocaleKey.Copy]: 'Көшіру',
   [BaseLocaleKey.ShareFailed]: 'Бөлісу мүмкін болмады:',
   [BaseLocaleKey.CardNotFound]: 'Мұндай карточка жоқ',

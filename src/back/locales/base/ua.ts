@@ -740,7 +740,7 @@ export const localeBaseUa = convertObjectToArray<LocaleBase<Langi.Ua>>({
   [BaseLocaleKey.IncorrectCode]: 'Некоректний код',
   [BaseLocaleKey.Alert]: 'Сповіщення',
   [BaseLocaleKey.Slides]: 'Слайди',
-  [BaseLocaleKey.CopyTextFailed]: 'Не вдалося скопіювати текст:',
+  ...baseLocaleTemplate(BaseLocaleKey.CopyTextFailed)`Не вдалося скопіювати ${IF('$l').THEN`посилання`.ELSE`текст`}`,
   [BaseLocaleKey.Copy]: 'Копіювати',
   [BaseLocaleKey.ShareFailed]: 'Не вдалося поділитися:',
   [BaseLocaleKey.CardNotFound]: 'Такої картки немає',

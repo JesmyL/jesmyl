@@ -508,7 +508,7 @@ export type LocaleBase<L extends Langi> = {
   [BaseLocaleKey.Configs]: LocaleSimpleString;
   [BaseLocaleKey.Alert]: LocaleSimpleString;
   [BaseLocaleKey.Slides]: LocaleSimpleString;
-  [BaseLocaleKey.CopyTextFailed]: LocaleSimpleString;
+  [BaseLocaleKey.CopyTextFailed]: StringTemplaterInterpolation<{ l: boolean }>;
   [BaseLocaleKey.Copy]: LocaleSimpleString;
   [BaseLocaleKey.ShareFailed]: LocaleSimpleString;
   [BaseLocaleKey.CardNotFound]: LocaleSimpleString;
