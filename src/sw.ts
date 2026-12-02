@@ -7,6 +7,7 @@ import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { CacheFirst } from 'workbox-strategies';
 import { cmEditorCacheMessageType, cmEditorCacheName } from '$cm/shared/lib/cmEditorCache';
+import { cacheSshPageChunks, sshPageCacheMessageType } from '$index/shared/lib/sshPageCache';
 import type { PushNotificationAction, SchedulePushPayload } from 'shared/api/complect/push.model';
 import { checkIsArray, checkIsNotNil, checkIsObject, checkIsString } from 'shared/utils/checkIs';
 
@@ -26,6 +27,7 @@ const fontFileReg = /\.(ttf|otf|woff2)$/;
 const maxNotificationActionsCount = 2;
 
 const cmEditorAssetUrlMarker = 'assets/cm-edit-';
+const sshPageAssetUrlMarker = 'assets/ssh-page-';
 const precacheManifest = self.__WB_MANIFEST;
 
 const cmEditorPrecacheUrls = precacheManifest.flatMap(entry =>
@@ -33,7 +35,11 @@ const cmEditorPrecacheUrls = precacheManifest.flatMap(entry =>
 );
 
 precacheAndRoute(
-  precacheManifest.filter(entry => typeof entry === 'string' || !entry.url.includes(cmEditorAssetUrlMarker)),
+  precacheManifest.filter(
+    entry =>
+      typeof entry === 'string' ||
+      (!entry.url.includes(cmEditorAssetUrlMarker) && !entry.url.includes(sshPageAssetUrlMarker)),
+  ),
 );
 cleanupOutdatedCaches();
 clientsClaim();
@@ -64,6 +70,14 @@ registerRoute(
   new CacheFirst({
     cacheName: 'cm-editor-cache',
     plugins: [new ExpirationPlugin({ maxEntries: 100, purgeOnQuotaError: true })],
+  }),
+);
+
+registerRoute(
+  props => props.url.origin === self.location.origin && props.url.pathname.startsWith('/assets/ssh-page-'),
+  new CacheFirst({
+    cacheName: 'ssh-page-cache',
+    plugins: [new ExpirationPlugin({ maxEntries: 30, purgeOnQuotaError: true })],
   }),
 );
 
@@ -174,4 +188,7 @@ self.addEventListener('message', messageEvent => {
   if (type === 'SKIP_WAITING') return self.skipWaiting();
 
   if (type === cmEditorCacheMessageType) messageEvent.waitUntil(cacheCmEditorChunks());
+
+  if (type === sshPageCacheMessageType)
+    messageEvent.waitUntil(cacheSshPageChunks(precacheManifest, self.registration.scope));
 });

@@ -48,6 +48,7 @@ import { Route as CmLiCatCatwImport } from './tree/cm/li/cat.$catw';
 import { Route as otherAppNameSettingsConsoleImport } from './tree/!other.$appName/settings/console';
 import { Route as otherAppNameActionsUsersImport } from './tree/!other.$appName/actions/users';
 import { Route as otherAppNameActionsTransferImport } from './tree/!other.$appName/actions/transfer';
+import { Route as otherAppNameActionsSshImport } from './tree/!other.$appName/actions/ssh';
 import { Route as StoragesIRackwSumIndexImport } from './tree/storages/i/$rackw/sum/index';
 import { Route as otherAppNameSettingsNounpronsIndexImport } from './tree/!other.$appName/settings/noun_prons/index';
 import { Route as otherAppNameActionsFilesIndexImport } from './tree/!other.$appName/actions/files/index';
@@ -445,6 +446,12 @@ const otherAppNameActionsUsersRoute = otherAppNameActionsUsersImport.update({
 const otherAppNameActionsTransferRoute = otherAppNameActionsTransferImport.update({
   id: '/actions/transfer',
   path: '/actions/transfer',
+  getParentRoute: () => otherAppNameRouteRoute,
+} as any);
+
+const otherAppNameActionsSshRoute = otherAppNameActionsSshImport.update({
+  id: '/actions/ssh',
+  path: '/actions/ssh',
   getParentRoute: () => otherAppNameRouteRoute,
 } as any);
 
@@ -873,6 +880,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoragesIIndexLazyImport;
       parentRoute: typeof StoragesRouteLazyImport;
     };
+    '/!other/$appName/actions/ssh': {
+      id: '/!other/$appName/actions/ssh';
+      path: '/actions/ssh';
+      fullPath: '/!other/$appName/actions/ssh';
+      preLoaderRoute: typeof otherAppNameActionsSshImport;
+      parentRoute: typeof otherAppNameRouteImport;
+    };
     '/!other/$appName/actions/transfer': {
       id: '/!other/$appName/actions/transfer';
       path: '/actions/transfer';
@@ -1243,6 +1257,7 @@ const otherAppNameSchsRouteRouteWithChildren = otherAppNameSchsRouteRoute._addFi
 interface otherAppNameRouteRouteChildren {
   otherAppNameSchsRouteRoute: typeof otherAppNameSchsRouteRouteWithChildren;
   otherAppNameIndexRoute: typeof otherAppNameIndexRoute;
+  otherAppNameActionsSshRoute: typeof otherAppNameActionsSshRoute;
   otherAppNameActionsTransferRoute: typeof otherAppNameActionsTransferRoute;
   otherAppNameActionsUsersRoute: typeof otherAppNameActionsUsersRoute;
   otherAppNameSettingsConsoleRoute: typeof otherAppNameSettingsConsoleRoute;
@@ -1260,6 +1275,7 @@ interface otherAppNameRouteRouteChildren {
 const otherAppNameRouteRouteChildren: otherAppNameRouteRouteChildren = {
   otherAppNameSchsRouteRoute: otherAppNameSchsRouteRouteWithChildren,
   otherAppNameIndexRoute: otherAppNameIndexRoute,
+  otherAppNameActionsSshRoute: otherAppNameActionsSshRoute,
   otherAppNameActionsTransferRoute: otherAppNameActionsTransferRoute,
   otherAppNameActionsUsersRoute: otherAppNameActionsUsersRoute,
   otherAppNameSettingsConsoleRoute: otherAppNameSettingsConsoleRoute,
@@ -1324,6 +1340,7 @@ export interface FileRoutesByFullPath {
   '/q/a': typeof QAIndexLazyRoute;
   '/q/r': typeof QRIndexLazyRoute;
   '/storages/i': typeof StoragesIIndexLazyRoute;
+  '/!other/$appName/actions/ssh': typeof otherAppNameActionsSshRoute;
   '/!other/$appName/actions/transfer': typeof otherAppNameActionsTransferRoute;
   '/!other/$appName/actions/users': typeof otherAppNameActionsUsersRoute;
   '/!other/$appName/settings/console': typeof otherAppNameSettingsConsoleRoute;
@@ -1391,6 +1408,7 @@ export interface FileRoutesByTo {
   '/q/a': typeof QAIndexLazyRoute;
   '/q/r': typeof QRIndexLazyRoute;
   '/storages/i': typeof StoragesIIndexLazyRoute;
+  '/!other/$appName/actions/ssh': typeof otherAppNameActionsSshRoute;
   '/!other/$appName/actions/transfer': typeof otherAppNameActionsTransferRoute;
   '/!other/$appName/actions/users': typeof otherAppNameActionsUsersRoute;
   '/!other/$appName/settings/console': typeof otherAppNameSettingsConsoleRoute;
@@ -1468,6 +1486,7 @@ export interface FileRoutesById {
   '/q/a/': typeof QAIndexLazyRoute;
   '/q/r/': typeof QRIndexLazyRoute;
   '/storages/i/': typeof StoragesIIndexLazyRoute;
+  '/!other/$appName/actions/ssh': typeof otherAppNameActionsSshRoute;
   '/!other/$appName/actions/transfer': typeof otherAppNameActionsTransferRoute;
   '/!other/$appName/actions/users': typeof otherAppNameActionsUsersRoute;
   '/!other/$appName/settings/console': typeof otherAppNameSettingsConsoleRoute;
@@ -1546,6 +1565,7 @@ export interface FileRouteTypes {
     | '/q/a'
     | '/q/r'
     | '/storages/i'
+    | '/!other/$appName/actions/ssh'
     | '/!other/$appName/actions/transfer'
     | '/!other/$appName/actions/users'
     | '/!other/$appName/settings/console'
@@ -1612,6 +1632,7 @@ export interface FileRouteTypes {
     | '/q/a'
     | '/q/r'
     | '/storages/i'
+    | '/!other/$appName/actions/ssh'
     | '/!other/$appName/actions/transfer'
     | '/!other/$appName/actions/users'
     | '/!other/$appName/settings/console'
@@ -1687,6 +1708,7 @@ export interface FileRouteTypes {
     | '/q/a/'
     | '/q/r/'
     | '/storages/i/'
+    | '/!other/$appName/actions/ssh'
     | '/!other/$appName/actions/transfer'
     | '/!other/$appName/actions/users'
     | '/!other/$appName/settings/console'
@@ -1847,6 +1869,7 @@ export const routeTree = rootRoute._addFileChildren(rootRouteChildren)._addFileT
       "children": [
         "/!other/$appName/schs",
         "/!other/$appName/",
+        "/!other/$appName/actions/ssh",
         "/!other/$appName/actions/transfer",
         "/!other/$appName/actions/users",
         "/!other/$appName/settings/console",
@@ -2025,6 +2048,10 @@ export const routeTree = rootRoute._addFileChildren(rootRouteChildren)._addFileT
     "/storages/i/": {
       "filePath": "storages/i/index.lazy.tsx",
       "parent": "/storages"
+    },
+    "/!other/$appName/actions/ssh": {
+      "filePath": "!other.$appName/actions/ssh.tsx",
+      "parent": "/!other/$appName"
     },
     "/!other/$appName/actions/transfer": {
       "filePath": "!other.$appName/actions/transfer.tsx",

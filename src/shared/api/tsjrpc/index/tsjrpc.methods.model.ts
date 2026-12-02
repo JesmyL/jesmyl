@@ -3,6 +3,7 @@ import { SokiAuthLogin } from 'shared/api/complect/soki.model';
 import { LocaleBase } from 'shared/model/+locale/base';
 import { LocaleDynamic } from 'shared/model/+locale/dynamic';
 import { LocaleCmEditor } from 'shared/model/+locale/editor';
+import { LocaleTop } from 'shared/model/+locale/top';
 import { ConstantsConfig } from 'shared/model/constantsConfig';
 import { IndexAccessScopeRules } from 'shared/model/index/access-rights';
 import { DashMessage, DashVisit } from 'shared/model/index/visitsDashboard';
@@ -43,5 +44,6 @@ export type IndexTsjrpcSharesModel = {
 
   baseLocConf: (args: { base: LocaleBase<Langi>; mod: number }) => unknown;
   editorLocConf: (args: { editor: LocaleCmEditor; mod: number }) => unknown;
+  topLocConf: (args: { top: LocaleTop<Langi>; mod: number }) => unknown;
   dynLocConf: (args: { dyns: LocaleDynamic<Langi>[]; mod: number }) => unknown;
 };

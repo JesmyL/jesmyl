@@ -118,6 +118,19 @@ Project-specific instructions for the jesmyl repo — read together with the uni
 - Contract words in `FUNCTION('dec')`/plural and `IF` constructions when the shared part is ~50% or more of the words; below that keep full words (e.g. `видим`/`невидим`, `song`/`songs` → `song${...'', 's'}` are contractible; do not contract pairs with less than half shared).
 - Locale entries must NEVER be given an empty string value `''` (e.g. `[BaseLocaleKey.CmComReplaceConfirm]: '',` is forbidden): for any locale key whose text is no longer needed (unused/unreferenced), instead mark the entry as `@deprecated #version`, where `#version` is the current `num` value read from `src/shared/values/+version.json` (e.g. `@deprecated 12`).
 
+#### TopKey (TOP-only dictionary)
+
+- `TopKey` is a separate `const enum` (`src/shared/model/+locale/_TopLocaleKey.ts`) with its own type file `top.ts`, dictionaries `src/back/locales/top/{ru,en,kz,ua}.ts`, and the `translateTop` provider (`src/shared/utils/locale/top.ts`, registered in `src/front/basis/locale/index.ts`); the front stores it in `takeTopLanguageAtom` (`src/front/basis/state/locale.ts`, tier key `'T'`).
+- `TopKey` holds the texts of TOP-rule sections and any text that must not ship to regular users (e.g. the whole SSH feature); it is delivered ONLY to TOP-role users via the `topLocConf` push inside `requestFreshLocales`, gated by `throwIfNotTopUser` — never reuse the scope-based editor access check for it.
+- All the locale rules above apply to `TopKey` the same way: append new keys at the END with RU doc comments in the enum file only, fill all four dictionaries, never leave empty values, keep sequential numbering, keep doc comments only in the enum key files.
+- `BaseLocaleKey` must never contain texts belonging to TOP-only features (SSH, role management); texts of surfaces visible to regular users — including the console settings entry and dashboard extras (`IndexConsole`, `OtherFooterIconTitle`, `DownFilesRemoveAllButton`, `DownFilesRemoveConfirm`, `DownFilesRemoved`) — belong to `BaseLocaleKey` even when rendered inside TOP-only pages.
+- Versions: `baseLocaleMinVersion` AND `topLocaleMinVersion` (`src/back/apps/index/tsjrpc.base/lib/locale-version-blockers.ts`) are bumped (`num` from `src/shared/values/+version.json` plus 1) when `BaseLocaleKey` indices shift; `TopKey` has no i18next namespace entry (like the editor dictionary).
+
+#### Locale key hierarchy
+
+- Before adding a NEW locale key anywhere, first search the EXISTING enums lower in the hierarchy — `BaseLocaleKey` first (the public dictionary), then `EditorLocaleKey` — and REUSE a fitting key via `translateBase`/`translateEditor` instead of recreating it in a higher-level enum: a generic **Сохранить** / **'Save'** button label must reuse the `BaseLocaleKey` entry if present and must never be duplicated into `TopKey`.
+- Lookup order for any new text is `BaseLocaleKey` → `EditorLocaleKey` → `TopKey`; a new key is added only when no lower enum fits, and only into the enum matching its scope: _generic texts go to `BaseLocaleKey`, cm-editor texts to `EditorLocaleKey`, TOP-only texts to `TopKey`_.
+
 ### Locale key comments
 
 - Doc comments belong ONLY above keys in the `const enum` key files: `_BaseLocaleKey.ts`, `_EditorLocaleKey.ts`, `_DynLocaleKey.ts`, `_BackLocaleKey.ts` in `src/shared/model/+locale/` (e.g. above `NewVersionAvailable = 812,`). Above EVERY such key entry there MUST be a doc comment `/** русский текст */` containing the RUSSIAN translation of that key's text (taken from the ru dictionary, e.g. `src/back/locales/base/ru.ts`). Keys marked `@deprecated` are exempt — no comment above them. Комментарий обязан ВСЕГДА совпадать с текущим русским текстом ключа: при смене ru-текста он правится в том же изменении, причём это касается КАЖДОГО ключа всех locale-`const enum` (`BackLocaleKey`, `BaseLocaleKey`, `EditorLocaleKey`, `TopKey`/`_TopLocaleKey.ts` и любых других файлов ключей локалей).

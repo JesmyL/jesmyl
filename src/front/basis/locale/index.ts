@@ -1,4 +1,9 @@
-import { takeBaseLanguageAtom, takeEditorLanguageAtom, takeDynamicLanguageAtom } from '#basis/state/locale';
+import {
+  takeBaseLanguageAtom,
+  takeEditorLanguageAtom,
+  takeTopLanguageAtom,
+  takeDynamicLanguageAtom,
+} from '#basis/state/locale';
 import { atom, useAtomValue } from 'atomaric';
 import { makeRegExp } from 'regexpert';
 import { Langi } from 'shared/api';
@@ -8,6 +13,7 @@ import { checkIsNil } from 'shared/utils/checkIs';
 import { setBaseLocaleProvider, translateBase } from 'shared/utils/locale/base';
 import { setAllDynamicLocalesProvider, setDynamicLocaleProvider } from 'shared/utils/locale/dynamic';
 import { setCmEditorLocaleProvider, translateEditorBase } from 'shared/utils/locale/editor';
+import { setTopLocaleProvider, translateTop } from 'shared/utils/locale/top';
 import {
   DefinedTranslateFunction,
   NEXTcb,
@@ -56,8 +62,9 @@ setAllDynamicLocalesProvider(() =>
   [Langi.Ru, Langi.Ua, Langi.Kz, Langi.En].map(langi => takeDynamicLanguageAtom(langi).get()),
 );
 setCmEditorLocaleProvider(() => takeEditorLanguageAtom().get());
+setTopLocaleProvider(() => takeTopLanguageAtom().get());
 
-export { translateBase, translateEditorBase };
+export { translateBase, translateEditorBase, translateTop };
 
 export const useTranslateBase = () => {
   const dict = useAtomValue(takeBaseLanguageAtom());

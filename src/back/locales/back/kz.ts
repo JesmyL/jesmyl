@@ -517,4 +517,6 @@ export const backLocalesKz: Record<BackLocaleKey, string> = {
   [BackLocaleKey.WatchdogDowntimeEmailSubject]: 'JesmyL: сервер $m минуттан бері қолжетімсіз.',
   [BackLocaleKey.WatchdogDowntimeEmailHtml]:
     'jesmyl_soki қызметі $m минуттан бері іске қосылмаған. Тексеру әр 10 минут сайын орындалады.',
+  [BackLocaleKey.SshHostKeyMismatch]: 'SSH хост кілтінің сәйкессіздігі',
+  [BackLocaleKey.SshSessionsLimit]: 'SSH сессияларының шегіне жетті',
 };

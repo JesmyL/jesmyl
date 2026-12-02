@@ -1,5 +1,5 @@
 import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
-import { translateBase, translateEditorBase } from '#basis/locale';
+import { translateBase, translateEditorBase, translateTop } from '#basis/locale';
 import { useAppNameContext } from '#basis/state/contexts';
 import { parseScannedRemoteControlScreen } from '#features/broadcast/remote/control-link';
 import { LinkAppActionFabric } from '#shared/lib/link-app-actions';
@@ -9,11 +9,13 @@ import { makeToastOKMoodConfig } from '#shared/ui/modal';
 import { PageContainerConfigurer } from '#shared/ui/phase-container/PageContainerConfigurer';
 import { QrReader } from '#shared/ui/qr-code/QrReader';
 import { LazyIcon } from '#shared/ui/the-icon/LazyIcon';
+import { useIsTopUser } from '$index/shared/state';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { Atom, atom } from 'atomaric';
 import { hostConfig } from 'shared/api';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
+import { TopKey } from 'shared/model/+locale/_TopLocaleKey';
 import { checkIsStartsWith } from 'shared/utils/checkIs';
 import { toast } from 'sonner';
 
@@ -26,6 +28,7 @@ export function IndexActionsPage() {
   const navigate = useNavigate();
   const appName = useAppNameContext();
   const checkAccess = useCheckUserAccessRightsInScope();
+  const isTopUser = useIsTopUser();
 
   return (
     <PageContainerConfigurer
@@ -97,6 +100,20 @@ export function IndexActionsPage() {
                 iconNode={<LazyIcon icon="UserGroup" />}
                 title={translateBase(BaseLocaleKey.Users)}
                 idPostfix="access-rights"
+              />
+            </Link>
+          )}
+
+          {!isTopUser || (
+            <Link
+              to="/!other/$appName/actions/ssh"
+              params={{ appName }}
+              className="w-full"
+            >
+              <BrutalItem
+                iconNode={<LazyIcon icon="ComputerTerminal01" />}
+                title={translateTop(TopKey.SshConnection)}
+                idPostfix="ssh"
               />
             </Link>
           )}

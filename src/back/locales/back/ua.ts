@@ -520,4 +520,6 @@ export const backLocalesUa: Record<BackLocaleKey, string> = {
   [BackLocaleKey.WatchdogDowntimeEmailSubject]: 'JesmyL: сервер недоступний вже $m хв.',
   [BackLocaleKey.WatchdogDowntimeEmailHtml]:
     'Сервіс jesmyl_soki не запущено вже $m хв. Перевірка виконується кожні 10 хвилин.',
+  [BackLocaleKey.SshHostKeyMismatch]: 'Невідповідність ключа хоста SSH',
+  [BackLocaleKey.SshSessionsLimit]: 'Досягнуто ліміту SSH-сесій',
 };

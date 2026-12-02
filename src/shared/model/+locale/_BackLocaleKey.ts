@@ -509,6 +509,11 @@ export const enum BackLocaleKey {
   WatchdogDowntimeEmailSubject = 483,
   /** Сервис jesmyl_soki не запущен уже $m мин. Проверка выполняется каждые 10 минут. */
   WatchdogDowntimeEmailHtml = 484,
+  /** Несовпадение ключа хоста SSH */
+  SshHostKeyMismatch = 485,
+  /** Достигнут лимит SSH-сессий */
+  SshSessionsLimit = 486,
+
   /** Без timemarks для трека */
-  CmSmartSearchNoTrackTimemarks = 485,
+  CmSmartSearchNoTrackTimemarks = 487,
 }

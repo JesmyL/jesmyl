@@ -15,7 +15,7 @@ type Props = OmitOwn<
   strongDefaultValue?: boolean;
   selectOnFocus?: boolean;
   isStopPropagation?: boolean;
-  type?: 'text' | 'tel' | 'email' | 'number';
+  type?: 'text' | 'tel' | 'email' | 'number' | 'password';
   label?: React.ReactNode;
   inputRef?:
     | React.RefObject<(HTMLInputElement & HTMLTextAreaElement) | null>

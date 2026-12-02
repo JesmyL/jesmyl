@@ -1,0 +1,18 @@
+[Unit]
+Description=The Ssh Bridge Service
+StartLimitIntervalSec=0
+
+[Service]
+Restart=always
+RestartSec=5s
+WorkingDirectory={{ app_dir }}
+ExecStart=node --max-old-space-size=250 {{ app_dir }}/ssh-bridge.index.cjs
+StandardOutput=journal
+StandardError=journal
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=1000
+MemoryMax=250M
+MemoryHigh=200M
+
+[Install]
+WantedBy=multi-user.target

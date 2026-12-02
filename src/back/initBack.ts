@@ -98,6 +98,37 @@ MemoryHigh=500M`,
   }
 
   try {
+    await rewriteAndDo(
+      `${systemdPath}/jesmyl_ssh.service`,
+      `
+[Unit]
+Description=The Ssh Bridge Service
+StartLimitIntervalSec=0
+
+[Service]
+Restart=always
+RestartSec=5s
+WorkingDirectory=${hostRootDir}
+ExecStart=node --max-old-space-size=250 ${hostRootDir}/ssh-bridge.index.cjs
+StandardOutput=journal
+StandardError=journal
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=1000
+MemoryMax=250M
+MemoryHigh=200M`,
+      () => runCommand('sudo systemctl daemon-reload'),
+    );
+  } catch {
+    //
+  }
+
+  try {
+    await runCommand('sudo systemctl enable --now jesmyl_ssh');
+  } catch {
+    //
+  }
+
+  try {
     await runCommand(
       `crontab -l 2>/dev/null | grep -qF 'watchdog.index.cjs' || { (crontab -l 2>/dev/null; echo '#Ansible: jesmyl watchdog notify'; echo '4,14,24,34,44,54 * * * * node ${hostRootDir}/watchdog.index.cjs >> ${hostRootDir}/watchdog.log 2>&1') | crontab -; }`,
     );
@@ -111,6 +142,7 @@ MemoryHigh=500M`,
     scripts: {
       relog: `${fusers} & node ${hostRootDir}/back.index.cjs`,
       're-start': `${fusers} & systemctl restart jesmyl_soki`,
+      'ssh-restart': 'fuser -k 8443/tcp & systemctl restart jesmyl_ssh',
       're-status': 'systemctl status jesmyl_soki',
     },
   };
@@ -141,6 +173,7 @@ MemoryHigh=500M`,
           'web-push': '^3.6.7',
           'drizzle-orm': '^0.45.2',
           'drizzle-kit': '^0.31.10',
+          ssh2: '^1.17.0',
         },
       },
       null,

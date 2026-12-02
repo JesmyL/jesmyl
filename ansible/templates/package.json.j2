@@ -9,6 +9,7 @@
   "scripts": {
     "relog": "fuser -k 443/tcp & fuser -k 80/tcp & fuser -k 4446/tcp & node {{ app_dir }}/back.index.cjs",
     "re-start": "fuser -k 443/tcp & fuser -k 80/tcp & fuser -k 4446/tcp & systemctl restart jesmyl_soki",
+    "ssh-restart": "fuser -k 8443/tcp & systemctl restart jesmyl_ssh",
     "re-status": "systemctl status jesmyl_soki"
   },
   "dependencies": {
@@ -16,7 +17,9 @@
     "postgres": "^3.4.9",
     "jsonwebtoken": "^9.0.2",
     "node-schedule": "^2.1.1",
+    "web-push": "^3.6.7",
     "drizzle-orm": "^0.45.2",
-    "drizzle-kit": "^0.31.10"
+    "drizzle-kit": "^0.31.10",
+    "ssh2": "^1.17.0"
   }
 }

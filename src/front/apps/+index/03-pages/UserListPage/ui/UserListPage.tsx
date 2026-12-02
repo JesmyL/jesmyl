@@ -1,4 +1,4 @@
-import { translateBase } from '#basis/locale';
+import { translateBase, translateTop } from '#basis/locale';
 import { QueryKey } from '#basis/model/QueryKey.model';
 import { DebouncedSearchInput } from '#shared/ui/DebouncedSearchInput';
 import { Modal, ModalBody, ModalHeader, usePrompt } from '#shared/ui/modal';
@@ -18,6 +18,7 @@ import { atom, useAtomValue } from 'atomaric';
 import { useEffect, useMemo, useState } from 'react';
 import type { UserInfoUnsecure, UserLogin } from 'shared/api/complect/soki.model';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
+import { TopKey } from 'shared/model/+locale/_TopLocaleKey';
 import { checkIsNotNil } from 'shared/utils/checkIs';
 import { checkUserScopeAccessRight, makeTopAccessRights } from 'shared/utils/index/utils';
 import { objectEntries, objectKeys, objectLength } from 'shared/utils/object.utils';
@@ -211,10 +212,7 @@ export function IndexUserListPage() {
             title={translateBase(BaseLocaleKey.Role)}
             onClick={async () => {
               // Спрашиваем имя новой роли и сразу создаём её на сервере.
-              const roleName = await prompt(
-                translateBase(BaseLocaleKey.EnterRoleName),
-                translateBase(BaseLocaleKey.NewRole),
-              );
+              const roleName = await prompt(translateTop(TopKey.EnterRoleName), translateTop(TopKey.NewRole));
               if (!roleName) return;
               return indexTsjrpcClientMethods.addNewAccessRole({ role: roleName as 'TOP' });
             }}

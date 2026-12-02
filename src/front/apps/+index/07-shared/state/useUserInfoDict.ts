@@ -2,22 +2,14 @@ import { useAtomValue } from 'atomaric';
 import { useEffect, useMemo } from 'react';
 import { UserId, UserInfoUnsecure, UserLogin } from 'shared/api';
 import { objectValues } from 'shared/utils/object.utils';
-import { indexTsjrpcClientMethods } from '../tsjrpc/tsjrpc.methods';
 import { indexAppUserInfoDictAtom } from './atoms';
-
-let userInfoDictRequest: Promise<unknown> | null = null;
-
-const requestUserInfoDict = () =>
-  (userInfoDictRequest ??= indexTsjrpcClientMethods.getUserInfoDict().then(dict => {
-    indexAppUserInfoDictAtom.set(dict);
-    return dict;
-  }));
+import { loadUserInfoDict } from './loadUserInfoDict';
 
 export const useUserInfoDict = () => {
   const dict = useAtomValue(indexAppUserInfoDictAtom);
 
   useEffect(() => {
-    if (dict == null) void requestUserInfoDict().catch(() => {});
+    if (dict == null) void loadUserInfoDict().catch(() => {});
   }, [dict]);
 
   return useMemo(() => {

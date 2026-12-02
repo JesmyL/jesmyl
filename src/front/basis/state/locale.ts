@@ -7,6 +7,7 @@ import { LocaleNameSpaceConfigs } from 'shared/model/+locale';
 import { LocaleBase } from 'shared/model/+locale/base';
 import { LocaleDynamic } from 'shared/model/+locale/dynamic';
 import { LocaleCmEditor } from 'shared/model/+locale/editor';
+import { LocaleTop } from 'shared/model/+locale/top';
 import { checkUserScopeAccessRight } from 'shared/utils/index/utils';
 import { lazyInit } from 'shared/utils/lazyInit';
 import { objectLength } from 'shared/utils/object.utils';
@@ -111,6 +112,23 @@ export const takeEditorLanguageAtom = lazyInit(() => {
 
     // Отметка свежести переживает потерю кэша: без словаря её разница скроет словарь от сервера.
     if (hasEditorAccess && !objectLength(cachedEditorLocale)) runOnAppInit(requestFullLocales);
+  });
+
+  return confAtom;
+});
+
+export const takeTopLanguageAtom = lazyInit(() => {
+  const confAtom = atom({}) as never as Atom<LocaleTop<Langi>>;
+
+  confAtom.subscribe(top => {
+    if (objectLength(top)) localeForceUpdateAtom.do.increment();
+  });
+
+  hydrateLocaleAtom('T', confAtom, cachedTopLocale => {
+    const rights = indexUserAccessRightsAtom.get();
+    const hasFullAccess = checkUserScopeAccessRight(null, rights, 'general', 'ALL');
+
+    if (hasFullAccess && !objectLength(cachedTopLocale)) runOnAppInit(requestFullLocales);
   });
 
   return confAtom;

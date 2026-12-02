@@ -74,6 +74,13 @@
         state: restarted
         daemon_reload: true
 
+    # Перезапуск SSH-моста при обновлении его unit-файла.
+    - name: restart jesmyl_ssh
+      ansible.builtin.systemd:
+        name: jesmyl_ssh
+        state: restarted
+        daemon_reload: true
+
   tasks:
     # -------------------------------------------------------------------------
     # 1. Пакеты и PostgreSQL
@@ -317,6 +324,15 @@
         mode: '0644'
       notify: restart jesmyl_soki
 
+    - name: Установить unit-файл jesmyl_ssh.service
+      ansible.builtin.template:
+        src: templates/jesmyl_ssh.service.j2
+        dest: /etc/systemd/system/jesmyl_ssh.service
+        owner: root
+        group: root
+        mode: '0644'
+      notify: restart jesmyl_ssh
+
     - name: Перечитать конфигурацию systemd
       ansible.builtin.systemd:
         daemon_reload: true
@@ -325,6 +341,14 @@
     - name: Включить и запустить сервис jesmyl_soki
       ansible.builtin.systemd:
         name: jesmyl_soki
+        enabled: true
+        state: started
+      failed_when: false
+
+    # Артефакт ssh-bridge.index.cjs может быть ещё не задеплоен -> не валим плейбук.
+    - name: Включить и запустить сервис jesmyl_ssh
+      ansible.builtin.systemd:
+        name: jesmyl_ssh
         enabled: true
         state: started
       failed_when: false
@@ -414,6 +438,12 @@
         state: restarted
         daemon_reload: true
 
+    - name: restart jesmyl_ssh
+      ansible.builtin.systemd:
+        name: jesmyl_ssh
+        state: restarted
+        daemon_reload: true
+
   tasks:
     - name: Проверить наличие локального каталога build/
       ansible.builtin.stat:
@@ -429,13 +459,23 @@
       become: false
       register: local_back_index
 
+    - name: Проверить наличие локального ssh-bridge.index.cjs
+      ansible.builtin.stat:
+        path: '{{ playbook_dir }}/../src/back/ssh-bridge.index.cjs'
+      delegate_to: localhost
+      become: false
+      register: local_ssh_bridge_index
+
     - name: Предупредить об отсутствии артефактов
       ansible.builtin.debug:
         msg: >-
           Локальные артефакты не найдены. Сначала выполните `npm run build`
-          (frontend -> build/) и сгенерируйте src/back/back.index.cjs через
-          do/build-back-index.ts, затем повторите с `--tags deploy`.
-      when: not local_build_dir.stat.exists or not local_back_index.stat.exists
+          (frontend -> build/) и сгенерируйте src/back/back.index.cjs и
+          src/back/ssh-bridge.index.cjs через do/build-back-index.ts, затем
+          повторите с `--tags deploy`.
+      when: >-
+        not local_build_dir.stat.exists or not local_back_index.stat.exists
+        or not local_ssh_bridge_index.stat.exists
 
     - name: Скопировать собранный frontend в {{ host_root_dir }}
       ansible.builtin.copy:
@@ -454,3 +494,13 @@
         mode: '0644'
       when: local_back_index.stat.exists
       notify: restart jesmyl_soki
+
+    - name: Скопировать ssh-bridge.index.cjs в {{ host_root_dir }}
+      ansible.builtin.copy:
+        src: '{{ playbook_dir }}/../src/back/ssh-bridge.index.cjs'
+        dest: '{{ host_root_dir }}/ssh-bridge.index.cjs'
+        owner: root
+        group: root
+        mode: '0644'
+      when: local_ssh_bridge_index.stat.exists
+      notify: restart jesmyl_ssh

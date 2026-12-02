@@ -6,6 +6,7 @@ import {
   localeLastModifiedAtAtom,
   takeBaseLanguageAtom,
   takeEditorLanguageAtom,
+  takeTopLanguageAtom,
   takeDynamicLanguageAtom,
 } from '#basis/state/locale';
 import { TsjrpcBaseClient } from '#basis/tsjrpc/TsjrpcBase.client';
@@ -149,6 +150,11 @@ export const indexTsjrpcBaseClient = new (class Index extends TsjrpcBaseClient<I
 
         editorLocConf: async ({ editor, mod }) => {
           takeEditorLanguageAtom().set(editor);
+          updateLocaleModifiedAt(mod);
+        },
+
+        topLocConf: async ({ top, mod }) => {
+          takeTopLanguageAtom().set(top);
           updateLocaleModifiedAt(mod);
         },
 

@@ -7,6 +7,7 @@ export const buildBackIndexFile = async () => {
       'initializeBack.cjs',
       'back.index.cjs',
       'watchdog.index.cjs',
+      'ssh-bridge.index.cjs',
       'drizzle.schema.cjs',
       'drizzle.config.cjs',
       '/paths.basic.mjs',
@@ -27,7 +28,7 @@ export const buildBackIndexFile = async () => {
         minifySyntax: true,
 
         charset: 'utf8',
-        external: ['node-schedule', 'web-push', 'ws', 'postgres', 'drizzle-orm', 'drizzle-kit', './.env.json'],
+        external: ['node-schedule', 'web-push', 'ws', 'postgres', 'drizzle-orm', 'drizzle-kit', 'ssh2', './.env.json'],
         dropLabels: ['DEV', 'TEST'],
       });
 

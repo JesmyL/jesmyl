@@ -1,0 +1,38 @@
+import { Langi } from 'shared/api';
+import { StringTemplaterInterpolation } from 'shared/utils/stringTemplater/model';
+import { TopKey } from './_TopLocaleKey';
+import { LocaleSimpleString } from './model';
+
+export type LocaleTop<L extends Langi> = {
+  [TopKey.Langi]: L;
+  [TopKey.LocaleVersion]: number;
+  [TopKey.EnterRoleName]: LocaleSimpleString;
+  [TopKey.NewRole]: LocaleSimpleString;
+  [TopKey.SshConnection]: LocaleSimpleString;
+  [TopKey.SshHost]: LocaleSimpleString;
+  [TopKey.SshPort]: LocaleSimpleString;
+  [TopKey.SshLogin]: LocaleSimpleString;
+  [TopKey.SshPassword]: LocaleSimpleString;
+  [TopKey.SshConnect]: LocaleSimpleString;
+  [TopKey.SshConnected]: LocaleSimpleString;
+  [TopKey.SshConnectionError]: StringTemplaterInterpolation<{ e: string }>;
+  [TopKey.SshSessionClosed]: LocaleSimpleString;
+  [TopKey.SshSavedConnections]: LocaleSimpleString;
+  [TopKey.SshCommandPlaceholder]: LocaleSimpleString;
+  [TopKey.SshForgetConfirm]: LocaleSimpleString;
+  [TopKey.SshCryptoPassword]: LocaleSimpleString;
+  [TopKey.SshWrongCryptoPassword]: LocaleSimpleString;
+  [TopKey.SshRemember]: LocaleSimpleString;
+  [TopKey.SshSaveError]: LocaleSimpleString;
+  [TopKey.SshUnlock]: LocaleSimpleString;
+  [TopKey.SshRetry]: LocaleSimpleString;
+  [TopKey.SshBridgeConnected]: LocaleSimpleString;
+  [TopKey.SshBridgeConnecting]: LocaleSimpleString;
+  [TopKey.SshBridgeUnavailable]: LocaleSimpleString;
+  [TopKey.SshAddAccount]: LocaleSimpleString;
+  [TopKey.SshAccountName]: LocaleSimpleString;
+  [TopKey.SshRepeatPassword]: LocaleSimpleString;
+  [TopKey.SshPasswordsMismatch]: LocaleSimpleString;
+  [TopKey.SshConnectionName]: LocaleSimpleString;
+  [TopKey.SshMainAccount]: LocaleSimpleString;
+};

@@ -12,13 +12,16 @@ import { bibleInitialInvokes } from '$bible/shared/lib';
 import { bibleTsjrpcBaseClient } from '$bible/shared/lib/tsjrpc';
 import { cmEditorCacheMessageType, purgeCmEditorCache } from '$cm/shared/lib/cmEditorCache';
 import { cmShareTsjrpcBaseClient } from '$cm/shared/tsjrpc';
+import { sshPageCacheMessageType } from '$index/shared/lib/sshPageCache';
 import {
   authIDB,
+  indexAppUserInfoDictAtom,
   indexDeviceEmojiAtom,
   indexDeviceIdAtom,
   indexIDB,
   indexUserAccessRightsAtom,
   lastUpdatedIconsMd5HashAtom,
+  loadUserInfoDict,
 } from '$index/shared/state';
 import {
   indexTsjrpcBaseClient,
@@ -28,7 +31,7 @@ import {
 } from '$index/shared/tsjrpc';
 import { questionerAdminTsjrpcClientBase } from '$q/shared/tsjrpc/admin.tsjrpc';
 import { storagesStoresSharesTsjrpcBaseClient } from '$storages/shared/tsjrpc/tsjrpc.base';
-import { DeviceId } from 'shared/api';
+import { DeviceId, UserInfoUnsecure, UserLogin } from 'shared/api';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { IndexAccessScopeRules } from 'shared/model/index/access-rights';
 import { checkUserScopeAccessRight } from 'shared/utils/index/utils';
@@ -41,6 +44,7 @@ const hasCmEditRight = (rights: IndexAccessScopeRules) => checkUserScopeAccessRi
 
 let isCmEditorInvokesRun = false;
 let isCmEditorCachePurgeScheduled = false;
+let isSshPageInvokesRun = false;
 
 const cacheCmEditorChunksInServiceWorker = () => {
   if (!('serviceWorker' in navigator)) return;
@@ -81,6 +85,45 @@ const syncCmEditorAccess = (rights: IndexAccessScopeRules) => {
   // A failed pass disarms the flag, so the next rights push retries the purge instead of silently skipping it.
   void purgeCmEditorCache().catch(() => (isCmEditorCachePurgeScheduled = false));
 };
+
+const cacheSshPageChunksInServiceWorker = () => {
+  if (!('serviceWorker' in navigator)) return;
+
+  const message = { type: sshPageCacheMessageType };
+
+  void navigator.serviceWorker.ready
+    .then(registration => (navigator.serviceWorker.controller ?? registration.active)?.postMessage(message))
+    .catch(() => null);
+};
+
+const runSshPageInvokes = () => {
+  if (isSshPageInvokesRun) return;
+  isSshPageInvokesRun = true;
+
+  void import('$index/pages/SshPage').catch(() => null);
+};
+
+const syncSshAccess = (userInfoDict: PRecord<UserLogin, UserInfoUnsecure> | null) => {
+  void authIDB.get.auth().then(auth => {
+    if (!auth.login) return;
+
+    const userInfo = userInfoDict?.[auth.login];
+
+    // Словарь ещё не загружен (старт офлайн или push в пути): решение откладывается до его появления.
+    if (!userInfo) return;
+    if (userInfo.r !== 'TOP') return;
+
+    // Кэш и сохранённые подключения не удаляются при выходе или отзыве доступа — решение пользователя.
+    cacheSshPageChunksInServiceWorker();
+    runSshPageInvokes();
+  });
+};
+
+const loadUserInfoDictForAuthorizedUser = () =>
+  void authIDB.get.auth().then(({ login }) => {
+    if (!login) return;
+    void loadUserInfoDict().catch(() => null);
+  });
 
 const checkFreshAppVersion = async () => {
   try {
@@ -123,9 +166,13 @@ export const appInitialInvokes = () => {
   preloadUngatedLazyModules();
 
   syncCmEditorAccess(rights);
+  syncSshAccess(indexAppUserInfoDictAtom.get());
+  loadUserInfoDictForAuthorizedUser();
   // Rights may arrive after bootstrap (fresh login or server push `refreshAccessRights`),
   // so both the gated slice load and the cache purge follow the atom instead of a one-shot snapshot.
   indexUserAccessRightsAtom.subscribe(syncCmEditorAccess);
+  indexAppUserInfoDictAtom.subscribe(syncSshAccess);
+  soki.onAuthorizeEvent.listen(() => syncSshAccess(indexAppUserInfoDictAtom.get()));
 
   const getFreshes = async () => {
     appInitEvent.invoke();
@@ -173,8 +220,9 @@ export const appInitialInvokes = () => {
     await indexIDB.remove.lastModifiedAt();
   });
 
-  soki.onTokenInvalidEvent.listen(() => {
-    authIDB.remove.auth();
-    authIDB.remove.token();
+  soki.onTokenInvalidEvent.listen(async () => {
+    await authIDB.remove.auth();
+    await authIDB.remove.token();
+    syncSshAccess(indexAppUserInfoDictAtom.get());
   });
 };

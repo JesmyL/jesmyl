@@ -510,4 +510,6 @@ export const backLocalesEn: Record<BackLocaleKey, string> = {
   [BackLocaleKey.WatchdogDowntimeEmailSubject]: 'JesmyL: server unavailable for $m min.',
   [BackLocaleKey.WatchdogDowntimeEmailHtml]:
     'The jesmyl_soki service has not been running for $m min. The check runs every 10 minutes.',
+  [BackLocaleKey.SshHostKeyMismatch]: 'SSH host key mismatch',
+  [BackLocaleKey.SshSessionsLimit]: 'SSH session limit reached',
 };

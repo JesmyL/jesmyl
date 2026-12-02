@@ -54,6 +54,11 @@ export const throwIfNoUserScopeAccessRight = async <
   throw backLocaleError(BackLocaleKey.NoAccess);
 };
 
+export const throwIfNotTopUser = async (login: SokiAuthLogin) => {
+  const userInfo = await takeUserTiny({ l: login }, false);
+  if (userInfo?.r !== 'TOP') throw backLocaleError(BackLocaleKey.NoAccess);
+};
+
 export const checkWhatOfUserScopeOperationAccessRight = async <
   Scope extends keyof IndexAppAccessRightTitles,
   Rule extends keyof OmitOwn<IndexAppAccessRightTitles[Scope], 'info'>,

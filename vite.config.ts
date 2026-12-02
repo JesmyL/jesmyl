@@ -125,7 +125,11 @@ export default defineConfig(({ mode, command }) => {
               id => id.includes('apps/cm+editor/') || id.includes('routes/tree/cm/edit/'),
             );
 
-            return `assets/${isCmEditorChunk ? 'cm-edit-' : ''}[name]-[hash].js`;
+            const isSshPageChunk = chunkInfo.moduleIds.some(id => id.includes('apps/+index/03-pages/SshPage/'));
+
+            const chunkPrefix = isSshPageChunk ? 'ssh-page-' : isCmEditorChunk ? 'cm-edit-' : '';
+
+            return `assets/${chunkPrefix}[name]-[hash].js`;
           },
           manualChunks(id) {
             if (id.includes('node_modules')) {
