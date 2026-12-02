@@ -1,3 +1,4 @@
+import '#basis/config/atomaric';
 import { logFrontErrors } from '#basis/lib/error-catcher';
 import { renderApplication } from '#shared/lib/renders';
 import { App } from '$app/App';

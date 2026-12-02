@@ -1,9 +1,15 @@
 import { act, fireEvent, render } from '@testing-library/react';
-import { atom, configureAtomaric } from 'atomaric';
+import { atom, AtomaricLocalStorage, configureAtomaric } from 'atomaric';
+import { produce } from 'immer';
 import { useSyncExternalStore } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-configureAtomaric({ useSyncExternalStore, keyPathSeparator: '/' });
+configureAtomaric({
+  useSyncExternalStore,
+  keyPathSeparator: '/',
+  produce,
+  storage: new AtomaricLocalStorage(),
+});
 
 const { navigateMock, routerMock } = vi.hoisted(() => {
   const navigateMock = vi.fn();

@@ -1,10 +1,15 @@
 import { ServerTsjrpcSatisfy } from 'back/complect/model/tsjrpc.satisfy';
-import { langLocaleDynamicFileStoragesLazy, langLocaleEditorFileStoragesLazy } from 'back/locales/file-storages';
+import { throwIfNotTopUser } from 'back/complect/throwIfNoUserScopeAccessRight';
+import {
+  langLocaleDynamicFileStoragesLazy,
+  langLocaleEditorFileStoragesLazy,
+  langLocaleTopFileStoragesLazy,
+} from 'back/locales/file-storages';
 import { Langi } from 'shared/api';
 import { IndexTsjrpcModel } from 'shared/api/tsjrpc/index/basics.tsjrpc.model';
 import { checkIsNotNil } from 'shared/utils/checkIs';
 import { indexServerTsjrpcShareMethods } from '../../tsjrpc.methods';
-import { baseLocaleMinVersion } from './locale-version-blockers';
+import { baseLocaleMinVersion, topLocaleMinVersion } from './locale-version-blockers';
 import { throwIfNoEditorLocaleAccess } from './requestFreshes';
 import { takeFreshBaseLocalePayload } from './takeFreshBaseLocalePayload';
 
@@ -21,8 +26,6 @@ export const indexTSJRPCBaseRequestFreshLocales = {
 
     if (items.length) indexServerTsjrpcShareMethods.dynLocConf({ dyns: items, mod: maxMod }, client);
 
-    // Версия словаря редактора (1325) ниже версии базы (1328) — ранний return выше уже её покрывает.
-
     try {
       await throwIfNoEditorLocaleAccess(auth);
 
@@ -34,6 +37,23 @@ export const indexTSJRPCBaseRequestFreshLocales = {
       }
     } catch {
       // Фронт без права на редактирование не получает словарь редактора.
+    }
+
+    if (visitInfo.version >= topLocaleMinVersion) {
+      try {
+        const login = auth?.login;
+        if (!login) return;
+        await throwIfNotTopUser(login);
+
+        const topFileStorage = langLocaleTopFileStoragesLazy()[langi];
+        const topMod = topFileStorage.fileModifiedAt();
+
+        if (topMod > lastModifiedAt || langiChanged) {
+          indexServerTsjrpcShareMethods.topLocConf({ top: topFileStorage.getValue(), mod: topMod }, client);
+        }
+      } catch {
+        return;
+      }
     }
   },
 } satisfies ServerTsjrpcSatisfy<IndexTsjrpcModel>;

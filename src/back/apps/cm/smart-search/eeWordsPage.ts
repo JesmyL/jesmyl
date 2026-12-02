@@ -92,7 +92,13 @@ export const takeEeWordsPage = async (args: { page: number; pageSize: number; is
   const pageIndex = Math.trunc(args.page);
   const size = Math.trunc(args.pageSize);
 
-  if (!Number.isFinite(pageIndex) || !Number.isFinite(size) || pageIndex < 0 || size < 1 || pageIndex * size >= words.length)
+  if (
+    !Number.isFinite(pageIndex) ||
+    !Number.isFinite(size) ||
+    pageIndex < 0 ||
+    size < 1 ||
+    pageIndex * size >= words.length
+  )
     return { words: [] };
 
   return { words: words.slice(pageIndex * size, pageIndex * size + size) };

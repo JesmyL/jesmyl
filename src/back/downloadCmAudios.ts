@@ -1,12 +1,12 @@
 import { backLocaleError } from 'back/locales/back';
-import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { parseHttpNumLeadLink } from 'shared/api';
 import { pullCmAudiosExpressRoutePath, pullFilesExpressSecretQueryName } from 'shared/api/pullFiles.utils';
+import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { checkIsObject, checkIsString } from 'shared/utils/checkIs';
 import { objectEntries } from 'shared/utils/object.utils';
-import { hostConfig } from '../../freshHostConfig';
 import * as secret from '../../do/secret.json';
-import { downloadCmAudioFile } from './audio/md5LinkRedirectDict';
+import { hostConfig } from '../../freshHostConfig';
+import { downloadCmAudioFile } from './audio/lib/md5LinkRedirectDict';
 import { makeRedLogText } from './utils.exec';
 
 export const downloadCmAudios = async () => {

@@ -1,21 +1,29 @@
+import '#basis/config/atomaric';
 import { logFrontErrors } from '#basis/lib/error-catcher';
+import '#basis/locale';
 import { localeLastModifiedAtAtom, takeBaseLanguageAtom } from '#basis/state/locale';
 import { requestRemoteLocalesIfStale } from '#features/broadcast/remote/remote-locale';
 import { renderApplication } from '#shared/lib/renders';
 import { soki } from '#shared/soki';
+import '$app/App.scss';
 import { appInitEvent, localeForceUpdateAtom } from '$app/store/triggers';
+import '$app/tw.css';
 import { authIDB } from '$index/shared/state';
 import { indexTsjrpcClientMethods } from '$index/shared/tsjrpc/tsjrpc.methods';
 import { indexTsjrpcBaseClient } from '$index/shared/tsjrpc/tsjrpc.shares';
 import { PultApp } from '$remote/PultApp';
-import { configureAtomaric } from 'atomaric';
+import { AtomaricLocalStorage, configureAtomaric } from 'atomaric';
+import { produce } from 'immer';
 import React, { useSyncExternalStore } from 'react';
 import { setSharedPolyfills } from 'shared/utils';
-import '#basis/locale';
-import '$app/App.scss';
-import '$app/tw.css';
 
-configureAtomaric({ useSyncExternalStore, keyPathSeparator: '/' });
+configureAtomaric({
+  useSyncExternalStore,
+  keyPathSeparator: '/',
+  produce,
+  storage: new AtomaricLocalStorage(),
+});
+
 setSharedPolyfills();
 logFrontErrors();
 

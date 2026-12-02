@@ -1,5 +1,5 @@
 import { constantsConfigFileStore } from 'back/apps/index/schedules/file-stores';
-import { takeCmAudioKeyFromLink } from 'back/audio/md5LinkRedirectDict';
+import { takeCmAudioKeyFromLink } from 'back/audio/lib/md5LinkRedirectDict';
 import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
 import { comDB } from 'back/drizzle.schema';
 import { db, dbDelete } from 'back/drizzle/drizzle.db';

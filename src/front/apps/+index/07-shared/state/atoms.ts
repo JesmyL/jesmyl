@@ -17,12 +17,10 @@ import { indexIDB } from './index-idb';
 
 export const indexDeviceIdAtom = atom(DeviceId.def, {
   storageKey: 'index:deviceId',
-  unchangable: true,
 });
 
 export const indexDeviceEmojiAtom = atom('', {
   storageKey: 'index:deviceEmoji',
-  unchangable: true,
 });
 
 export const lastUpdatedIconsMd5HashAtom = atom('', 'index:lastUpdatedIconsMd5Hash');

@@ -1,10 +1,7 @@
 import { ErrorComponent } from '#routes/ErrorComponent';
 import { environment } from '#shared/environment';
 import { createRootRoute, Outlet } from '@tanstack/react-router';
-import { configureAtomaric } from 'atomaric';
-import React, { useSyncExternalStore } from 'react';
-
-configureAtomaric({ useSyncExternalStore, keyPathSeparator: '/' });
+import React from 'react';
 
 const AppComponent = React.lazy(() => import('$app/AppComponent').then(m => ({ default: m.AppComponent })));
 const NotFoundPage = React.lazy(() =>

@@ -2,13 +2,20 @@ import { electronPresentationTsjrpcClientBase } from '#basis/tsjrpc.electron/pre
 import { BibleBroadcastSlide } from '$bible/entities/broadcast';
 import { CmBroadcastFollowInitialSlide } from '$cm/features/broadcast/ui/FollowInitialSlide';
 import { CmBroadcastLiveScreen } from '$cm/features/broadcast/ui/Screen';
-import { configureAtomaric, useAtomValue } from 'atomaric';
+import { AtomaricLocalStorage, configureAtomaric, useAtomValue } from 'atomaric';
+import { produce } from 'immer';
 import { useSyncExternalStore } from 'react';
 import { broadcastNextLiveDataAtom } from '../atoms';
 import { PresentationBroadcastSlide } from './PresentationScreen';
+
 import '../style/style.css';
 
-configureAtomaric({ useSyncExternalStore, keyPathSeparator: '/' });
+configureAtomaric({
+  useSyncExternalStore,
+  keyPathSeparator: '/',
+  produce,
+  storage: new AtomaricLocalStorage(),
+});
 
 export const PresentationPage = () => {
   const { data, schw } = useAtomValue(broadcastNextLiveDataAtom);

@@ -9,11 +9,7 @@ export const CmEditorComEditBemoled = (props: {
 }) => (
   <TheIconButton
     icon="Grid"
-    confirm={
-      <>
-        {translateEditorBase(EditorLocaleKey.CmEditorComTone, { v: !!props.value })}
-      </>
-    }
+    confirm={<>{translateEditorBase(EditorLocaleKey.CmEditorComTone, { v: !!props.value })}</>}
     postfix={
       <>
         {translateEditorBase(EditorLocaleKey.CmEditorTonalityTypeIs)}{' '}

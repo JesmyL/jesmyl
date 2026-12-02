@@ -1,9 +1,15 @@
 import { renderHook } from '@testing-library/react';
 import { configureAtomaric } from 'atomaric';
+import { produce } from 'immer';
 import { useSyncExternalStore } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-configureAtomaric({ useSyncExternalStore, keyPathSeparator: '/' });
+configureAtomaric({
+  useSyncExternalStore,
+  keyPathSeparator: '/',
+  produce,
+  storage: new AtomaricLocalStorage(),
+});
 
 const { useAudioTrackMarksMock } = vi.hoisted(() => ({ useAudioTrackMarksMock: vi.fn() }));
 
@@ -15,8 +21,7 @@ vi.mock('$cm/entities/broadcast', async () => {
 });
 
 import { cmBroadcastCurrentNameSpaceiAtom } from '$cm/entities/broadcast';
-import { CmCom } from 'shared/const/cm/Com';
-import { CmComOrders } from 'shared/const/cm/Com/parents/20-Orders';
+import { AtomaricLocalStorage } from 'atomaric';
 import {
   CmComLineiZero,
   CmComMod,
@@ -28,13 +33,15 @@ import {
   Langi,
   parseCmAudioTail,
 } from 'shared/api';
+import { CmCom } from 'shared/const/cm/Com';
+import { CmComOrders } from 'shared/const/cm/Com/parents/20-Orders';
 import { Bool } from 'shared/enums';
 import { DynLocaleKey } from 'shared/model/+locale/_DynLocaleKey';
 import { LocaleDynamic } from 'shared/model/+locale/dynamic';
 import { TextCase } from 'shared/model/common';
-import { CmComBlockKindKey } from 'shared/values/cm/block-kinds/BlockKind.model';
 import { makeCmBroadcastMonolineSlideOrdLineId } from 'shared/utils/cm/com/makeCmBroadcastMonolineSlideOrdId';
 import { makeCmComOrderRepeatedText } from 'shared/utils/cm/order';
+import { CmComBlockKindKey } from 'shared/values/cm/block-kinds/BlockKind.model';
 import { useCmComAudioMarkSlides } from './useCmComAudioMarkSlides';
 
 const localeStub = {

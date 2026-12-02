@@ -7,8 +7,8 @@ import { constantsConfigFileStore } from 'back/apps/index/schedules/file-stores'
 import { takeScheduleWidgetTiny } from 'back/apps/index/schedules/schedule.tiny';
 import { takeUserTiny } from 'back/apps/index/tinies/userTiny';
 import { mapBlankRow } from 'back/apps/q/db-stores';
-import { audioSaveDir } from 'back/audio/audio.const';
-import { takeAudioFileDuration, takeAudioFilePath } from 'back/audio/takeAudioFileDuration';
+import { audioSaveDir } from 'back/audio/lib/audio.const';
+import { takeAudioFileDuration, takeAudioFilePath } from 'back/audio/lib/takeAudioFileDuration';
 import { FileStore } from 'back/complect/FileStore';
 import { insertDashMessage, sendChangesEmail } from 'back/dash/visits';
 import {
