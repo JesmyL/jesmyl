@@ -522,4 +522,6 @@ export const backLocalesUa: Record<BackLocaleKey, string> = {
     'Сервіс jesmyl_soki не запущено вже $m хв. Перевірка виконується кожні 10 хвилин.',
   [BackLocaleKey.SshHostKeyMismatch]: 'Невідповідність ключа хоста SSH',
   [BackLocaleKey.SshSessionsLimit]: 'Досягнуто ліміту SSH-сесій',
+
+  [BackLocaleKey.CmSmartSearchHiddenBlocks]: 'Пісні з прихованими блоками',
 };

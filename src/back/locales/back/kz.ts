@@ -519,4 +519,6 @@ export const backLocalesKz: Record<BackLocaleKey, string> = {
     'jesmyl_soki қызметі $m минуттан бері іске қосылмаған. Тексеру әр 10 минут сайын орындалады.',
   [BackLocaleKey.SshHostKeyMismatch]: 'SSH хост кілтінің сәйкессіздігі',
   [BackLocaleKey.SshSessionsLimit]: 'SSH сессияларының шегіне жетті',
+
+  [BackLocaleKey.CmSmartSearchHiddenBlocks]: 'Жасырын блоктары бар әндер',
 };

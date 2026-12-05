@@ -512,4 +512,6 @@ export const backLocalesEn: Record<BackLocaleKey, string> = {
     'The jesmyl_soki service has not been running for $m min. The check runs every 10 minutes.',
   [BackLocaleKey.SshHostKeyMismatch]: 'SSH host key mismatch',
   [BackLocaleKey.SshSessionsLimit]: 'SSH session limit reached',
+
+  [BackLocaleKey.CmSmartSearchHiddenBlocks]: 'Songs with hidden blocks',
 };

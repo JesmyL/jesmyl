@@ -516,4 +516,7 @@ export const enum BackLocaleKey {
 
   /** Без timemarks для трека */
   CmSmartSearchNoTrackTimemarks = 487,
+
+  /** Песни со скрытыми блоками */
+  CmSmartSearchHiddenBlocks = 490,
 }

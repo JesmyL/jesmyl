@@ -172,6 +172,10 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
                 id: BackLocaleKey.CmSmartSearchIncorrectYoYe,
                 title: translateBackTexts(visitInfo?.langi, BackLocaleKey.CmSmartSearchIncorrectYoYe),
               },
+              {
+                id: BackLocaleKey.CmSmartSearchHiddenBlocks,
+                title: translateBackTexts(visitInfo?.langi, BackLocaleKey.CmSmartSearchHiddenBlocks),
+              },
             ],
           },
         }),
@@ -336,6 +340,18 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
               break;
             case BackLocaleKey.CmSmartSearchIncorrectYoYe:
               comws = await takeIncorrectYoYeComws();
+              break;
+            case BackLocaleKey.CmSmartSearchHiddenBlocks:
+              comws = (await db.select().from(comDB).where(eq(comDB.isRemoved, Bool.False)).orderBy(asc(comDB.w)))
+                .filter(comRow => {
+                  try {
+                    const ords = new CmCom(comRow, null, null, Bool.False).setOrders() ?? [];
+                    return ords.some(ord => ord.wid !== CmComOrderWidNever && !ord.isVisible);
+                  } catch (_error) {
+                    return false;
+                  }
+                })
+                .map(it => it.w);
               break;
             default:
               throw backLocaleError(BackLocaleKey.CmSmartSearchUnknownFilter);
