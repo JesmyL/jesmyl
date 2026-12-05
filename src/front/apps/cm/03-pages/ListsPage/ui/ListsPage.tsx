@@ -77,7 +77,7 @@ const CmCatLink = ({ cat }: { cat: CmCat }) => (
   >
     <LazyIcon
       icon="BookOpen02"
-      className="m-5"
+      className="mx-5"
     />
     <div>{cat.name}</div>
   </Link>

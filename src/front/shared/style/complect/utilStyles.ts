@@ -99,7 +99,7 @@ export const utilStyles = () => css`
       flex-wrap: wrap;
     }
 
-    &:not(.custom-align-items) {
+    &:not(.custom-align-items):not(.flex-col) {
       align-items: center;
     }
 

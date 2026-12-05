@@ -1,19 +1,19 @@
+import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { comDB } from 'back/drizzle.schema';
+import { dbUpdate } from 'back/drizzle/drizzle.db';
+import { selectPgCheckedExportableCom } from 'back/drizzle/ex/com.selectors';
 import {
   backLocaleError,
   backLocalePayload,
   localizeBackLocaleErrorPayload,
   translateBackTexts,
 } from 'back/locales/back';
-import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
-import { comDB } from 'back/drizzle.schema';
-import { dbUpdate } from 'back/drizzle/drizzle.db';
-import { selectPgCheckedExportableCom } from 'back/drizzle/ex/com.selectors';
 import { ServerTSJRPCTool } from 'back/tsjrpc.base.server';
 import type { TSJRPCFeedbackEntry } from 'back/tsjrpc.model';
 import { eq } from 'drizzle-orm';
 import { CmComWid, IExportableCom, Langi } from 'shared/api';
 import { checkIsNowInCurrentDay } from 'shared/const/ms';
+import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { IndexAppAccessRightTitles } from 'shared/model/index/access-rights';
 import { checkIsString } from 'shared/utils/checkIs';
 import { checkIsEq } from 'shared/utils/checkIsEq';

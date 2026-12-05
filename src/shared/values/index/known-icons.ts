@@ -60,6 +60,7 @@ export const knownStameskaIconNames = {
   CheckmarkSquare04: 0,
   Circle: 0,
   CircleArrowDataTransferDiagonal: 0,
+  CircleArrowLeftRight: 0,
   CircleArrowRight02: 0,
   Clock01: 0,
   CloudDownload: 0,

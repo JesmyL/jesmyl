@@ -16,8 +16,8 @@ import {
   cmBroadcastCurrentNameSpaceiAtom,
   CmBroadcastShowNlNameSpaceSelector,
   CmComAudioPlayer,
-  CmComAudioPlayerMarksMovers,
   cmComAudioPlayerIsFromPlayerPageAtom,
+  CmComAudioPlayerMarksMovers,
   cmComAudioPlayerSwitchIsPlay,
   cmComAudioPlayerUpdateCurrentTime,
   cmComAudioPlayerUpdatePlaybackRate,
@@ -389,7 +389,7 @@ export const CmEditorTabComAudioMarks = iife(() => {
             innerNode && (
               <div
                 key={time}
-                className="flex flex-col gap-2 my-3"
+                className="flex flex-col gap-2 my-3 items-center"
               >
                 {playNode}
                 {innerNode}

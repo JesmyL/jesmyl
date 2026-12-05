@@ -95,6 +95,7 @@ Project-specific instructions for the jesmyl repo — read together with the uni
 - Raw HTML elements are acceptable ONLY inside the UI-kit components themselves (e.g. inside `TextInput`, `FileInput`, `DebouncedSearchInput`) and for hidden/native-typed inputs (file/color/range in configurators) — not in regular feature code.
 - All enums whose values cross device boundaries (server / client / other-client), i.e. transmitted via HTTP/WebSocket, must have explicit concrete values assigned (not just enumerated keys) and doc comments (`/** ... */`) describing each value.
 - Every `.ts`/`.tsx` file must be at most 50 lines — if it is larger, split the logic: for `.tsx` files break the component into small components per the FSD system; for lib-files the file must consist of functions and be exported via an `index.ts` from a file (folder) named after the functionality.
+- Test files (`*.test.ts` / `*.test.tsx`) are exempt from the 50-line limit — they may be arbitrarily long. (Тестовые файлы (`*.test.ts` / `*.test.tsx`) не подпадают под лимит 50 строк — они могут быть сколь угодно длинными.)
 
 ## Communications
 
