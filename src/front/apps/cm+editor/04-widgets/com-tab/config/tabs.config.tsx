@@ -17,6 +17,7 @@ const importTabChordsBlocks = () =>
 const importTabMain = () => import('../ui/TabComMain').then(m => ({ default: m.CmEditorComTabMain }));
 const importTabOrders = () => import('../ui/TabComOrders').then(m => ({ default: m.CmEditorComTabComOrders }));
 const importTabRefs = () => import('../ui/TabComRefs').then(m => ({ default: m.CmEditorComTabComRefs }));
+const importTabRp = () => import('../ui/TabComRp').then(m => ({ default: m.CmEditorComTabRp }));
 const importTabTextBlocks = () => import('../ui/TabComTextBlocks').then(m => ({ default: m.CmEditorComTabTextBlocks }));
 const importTabWatch = () => import('../ui/TabComWatch').then(m => ({ default: m.CmEditorComTabWatch }));
 
@@ -30,6 +31,7 @@ const CmEditorComTabChordsBlocks = React.lazy(importTabChordsBlocks);
 const CmEditorComTabMain = React.lazy(importTabMain);
 const CmEditorComTabComOrders = React.lazy(importTabOrders);
 const CmEditorComTabComRefs = React.lazy(importTabRefs);
+const CmEditorComTabRp = React.lazy(importTabRp);
 const CmEditorComTabTextBlocks = React.lazy(importTabTextBlocks);
 const CmEditorComTabWatch = React.lazy(importTabWatch);
 
@@ -79,6 +81,11 @@ export const cmEditorComTabCompositionNavs = {
     icon: 'Computer',
     scope: 'COM_TR',
   },
+  rp: {
+    Component: CmEditorComTabRp,
+    icon: 'SortingAZ01',
+    scope: 'COM_RP',
+  },
   points: {
     Component: CmEditorTabComAudioMarks,
     icon: 'PinLocation01',
@@ -118,6 +125,7 @@ export const cmEditorComTabChunksPreload = () =>
       importTabBroadcast,
       importTabAudioMarks,
       importTabRefs,
+      importTabRp,
       importTabMain,
     ].map(importChunk => importChunk().catch(() => null)),
   );

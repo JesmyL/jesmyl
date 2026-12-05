@@ -1,8 +1,8 @@
 import { ChordVisibleVariant } from '#shared/model/cm/Cm.model';
 import { CmComNotFoundPage, useCmCom } from '$cm/entities/com';
-import { CmComOrderList } from '$cm/entities/com-order';
+import { CmComOrderList, TheCmComOrderTextReplacementProvider } from '$cm/entities/com-order';
 import { RefObject } from 'react';
-import { CmComWid } from 'shared/api';
+import { CmComTextReplacementScope, CmComWid } from 'shared/api';
 
 interface Props {
   comw?: CmComWid;
@@ -23,10 +23,16 @@ export const TheCmCom = ({ comw, chordVisibleVariant, ...props }: Props) => {
   if (!com) return <CmComNotFoundPage />;
 
   return (
-    <CmComOrderList
-      {...props}
+    <TheCmComOrderTextReplacementProvider
       com={com}
-      chordVisibleVariant={chordVisibleVariant ?? ChordVisibleVariant.Minimal}
-    />
+      scope={CmComTextReplacementScope.SimpleText}
+      tail={null}
+    >
+      <CmComOrderList
+        {...props}
+        com={com}
+        chordVisibleVariant={chordVisibleVariant ?? ChordVisibleVariant.Minimal}
+      />
+    </TheCmComOrderTextReplacementProvider>
   );
 };

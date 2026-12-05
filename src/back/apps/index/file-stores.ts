@@ -42,6 +42,7 @@ const accessRightTitleLocaleKeys: AccessRightTitleLocaleKeys = {
     COM_APPS: BackLocaleKey.AccessRightRuleCmComApps,
     COM_ORD: BackLocaleKey.AccessRightRuleCmComOrd,
     COM_TXT: BackLocaleKey.AccessRightRuleCmComTxt,
+    COM_RP: BackLocaleKey.AccessRightRuleCmComRp,
     COM_CH: BackLocaleKey.AccessRightRuleCmComCh,
     COM_AUDIO: BackLocaleKey.AccessRightRuleCmComAudio,
     COM_CAT: BackLocaleKey.AccessRightRuleCmComCat,

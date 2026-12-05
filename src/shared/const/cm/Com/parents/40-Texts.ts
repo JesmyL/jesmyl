@@ -16,6 +16,7 @@ import { TextCase } from 'shared/model/common';
 import { incrementNumber } from 'shared/utils';
 import { comNbsp, makeSymbolFreeUpperCaseSlavicText } from 'shared/utils/cm/com/const';
 import { makeCmBroadcastMonolineSlideOrdLineStrId } from 'shared/utils/cm/com/makeCmBroadcastMonolineSlideOrdId';
+import { applyCmComTextReplacements, CmComTextReplacementSurfaceContext } from 'shared/utils/cm/com/textReplacement';
 import { makeCmComOrderRepeatedText, takeRepeatOccurrenceText } from 'shared/utils/cm/order';
 import { CmComOrder } from '../../order/Order';
 import { CmComChords } from './30-Chords';
@@ -45,10 +46,10 @@ export class CmComTexts extends CmComChords {
     );
   }
 
-  private _el: PRecord<TextCase, CmBroadcastSlideLine[]> = {};
+  private _el: Record<string, CmBroadcastSlideLine[]> = {};
 
-  makeExpandLines = (textCase: TextCase | nil) => {
-    const cacheKey = textCase ?? defaultTextCase;
+  makeExpandLines = (textCase: TextCase | nil, rp?: CmComTextReplacementSurfaceContext) => {
+    const cacheKey = `${textCase ?? defaultTextCase}:${rp ? `${rp.scope}:${rp.tail ?? ''}:${this.mod}` : ''}`;
     const cached = this._el[cacheKey];
 
     // Готовый разбор кома переиспользуется: за один рендер его запрашивают несколько виджетов
@@ -64,11 +65,24 @@ export class CmComTexts extends CmComChords {
         .map(ord => {
           if (ord.isDisplayNone) return '';
 
-          const ordLines = (
-            ord.isChBlock()
-              ? ord.me.header()
-              : ord.repeatedText(CmComTextSquareBracketsMode.Remove, undefined, textCase)
-          ).split('\n');
+          const ordText = ord.isChBlock()
+            ? ord.me.header()
+            : ord.repeatedText(
+                CmComTextSquareBracketsMode.Remove,
+                undefined,
+                textCase,
+                rp && this.top.rp?.length
+                  ? applyCmComTextReplacements(ord.text, this.top.rp, {
+                      comw: this.wid,
+                      m: this.mod,
+                      scope: rp.scope,
+                      tail: rp.tail,
+                      ordw: ord.wid,
+                    })
+                  : undefined,
+              );
+          // если правило для трека, replace делается по сырому тексту блока до форматирования и формирования слайдов при трек-трансляции
+          const ordLines = ordText.split('\n');
 
           blocki++;
           headSolidOrders.push(ord);

@@ -1,7 +1,7 @@
 import { cmBroadcastCurrentNameSpaceiAtom } from '$cm/entities/broadcast';
 import { useAtomValue } from 'atomaric';
 import { useMemo } from 'react';
-import { CmAudioSrc, CmComAudioMarkPackTime } from 'shared/api';
+import { CmAudioSrc, CmAudioTail, CmComAudioMarkPackTime, CmComTextReplacementScope } from 'shared/api';
 import { CmCom } from 'shared/const/cm/Com';
 import { CmBroadcastMonolineSlide, CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
 import { TextCase } from 'shared/model/common';
@@ -16,14 +16,22 @@ export const useCmComMarkTextValuesMaker = (
   src: CmAudioSrc | nil,
   textCase: TextCase | nil,
   nameSpaceiVariants?: number[],
+  rpScope?: CmComTextReplacementScope | 3,
+  rpTail?: CmAudioTail | nil,
 ) => {
   const marks = cmIDB.useAudioTrackMarks(com?.wid);
   const srcMarks = com && checkIsNotNil(src) ? marks?.marks?.[src] : null;
   const markTimes = useMemo(() => objectKeys(srcMarks).map(extractNumber).sort(itNumSort), [srcMarks]);
   const nameSpacei = useAtomValue(cmBroadcastCurrentNameSpaceiAtom);
   const slides = useMemo(
-    () => com?.makeExpandSlides(nameSpaceiVariants ?? [nameSpacei, 0], true, textCase) ?? [],
-    [com, nameSpacei, nameSpaceiVariants, textCase],
+    () =>
+      com?.makeExpandSlides(
+        nameSpaceiVariants ?? [nameSpacei, 0],
+        true,
+        textCase,
+        com.makeExpandLines(textCase, rpScope && { scope: rpScope, tail: rpTail ?? null }),
+      ) ?? [],
+    [com, nameSpacei, nameSpaceiVariants, textCase, rpScope, rpTail],
   );
 
   const { timeSlideDict, slideIdTimeSetDict } = useMemo(() => {

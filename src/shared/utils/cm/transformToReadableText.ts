@@ -4,14 +4,9 @@ import { defaultTextCase } from 'shared/const/textCase';
 import { TextCase } from 'shared/model/common';
 import { textToCapitalizeSlavicCase, textToUpperCase } from '../string.utils';
 import { itIt } from '../utils';
-import {
-  anyQuotesStr,
-  comNbsp,
-  displayableTextBlockCharsStr,
-  openAndClosedQuotes,
-  slavicLowerLettersStr,
-} from './com/const';
+import { anyQuotesStr, slavicLowerLettersStr } from './com/const';
 import { squareBracketsReplacers } from './com/takeTextBlockIncorrects';
+import { replaceInText } from './replaceInText';
 
 export const cmTransformToReadableText = (
   levelHolder: CmComBracketLevelHolder,
@@ -35,26 +30,6 @@ export const cmTransformToReadableText = (
 /////////////////////////////////////////
 /////////////////////////////////////////
 /////////////////////////////////////////
-
-const replaceInText = (levelHolder: CmComBracketLevelHolder, text: string) =>
-  text
-    .replace(makeRegExp(`/[^${displayableTextBlockCharsStr}[\\]]+/gi`), '')
-    .replace(makeRegExp(`/"+/g`), (all: string, index: number, text: string) => {
-      const pre = text[index - 1];
-      const isOpen = !pre || pre === ' ' || pre === '\n';
-
-      const brLevel = levelHolder.level - (isOpen ? 0 : 1);
-      levelHolder.level -= (isOpen ? -1 : 1) * all.length;
-
-      return all
-        .split('')
-        .map((_, bri) => openAndClosedQuotes[brLevel - (isOpen ? -bri : bri)]?.[isOpen ? 0 : 1] ?? '`')
-        .join('');
-    })
-    .replace(makeRegExp(`/((?:^|\\n)-+ ?)|( ?-+\n)|((?=\\S)-+\\s)/gm`), (_, $1, $3, $4) =>
-      $3 ? `${comNbsp}—\n` : !$4 || $1?.[0] === '\n' || $1 === '-' ? `\n—${comNbsp}` : `${comNbsp}— `,
-    )
-    .replace(makeRegExp(`/\\( [${anyQuotesStr}]\\)|\\([${anyQuotesStr}] \\)/g`), '');
 
 const upperCasesLeadLettersText = (text: string) =>
   text.replace(

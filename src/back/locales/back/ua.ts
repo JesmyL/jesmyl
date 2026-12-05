@@ -495,6 +495,7 @@ export const backLocalesUa: Record<BackLocaleKey, string> = {
   [BackLocaleKey.AccessRightRuleCmComApps]: 'пісня: аплікатура',
   [BackLocaleKey.AccessRightRuleCmComOrd]: 'пісня: порядок',
   [BackLocaleKey.AccessRightRuleCmComTxt]: 'пісня: тексти',
+  [BackLocaleKey.AccessRightRuleCmComRp]: 'пісня: текст-заміни',
   [BackLocaleKey.AccessRightRuleCmComCh]: 'пісня: акорди',
   [BackLocaleKey.AccessRightRuleCmComAudio]: 'пісня: аудіо',
   [BackLocaleKey.AccessRightRuleCmComCat]: 'пісня: +категорії',
@@ -523,5 +524,7 @@ export const backLocalesUa: Record<BackLocaleKey, string> = {
   [BackLocaleKey.SshHostKeyMismatch]: 'Невідповідність ключа хоста SSH',
   [BackLocaleKey.SshSessionsLimit]: 'Досягнуто ліміту SSH-сесій',
 
+  [BackLocaleKey.CmSmartSearchTextReplacementErrors]: 'З помилками в текст-замінах',
+  [BackLocaleKey.CmSmartSearchTextReplacements]: 'З текст-замінами',
   [BackLocaleKey.CmSmartSearchHiddenBlocks]: 'Пісні з прихованими блоками',
 };

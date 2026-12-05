@@ -36,6 +36,8 @@ export const cmEditComClientTsjrpcMethods = new (class CmEditCom extends TsjrpcC
     super({
       scope: 'CmEditCom',
       methods: {
+        changeRp: {},
+
         changeTextBlock: { beforeSend: makeOnChangeBlock('t') },
         insertTextBlock: { beforeSend: makeCleaner(cmEditorComTextsEditsHistoryAtom) },
         removeTextBlock: { beforeSend: makeCleaner(cmEditorComTextsEditsHistoryAtom) },

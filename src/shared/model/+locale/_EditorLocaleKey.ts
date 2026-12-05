@@ -381,4 +381,55 @@ export const enum EditorLocaleKey {
   CmEditorInsertNewBlock = 187,
   /** Сделать песню бемольной/диезной? */
   CmEditorComTone = 188,
+  /** Правило замены невалидно */
+  CmRpInvalidRule = 189,
+
+  /** Текст */
+  CmRpTextMode = 190,
+  /** Трек-текст */
+  CmRpTrackTextMode = 191,
+  /** Текст песни */
+  CmRpScopeSimpleText = 192,
+  /** Трек-слайды */
+  CmRpScopeTrackSlides = 193,
+  /** Добавить правило */
+  CmRpAddRule = 194,
+  /** Удалить правило замены? */
+  CmRpRemoveRule = 195,
+  /** Трек */
+  CmRpTracks = 196,
+  /** Регулярное выражение */
+  CmRpRegExp = 197,
+  /** Заменить на */
+  CmRpReplaceTo = 198,
+  /** Некорректная опция замены текста: $v */
+  CmRpInvalidOption = 199,
+  /** Правила замены текста сохранены */
+  CmRpRulesSaved = 200,
+  /** Не удалось загрузить предпросмотр */
+  CmRpPreviewError = 201,
+  /** Блок $b */
+  CmRpBlock = 202,
+  /** Выберите блоки песни, к которым применится правило */
+  CmRpSelectOrders = 203,
+  /** Замены */
+  CmRpPreviewStateDiff = 204,
+  /** Итог */
+  CmRpPreviewStateText = 205,
+  /** Оригинал */
+  CmRpPreviewStateOriginal = 206,
+  /** Отключить правило */
+  CmRpDisableRule = 207,
+  /** Включить правило */
+  CmRpEnableRule = 208,
+  /** Присутствуют ошибки */
+  CmRpHasErrors = 209,
+  /** Изменений не происходит */
+  CmRpNoChanges = 210,
+  /** Правило отключено */
+  CmRpRuleDisabled = 211,
+  /** Блокирующих ошибок не осталось. Можно разблокировать это правило */
+  CmRpNoErrorsLeft = 212,
+  /** Разблокировать */
+  CmRpUnlockRule = 213,
 }

@@ -29,7 +29,13 @@ import styled from '@emotion/styled';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { atom, useAtomValue } from 'atomaric';
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
-import { CmComAudioMarkEditPackValue, CmComAudioMarkPackTime, CmComOrderWidNever, CmAudioTail } from 'shared/api';
+import {
+  CmAudioTail,
+  CmComAudioMarkEditPackValue,
+  CmComAudioMarkPackTime,
+  CmComOrderWidNever,
+  CmComTextReplacementScope,
+} from 'shared/api';
 import { Bool } from 'shared/enums';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
@@ -56,7 +62,14 @@ export const CmEditorTabComAudioMarks = iife(() => {
   const Child = ({ ccom }: { ccom: EditableCom }) => {
     const navigate = useNavigate();
     const { src: editSrc } = useSearch({ from: '/cm/edit/coms/$comw/$tab/' });
-    const { slideIdTimeSetDict, markTimes } = useCmComMarkTextValuesMaker(ccom, editSrc, TextCase.AsIs);
+    const { slideIdTimeSetDict, markTimes } = useCmComMarkTextValuesMaker(
+      ccom,
+      editSrc,
+      TextCase.AsIs,
+      undefined,
+      CmComTextReplacementScope.TrackSlides,
+      editSrc,
+    );
     const pinTime = useAtomValue(pinTimeAtom());
     const playbackRate = useAtomValue(playbackRateAtom());
 

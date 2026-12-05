@@ -1,6 +1,6 @@
 import { CmBroadcastShowChordedSlideMode } from '#shared/model/cm/Cm.model';
 import { HorizontalDirection } from '#shared/model/Direction';
-import { CmComWid } from 'shared/api';
+import { CmAudioTail, CmComWid } from 'shared/api';
 import { CmBroadcastMonolineSlideOrdStrId, CmBroadcastScreenConfig } from 'shared/model/cm/broadcast';
 
 export interface CmBroadcastSchWgtLiveDataValue {
@@ -19,4 +19,6 @@ export interface CmBroadcastSchWgtLiveDataValue {
   config: CmBroadcastScreenConfig;
   dir: HorizontalDirection;
   chordedMode: CmBroadcastShowChordedSlideMode;
+  /** md5-хвост звуковой дорожки, играющей на трансляции (нужен для правил замены трек-слайдов) */
+  audioSrc: CmAudioTail | nil;
 }

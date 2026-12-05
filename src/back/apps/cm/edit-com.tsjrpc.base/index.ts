@@ -25,7 +25,9 @@ import { transformToClearText } from 'shared/utils/cm/com/transformToClearText';
 import { cmShareServerTsjrpcMethods } from '../tsjrpc.shares';
 import { modifyCom } from './lib/modifiers';
 import { cmEditComServerTsjrpcNewlines } from './newlines';
+import { cmEditComServerTsjrpcRpPreview } from './rpPreview';
 import { cmEditComServerTsjrpcTextableBlocks } from './textableBlocks';
+import { cmEditComServerTsjrpcTextReplacements } from './textReplacements';
 
 export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBaseServer<CmEditComTsjrpcModel> {
   constructor() {
@@ -34,6 +36,8 @@ export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBase
       methods: {
         ...cmEditComServerTsjrpcNewlines(),
         ...cmEditComServerTsjrpcTextableBlocks,
+        ...cmEditComServerTsjrpcTextReplacements,
+        ...cmEditComServerTsjrpcRpPreview,
 
         rename: modifyCom('COM_MAIN', (com, { value }) => {
           const n = value.replace(makeRegExp('/( -+) /g'), ' — ');

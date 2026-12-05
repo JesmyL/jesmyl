@@ -7,6 +7,11 @@ import { WithAtom } from '#shared/ui/WithAtom';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { cmEditComClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
 import { cmBroadcastCurrentNameSpaceiAtom, CmBroadcastShowNlNameSpaceSelector } from '$cm/ext';
+import { useCmEditorComTabBroadcastTail } from '../lib/useBroadcastTail';
+import { CmEditorComTabBroadcastLineTrackCopies } from '../sub-ui/BroadcastLineTrackCopies';
+import { makeCmEditorComTabBroadcastLineTrackCopies } from '../sub-ui/BroadcastTrackCopies.utils';
+import { CmEditorComTabBroadcastTrackSelector } from '../sub-ui/BroadcastTrackSelector';
+import { cmEditorComTabRpEmptyRules } from './rp/lib/rules';
 import { CmEditorComTabComBroadcastCopyNL } from './TabComBroadcastCopyNL';
 import { useAtomValue } from 'atomaric';
 import React, { useMemo, useState } from 'react';
@@ -16,6 +21,7 @@ import {
   CmComNewlinerWordi,
   CmComNewlinerWordiNewLine,
   CmComNewlinerWordiNotNewLine,
+  CmComTextReplacementScope,
   CmComTextSquareBracketsMode,
 } from 'shared/api';
 import { Bool } from 'shared/enums';
@@ -36,10 +42,14 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
     return new EditableCom(ccom.top, null, null, Bool.False);
   }, [ccom.top, nameSpacei]);
 
+  const rules = ccom.top.rp ?? cmEditorComTabRpEmptyRules;
+  const [tail, setTail, selectableTails] = useCmEditorComTabBroadcastTail(ccom.wid, ccom.audio ?? [], rules);
+
   const targetHighlightMap = useState(() => new Map<Element, TimeOut>())[0];
 
   const { warns, slides, groups } = useMemo(() => {
     const warns: PRecord<CmBroadcastMonolineSlideOrdStrId, [className: string, text: string]> = {};
+    const simpleScope = { scope: CmComTextReplacementScope.SimpleText, tail: null };
 
     let manyLinesLen;
     let maxLinesLen;
@@ -55,30 +65,51 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
       fewLinesLen = 2;
     }
 
-    com.makeExpandSlides([nameSpacei], true).forEach(({ linei, lines, ord, repeati, samei }) => {
-      const ordLineId = makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, samei);
+    com
+      .makeExpandSlides([nameSpacei], true, undefined, com.makeExpandLines(undefined, simpleScope))
+      .forEach(({ linei, lines, ord, repeati, samei }) => {
+        const ordLineId = makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, samei);
 
-      if (lines.length > manyLinesLen) {
-        warns[ordLineId] = ['text-x3 bg-xKO', translateEditorBase(EditorLocaleKey.ManyLines)];
-      } else if (lines.length > maxLinesLen) {
-        warns[ordLineId] = ['text-x1 bg-x3 opacity-50', translateEditorBase(EditorLocaleKey.MaximumLinesCount)];
-      } else if (lines.length < fewLinesLen) {
-        warns[ordLineId] = ['text-x3 bg-orange-500 opacity-60', translateEditorBase(EditorLocaleKey.FewLines)];
-      }
-    });
+        if (lines.length > manyLinesLen) {
+          warns[ordLineId] = ['text-x3 bg-xKO', translateEditorBase(EditorLocaleKey.ManyLines)];
+        } else if (lines.length > maxLinesLen) {
+          warns[ordLineId] = ['text-x1 bg-x3 opacity-50', translateEditorBase(EditorLocaleKey.MaximumLinesCount)];
+        } else if (lines.length < fewLinesLen) {
+          warns[ordLineId] = ['text-x3 bg-orange-500 opacity-60', translateEditorBase(EditorLocaleKey.FewLines)];
+        }
+      });
 
     return {
       warns,
-      slides: com.makeExpandSlides([nameSpacei], false),
-      groups: com.makeExpandGroupedLines(),
+      slides: com.makeExpandSlides(
+        [nameSpacei],
+        false,
+        undefined,
+        tail ? com.makeExpandLines(undefined, { scope: CmComTextReplacementScope.TrackSlides, tail }) : undefined,
+      ),
+      // Редактор показывает строки с простыми заменами, а кнопки переносов/слов работают по сырому тексту
+      groups: com.makeExpandGroupedLines(undefined, simpleScope),
     };
-  }, [com, nameSpacei]);
+  }, [com, nameSpacei, tail]);
+
+  const lineTrackCopies = useMemo(
+    () => makeCmEditorComTabBroadcastLineTrackCopies(com, nameSpacei, ccom.audio ?? []),
+    [com, nameSpacei, ccom.audio],
+  );
 
   const upperLinesDict: PRecord<CmComNewlinerSymbolFreeUpperCaseLine, 1> = {};
 
   return (
     <React.Fragment key={nameSpacei}>
       <CmBroadcastShowNlNameSpaceSelector />
+      <div className="flex flex-wrap items-center gap-2">
+        <CmEditorComTabBroadcastTrackSelector
+          tails={ccom.audio ?? []}
+          selectableTails={selectableTails}
+          tail={tail}
+          onTailChange={setTail}
+        />
+      </div>
       <CmEditorComTabComBroadcastCopyNL
         com={com}
         nameSpacei={nameSpacei}
@@ -246,125 +277,135 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
               const words = line.split(' ');
               if (words.length === 1) words.push('#');
 
+              const lineEndChunks =
+                lineTrackCopies[makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, null)];
+              let chunkCursor = 0;
+              const renderNextChunkCopies = () => (
+                <CmEditorComTabBroadcastLineTrackCopies chunk={lineEndChunks?.[chunkCursor++]} />
+              );
+
               return (
-                <div
-                  key={groupi}
-                  upper-line={upperLine}
-                  className={twMerge(
-                    'mt-5',
-                    invisibleOrdClassName,
-                    repeati && '*:underline',
-                    repeati > 1 && '*:decoration-double',
-                  )}
-                  {...props}
-                >
-                  {ord.isAnyInherited || !!linei || !!repeati || <div>{ord.me.header()}</div>}
-                  {renderBreakButton(CmComNewlinerWordiNotNewLine, !groupi)}
+                <React.Fragment key={groupi}>
+                  <div
+                    upper-line={upperLine}
+                    className={twMerge(
+                      'mt-5',
+                      invisibleOrdClassName,
+                      repeati && '*:underline',
+                      repeati > 1 && '*:decoration-double',
+                    )}
+                    {...props}
+                  >
+                    {ord.isAnyInherited || !!linei || !!repeati || <div>{ord.me.header()}</div>}
+                    {renderBreakButton(CmComNewlinerWordiNotNewLine, !groupi)}
 
-                  {words.map((word, initWordi) => {
-                    if (!initWordi)
+                    {words.map((word, initWordi) => {
+                      if (!initWordi)
+                        return (
+                          <Button
+                            key={initWordi}
+                            size="sx"
+                            className={twMerge(
+                              'bg-x2! has-[>svg]:px-0! px-0!',
+                              isHasSelfChanges ? 'text-x8!' : 'text-x7!',
+                              isFirstLine && 'underline decoration-double',
+                            )}
+                            {...(isHasSelfChanges
+                              ? {
+                                  icon: 'Delete01',
+                                  onClick: () =>
+                                    cmEditComClientTsjrpcMethods.removeNL_v1({
+                                      comw: com.wid,
+                                      ordw: ord.wid,
+                                      linei,
+                                      repeati,
+                                      spacei: nameSpacei,
+                                    }),
+                                }
+                              : isFirstLine
+                                ? { icon: 'Play' }
+                                : { icon: 'ArrowUpDouble' })}
+                            {...(isFirstLine
+                              ? null
+                              : propsOfClicker({
+                                  onCtxMenu: event => {
+                                    event.preventDefault();
+                                    const elem = document.querySelector(`[upper-line='${upperLine}']`);
+                                    const className = 'bg-x2!';
+
+                                    if (elem) {
+                                      clearTimeout(targetHighlightMap.get(elem));
+                                      const timeout = setTimeout(() => elem.classList.remove(className), 2000);
+                                      targetHighlightMap.set(elem, timeout);
+
+                                      elem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                      elem.classList.add(className);
+                                    }
+                                  },
+                                }))}
+                          >
+                            <span {...makeCmComTextInnerHtmlProp(word)} />
+                          </Button>
+                        );
+
+                      const wordi = (initWordi + 1) as CmComNewlinerWordi;
+                      const neWordi = nagativeNumber(wordi);
+                      const isHasAbsWordi = currentSet.has(wordi) || currentSet.has(neWordi);
+                      cloneSet.delete(wordi);
+                      cloneSet.delete(neWordi);
+
                       return (
-                        <Button
-                          key={initWordi}
-                          size="sx"
-                          className={twMerge(
-                            'bg-x2! has-[>svg]:px-0! px-0!',
-                            isHasSelfChanges ? 'text-x8!' : 'text-x7!',
-                            isFirstLine && 'underline decoration-double',
+                        <React.Fragment key={wordi}>
+                          {isHasAbsWordi && (
+                            <>
+                              {currentSet.has(neWordi) && renderNextChunkCopies()}
+                              <br />
+                              {renderBreakButton(wordi)}
+                            </>
                           )}
-                          {...(isHasSelfChanges
-                            ? {
-                                icon: 'Delete01',
-                                onClick: () =>
-                                  cmEditComClientTsjrpcMethods.removeNL_v1({
-                                    comw: com.wid,
-                                    ordw: ord.wid,
-                                    linei,
-                                    repeati,
-                                    spacei: nameSpacei,
-                                  }),
-                              }
-                            : isFirstLine
-                              ? { icon: 'Play' }
-                              : { icon: 'ArrowUpDouble' })}
-                          {...(isFirstLine
-                            ? null
-                            : propsOfClicker({
-                                onCtxMenu: event => {
-                                  event.preventDefault();
-                                  const elem = document.querySelector(`[upper-line='${upperLine}']`);
-                                  const className = 'bg-x2!';
-
-                                  if (elem) {
-                                    clearTimeout(targetHighlightMap.get(elem));
-                                    const timeout = setTimeout(() => elem.classList.remove(className), 2000);
-                                    targetHighlightMap.set(elem, timeout);
-
-                                    elem.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                                    elem.classList.add(className);
-                                  }
-                                },
-                              }))}
-                        >
-                          <span {...makeCmComTextInnerHtmlProp(word)} />
-                        </Button>
+                          <Button
+                            size="sx"
+                            icon={isHasAbsWordi ? 'SquareArrowMoveLeftUp' : 'SquareArrowMoveDownLeft'}
+                            className={`has-[>svg]:px-0! px-0! ${isHasAbsWordi ? `${isSameDigitsWithHolder ? 'bg-xKO! text-x6!' : 'bg-x7! text-x1!'}${isHasSelfChanges ? '' : ' opacity-50!'}` : ''}`}
+                            onClick={() =>
+                              cmEditComClientTsjrpcMethods.switchNLWord_v1({
+                                comw: com.wid,
+                                linei,
+                                repeati,
+                                wordi,
+                                ordw: ord.wid,
+                                spacei: nameSpacei,
+                              })
+                            }
+                          >
+                            <span {...makeCmComTextInnerHtmlProp(word)} />
+                          </Button>
+                        </React.Fragment>
                       );
-
-                    const wordi = (initWordi + 1) as CmComNewlinerWordi;
-                    const neWordi = nagativeNumber(wordi);
-                    const isHasAbsWordi = currentSet.has(wordi) || currentSet.has(neWordi);
-                    cloneSet.delete(wordi);
-                    cloneSet.delete(neWordi);
-
-                    return (
-                      <React.Fragment key={wordi}>
-                        {isHasAbsWordi && (
-                          <>
-                            <br />
-                            {renderBreakButton(wordi)}
-                          </>
-                        )}
-                        <Button
-                          size="sx"
-                          icon={isHasAbsWordi ? 'SquareArrowMoveLeftUp' : 'SquareArrowMoveDownLeft'}
-                          className={`has-[>svg]:px-0! px-0! ${isHasAbsWordi ? `${isSameDigitsWithHolder ? 'bg-xKO! text-x6!' : 'bg-x7! text-x1!'}${isHasSelfChanges ? '' : ' opacity-50!'}` : ''}`}
-                          onClick={() =>
-                            cmEditComClientTsjrpcMethods.switchNLWord_v1({
-                              comw: com.wid,
-                              linei,
-                              repeati,
-                              wordi,
-                              ordw: ord.wid,
-                              spacei: nameSpacei,
-                            })
-                          }
-                        >
-                          <span {...makeCmComTextInnerHtmlProp(word)} />
-                        </Button>
-                      </React.Fragment>
-                    );
-                  })}
-                  {Array.from(cloneSet).map(wordi => (
-                    <Button
-                      key={wordi}
-                      icon="Scissor01"
-                      size="sx"
-                      className="text-x3 bg-xKO!"
-                      onClick={() =>
-                        cmEditComClientTsjrpcMethods.switchNLWord_v1({
-                          comw: com.wid,
-                          ordw: ord.wid,
-                          linei,
-                          repeati,
-                          wordi,
-                          spacei: nameSpacei,
-                        })
-                      }
-                    >
-                      {wordi}
-                    </Button>
-                  ))}
-                </div>
+                    })}
+                    {Array.from(cloneSet).map(wordi => (
+                      <Button
+                        key={wordi}
+                        icon="Scissor01"
+                        size="sx"
+                        className="text-x3 bg-xKO!"
+                        onClick={() =>
+                          cmEditComClientTsjrpcMethods.switchNLWord_v1({
+                            comw: com.wid,
+                            ordw: ord.wid,
+                            linei,
+                            repeati,
+                            wordi,
+                            spacei: nameSpacei,
+                          })
+                        }
+                      >
+                        {wordi}
+                      </Button>
+                    ))}
+                  </div>
+                  {renderNextChunkCopies()}
+                </React.Fragment>
               );
             })}
             {overLinesNode}

@@ -7,3 +7,12 @@ export interface CmComOpenRouteProps {
 }
 
 export type CmComWordFounds = PRecord<CmComWid, { ordw: CmComOrderWid; linei: number; wordi: number }[]>;
+
+export type CmComTextReplacementSearchBranch = {
+  texts: string[];
+};
+
+export type CmComTextReplacementSearch = {
+  rate: number;
+  item: { w: CmComWid };
+};

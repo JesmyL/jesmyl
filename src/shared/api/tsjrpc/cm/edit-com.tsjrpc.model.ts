@@ -6,12 +6,14 @@ import {
   CmComNewlinerRepeati,
   CmComNewlinerWordi,
   CmComOrderWid,
+  CmComTextReplacementRule,
   CmComWid,
   HttpNumLeadLink,
   IExportableCom,
 } from 'shared/api/complect/apps';
 import { TonType } from 'shared/const/cm/enums';
 import { CmComMetricNum } from 'shared/model/cm/com-metric-nums';
+import { CmComRpPreviewArgs, CmComRpPreviewBlock } from './edit-com.rp.model';
 
 type SimpleComValueSetter<Value> = (args: { comw: CmComWid; value: Value }) => CmComWid;
 
@@ -22,6 +24,7 @@ export type CmEditComTsjrpcModel = {
   newCom: (args: { value: CmComCreatePayload }) => CmComWid;
 
   rename: SimpleComValueSetter<string>;
+  changeRp: (args: { comw: CmComWid; rp: CmComTextReplacementRule[] }) => CmComWid;
   destroy: (args: { comw: CmComWid }) => string;
   setBpM: SimpleComValueSetter<number | nil>;
   setMeterSize: SimpleComValueSetter<CmComMetricNum>;
@@ -46,6 +49,8 @@ export type CmEditComTsjrpcModel = {
   bringBackToLife: (args: { comw: CmComWid }) => CmComWid;
 
   takeRemovedComs: () => IExportableCom[];
+
+  previewRp: (args: CmComRpPreviewArgs) => CmComRpPreviewBlock[];
 
   switchNLWord_v1: (args: {
     comw: CmComWid;

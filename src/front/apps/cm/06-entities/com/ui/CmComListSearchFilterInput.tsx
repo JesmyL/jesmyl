@@ -19,6 +19,7 @@ import { checkIsNaN } from 'shared/utils/checkIs';
 import { takeCorrectComIndex, takeCorrectComNumber } from 'shared/utils/cm/com/takeCorrectComNumber';
 import { objectLength } from 'shared/utils/object.utils';
 import { searchConstants, searchRate, sortBySearchRate } from 'shared/utils/searchRate';
+import { takeCmComTextReplacementSearchs } from '../lib/com-rp-search.utils';
 import { CmComWordFounds } from '../model/com';
 import { cmComWidNumberDictAtom } from '../state/atoms';
 
@@ -120,7 +121,7 @@ export const CmComWithComListSearchFilterInput = (props: {
       }
     }
 
-    const searchs = searchRate(
+    const rawSearchs = searchRate(
       icoms ?? [],
       numCheckedTerm,
       ['n', searchConstants.POSITION, ['t', searchConstants.INDEX]],
@@ -128,17 +129,19 @@ export const CmComWithComListSearchFilterInput = (props: {
       takeCorrectComNumber,
     );
 
-    result.comws = searchs.sort(sortBySearchRate).map(com => com.item.w);
+    const replacementSearchs = takeCmComTextReplacementSearchs(icoms ?? [], numCheckedTerm, isNumberSearch, rawSearchs);
 
-    result.founds = searchs.reduce((acc, { item: com, pos }) => {
+    result.comws = [...rawSearchs, ...replacementSearchs].sort(sortBySearchRate).map(com => com.item.w);
+
+    result.founds = rawSearchs.reduce((acc, { item: com, pos }) => {
       const orderwWordiDict: PRecord<CmComOrderWid, Record<number, { linei: number; wordi: number }>> = {};
       acc[com.w] = pos
         .map(positions => {
-          const [, ordIndexStr, letterIndexStr] =
-            positions.match(makeRegExp(`/${searchConstants.INDEX[0]}:(\\d+)/text/(\\d+)/`)) ?? [];
+          const [, poolIndexStr, matchIndexStr] =
+            positions.match(makeRegExp(`/${searchConstants.INDEX[0]}:(\\d+)\\/(\\d+)$/`)) ?? [];
 
-          if (!letterIndexStr) return;
-          const ord = com.o?.[+ordIndexStr];
+          if (!matchIndexStr) return;
+          const ord = com.o?.find(order => order.t === +poolIndexStr);
 
           if (!ord) return;
           const ordw = ord.w;
@@ -159,7 +162,7 @@ export const CmComWithComListSearchFilterInput = (props: {
               return acc;
             }, orderwWordiDict[ordw]);
           }
-          return { ordw, ...orderwWordiDict[ordw][+letterIndexStr] };
+          return { ordw, ...orderwWordiDict[ordw][+matchIndexStr] };
         })
         .filter(itNNil);
 

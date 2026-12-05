@@ -1,5 +1,12 @@
 import { useMemo } from 'react';
-import { CmAudioSlide, CmComAudioMarkPackTime, CmAudioSrc, Langi } from 'shared/api';
+import {
+  CmAudioSlide,
+  CmAudioTail,
+  CmComAudioMarkPackTime,
+  CmAudioSrc,
+  CmComTextReplacementScope,
+  Langi,
+} from 'shared/api';
 import { CmCom } from 'shared/const/cm/Com';
 import { makeCmComAudioMarkTitleEmptySelector } from 'shared/const/cm/order/makeCmComAudioMarkTitleBySelector';
 import { TextCase } from 'shared/model/common';
@@ -13,12 +20,14 @@ export const useCmComAudioMarkSlides = (
   src: CmAudioSrc | nil,
   textCase: TextCase | nil,
   nameSpaceiVariants?: number[],
+  rpScope?: CmComTextReplacementScope | 3,
+  rpTail?: CmAudioTail | nil,
 ) => {
   const {
     markTimes: wholeMarkTimes,
     timeSlideDict,
     srcMarks,
-  } = useCmComMarkTextValuesMaker(com, src, textCase, nameSpaceiVariants);
+  } = useCmComMarkTextValuesMaker(com, src, textCase, nameSpaceiVariants, rpScope, rpTail);
   const langi = com?.langi ?? Langi.Ru;
 
   const { audioSlides, markTimes } = useMemo(() => {

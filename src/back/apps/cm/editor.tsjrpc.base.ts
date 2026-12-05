@@ -26,6 +26,7 @@ import {
   takeIncorrectYoYeComws,
   takeNoAudioComws,
   takeNoTrackTimemarksComws,
+  takeTextReplacementErrorsComws,
 } from './smart-search';
 import { cmShareServerTsjrpcMethods } from './tsjrpc.shares';
 
@@ -171,6 +172,14 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
               {
                 id: BackLocaleKey.CmSmartSearchIncorrectYoYe,
                 title: translateBackTexts(visitInfo?.langi, BackLocaleKey.CmSmartSearchIncorrectYoYe),
+              },
+              {
+                id: BackLocaleKey.CmSmartSearchTextReplacementErrors,
+                title: translateBackTexts(visitInfo?.langi, BackLocaleKey.CmSmartSearchTextReplacementErrors),
+              },
+              {
+                id: BackLocaleKey.CmSmartSearchTextReplacements,
+                title: translateBackTexts(visitInfo?.langi, BackLocaleKey.CmSmartSearchTextReplacements),
               },
               {
                 id: BackLocaleKey.CmSmartSearchHiddenBlocks,
@@ -340,6 +349,20 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
               break;
             case BackLocaleKey.CmSmartSearchIncorrectYoYe:
               comws = await takeIncorrectYoYeComws();
+              break;
+            case BackLocaleKey.CmSmartSearchTextReplacementErrors:
+              comws = await takeTextReplacementErrorsComws();
+              break;
+            case BackLocaleKey.CmSmartSearchTextReplacements:
+              comws = (
+                await db
+                  .select({ w: comDB.w })
+                  .from(comDB)
+                  .where(
+                    and(eq(comDB.isRemoved, Bool.False), sql`(jsonb_path_exists(${comDB.rp}, '$[*] ? (@ != null)'))`),
+                  )
+                  .orderBy(asc(comDB.w))
+              ).map(it => it.w);
               break;
             case BackLocaleKey.CmSmartSearchHiddenBlocks:
               comws = (await db.select().from(comDB).where(eq(comDB.isRemoved, Bool.False)).orderBy(asc(comDB.w)))

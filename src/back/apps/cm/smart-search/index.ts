@@ -3,3 +3,4 @@ export { invalidateEeWordsCache, prepareEeWordsList, takeEeWordsPage } from './e
 export { takeIncorrectYoYeComws } from './takeIncorrectYoYeComws';
 export { takeNoAudioComws } from './takeNoAudioComws';
 export { takeNoTrackTimemarksComws } from './takeNoTrackTimemarksComws';
+export { takeTextReplacementErrorsComws } from './takeTextReplacementErrorsComws';

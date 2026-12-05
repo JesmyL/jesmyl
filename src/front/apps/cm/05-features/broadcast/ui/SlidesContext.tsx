@@ -9,12 +9,14 @@ import { useCmComCurrentParts } from '$cm/ext';
 import { cmShowChordedSlideModeAtom } from '$cm/shared/state';
 import { useAtomValue } from 'atomaric';
 import { useEffect, useMemo } from 'react';
+import { CmComTextReplacementScope } from 'shared/api';
 import { CmCom } from 'shared/const/cm/Com';
 import { cmDefaultCom } from 'shared/const/cm/def.com';
 import { Bool } from 'shared/enums';
 import { CmBroadcastMonolineSlide } from 'shared/model/cm/broadcast';
 import { TextCase } from 'shared/model/common';
-import { makeCmComNbspHtmlText } from 'shared/utils/cm/com/const';
+import { makeCmComNbspHtmlText, makeSymbolFreeUpperCaseSlavicText } from 'shared/utils/cm/com/const';
+import { applyCmComTextReplacements } from 'shared/utils/cm/com/textReplacement';
 import { CmBroadcastSlidesContextState } from '../model/slides';
 import { CmBroadcastInnerSlidesContext } from '../state/slides';
 
@@ -40,10 +42,26 @@ export const CmBroadcastSlidesContext = ({
   const currentSlidePos = isSlideOfCurrentCom ? slidei : 0;
   const currentSlideId = isSlideOfCurrentCom ? slideId : null;
   const showChordedSlideMode = useAtomValue(cmShowChordedSlideModeAtom);
-  const slides = useMemo(
-    () => com?.makeExpandSlides([nameSpacei, 0], false, textCase) ?? [],
-    [com, textCase, nameSpacei],
-  );
+  const slides = useMemo(() => {
+    const expanded = com?.makeExpandSlides([nameSpacei, 0], false, textCase) ?? [];
+    const rules = com?.top.rp;
+
+    if (!com || !rules?.length) return expanded;
+
+    return expanded.map(slide => {
+      if (slide.ord.isChBlock()) return slide;
+
+      const text = applyCmComTextReplacements(slide.text, rules, {
+        comw: com.wid,
+        m: com.mod,
+        scope: CmComTextReplacementScope.SimpleText,
+        tail: null,
+        ordw: slide.ord.wid,
+      });
+
+      return text === slide.text ? slide : { ...slide, text, minText: makeSymbolFreeUpperCaseSlavicText(text) };
+    });
+  }, [com, textCase, nameSpacei]);
   const isHiddenChordsMode =
     showChordedSlideMode === CmBroadcastShowChordedSlideMode.Hide ||
     showChordedSlideMode === CmBroadcastShowChordedSlideMode.Pass;

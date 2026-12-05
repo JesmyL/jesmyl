@@ -263,14 +263,24 @@ export class CmComOrder extends CmComOrderWidClass<CmComOrder> {
     squareBracketsMode: CmComTextSquareBracketsMode,
     regions: CmComOrderEditableRegion<CmComOrder>[] | nil = this.regions,
     textCase?: TextCase | nil,
-  ) =>
-    (this._rt[textCase ?? defaultTextCase] ??= cmComOrderMakeRepeatedText(
+    replacedText?: string | nil,
+  ) => {
+    if (replacedText != null)
+      return cmComOrderMakeRepeatedText(this.transformedText(squareBracketsMode, textCase, replacedText), regions);
+
+    return (this._rt[textCase ?? defaultTextCase] ??= cmComOrderMakeRepeatedText(
       this.transformedText(squareBracketsMode, textCase),
       regions,
     ));
+  };
 
-  transformedText = (squareBracketsMode: CmComTextSquareBracketsMode, textCase?: TextCase | nil) =>
-    cmTransformToReadableText(this.com.bracketLevelHolder, this.text, textCase, squareBracketsMode).text;
+  transformedText = (
+    squareBracketsMode: CmComTextSquareBracketsMode,
+    textCase?: TextCase | nil,
+    replacedText?: string | nil,
+  ) =>
+    cmTransformToReadableText(this.com.bracketLevelHolder, replacedText ?? this.text, textCase, squareBracketsMode)
+      .text;
 
   isVisibleOrd = () => !this.isHeaderNoneForce && this.isVisible;
 

@@ -8,7 +8,7 @@
 - `getSmartSearchFilters` возвращает список фильтров `{ id, title }`, `getSmartSearchComws_1` — комы под выбранный фильтр; оба метода живут в `src/back/apps/cm/editor.tsjrpc.base.ts`.
 - `id` фильтра — ключ `BackLocaleKey`, а заголовок сервер переводит сам по языку посетителя (`translateBackTexts(visitInfo?.langi, ...)`); на фронт приходит готовый текст, собственных подписей фильтров фронт не хранит.
 - Отбор всегда идёт по `comDB` только среди неудалённых комов (`isRemoved = false`) и возвращает `CmComWid[]` по возрастанию `w`.
-- Четыре фильтра вынесены в `src/back/apps/cm/smart-search/*` (`takeNoAudioComws`, `takeNoTrackTimemarksComws`, `takeChordsMismatchComws`, `takeIncorrectYoYeComws`; экспорт через `index.ts`), остальные шесть реализованы ветками `switch` прямо в `getSmartSearchComws_1`; неизвестный `filterId` бросает `BackLocaleKey.CmSmartSearchUnknownFilter` (**Неизвестный фильтр умного поиска**).
+- Пять фильтров вынесены в `src/back/apps/cm/smart-search/*` (`takeNoAudioComws`, `takeNoTrackTimemarksComws`, `takeChordsMismatchComws`, `takeIncorrectYoYeComws`, `takeTextReplacementErrorsComws`; экспорт через `index.ts`), остальные восемь реализованы ветками `switch` прямо в `getSmartSearchComws_1`; неизвестный `filterId` бросает `BackLocaleKey.CmSmartSearchUnknownFilter` (**Неизвестный фильтр умного поиска**).
 - Список фильтров фронт кеширует на сессию (`filtersCache` в `useCmEditorSmartSearchFilters`).
 - Подробности по фильтрам, привязанным к своим фичам, — в `README.com-audio.md`, `README.cm-ord-visibility.md`, `README.cm-chords.md` и `README.cm-ee-rules.md`.
 
@@ -26,6 +26,8 @@
 | `CmSmartSearchNoTrackTimemarks`      | **Без timemarks для трека**                     |
 | `CmSmartSearchChordsMismatch`        | **Количество аккордов не равно аппликатуре**    |
 | `CmSmartSearchIncorrectYoYe`         | **Некорректные Ё-Е**                            |
+| `CmSmartSearchTextReplacementErrors` | **С ошибками в текст-заменах**                  |
+| `CmSmartSearchTextReplacements`      | **С текст-заменами**                            |
 | `CmSmartSearchHiddenBlocks`          | **Песни со скрытыми блоками**                   |
 
 ## Не все слайды с временными метками
@@ -48,6 +50,13 @@
 - Ошибки разбора кома пропускают ком (ветка в `try/catch`).
 - Реализован как ветка `switch` в `getSmartSearchComws_1` по образцу ветки `CmSmartSearchAnchorsAndAnchorPlus`; `descriptions` не заполняет.
 
+## С текст-заменами
+
+- `BackLocaleKey.CmSmartSearchTextReplacements` (**С текст-заменами**) — ветка `getSmartSearchComws_1`; отбирает комы с любым непустым `rp`, независимо от состояния правил: валидные, с ошибками, `D`-отключённые и инертные (без `o`).
+- Это надмножество пункта «С ошибками в текст-заменах»: любой ком с ошибкой текст-замен попадает и сюда.
+- Выполняется чистым SQL (`jsonb_path_exists(${comDB.rp}, '$[*] ? (@ != null)')`) среди `isRemoved = false` по возрастанию `w`; `rp = null` и `rp = []` не попадают.
+- `descriptions` не заполняет — ответ ровно `{ comws }`.
+
 ## Доступ
 
 - `getSmartSearchComws_1` проверяет право чтения редактора той же схемой, что и `setChords`: `if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EDIT', 'R')) throw '';`.
@@ -62,7 +71,7 @@
 
 ## Проверка
 
-- [ ] Все одиннадцать фильтров отдают комы только среди `isRemoved = false`.
+- [ ] Все тринадцать фильтров отдают комы только среди `isRemoved = false`.
 - [ ] Заголовки приходят с сервера уже переведёнными на язык посетителя.
 - [ ] «Не все слайды с временными метками» отсекает комы, у которых ни в одном треке нет трёх кортежных меток.
 - [ ] В метки идут только кортежные (массивные) селекторы: строковые подписи и `''` не считаются.
@@ -76,3 +85,6 @@
 - [ ] Ком, у которого все блоки видимы, под фильтр не попадает.
 - [ ] Синтетический финальный ордер `w-10000l0` никогда не даёт совпадения.
 - [ ] Комы с ошибкой разбора пропускаются.
+- [ ] «С текст-заменами» не отбирает ком с `rp = null` или `rp = []`.
+- [ ] «С текст-заменами» отбирает ком с любым непустым `rp`, включая `D`-отключённые и инертные правила.
+- [ ] «С текст-заменами» отвечает ровно `{ comws }`, без `descriptions`.

@@ -170,6 +170,9 @@ export type IExportableCom = NullifyOptionals<
     /** аудио файлы: хвосты md5-имён файлов (без расширения `.mp3`) */
     al?: CmAudioTail[];
 
+    /** правила замены текста на лету */
+    rp?: [...CmComTextReplacementRule[]];
+
     /** список текстов */
     t: string[];
 
@@ -229,6 +232,26 @@ export const enum CmComNewlinerStrConfig {
   whole = '15.-2/12 9.01//34',
   line = '15.-2/12',
   repeat = '15.-2',
+}
+
+export type CmComTextReplacementRule = readonly [regExp: StrRegExp, replaceTo: string, options: string];
+
+export const enum CmComTextReplacementOptionKey {
+  /** область применения */
+  Scope = 's',
+  /** хвосты md5-имён аудио */
+  Tails = 't',
+  /** идентификаторы порядковых блоков */
+  Orders = 'o',
+  /** правило отключено */
+  Disabled = 'D',
+}
+
+export const enum CmComTextReplacementScope {
+  /** простой текст: страница песни и простые слайды трансляции (аккорды показываются) */
+  SimpleText = 1,
+  /** трек-слайды: слайды PlayerPage, FollowScreen и трек-трансляции (без аккордов) */
+  TrackSlides = 2,
 }
 
 export const enum CmComTextSquareBracketsMode {

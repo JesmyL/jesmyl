@@ -1,5 +1,6 @@
 import { addDebouncedEventListenerPipe, hookEffectPipe } from '#shared/lib/hookEffectPipe';
 import { cmShowChordedSlideModeAtom } from '$cm/shared/state';
+import { cmPlayerBroadcastAudioSrcAtom } from '$cm/shared/state/broadcast.atoms';
 import { useEffect, useState } from 'react';
 import { CmBroadcastSchWgtLiveDataValue } from 'shared/model/cm/SchWgtLive';
 import { CmBroadcastLiveList } from './List';
@@ -15,6 +16,10 @@ export const CmBroadcastLiveScreen = (
   useEffect(() => {
     cmShowChordedSlideModeAtom.set(props.chordedMode);
   }, [props.chordedMode]);
+
+  useEffect(() => {
+    cmPlayerBroadcastAudioSrcAtom.set(props.audioSrc ?? null);
+  }, [props.audioSrc]);
 
   useEffect(() => {
     let i = 0;

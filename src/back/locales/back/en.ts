@@ -485,6 +485,7 @@ export const backLocalesEn: Record<BackLocaleKey, string> = {
   [BackLocaleKey.AccessRightRuleCmComApps]: 'com: apps',
   [BackLocaleKey.AccessRightRuleCmComOrd]: 'com: order',
   [BackLocaleKey.AccessRightRuleCmComTxt]: 'com: texts',
+  [BackLocaleKey.AccessRightRuleCmComRp]: 'com: text replacements',
   [BackLocaleKey.AccessRightRuleCmComCh]: 'com: chords',
   [BackLocaleKey.AccessRightRuleCmComAudio]: 'com: audio',
   [BackLocaleKey.AccessRightRuleCmComCat]: 'com: +categories',
@@ -513,5 +514,7 @@ export const backLocalesEn: Record<BackLocaleKey, string> = {
   [BackLocaleKey.SshHostKeyMismatch]: 'SSH host key mismatch',
   [BackLocaleKey.SshSessionsLimit]: 'SSH session limit reached',
 
+  [BackLocaleKey.CmSmartSearchTextReplacementErrors]: 'With text replacement errors',
+  [BackLocaleKey.CmSmartSearchTextReplacements]: 'With text replacements',
   [BackLocaleKey.CmSmartSearchHiddenBlocks]: 'Songs with hidden blocks',
 };

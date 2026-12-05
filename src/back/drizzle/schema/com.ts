@@ -4,6 +4,7 @@ import {
   CmComAudioMarkPack,
   CmComIntensityLevel,
   CmComMod,
+  CmComTextReplacementRule,
   CmComWid,
   IExportableCom,
   IExportableOrder,
@@ -58,6 +59,8 @@ export const comDB = pgTable('coms', {
   al: initStringArray('audios').$type<CmAudioTail[]>(),
 
   nl: jsonb('newliner').$type<Required<IExportableCom>['nl']>(),
+
+  rp: jsonb('rp').$type<CmComTextReplacementRule[]>(),
 
   isRemoved: smallint('isRemoved').default(Bool.False).$type<Bool>(),
 

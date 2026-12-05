@@ -51,6 +51,7 @@ export const CmLiveSlidesSimpleBroadcast = (props: LiveBroadcastAppProps & { com
           isNextChorded: !!nextSlide?.ord.isChBlock(),
           dir,
           chordedMode,
+          audioSrc: null,
         },
       };
 

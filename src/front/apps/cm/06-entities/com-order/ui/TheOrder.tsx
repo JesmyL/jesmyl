@@ -7,7 +7,9 @@ import { CmComLinei, CmComLineiNe, CmComTextSquareBracketsMode } from 'shared/ap
 import { CmCom } from 'shared/const/cm/Com';
 import { commentHolderNodes } from 'shared/const/cm/commentHolderNodes';
 import { CmComOrder } from 'shared/const/cm/order/Order';
+import { applyCmComTextReplacements } from 'shared/utils/cm/com/textReplacement';
 import { twJoin, twMerge } from 'tailwind-merge';
+import { useCmComOrderTextReplacement } from '../lib/textReplacement';
 
 interface Props {
   asLineNode?: (props: ICmComOrderLineAsComponentProps) => React.ReactNode;
@@ -24,6 +26,7 @@ interface Props {
 
 export function TheCmComOrder(props: Props) {
   const ord = props.ord;
+  const rp = useCmComOrderTextReplacement();
 
   if (
     (props.isMiniAnchor && (ord.me.isAnchorInherit || ord.me.isAnchorInheritPlus)) ||
@@ -147,7 +150,18 @@ export function TheCmComOrder(props: Props) {
       }}
     >
       {header}
-      {lines.map((textLine, textLinei, textLinea) => {
+      {lines.map((rawTextLine, textLinei, textLinea) => {
+        // замена текста в песне должна делаться до вычисления позиций аккордов
+        const textLine =
+          rp && rawTextLine
+            ? applyCmComTextReplacements(rawTextLine, rp.rules, {
+                comw: rp.comw,
+                m: rp.m,
+                scope: rp.scope,
+                tail: rp.tail,
+                ordw: ord.wid,
+              })
+            : rawTextLine;
         const words = textLine?.split(makeRegExp('/ +/'));
 
         const lineProps: ICmComOrderLineAsComponentProps = {

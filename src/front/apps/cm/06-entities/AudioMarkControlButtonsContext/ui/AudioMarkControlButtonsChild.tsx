@@ -3,7 +3,7 @@ import { useCmComMarkTextValuesMaker } from '$cm/ext';
 import { cmIDB } from '$cm/shared/state';
 import { useAtomValue } from 'atomaric';
 import { useMemo } from 'react';
-import { CmAudioTail, CmComAudioMarkPack, parseCmAudioTail } from 'shared/api';
+import { CmAudioTail, CmComAudioMarkPack, CmComTextReplacementScope, parseCmAudioTail } from 'shared/api';
 import { TextCase } from 'shared/model/common';
 import { CmAudioMarkControlButtonsContextProps } from '../model/common';
 import { CmAudioMarkControlButtonsContextInner } from '../state/context';
@@ -26,7 +26,14 @@ export const CmAudioMarkControlButtonsContextChild = ({
   const marksSrc = parseCmAudioTail(src);
   const marks = marksSrc ? audioTrackMarks?.marks?.[marksSrc] : null;
   const comMarks = marks ?? emptyMarks;
-  const slides = useCmComMarkTextValuesMaker(com, marksSrc, TextCase.AsIs);
+  const slides = useCmComMarkTextValuesMaker(
+    com,
+    marksSrc,
+    TextCase.AsIs,
+    undefined,
+    CmComTextReplacementScope.TrackSlides,
+    marksSrc,
+  );
   const slideIds = useMemo(() => new Set(slides.slides?.map(slide => slide.id) ?? []), [slides.slides]);
 
   const controls = useMemo(() => {

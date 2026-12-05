@@ -2,7 +2,7 @@ import { useScreenBroadcastWindows } from '#features/broadcast/hooks/windows';
 import { isShowBroadcastTextAtom, useIsShowBroadcastInitialSlide } from '#features/broadcast/initial-slide-context';
 import { LiveBroadcastAppProps } from '#shared/model/cm/Cm.model';
 import { cmBroadcastCurrentNameSpaceiAtom, cmBroadcastSwitchBlockDirectionAtom } from '$cm/entities/broadcast';
-import { useCmComCurrentMarkValues } from '$cm/ext';
+import { cmPlayerBroadcastAudioSrcAtom, useCmComCurrentMarkValues } from '$cm/ext';
 import { useCmBroadcastScreenConfigs } from '$cm/shared/lib/broadcast';
 import { cmShowChordedSlideModeAtom } from '$cm/shared/state';
 import { useAuth } from '$index/shared/state';
@@ -20,6 +20,7 @@ export const CmLiveSlidesAudioTrackBroadcast = (props: LiveBroadcastAppProps & {
   const isHide = !useAtomValue(isShowBroadcastTextAtom);
   const isShowInitialSlide = useIsShowBroadcastInitialSlide();
   const nameSpacei = useAtomValue(cmBroadcastCurrentNameSpaceiAtom);
+  const audioSrc = useAtomValue(cmPlayerBroadcastAudioSrcAtom);
   const windows = useScreenBroadcastWindows();
 
   const { html, nextHtml, audioSlides, slidei } = useCmComCurrentMarkValues(props.com, config.case);
@@ -58,6 +59,7 @@ export const CmLiveSlidesAudioTrackBroadcast = (props: LiveBroadcastAppProps & {
           isNextChorded,
           dir,
           chordedMode,
+          audioSrc,
         },
       };
 
@@ -84,6 +86,7 @@ export const CmLiveSlidesAudioTrackBroadcast = (props: LiveBroadcastAppProps & {
     windows,
     props.schw,
     allSlideHtmls,
+    audioSrc,
   ]);
 
   return <></>;

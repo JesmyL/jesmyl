@@ -492,6 +492,7 @@ export const backLocalesKz: Record<BackLocaleKey, string> = {
   [BackLocaleKey.AccessRightRuleCmComApps]: 'ән: аппликатура',
   [BackLocaleKey.AccessRightRuleCmComOrd]: 'ән: рет',
   [BackLocaleKey.AccessRightRuleCmComTxt]: 'ән: мәтіндер',
+  [BackLocaleKey.AccessRightRuleCmComRp]: 'ән: мәтін ауыстырулары',
   [BackLocaleKey.AccessRightRuleCmComCh]: 'ән: аккордтар',
   [BackLocaleKey.AccessRightRuleCmComAudio]: 'ән: аудио',
   [BackLocaleKey.AccessRightRuleCmComCat]: 'ән: +категориялар',
@@ -520,5 +521,7 @@ export const backLocalesKz: Record<BackLocaleKey, string> = {
   [BackLocaleKey.SshHostKeyMismatch]: 'SSH хост кілтінің сәйкессіздігі',
   [BackLocaleKey.SshSessionsLimit]: 'SSH сессияларының шегіне жетті',
 
+  [BackLocaleKey.CmSmartSearchTextReplacementErrors]: 'Мәтін ауыстыру қателері бар',
+  [BackLocaleKey.CmSmartSearchTextReplacements]: 'Мәтін ауыстырулары бар',
   [BackLocaleKey.CmSmartSearchHiddenBlocks]: 'Жасырын блоктары бар әндер',
 };

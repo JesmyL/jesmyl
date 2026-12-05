@@ -5,7 +5,7 @@ import { useCmComAudioMarkSlides } from '$cm/shared/lib/useCmComAudioMarkSlides'
 import { cmComIsFreshAudioMarksLoadingAtom } from '$cm/shared/state';
 import { useAtomValue } from 'atomaric';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CmAudioSrc } from 'shared/api';
+import { CmAudioSrc, CmComTextReplacementScope, parseCmAudioTail } from 'shared/api';
 import { CmCom } from 'shared/const/cm/Com';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { TextCase } from 'shared/model/common';
@@ -42,7 +42,14 @@ const scrollSlideToCenter = (container: HTMLDivElement, slidei: number) => {
 };
 
 export const CmPlayerTextSlides = ({ com, src, className }: Props) => {
-  const { audioSlides } = useCmComAudioMarkSlides(com, src, TextCase.AsIs, PLAYER_NAME_SPACEI_VARIANTS);
+  const { audioSlides } = useCmComAudioMarkSlides(
+    com,
+    src,
+    TextCase.AsIs,
+    PLAYER_NAME_SPACEI_VARIANTS,
+    CmComTextReplacementScope.TrackSlides,
+    parseCmAudioTail(src),
+  );
   const isFreshMarksLoading = useAtomValue(cmComIsFreshAudioMarksLoadingAtom);
   const currentTime = useCmComAudioPlayerCurrentTime();
   /** Optimistic highlight set at seek time; the playback-derived index reconciles it on the next update. */

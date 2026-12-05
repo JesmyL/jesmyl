@@ -17,7 +17,7 @@ import {
 } from '$cm/ext';
 import { Atom, useAtomValue } from 'atomaric';
 import { useState } from 'react';
-import { CmComAudioMarkPackTime, CmAudioTail } from 'shared/api';
+import { CmComAudioMarkPackTime, CmAudioTail, CmComTextReplacementScope } from 'shared/api';
 import { makeCmComAudioMarkTitleBySelector } from 'shared/const/cm/order/makeCmComAudioMarkTitleBySelector';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { TextCase } from 'shared/model/common';
@@ -51,7 +51,14 @@ export const CmEditorComAudioMarksRedactorOpenTimeConfiguratorModalInner = ({ ti
   const isPlayState = useAtomValue(cmComAudioPlayerIsPlayAtom);
   const isPause = useDebounceValue(!isPlayState, 500);
 
-  const { timeSlideDict } = useCmComMarkTextValuesMaker(com, src, TextCase.AsIs);
+  const { timeSlideDict } = useCmComMarkTextValuesMaker(
+    com,
+    src,
+    TextCase.AsIs,
+    undefined,
+    CmComTextReplacementScope.TrackSlides,
+    src,
+  );
 
   const addMaker = (add: number) => () => {
     setCurrentTime(prev => {
