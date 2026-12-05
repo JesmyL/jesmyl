@@ -224,7 +224,7 @@ export const CmEditorComCreate = ({ openAtom }: { openAtom: Atom<boolean> }) => 
 
         {newICom.t && (
           <CmEditorComCreateComTextableListRedactor
-            key={parseVersion}
+            key={`texts-${parseVersion}`}
             title={translateEditorBase(EditorLocaleKey.Texts)}
             corrects={textsErrors}
             list={newICom.t}
@@ -234,7 +234,7 @@ export const CmEditorComCreate = ({ openAtom }: { openAtom: Atom<boolean> }) => 
 
         {newICom.c && (
           <CmEditorComCreateComTextableListRedactor
-            key={parseVersion}
+            key={`chords-${parseVersion}`}
             title={translateEditorBase(EditorLocaleKey.CmChords)}
             corrects={chordsErrors}
             list={newICom.c}

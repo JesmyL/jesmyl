@@ -22,7 +22,6 @@ export class EditableComParseBlocks extends EditableComBlocks {
       kind?: KindBlock;
       chords?: string;
       text?: string;
-      chordLinesCount?: number;
       texti?: number;
       chordsi?: number;
       cleanText?: string;
@@ -33,7 +32,6 @@ export class EditableComParseBlocks extends EditableComBlocks {
     let wid = CmComOrderWidZero;
     const errors: string[] = [];
     const slogUnits: Record<number, Unit[]> = {};
-    const inheritStyle = comBlockKinds?.kinds.find(({ isInherit }) => isInherit);
 
     (checkIsString(blocks) ? blocks.split(makeRegExp('/\\n+\\s*\\n+/')) : blocks).forEach(block => {
       if (!block) return;
@@ -63,49 +61,26 @@ export class EditableComParseBlocks extends EditableComBlocks {
         }
       });
 
-      const unitTextLines: string[][] = [];
-      const chordLinesCount = (unit.chordLinesCount = chordLines.length);
       let chords: string | und;
 
-      const pushTextLines = (chordLinesCount: number) => {
-        for (let i = 0; i < chordLinesCount; i++) {
-          const lines = textLines.slice(i * chordLinesCount, (i + 1) * chordLinesCount);
-          if (lines.length) unitTextLines.push(lines);
-        }
-      };
-
-      if (!chordLinesCount) {
+      if (chordLines.length) {
+        chords = chordLines.join('\n');
+      } else if (textLines.length) {
         if (unit.kind) {
           const sameUnit = units.find(u => unit.kind === u.kind && unit !== u);
-
-          if (sameUnit) {
-            if (sameUnit.chordLinesCount) pushTextLines(sameUnit.chordLinesCount);
-            chords = sameUnit.chords;
-          }
+          if (sameUnit) chords = sameUnit.chords;
         }
-      } else {
-        const textLinesCount = textLines.length;
-        chords = chordLines.join('\n');
 
-        if (chordLinesCount < textLinesCount) {
-          const partsCount = textLinesCount / chordLinesCount;
-          if (partsCount !== Math.trunc(partsCount)) unitTextLines.push(textLines);
-          else pushTextLines(chordLinesCount);
-        } else unitTextLines.push(textLines);
+        // Если блоку без аккордных строк не от чего унаследовать аккорды, в аккорды записывается один аккорд `A`.
+        if (!chords) chords = 'A';
       }
 
-      unitTextLines.forEach((lines, linesi) => {
-        const currUnit = !linesi ? unit : {};
+      if (textLines.length) {
+        unit.text = textLines.join('\n');
+        unit.cleanText = unit.text.replace(makeRegExp(`/[^${slavicLowerLettersStr} \\n]/gi`), '');
+      }
 
-        currUnit.chords = chords;
-        currUnit.text = lines.join('\n');
-        currUnit.cleanText = currUnit.text.replace(makeRegExp(`/[^${slavicLowerLettersStr} \\n]/gi`), '');
-
-        if (linesi > 0) {
-          currUnit.kind = inheritStyle;
-          units.push(currUnit);
-        }
-      });
+      unit.chords = chords;
     });
 
     const texts: string[] = [];
