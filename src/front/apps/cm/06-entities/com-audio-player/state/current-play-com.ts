@@ -12,6 +12,7 @@ import {
   takeCmComAudioPlayerCachedBlob,
   takeCmComAudioPlayerTrackUrl,
 } from '../lib/audioCache';
+import { takeCmComAudioPlayerSeekableBlob } from '../lib/seek';
 
 const audioElement = document.createElement('audio');
 
@@ -91,13 +92,23 @@ audioElement.addEventListener('timeupdate', () => {
 // methods
 
 /**
- * `timeupdate` only fires during playback and lags a seek by a task, so the atom would stay stale
- * (or never move while paused) unless a seek updates it synchronously too.
+ * `timeupdate` срабатывает только при воспроизведении и отстаёт от seek на задачу, поэтому атом
+ * оставался бы устаревшим (или не двигался на паузе), если бы seek не обновлял его синхронно.
  */
 export const cmComAudioPlayerUpdateCurrentTime = (time: number) => {
   if (isCmComAudioPlayerSrcApplying) {
     cmComAudioPlayerPendingSeekTime = time;
     comPlayerCurrentTimeAtom.set(time);
+    return;
+  }
+
+  const src = cmComAudioPlayerPlaySrcAtom.get();
+  if (time > 0 && src != null && !isCmComAudioPlayerSrcSeekable()) {
+    cmComAudioPlayerPendingSeekTime = time;
+    comPlayerCurrentTimeAtom.set(time);
+    isCmComAudioPlayerSrcApplying = true;
+    cmComAudioPlayerIsSrcLoadingAtom.set(true);
+    applyCmComAudioPlayerSeekableSrc(src, ++cmComAudioPlayerSrcApplyId);
     return;
   }
 
@@ -142,6 +153,50 @@ const revokeCmComAudioPlayerTrackUrl = () => {
 const isPlayAbortError = (error: unknown) =>
   typeof error === 'object' && error != null && 'name' in error && error.name === 'AbortError';
 
+const isCmComAudioPlayerSrcSeekable = () =>
+  audioElement.src.startsWith('blob:') ||
+  (audioElement.seekable.length > 0 && audioElement.seekable.end(audioElement.seekable.length - 1) > 0);
+
+const finishCmComAudioPlayerSrcApply = () => {
+  if (cmComAudioPlayerPendingSeekTime != null) {
+    audioElement.currentTime = cmComAudioPlayerPendingSeekTime;
+    cmComAudioPlayerPendingSeekTime = null;
+  }
+
+  isCmComAudioPlayerSrcApplying = false;
+  if (cmComAudioPlayerIsPlayAtom.get())
+    void audioElement.play().catch(playError => {
+      if (isPlayAbortError(playError)) return;
+
+      cmComAudioPlayerIsPlayAtom.set(false);
+      if (!isCmComAudioPlayerSrcApplying) cmComAudioPlayerIsSrcLoadingAtom.set(false);
+    });
+};
+
+const applyCmComAudioPlayerSeekableSrc = (src: CmAudioSrc, applyId: number) => {
+  void takeCmComAudioPlayerSeekableBlob(src)
+    .catch(error => {
+      console.error('[cm audio cache]', error);
+      return null;
+    })
+    .then(blob => {
+      if (applyId !== cmComAudioPlayerSrcApplyId) return;
+
+      if (!blob?.size) {
+        cmComAudioPlayerPendingSeekTime = null;
+        isCmComAudioPlayerSrcApplying = false;
+        cmComAudioPlayerIsSrcLoadingAtom.set(false);
+        comPlayerCurrentTimeAtom.set(audioElement.currentTime);
+        return;
+      }
+
+      revokeCmComAudioPlayerTrackUrl();
+      trackObjectUrl = URL.createObjectURL(blob);
+      audioElement.src = trackObjectUrl;
+      finishCmComAudioPlayerSrcApply();
+    });
+};
+
 /**
  * Известный закэшированный трек играется сразу из локального blob — без ожидания сети и без долгого спиннера
  * на кнопке play. Неизвестный трек стартует сразу с сетевого URL (service worker отдаёт /track/ по CacheFirst),
@@ -151,22 +206,6 @@ const isPlayAbortError = (error: unknown) =>
  */
 const applyCmComAudioPlayerSrc = (src: CmAudioSrc, applyId: number) => {
   revokeCmComAudioPlayerTrackUrl();
-
-  const finishApply = () => {
-    if (cmComAudioPlayerPendingSeekTime != null) {
-      audioElement.currentTime = cmComAudioPlayerPendingSeekTime;
-      cmComAudioPlayerPendingSeekTime = null;
-    }
-
-    isCmComAudioPlayerSrcApplying = false;
-    if (cmComAudioPlayerIsPlayAtom.get())
-      void audioElement.play().catch(playError => {
-        if (isPlayAbortError(playError)) return;
-
-        cmComAudioPlayerIsPlayAtom.set(false);
-        if (!isCmComAudioPlayerSrcApplying) cmComAudioPlayerIsSrcLoadingAtom.set(false);
-      });
-  };
 
   if (cmComAudioPlayerCachedSrcsAtom.get().has(src)) {
     void takeCmComAudioPlayerCachedBlob(src)
@@ -181,7 +220,7 @@ const applyCmComAudioPlayerSrc = (src: CmAudioSrc, applyId: number) => {
           audioElement.src = takeCmComAudioPlayerTrackUrl(src);
         }
 
-        finishApply();
+        finishCmComAudioPlayerSrcApply();
       });
 
     return;
@@ -189,7 +228,7 @@ const applyCmComAudioPlayerSrc = (src: CmAudioSrc, applyId: number) => {
 
   audioElement.src = takeCmComAudioPlayerTrackUrl(src);
 
-  finishApply();
+  finishCmComAudioPlayerSrcApply();
 
   cmComAudioPlayerBlobPendingApplyId = applyId;
   void takeCmComAudioPlayerCachedBlob(src)
@@ -203,7 +242,7 @@ const applyCmComAudioPlayerSrc = (src: CmAudioSrc, applyId: number) => {
         revokeCmComAudioPlayerTrackUrl();
         trackObjectUrl = URL.createObjectURL(blob);
         audioElement.src = trackObjectUrl;
-        finishApply();
+        finishCmComAudioPlayerSrcApply();
 
         return;
       }
