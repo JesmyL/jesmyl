@@ -194,7 +194,6 @@ export class SokiServer {
               if (login) saveUserLangi(login, visitInfo.langi);
               this.onClientVisitChangeEvent.invoke(client);
 
-              // Логируем все нелокальные визиты; визиты пользователей с ролью TOP отсеиваются внутри insertVisit.
               if (!this.isLocalhost(visitInfo.urls[0])) insertVisit(login, visitInfo).catch(emptyFunc);
             }
 

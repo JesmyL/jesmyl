@@ -408,43 +408,38 @@ const makeDayStatsLogPayload = async (stats: ReturnType<typeof makeDayStats>) =>
   return backLocalePayload(langi => makeDayStatsText(stats, visitors, langi));
 };
 
-/** Вставляет визит и сразу рассылает сохранённый ряд в live-канал дашборда: визиты TOP-пользователей пропускаются, `returning` отдаёт ровно те поля, что рендерит вкладка VisitError, а личность пользователя подтягивается через `takeUserInfo` (при сбое — пустой `emptyDashUser`). */
+/** Визиты TOP-пользователей СОХРАНЯЮТСЯ и видны во вкладке «Визиты» (VisitError), но не повышают счётчики — они исключены из онлайна (`SokiServer`), сегодняшней статистики (`takeTodayVisitRows`) и агрегации/дайджестов (`flushVisits`). Вставляет визит и сразу рассылает сохранённый ряд в live-канал дашборда: `returning` отдаёт ровно те поля, что рендерит вкладка VisitError, а личность пользователя подтягивается через `takeUserInfo` (при сбое — пустой `emptyDashUser`). */
 export const insertVisit = (login: UserLogin | nil, visitInfo: SokiVisit) =>
-  // Сначала проверяется роль: визиты пользователей с ролью TOP не логируются, чтобы не попадать в статистику и дайджесты.
-  (login ? takeUserTiny({ l: login }, false) : Promise.resolve(null)).then(user => {
-    if (user?.r === 'TOP') return;
+  db
+    .insert(visitDB)
+    .values({
+      l: login ?? null,
+      deviceId: visitInfo.deviceId || null,
+      url: visitInfo.urls[0] ?? '',
+      agent: visitInfo.agent,
+      v: visitInfo.version,
+      visit: JSON.stringify(visitInfo),
+    })
+    .returning({
+      id: visitDB.id,
+      l: visitDB.l,
+      url: visitDB.url,
+      v: visitDB.v,
+      visit: visitDB.visit,
+      createdAt: visitDB.createdAt,
+    })
+    .then(async ([row]) => {
+      if (!row) return;
 
-    return db
-      .insert(visitDB)
-      .values({
-        l: login ?? null,
-        deviceId: visitInfo.deviceId || null,
-        url: visitInfo.urls[0] ?? '',
-        agent: visitInfo.agent,
-        v: visitInfo.version,
-        visit: JSON.stringify(visitInfo),
-      })
-      .returning({
-        id: visitDB.id,
-        l: visitDB.l,
-        url: visitDB.url,
-        v: visitDB.v,
-        visit: visitDB.visit,
-        createdAt: visitDB.createdAt,
-      })
-      .then(async ([row]) => {
-        if (!row) return;
-
-        onVisitStoredEvent.invoke({
-          id: row.id,
-          createdAt: row.createdAt,
-          v: row.v,
-          url: row.url,
-          visit: row.visit,
-          user: await takeUserInfo(row.l).catch(() => emptyDashUser),
-        });
+      onVisitStoredEvent.invoke({
+        id: row.id,
+        createdAt: row.createdAt,
+        v: row.v,
+        url: row.url,
+        visit: row.visit,
+        user: await takeUserInfo(row.l).catch(() => emptyDashUser),
       });
-  });
+    });
 
 export const insertDashMessage = (
   message: string,
