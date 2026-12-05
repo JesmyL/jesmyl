@@ -3,7 +3,8 @@ import { CmComOrderWidZero, IExportableOrder, Langi } from 'shared/api';
 import { enRuLetterVisualEquivalentLazy } from 'shared/const/letter-eqs';
 import { incrementNumber } from 'shared/utils';
 import { checkIsNil, checkIsNotNil, checkIsString } from 'shared/utils/checkIs';
-import { checkIsChordLineReg, slavicLowerLettersStr } from 'shared/utils/cm/com/const';
+import { checkIsChordLine } from 'shared/utils/cm/com/chordLine.utils';
+import { slavicLowerLettersStr } from 'shared/utils/cm/com/const';
 import { objectLength } from 'shared/utils/object.utils';
 import { comBlockKinds } from 'shared/values/cm/block-kinds/BlockKind';
 import { KindBlock } from 'shared/values/cm/block-kinds/KindBlock';
@@ -49,7 +50,7 @@ export class EditableComParseBlocks extends EditableComBlocks {
           if (unit.kind) return;
         }
 
-        if (freeLine.match(checkIsChordLineReg)) {
+        if (checkIsChordLine(freeLine)) {
           chordLines.push(freeLine);
         } else {
           if (!objectLength(textLines)) {

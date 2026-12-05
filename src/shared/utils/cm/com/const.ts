@@ -92,7 +92,6 @@ export const chordInterpretedRegsLazy = lazyInit(() =>
   ),
 );
 
-export const checkIsChordLineReg = makeRegExp('/^[-+A-Ha-z# /\\d]+$/');
 export const correctNotSlavicNameReg_i = makeRegExp(`/([^${slavicLowerLettersStr} !?]+\\s*)+$/i`);
 
 export const ruUaReg_i = makeRegExp(`/[${ruUaSingLettersAndSpaceStr}]/i`);

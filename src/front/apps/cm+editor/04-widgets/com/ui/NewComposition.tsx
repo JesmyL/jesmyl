@@ -3,20 +3,25 @@ import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { constantsConfigAtom } from '#basis/state/constantsAtom';
 import { propagationStopper } from '#shared/lib/event-funcs';
 import { ChordVisibleVariant } from '#shared/model/cm/Cm.model';
+import { makeToastKOMoodConfig } from '#shared/ui/modal';
 import { SendButton } from '#shared/ui/sends/send-button/SendButton';
 import { TextInput } from '#shared/ui/TextInput';
 import { TheButton } from '#shared/ui/TheButton';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
-import { cmEditComClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
+import { cmEditComClientTsjrpcMethods, cmEditorClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
+import { takeComNameFromText } from '$cm+editor/shared/lib/takeComNameFromText.utils';
+import { takeKnownSiteLink } from '$cm+editor/shared/lib/takeKnownSiteLink.utils';
 import { useCmExtractHrefsFromHTML } from '$cm+editor/shared/lib/useCmExtractHrefsFromHTML';
+import { useCmMp3Rules } from '$cm+editor/shared/lib/useCmMp3Rules';
 import { useTextEeIncorrects, useTextsEeIncorrects } from '$cm+editor/shared/lib/useTextEeIncorrects';
 import { ObserveUrlResource } from '$cm+editor/shared/ui/ObserveUrlResource';
 import { CmEditorComAudioControlledList } from '$cm+editor/widgets/com-audio';
 import { CmComOrderList } from '$cm/ext';
 import { useNavigate } from '@tanstack/react-router';
 import { Atom, useAtomValue } from 'atomaric';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { makeRegExp } from 'regexpert';
+import { toast } from 'sonner';
 import { CmAudioSrc, CmMp3Rule, HttpNumLeadLink } from 'shared/api';
 import { CmCom } from 'shared/const/cm/Com';
 import { cmDefaultCom } from 'shared/const/cm/def.com';
@@ -36,15 +41,16 @@ import { CmEditorComCreateComTextableListRedactor } from './TextableListRedactor
 export const CmEditorComCreate = ({ openAtom }: { openAtom: Atom<boolean> }) => {
   const navigate = useNavigate();
   const [value, setValue] = useState('');
+  const [url, setUrl] = useState('');
   const [externalText, setExternalText] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [parseVersion, setParseVersion] = useState(0);
-  const [isTakeName, setIsTakeName] = useState(true);
   const [innerHTML, setInnerHTML] = useState('');
   const [mp3Rule, setMp3Rule] = useState<CmMp3Rule | und>();
   const [newICom, setNewICom] = useState(cmDefaultCom);
   const [parseErrors, setParseErrors] = useState<string[]>([]);
   const { maxAvailableComLineLength } = useAtomValue(constantsConfigAtom);
+  const { data: mp3Rules } = useCmMp3Rules();
 
   const newCom = useMemo(() => new CmCom(newICom, null, null, Bool.False), [newICom]);
   const nameEeIncorrects = useTextEeIncorrects(newICom.n);
@@ -58,25 +64,47 @@ export const CmEditorComCreate = ({ openAtom }: { openAtom: Atom<boolean> }) => 
 
   useCmExtractHrefsFromHTML(innerHTML, mp3Rule, setHrefs, bindedLinks);
 
-  useEffect(() => {
-    if (newICom.n) return;
-    setIsTakeName(true);
-  }, [newICom.n]);
-
-  const setTextAsValue = (nextValue: string) => {
+  const onTextInput = (nextValue: string) => {
     setValue(nextValue);
-    if (!isTakeName) return;
 
-    if (nextValue.includes('\n')) setIsTakeName(false);
-
-    const name = EditableCom.takeCorrectName(nextValue);
-    setDisplayName(name);
-    setNewICom(prev => ({ ...prev, n: name }));
+    const knownSiteLink = takeKnownSiteLink(nextValue, mp3Rules);
+    if (knownSiteLink) setUrl(knownSiteLink);
   };
 
   const setExternalTextAsValue = (text: string) => {
     setExternalText(text);
-    setTextAsValue(text);
+    setValue(text);
+  };
+
+  const parseText = async () => {
+    const knownSiteLink = takeKnownSiteLink(value, mp3Rules);
+    const source = knownSiteLink ? value.replace(knownSiteLink, '') : value;
+    const { com, errors } = EditableCom.parseBlocks(source);
+
+    if (errors.length) {
+      setParseErrors(errors);
+      return;
+    }
+
+    const derivedName = takeComNameFromText(source);
+
+    if (!newICom.n?.trim() && derivedName) {
+      setDisplayName(derivedName);
+      setNewICom(prev => ({ ...prev, ...com, n: derivedName }));
+    } else setNewICom(prev => ({ ...prev, ...com }));
+
+    setParseVersion(prev => prev + 1);
+
+    if (!knownSiteLink) return;
+
+    try {
+      const { html, rule } = await cmEditorClientTsjrpcMethods.getResourceHTMLString({ src: knownSiteLink });
+      // Текст кома всегда берётся из текстового поля и не должен перезаписываться текстом страницы при разборе по ссылке.
+      setInnerHTML(html);
+      setMp3Rule(rule);
+    } catch (error) {
+      toast(`${error}`, makeToastKOMoodConfig());
+    }
   };
 
   const noTitlePrefix = (x: 't' | 'c' | 'o') => translateEditorBase(EditorLocaleKey.CmEditorNewNoParsed, { x });
@@ -127,6 +155,8 @@ export const CmEditorComCreate = ({ openAtom }: { openAtom: Atom<boolean> }) => 
 
         <ObserveUrlResource
           availableWithTextQuery
+          url={url}
+          onUrlChange={setUrl}
           onSuccess={({ html, rule }) => {
             const div = document.createElement('div');
             div.innerHTML = html;
@@ -150,24 +180,14 @@ export const CmEditorComCreate = ({ openAtom }: { openAtom: Atom<boolean> }) => 
           className="my-2 w-full h-full text-(--text-color) border-(--text-color) border-2 border-dashed resize-none"
           multiline
           placeholder={translateEditorBase(EditorLocaleKey.CmEditorNewStartWrite)}
-          onInput={setTextAsValue}
+          onInput={onTextInput}
         />
 
         <TheButton
           id="new-com-parse-text-button"
           className="my-5"
           disabled={!value}
-          onClick={() => {
-            const { com, errors } = EditableCom.parseBlocks(value);
-
-            if (errors.length) {
-              setParseErrors(errors);
-              return;
-            }
-
-            setNewICom(prev => ({ ...prev, ...com }));
-            setParseVersion(prev => prev + 1);
-          }}
+          onClick={parseText}
         >
           {translateEditorBase(EditorLocaleKey.CmEditorNewParseTextHeap)}
         </TheButton>

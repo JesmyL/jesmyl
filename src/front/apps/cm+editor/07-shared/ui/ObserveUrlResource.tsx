@@ -14,12 +14,18 @@ export const ObserveUrlResource = ({
   onSuccess,
   availableWithTextQuery,
   onGoogleSearch,
+  url: externalUrl,
+  onUrlChange,
 }: {
   onSuccess: (val: CmMp3ContainsPageResult) => void;
   availableWithTextQuery?: boolean;
   onGoogleSearch?: (() => string)[];
+  url?: string;
+  onUrlChange?: (value: string) => void;
 }) => {
-  const [url, setUrl] = useState('');
+  const [innerUrl, setInnerUrl] = useState('');
+  const url = externalUrl ?? innerUrl;
+  const setUrl = onUrlChange ?? setInnerUrl;
   const [errorMessage, setErrorMessage] = useState('');
   const { data: mp3Rules } = useCmMp3Rules();
 
@@ -41,7 +47,7 @@ export const ObserveUrlResource = ({
           className="url-observer-input-wrapper w-[50%]"
           st-mood="2"
           placeholder={translateEditorBase(EditorLocaleKey.CmEditorUrlText, { v: Bool.False })}
-          defaultValue={url}
+          value={url}
           onInput={setUrl}
         />
         <SendButton

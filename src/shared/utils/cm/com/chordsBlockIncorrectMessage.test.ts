@@ -56,4 +56,12 @@ describe('chordsBlockIncorrectMessage', () => {
   it('keeps reporting wrongly written chords', () => {
     expect(takeMessage('Cmm', Bool.False)).toContain('не верно написан');
   });
+
+  it.each(['(H7)', '[Am]', '{H7}', 'G C G (H7)'])('accepts bracket-wrapped chord %s', chord => {
+    expect(chordsBlockIncorrectMessage(chord, Bool.False)).toEqual({});
+  });
+
+  it('keeps the original bracket-wrapped token when it is incorrect', () => {
+    expect(takeMessage('(Cmm)', Bool.False)).toContain('"(Cmm)"');
+  });
 });

@@ -1,5 +1,6 @@
 import { makeRegExp } from 'regexpert';
 import { IIncorrects } from 'shared/model/cm/Incorrects';
+import { unwrapChordBrackets } from './chordLine.utils';
 import { textedChordRegsLazy } from './const';
 
 export const takeChordsBlockIncorrects = (value: string | und, isHardChords: Bool) => {
@@ -11,7 +12,7 @@ export const takeChordsBlockIncorrects = (value: string | und, isHardChords: Boo
     .split(makeRegExp('/([\\n\\s ]+)/'))
     .map(chord => {
       if (!chord.trim()) return chord;
-      const match = chord.match(textedChordRegsLazy().regExp);
+      const match = unwrapChordBrackets(chord).match(textedChordRegsLazy().regExp);
 
       if (!match) {
         incorrectChords.push(chord);
