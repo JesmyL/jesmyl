@@ -72,10 +72,10 @@ export const { maker: TsjrpcBaseServer, next: tsjrpcBaseServerNext } = makeTSJRP
         const dashMessage = completeMessage(dashAuthVisitSuffix(tool.auth, tool.visitInfo));
         const kind = dashKindByScope[feedback.logScope ?? PostJRPCMessageScope.Changes];
 
-        // Пишем сообщение в дашборд; для изменений дополнительно рассылаем письмо на языке визита; сообщение tsjrpc уже содержит готовую HTML-разметку.
+        // Пишем сообщение в дашборд; для изменений дополнительно шлём письмо каждому получателю на его сохранённом языке; сообщение tsjrpc уже содержит готовую HTML-разметку.
         insertDashMessage(dashMessage, null, kind, tool.auth?.login).catch(emptyFunc);
 
-        if (kind === DashMessageKind.Changes) sendChangesEmail(dashMessage, tool.visitInfo?.langi).catch(emptyFunc);
+        if (kind === DashMessageKind.Changes) sendChangesEmail(dashMessage).catch(emptyFunc);
       },
   beforeEach: async ({ invoke: { method }, tool, beforeEachTools, defaultBeforeEachTool }) => {
     const userVersion = tool.visitInfo?.version ?? 0;

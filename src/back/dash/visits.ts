@@ -14,7 +14,6 @@ import {
   localizeChangesMessageHtml,
   translateBackTexts,
 } from 'back/locales/back';
-import { emailerConfigFileStorage } from 'back/sides/emailer/file-stores';
 import { sendEmailMessage } from 'back/sides/emailer/lib/sendEmailMessage';
 import { EmailerAuthConfigKey } from 'back/sides/emailer/model';
 import { and, count, desc, eq, gt, gte, inArray, lt, lte, sql, max as sqlMax } from 'drizzle-orm';
@@ -545,15 +544,12 @@ export const sendCurrentDashReport = async () => {
 };
 
 /**
- * Changes are mirrored to the self mailbox that the visits report is sent from (`isSameTo`) and to every configured dash report recipient.
+ * Письмо об изменениях уходит только получателям с видом Changes из списка получателей дашборда; тема и тело рендерятся на сохранённом языке каждого получателя, зеркальной копии на собственный ящик нет.
  * Новый конверт `{t,d}` разбирается типизированно: заголовок локализуется и экранируется, готовый HTML диффа идёт в `<pre>`; tsjrpc-сообщения идут прежним секционным путём.
  */
-export const sendChangesEmail = async (messageText: string, langi = Langi.Ru) => {
-  const subject = `SYSTEM: ${new Date().toLocaleDateString(takeLangSystemCode(langi), changesEmailSubjectDateOptions)} (Changes)`;
-  const selfEmail = emailerConfigFileStorage.getValue()[EmailerAuthConfigKey.Self]?.user?.toLowerCase();
-
+export const sendChangesEmail = async (messageText: string) => {
   // Готовый HTML письма: новый конверт обрабатывается целиком, остальные сообщения — по секциям, чтобы суффикс авторизации/визита не склеивался с payload'ом.
-  const makeHtml = (targetLangi = Langi.Ru) => {
+  const makeHtml = (targetLangi: Langi) => {
     const changesHtml = localizeChangesMessageHtml(messageText, targetLangi);
     if (changesHtml !== null) return changesHtml;
 
@@ -566,22 +562,17 @@ export const sendChangesEmail = async (messageText: string, langi = Langi.Ru) =>
     return makeDiffSectionHtml(localized, true) ?? localized;
   };
 
-  await Promise.all([
-    sendEmailMessage(EmailerAuthConfigKey.Self, {
-      isSameTo: true,
-      subject,
-      html: makeHtml(langi),
-    }),
-    ...mapObjectEntries(takeDashReportKindRecipients(DashReportEmailKind.Changes), (email, recipientLangi) =>
-      email.toLowerCase() === selfEmail
-        ? null
-        : sendEmailMessage(EmailerAuthConfigKey.Self, {
-            to: email,
-            subject,
-            html: makeHtml(recipientLangi),
-          }).catch(emptyFunc),
+  const now = new Date();
+
+  await Promise.all(
+    mapObjectEntries(takeDashReportKindRecipients(DashReportEmailKind.Changes), (email, recipientLangi) =>
+      sendEmailMessage(EmailerAuthConfigKey.Self, {
+        to: email,
+        subject: `SYSTEM: ${now.toLocaleDateString(takeLangSystemCode(recipientLangi), changesEmailSubjectDateOptions)} (Changes)`,
+        html: makeHtml(recipientLangi ?? Langi.Ru),
+      }).catch(emptyFunc),
     ),
-  ]);
+  );
 };
 
 export const deleteOldDashMessages = () =>

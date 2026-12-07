@@ -13,7 +13,7 @@
 `DashReportEmailKind` (`src/shared/model/index/visitsDashboard.ts`):
 
 - `Report = 0` — дайджест и ручной отчёт по визитам: `sendVisitsDigest`, `sendCurrentDashReport` (`src/back/dash/visits.ts`).
-- `Changes = 1` — письма с изменениями: `sendChangesEmail`.
+- `Changes = 1` — письма с изменениями: `sendChangesEmail`. Письмо уходит только получателям с этим видом; тема и тело рендерятся на сохранённом языке каждого получателя, зеркальной копии на собственный ящик отправителя нет.
 - `Watchdog = 2` — уведомления о простое сервисов: `sendDowntimeEmails` (`src/back/watchdog/inform.ts`).
 - Все точки отправки фильтруют получателей через `takeDashReportKindRecipients(kind)`; пустой массив `kinds` означает, что получатель не получает никакие письма.
 
