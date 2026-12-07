@@ -525,4 +525,9 @@ export const enum BackLocaleKey {
   CmSmartSearchHiddenBlocks = 490,
   /** С текст-заменами */
   CmSmartSearchTextReplacements = 491,
+
+  /** Аргументы: */
+  DashArguments = 492,
+  /** Разница: $t мс */
+  DashVisitDifference = 493,
 }

@@ -536,4 +536,6 @@ export const backLocalesRu: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmSmartSearchTextReplacementErrors]: 'С ошибками в текст-заменах',
   [BackLocaleKey.CmSmartSearchTextReplacements]: 'С текст-заменами',
   [BackLocaleKey.CmSmartSearchHiddenBlocks]: 'Песни со скрытыми блоками',
+  [BackLocaleKey.DashArguments]: 'Аргументы:',
+  [BackLocaleKey.DashVisitDifference]: 'Разница: $t мс',
 };

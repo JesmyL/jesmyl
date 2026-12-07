@@ -5,8 +5,8 @@ import { backLocalePayload, localizeChangesMessageHtml, translateBackTexts } fro
 import { makeDashMessageForViewer } from 'back/dash/messageLocalization';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { LocalePayloadKind } from 'shared/model/+locale/model';
-import { DashMessageKind, dashMessageSectionSeparator } from 'shared/model/index/visitsDashboard';
-import { jsonStringify } from 'shared/utils';
+import { dashMessageSectionSeparator } from 'shared/model/index/visitsDashboard';
+import { jsonStringify, type JsonString } from 'shared/utils';
 import { makeChangesMessage } from 'shared/utils/changesMessage';
 import { throwFormatter } from 'shared/utils/locale/throwFormatter';
 import { makeDiffMarkupHtml, makeDiffSectionHtml, stringifyDiffValue } from 'shared/utils/textDiff';
@@ -113,7 +113,7 @@ describe('real changes render path', () => {
   it('sends the localized envelope and keeps the prebuilt diff HTML intact on the front', () => {
     const { wasText, newText, name } = makeDiffParts();
     const diffHtml = makeDiffMarkupHtml(wasText ?? '', newText ?? '');
-    const serverMessage = makeDashMessageForViewer(makePayload(diffHtml, name), DashMessageKind.Changes, Langi.En);
+    const serverMessage = makeDashMessageForViewer(makePayload(diffHtml, name), Langi.En);
     const fromClient = makeDashboardMessageSectionHtml(serverMessage);
 
     expect(fromClient).toContain(diffHtml);
@@ -141,11 +141,7 @@ describe('real changes render path', () => {
 
   it('turns a legacy payload with raw JSON diff into ready HTML on the server', () => {
     const { wasText, newText, name } = makeDiffParts();
-    const serverMessage = makeDashMessageForViewer(
-      makeLegacyPayload(wasText, newText, name),
-      DashMessageKind.Changes,
-      Langi.En,
-    );
+    const serverMessage = makeDashMessageForViewer(makeLegacyPayload(wasText, newText, name), Langi.En);
 
     expect(countTag(serverMessage, 'span')).toBeGreaterThan(0);
     expect(countTag(serverMessage, 'b')).toBeGreaterThan(0);
@@ -156,35 +152,51 @@ describe('real changes render path', () => {
   it('converts legacy diff sections and leaves plain pre-formatted messages intact', () => {
     const { wasText, newText } = makeDiffParts();
     const legacySection = JSON.stringify({ was: wasText, new: newText });
-    const sectionHtml = makeDashMessageForViewer(legacySection, DashMessageKind.Changes, Langi.En);
+    const sectionHtml = makeDashMessageForViewer(legacySection, Langi.En);
 
     expect(makeDiffSectionHtml(legacySection)).not.toBeNull();
     expect(countTag(sectionHtml, 'span')).toBeGreaterThan(0);
 
     const plainMessage = `Системное изменение песни "Тестовая песня"\nwas:\n<pre>${wasText}</pre>\nnew:\n<pre>${newText}</pre>`;
-    expect(makeDashMessageForViewer(plainMessage, DashMessageKind.Changes, Langi.En)).toBe(plainMessage);
+    expect(makeDashMessageForViewer(plainMessage, Langi.En)).toBe(plainMessage);
     expect(makeDashboardMessageSectionHtml(plainMessage)).toBe(plainMessage);
   });
 
-  it('produces the ready Ru+viewer duo for Errors and keeps both legacy sections working', () => {
+  it('localizes Errors messages to the viewer language only and keeps legacy sections working', () => {
     const { wasText, newText, name } = makeDiffParts();
     const legacyMessage = `${makeLegacyPayload(wasText, newText, name)}${dashMessageSectionSeparator}${JSON.stringify({ was: wasText, new: newText })}`;
 
-    const errorMessage = makeDashMessageForViewer(legacyMessage, DashMessageKind.Errors, Langi.En);
+    const errorMessage = makeDashMessageForViewer(legacyMessage, Langi.En);
     const sections = errorMessage.split(dashMessageSectionSeparator);
     const body = sections.map(makeDashboardMessageSectionHtml);
 
     expect(errorMessage).toContain('System change of the song "Тестовая песня"');
-    expect(errorMessage).toContain('Системное изменение песни');
+    expect(errorMessage).not.toContain('Системное изменение песни');
     expect(errorMessage).not.toContain('{"title"');
     expect(body).toHaveLength(2);
     expect(countTag(body[0], 'b')).toBeGreaterThan(0);
     expect(countTag(body[1], 'span')).toBeGreaterThan(0);
   });
 
+  it('localizes a bare JSON payload segment like the legacy prefixed payload', () => {
+    const prefixed = backLocalePayload(langi => translateBackTexts(langi, BackLocaleKey.CmComSystemChange, { n: 'Тест' }));
+    const payloadPrefixLength = throwFormatter(LocalePayloadKind.LocaleError, '' as JsonString<never>).length;
+    const bare = prefixed.slice(payloadPrefixLength);
+    const message = (payload: string) => `Имя\n\n${payload}`;
+
+    const prefixedLocalized = makeDashMessageForViewer(message(prefixed), Langi.En);
+    const bareLocalized = makeDashMessageForViewer(message(bare), Langi.En);
+
+    expect(bare.startsWith('{')).toBe(true);
+    expect(bareLocalized).toBe(prefixedLocalized);
+    expect(bareLocalized).toContain('System change of the song "Тест"');
+    expect(bareLocalized).not.toContain('{"title"');
+    expect(makeDashboardMessageSectionHtml(message(bare), Langi.En)).toContain('System change of the song "Тест"');
+  });
+
   it('localizes an OTP request payload followed by ready HTML, both on the server and as a front fallback', () => {
     const incident = `Неизвестный\n<code>Index.sendEmailOTP_v1</code>\n\n1 {"title":["Запрос ОТР кода на E-mail $e","Запит ОТР коду на E-mail $e","E-mail-ға ОТР кодын сурау $e","OTP code request to E-mail $e"],"intr":{"e":"mari.kartushina.91@mail.ru"}}\n\n\n<p>Для верификации вашего аккаунта в системе JesmyL необходимо ввести одноразовый код - 727563</p>`;
-    const serverMessage = makeDashMessageForViewer(incident, DashMessageKind.Support, Langi.Ru);
+    const serverMessage = makeDashMessageForViewer(incident, Langi.Ru);
 
     expect(serverMessage).not.toContain('{"title"');
     expect(serverMessage).toContain('Запрос ОТР кода на E-mail mari.kartushina.91@mail.ru');

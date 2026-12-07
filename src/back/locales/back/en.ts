@@ -517,4 +517,6 @@ export const backLocalesEn: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmSmartSearchTextReplacementErrors]: 'With text replacement errors',
   [BackLocaleKey.CmSmartSearchTextReplacements]: 'With text replacements',
   [BackLocaleKey.CmSmartSearchHiddenBlocks]: 'Songs with hidden blocks',
+  [BackLocaleKey.DashArguments]: 'Arguments:',
+  [BackLocaleKey.DashVisitDifference]: 'Difference: $t ms',
 };

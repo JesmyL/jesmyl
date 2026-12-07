@@ -1,27 +1,31 @@
-import { backLocaleError, translateBackTexts } from 'back/locales/back';
+import { backLocaleError, backLocalePayload, translateBackTexts } from 'back/locales/back';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { hostConfig, LocalSokiAuth, SokiAuthLogin, SokiVisit } from 'shared/api';
 import { dashMessageSectionSeparator } from 'shared/model/index/visitsDashboard';
 import { escapeHtmlLazy } from 'shared/utils/string.utils';
 import { takeUserAuthName } from 'shared/utils/user.utils';
 import { appVersionFileStore } from './apps/index/file-stores';
+export const userVisitStringified = (visitInfo: SokiVisit | nil) => {
+  if (!visitInfo) return '';
 
-export const userVisitStringified = (visitInfo: SokiVisit | nil) =>
-  visitInfo
-    ? `${visitInfo.urls[0]}\n\n<code>${escapeHtmlLazy()(
-        JSON.stringify(
-          { ...visitInfo, version: `${visitInfo.version}/${appVersionFileStore.getValue().num}` },
-          null,
-          1,
-        ),
-      )}\nРазница: ${Date.now() - visitInfo.clientTm}мс</code>`
-    : '';
+  const t = Date.now() - visitInfo.clientTm;
+
+  return `${visitInfo.urls[0]}\n\n<code>${escapeHtmlLazy()(
+    JSON.stringify(
+      { ...visitInfo, version: `${visitInfo.version}/${appVersionFileStore.getValue().num}` },
+      null,
+      1,
+    ),
+  )}</code>\n\n${backLocalePayload(langi => translateBackTexts(langi, BackLocaleKey.DashVisitDifference, { t }))}`;
+};
 
 /** Первая строка сообщения дашборда: имя отправителя или «Неизвестный», чтобы автор был виден до разворачивания auth-блока. */
 export const dashUserNameLine = (auth: LocalSokiAuth | nil) => {
-  if (!auth) return translateBackTexts(undefined, BackLocaleKey.SchUnknownRole);
+  if (!auth) return backLocalePayload(langi => translateBackTexts(langi, BackLocaleKey.SchUnknownRole));
 
-  const name = takeUserAuthName(auth) || translateBackTexts(undefined, BackLocaleKey.SchUnknownRole);
+  const name = takeUserAuthName(auth);
+  if (!name) return backLocalePayload(langi => translateBackTexts(langi, BackLocaleKey.SchUnknownRole));
+
   const tgLink = auth.nick && auth.tgId && auth.nick !== name ? ` https://t.me/${auth.nick}` : '';
 
   return escapeHtmlLazy()(name + tgLink);

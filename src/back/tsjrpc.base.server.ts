@@ -1,6 +1,7 @@
 import { DrizzleQueryError } from 'drizzle-orm';
 import { SokiVisit, UserAuth } from 'shared/api';
 import { DashMessageKind, dashMessageSectionSeparator } from 'shared/model/index/visitsDashboard';
+import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { emptyFunc } from 'shared/utils';
 import { checkIsFunction } from 'shared/utils/checkIs';
 import { makeTSJRPCBaseMaker } from 'tsjrpc';
@@ -8,7 +9,7 @@ import { WebSocket } from 'ws';
 import { backConfig } from './config/backConfig';
 import { dashKindByScope, PostJRPCMessageScope } from './dash/model';
 import { insertDashMessage, sendChangesEmail } from './dash/visits';
-import { checkIsBackLocalePayload } from './locales/back';
+import { backLocalePayload, checkIsBackLocalePayload, translateBackTexts } from './locales/back';
 import { stringifyDiffValue } from './tsjrpc.diff';
 import type { ServerTSJRPCFeedback } from './tsjrpc.model';
 import { dashAuthVisitSuffix, dashUserNameLine } from './utils';
@@ -19,6 +20,8 @@ export type ServerTSJRPCTool = {
   visitInfo: SokiVisit | und;
 };
 export type ServerTSJRPCBeforeEachTool = { minVersion?: number };
+
+const argsLabelPayload = backLocalePayload(langi => translateBackTexts(langi, BackLocaleKey.DashArguments));
 
 export const { maker: TsjrpcBaseServer, next: tsjrpcBaseServerNext } = makeTSJRPCBaseMaker<
   ServerTSJRPCFeedback,
@@ -32,7 +35,7 @@ export const { maker: TsjrpcBaseServer, next: tsjrpcBaseServerNext } = makeTSJRP
       errorMessage = `<b>${error.cause?.message ?? error.stack ?? ''}</b>\n\n${error}`;
 
     insertDashMessage(
-      `${dashUserNameLine(auth)}\n${scope}.${method}()\n\n${errorMessage}${dashAuthVisitSuffix(auth, visitInfo)}\n\n\nАргументы:\n${JSON.stringify(args)}`,
+      `${dashUserNameLine(auth)}\n\n${scope}.${method}()\n\n${errorMessage}${dashAuthVisitSuffix(auth, visitInfo)}\n\n${argsLabelPayload}\n\n${JSON.stringify(args)}`,
       visitInfo,
       DashMessageKind.Errors,
       auth?.login,
@@ -63,7 +66,7 @@ export const { maker: TsjrpcBaseServer, next: tsjrpcBaseServerNext } = makeTSJRP
           text += `${dashMessageSectionSeparator}${JSON.stringify({ was: wasText, new: newText })}`;
 
         const completeMessage = (suffix: string) =>
-          `${dashUserNameLine(tool.auth)}\n` + text + suffix + `\n\n\nАргументы:\n${JSON.stringify(args)}`;
+          `${dashUserNameLine(tool.auth)}\n\n${text}${suffix}\n\n${argsLabelPayload}\n\n${JSON.stringify(args)}`;
 
         // Формируем запись для дашборда и определяем её вид по scope обратной связи.
         const dashMessage = completeMessage(dashAuthVisitSuffix(tool.auth, tool.visitInfo));

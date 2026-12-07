@@ -527,4 +527,6 @@ export const backLocalesUa: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmSmartSearchTextReplacementErrors]: 'З помилками в текст-замінах',
   [BackLocaleKey.CmSmartSearchTextReplacements]: 'З текст-замінами',
   [BackLocaleKey.CmSmartSearchHiddenBlocks]: 'Пісні з прихованими блоками',
+  [BackLocaleKey.DashArguments]: 'Аргументи:',
+  [BackLocaleKey.DashVisitDifference]: 'Різниця: $t мс',
 };

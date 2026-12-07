@@ -85,7 +85,7 @@ onDashMessageStoredEvent.listen(message => {
         {
           message: {
             ...message,
-            m: makeDashMessageForViewer(message.m, message.kind, sokiServer.takeClientLangi(client) ?? undefined),
+            m: makeDashMessageForViewer(message.m, sokiServer.takeClientLangi(client) ?? undefined),
           },
         },
         client,

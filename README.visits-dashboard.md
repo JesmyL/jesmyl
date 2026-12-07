@@ -5,17 +5,21 @@
 
 ## Сообщения: payload и локализация
 
-- Сообщение дашборда может быть самодостаточным locale-payload — строка `1 {json}`: числовой префикс `LocalePayloadKind.LocaleError`, JSON `{ title: [ru, ua, kz, en], intr? }` с четырьмя переводами и общим объектом подстановок.
-- В БД payload хранится как есть — это АВТОРНЫЙ формат хранения, а не временный артефакт.
-- Перевод выполняется при чтении под каждого зрителя: `makeDashMessageForViewer(message, kind, langi)` (`src/back/dash/messageLocalization.ts`).
+- Сообщение дашборда может быть самодостаточным locale-payload: JSON `{ title: [ru, ua, kz, en], intr? }` с четырьмя переводами и общим объектом подстановок.
+- `1 ` перед JSON — транспортный маркер брошенных ошибок: `backLocaleError`/`backLocalePayload` по-прежнему эмитят префикс `LocalePayloadKind.LocaleError`, но `parseBackLocaleErrorPayload` (`src/shared/utils/locale/backLocaleError.ts`) принимает обе формы — legacy `1 {json}` и голый `{json}` с той же проверкой формы.
+- В БД payload хранится ГОЛЫМ JSON-объектом: префикс `1 ` срезается на единственной границе хранения `insertDashMessage` (`src/back/dash/visits.ts`). Старые строки истории остаются в префиксном формате как есть.
+- Перевод выполняется при чтении под каждого зрителя: `makeDashMessageForViewer(message, langi)` (`src/back/dash/messageLocalization.ts`) — БЕЗ параметра `kind`: все виды сообщений локализуются строго на язык зрителя. Прежний «дуо» Errors (строка RU + строка зрителя) удалён решением разработчика (2026-12-05).
 - Live-пуш `dashMessage` идёт через ту же точку (`src/back/apps/index/tsjrpc.base/lib/visitsDashboard.ts`): каждому наблюдателю уходит своя готовая версия на его языке.
+- Разбор сохранённого payload всегда идёт через `parseBackLocaleErrorPayload`: серверное чтение, live-пуш, фронт-страховка и push об ошибках используют его, поэтому оба формата читаются одинаково.
 - Сырой payload зрителю не показывается НИКОГДА: сервер локализует при чтении, фронт (`makeDashboardMessageSectionHtml(section, langi)` в `src/front/basis/locale/backLocaleError.ts`) — страховка, локализующая остатки payload.
+- Три прежних захардкоженных русских слова теперь строятся как locale-payload из `BackLocaleKey` на этапе записи: в сообщении хранятся все четыре полных текста (где нужно — вместе с подстановкой). Это метка аргументов `DashArguments`, разница визита `DashVisitDifference` и метка неизвестной личности `SchUnknownRole`.
 - Фронт вставляет результат в `innerHTML`, поэтому HTML-экранирование в `takeBackLocaleErrorTitleHtml`/`makeChangesMessageHtml` обязательно; готовый HTML диффа (`intr.j`, конверт Changes `d`) вставляется сырым намеренно.
-- Новый вид сообщений или смена формата payload идут через эти же три точки: запись (`backLocalePayload`/`backLocaleError`), чтение (`makeDashMessageForViewer`), фронт-страховка (`makeDashboardMessageSectionHtml`).
+- Новый вид сообщений или смена формата payload идут через эти же точки: запись (`backLocalePayload`/`backLocaleError`), хранение (`insertDashMessage`), чтение (`makeDashMessageForViewer`), фронт-страховка (`makeDashboardMessageSectionHtml`).
 
 ## Дебаг-блоки сообщений
 
-- Секции после `dashMessageSectionSeparator` — visit/auth JSON в `<code>`, строка `Аргументы:` с JSON аргументов, blockquote — намеренно остаются как есть: локализуются только payload'ы, прочие сегменты не трогаются.
+- Метки дебаг-блоков ЛОКАЛИЗУЮТСЯ как locale-payload, а структура и содержимое JSON остаются как есть: метка аргументов (`DashArguments`) идёт отдельным абзацем, JSON аргументов — после пустой строки; разница визита (`DashVisitDifference`) вынесена ИЗ блока `<code>` в собственный абзац; метка неизвестной личности (`SchUnknownRole`) — первый абзац сообщения.
+- JSON-содержимое не трогается и на язык не переводится: аргументы, pretty-JSON visit/auth в `<code>`, содержимое blockquote остаются исходными.
 - Структурные детали в виде pretty-JSON под переведённым заголовком — правильный вид сообщения (подтверждено разработчиком); разметку дебаг-блоков не «улучшать» и не переводить.
 
 ## Отчёт по визитам
@@ -29,6 +33,7 @@
 ## Свёрнутое превью сообщения
 
 - Свёрнутое превью — первая содержательная строка (`takeMessageSummaryLine`): пустые строки и строку личности отправителя, в том числе с приписанной tg-ссылкой, превью пропускает.
+- Пропуск первой строки как строки личности применяется только к системным сообщениям, у которых действительно есть абзац личности: условие `message.isSystem && message.kind !== DashMessageKind.Log`, независимо от языка зрителя. Log-дайджест — тоже системное сообщение, но его первая строка является заголовком отчёта, поэтому под это правило он не попадает. Прежние сверки с русской литеральной `unknownAuthUserName` и с префиксом личности сохранены для старых строк.
 - Для дайджеста отчёта превью показывает заголовок отчёта.
 - HTML-теги вырезаются, пробелы схлопываются, длинный текст режется с многоточием.
 
@@ -36,6 +41,7 @@
 
 - Свёрнутая строка визита: время, читаемая личность, `vN` и первый URL; клик раскрывает детали.
 - В развороте (`ui/VisitDetails.tsx`): устройство (эмодзи + `deviceId`), agent, версия, язык, затем все URL построчно.
+- Название языка в деталях — РАЗВЁРНУТОЕ имя на языке зрителя через `DynLocaleKey.Lang` (`translateDynamic(viewerLangi)(it => it[DynLocaleKey.Lang][visit.langi])`), а не сырой код `en/ua/kz/ru`.
 - Источник деталей — колонка `visitDB.visit` (`src/back/drizzle/schema/visit.ts`): JSON строки `SokiVisit`, пишется при `insertVisit`.
 - Парсинг — только на границе `takeIndexVisitsDashboardVisit` (`model/model.ts`); неполный или битый JSON даёт `null`, старая строка с `visit === ''` раскрывается без деталей.
 - Сырой логин не показывается нигде: только читаемая идентификация через `takeUserAuthName` (fio → nick → email), для визита без логина — локализованная метка анонима.
@@ -45,7 +51,9 @@
 
 - `BaseLocaleKey.VisitDetailsVersion = 804` — **Версия** (_строка версии в деталях визита_).
 - `BaseLocaleKey.VisitDetailsPages = 805` — **Страницы** (_заголовок списка URL_).
-- Язык переиспользует `EditorLocaleKey.Language` — отдельный ключ не заводится.
+- `BackLocaleKey.DashArguments = 492` — **Аргументы:** (_метка абзаца аргументов в дебаг-блоке_).
+- `BackLocaleKey.DashVisitDifference = 493` — **Разница: $t мс** (_строка разницы визита, подстановка `t`_).
+- Метка языка в деталях визита по-прежнему берётся из `EditorLocaleKey.Language` (отдельный ключ не заводится), а само название языка выводится развёрнутым через `DynLocaleKey.Lang`.
 
 ## Ключевые файлы
 
@@ -61,4 +69,4 @@
 | Модели дашборда               | `src/shared/model/index/visitsDashboard.ts`              |
 | Страница                      | `src/front/apps/+index/03-pages/VisitsDashboardPage/`    |
 | Детали визита                 | `.../ui/VisitDetails.tsx`, `.../model/model.ts`          |
-| Ключи локалей                 | `src/shared/model/+locale/_BaseLocaleKey.ts`             |
+| Ключи локалей                 | `.../+locale/_BaseLocaleKey.ts`, `_BackLocaleKey.ts`     |

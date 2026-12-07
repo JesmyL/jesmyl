@@ -148,13 +148,17 @@ const takeMessageSummary = (html: string) => {
 
 const takeMessageSummaryLine = (message: DashMessage, body: string) => {
   const identity = takeMessageUserName(message);
+  const lines = body
+    .split('\n')
+    .map(line => line.trim())
+    .filter(Boolean);
 
-  return (
-    body
-      .split('\n')
-      .map(line => line.trim())
-      .find(line => line && !line.startsWith(identity) && line !== unknownAuthUserName) ?? ''
-  );
+  const isIdentityLine = (line: string, index: number) =>
+    message.isSystem && message.kind !== DashMessageKind.Log
+      ? index === 0
+      : line.startsWith(identity) || line === unknownAuthUserName;
+
+  return lines.find((line, index) => !isIdentityLine(line, index)) ?? '';
 };
 
 const uniqById = <T extends { id: number }>(items: T[]) => [...new Map(items.map(item => [item.id, item])).values()];

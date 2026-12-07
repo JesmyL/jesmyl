@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backLocaleError } from 'back/locales/back';
+import { backLocaleError, backLocalePayload, translateBackTexts } from 'back/locales/back';
 import { Langi } from 'shared/api';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { dashMessageSectionSeparator } from 'shared/model/index/visitsDashboard';
@@ -42,5 +42,15 @@ describe('takeErrorPushSummary', () => {
     const body = takeErrorPushSummary(`auth\n${payload}`, Langi.Ru);
 
     expect(body).toBe('Не найден определённый родительский блок Parent-1');
+  });
+
+  it('keeps the push summary correct when the args label is a payload in the auth/visit section', () => {
+    const argsLabelPayload = backLocalePayload(langi => translateBackTexts(langi, BackLocaleKey.DashArguments));
+    const message = `auth\ncom.editCom()\n\n${payload}${dashMessageSectionSeparator}https://example.com\n\n<code>{"url":"https://example.com"}</code>\n\n${argsLabelPayload}\n\n{"w":1}`;
+    const body = takeErrorPushSummary(message, Langi.En);
+
+    expect(body).toContain('The specified parent block Parent-1 was not found');
+    expect(body).not.toContain('Arguments');
+    expect(body).not.toContain('{"title"');
   });
 });

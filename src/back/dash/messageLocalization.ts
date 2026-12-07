@@ -1,5 +1,5 @@
 import { Langi } from 'shared/api';
-import { DashMessageKind, dashMessageSectionSeparator } from 'shared/model/index/visitsDashboard';
+import { dashMessageSectionSeparator } from 'shared/model/index/visitsDashboard';
 import { makeChangesMessage, parseChangesMessage } from 'shared/utils/changesMessage';
 import { checkIsString } from 'shared/utils/checkIs';
 import {
@@ -23,33 +23,22 @@ const makePayloadHtml = (payload: BackLocaleErrorPayload, langi = Langi.Ru) => {
   return takeBackLocaleErrorTitleHtml(payload, langi);
 };
 
-/** Дуо ошибок: строка на `Ru`, затем строка на языке зрителя, каждая уже готова к `innerHTML`. */
-const makePayloadDuoHtml = (payload: BackLocaleErrorPayload, langi = Langi.Ru) => {
-  const ruText = makePayloadHtml(payload, Langi.Ru);
-  const viewerText = makePayloadHtml(payload, langi);
-
-  return ruText === viewerText ? ruText : `${ruText}\n${viewerText}`;
-};
-
-const localizeSection = (section: string, kind: DashMessageKind, langi = Langi.Ru) => {
+const localizeSection = (section: string, langi = Langi.Ru) => {
   const changes = parseChangesMessage(section);
   if (changes) return makeChangesMessage(localizeBackLocalePayloads(changes.t, langi), changes.d ?? '');
 
   const legacyDiffHtml = makeDiffSectionHtml(section);
   if (legacyDiffHtml !== null) return legacyDiffHtml;
 
-  return kind === DashMessageKind.Errors
-    ? mapBackLocalePayloadSegments(section, payload => makePayloadDuoHtml(payload, langi))
-    : mapBackLocalePayloadSegments(section, payload => makePayloadHtml(payload, langi));
+  return mapBackLocalePayloadSegments(section, payload => makePayloadHtml(payload, langi));
 };
 
 /**
  * Готовит сохранённое сообщение дашборда к показу на языке зрителя: payload заменяется готовым текстом,
  * у конверта Changes локализуется заголовок, а legacy-секции диффа превращаются в готовый HTML.
- * В БД по-прежнему лежит исходная строка с payload.
  */
-export const makeDashMessageForViewer = (message: string, kind: DashMessageKind, langi = Langi.Ru) =>
+export const makeDashMessageForViewer = (message: string, langi = Langi.Ru) =>
   message
     .split(dashMessageSectionSeparator)
-    .map(section => localizeSection(section, kind, langi))
+    .map(section => localizeSection(section, langi))
     .join(dashMessageSectionSeparator);

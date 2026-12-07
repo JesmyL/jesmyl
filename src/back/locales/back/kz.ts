@@ -524,4 +524,6 @@ export const backLocalesKz: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmSmartSearchTextReplacementErrors]: 'Мәтін ауыстыру қателері бар',
   [BackLocaleKey.CmSmartSearchTextReplacements]: 'Мәтін ауыстырулары бар',
   [BackLocaleKey.CmSmartSearchHiddenBlocks]: 'Жасырын блоктары бар әндер',
+  [BackLocaleKey.DashArguments]: 'Аргументтер:',
+  [BackLocaleKey.DashVisitDifference]: 'Айырмашылық: $t мс',
 };

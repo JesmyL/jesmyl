@@ -16,18 +16,22 @@ const localeErrorPayloadPrefix = `${LocalePayloadKind.LocaleError} `;
 
 /** Разбирает строку как locale-payload; `null` значит, что это не payload и строку нужно оставить как есть. */
 export const parseBackLocaleErrorPayload = (str: string): BackLocaleErrorPayload | null => {
-  if (!checkIsStartsWith(str, localeErrorPayloadPrefix)) return null;
+  const isLegacy = checkIsStartsWith(str, localeErrorPayloadPrefix);
+  const jsonText = isLegacy ? str.slice(localeErrorPayloadPrefix.length) : str;
+
+  if (!isLegacy && !checkIsStartsWith(jsonText, '{')) return null;
 
   let parsed: unknown;
 
   try {
-    parsed = jsonParse(str.slice(localeErrorPayloadPrefix.length) as JsonString<unknown>);
+    parsed = jsonParse(jsonText as JsonString<unknown>);
   } catch {
     return null;
   }
 
   // Проверка формы: payload — объект ровно с четырьмя строками заголовка и необязательным объектом интерполяции.
   if (!checkIsObject(parsed)) return null;
+  if (Object.keys(parsed).some(key => key !== 'title' && key !== 'intr')) return null;
 
   const { title, intr } = parsed;
   if (!checkIsArray(title) || title.length !== 4) return null;
@@ -43,8 +47,8 @@ export const parseBackLocaleErrorPayload = (str: string): BackLocaleErrorPayload
 export const checkIsBackLocalePayload = (str: string) => parseBackLocaleErrorPayload(str) !== null;
 
 /** Текст заголовка после подстановки `intr`: все значения идут через общий шаблонизатор. */
-export const takeBackLocaleErrorTitleText = (payload: BackLocaleErrorPayload, titleIndex: number) => {
-  const title = payload.title[titleIndex];
+export const takeBackLocaleErrorTitleText = (payload: BackLocaleErrorPayload, langi: Langi) => {
+  const title = payload.title[langi];
 
   // Без интерполяции возвращаем заголовок как есть, чтобы не гонять текст через шаблонизатор впустую.
   if (!payload.intr) return title;

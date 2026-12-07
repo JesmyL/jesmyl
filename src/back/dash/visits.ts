@@ -35,7 +35,8 @@ import {
   VisitsDashboardMessagesArgs,
   VisitsDashboardOnlineHours,
 } from 'shared/model/index/visitsDashboard';
-import { emptyFunc } from 'shared/utils';
+import { emptyFunc, jsonStringify } from 'shared/utils';
+import { mapBackLocalePayloadSegments } from 'shared/utils/locale/backLocaleError';
 import { mapObjectEntries, objectKeys, objectLength, objectValues } from 'shared/utils/object.utils';
 import { escapeHtmlLazy } from 'shared/utils/string.utils';
 import { makeDiffSectionHtml } from 'shared/utils/textDiff';
@@ -451,7 +452,7 @@ export const insertDashMessage = (
   return db
     .insert(dashErrorDB)
     .values({
-      m: message,
+      m: mapBackLocalePayloadSegments(message, payload => jsonStringify(payload)),
       visit: visitInfo ? JSON.stringify(visitInfo) : '',
       kind,
       l: login ?? null,
@@ -873,7 +874,7 @@ export const takeDashMessages = async (
     pageRows.map(async message => ({
       id: message.id,
       kind: message.kind,
-      m: makeDashMessageForViewer(message.m, message.kind, langi),
+      m: makeDashMessageForViewer(message.m, langi),
       visit: message.visit,
       createdAt: message.createdAt,
       user: await takeUserInfo(message.l),
