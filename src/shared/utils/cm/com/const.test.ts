@@ -35,6 +35,9 @@ const validTextedChordLines = [
   'D2',
   'G2',
   'A2/E',
+  'Cmaj',
+  'Cmin',
+  'Cmin7',
 ];
 
 const invalidTextedChordLines = [

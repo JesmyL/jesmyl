@@ -6,7 +6,7 @@ import { chordsBlockIncorrectMessage } from 'shared/utils/cm/com/chordsBlockInco
 const takeMessage = (value: string, isHardChords: Bool) =>
   chordsBlockIncorrectMessage(value, isHardChords).errors?.[0].message;
 
-const lightModificatedChords = ['Dsus2', 'Cadd9', 'Cdim', 'Caug', 'Dmaj9', 'C5', 'C6', 'C+'];
+const lightModificatedChords = ['Dsus2', 'Cadd9', 'Cdim', 'Caug', 'Dmaj9', 'Cmaj', 'Cmin', 'C5', 'C6', 'C+'];
 const hardModificatedChords = ['G7#9', 'Am7b5', 'C7b9'];
 const lightModificatedRepeatChords = ['|C..F.-Dsus2|'];
 const hardModificatedRepeatChords = ['C..Fb7'];

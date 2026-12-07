@@ -5,7 +5,8 @@ import { textToUpperCase } from 'shared/utils/string.utils';
 
 export const hardModificators =
   `(?<hardModificators>(?:(?:[#b]5)?(?:[#b]7)?(?:[#b]9)?(?:[#b]11)?(?:[#b]13)?))` as const;
-export const lightModificators = `(?<lightModificators>\\+|aug|\\d{0,2}(?:min|maj)(?:[79]|1[13])|\\d{0,2}dim7?|\\d{0,2}add(?:[249]|1[13])|\\d{0,2}sus(?:2|4)?|(?:[2-79]|1[13])(?:/\\d{1,2})?)?`;
+// Суффиксы `min`/`maj` валидны и без цифр (`Cmaj`, `Cmin`); 7/9/11/13 после них опциональны.
+export const lightModificators = `(?<lightModificators>\\+|aug|\\d{0,2}(?:min|maj)(?:[79]|1[13])?|\\d{0,2}dim7?|\\d{0,2}add(?:[249]|1[13])|\\d{0,2}sus(?:2|4)?|(?:[2-79]|1[13])(?:/\\d{1,2})?)?`;
 export const chordLeadLetter = `(?:[ACDFG]#?|[EH])`;
 // Простые модификаторы аккорда: после основы допускаются `m`, `2`, `4` и `7`,
 // поэтому `Dm7`, `D2` и `D4` — простые аккорды, а `Dsus2` и `Dadd9` остаются сложными.
