@@ -125,6 +125,7 @@ export class CmComTexts extends CmComChords {
     isShowInvisibleSlides: boolean,
     textCase?: TextCase | nil,
     expandLines: CmBroadcastSlideLine[] = this.makeExpandLines(textCase),
+    originalExpandLines?: CmBroadcastSlideLine[] | nil,
   ) => {
     let slides: CmBroadcastMonolineSlide[] = [];
     let prevSlide: CmBroadcastMonolineSlide | nil;
@@ -132,6 +133,10 @@ export class CmComTexts extends CmComChords {
     let prevOrdw: CmComOrderWid;
     let prevInitWordi: number;
     let isPrevChordedSlide = false;
+
+    const originalLineByTotalLinei = new Map(
+      originalExpandLines?.map(({ totalLinei, line }) => [totalLinei, line] as [CmComLinei, CmComLineText]),
+    );
 
     const filterFullSlides = () =>
       slides.filter(({ lines, ord }) => lines.length && (ord.isVisible || isShowInvisibleSlides));
@@ -187,7 +192,13 @@ export class CmComTexts extends CmComChords {
       prevOrdLinei = linei;
 
       let samei = CmComNewlinerSameiZero;
-      const { currentSet } = ord.makeNewlinerSets(nameSpaceiVariants, line, linei, repeati);
+      const { currentSet } = ord.makeNewlinerSets(
+        nameSpaceiVariants,
+        line,
+        linei,
+        repeati,
+        originalLineByTotalLinei.get(totalLinei),
+      );
 
       currentSet.union(new Set([lineWords.length + 10])).forEach(initWordi => {
         if (prevInitWordi < 0 || !prevSlide) prevSlide = fillSlide();

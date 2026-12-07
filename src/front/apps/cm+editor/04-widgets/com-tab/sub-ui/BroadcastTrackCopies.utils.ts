@@ -16,7 +16,8 @@ export const makeCmEditorComTabBroadcastLineTrackCopies = (
   tails: CmAudioTail[],
 ): CmEditorComTabBroadcastTrackCopiesByEndLine => {
   const expandLines = com.makeExpandLines(undefined, { scope: CmComTextReplacementScope.SimpleText, tail: null });
-  const mainSlides = com.makeExpandSlides([nameSpacei], false, undefined, expandLines);
+  const originalExpandLines = com.makeExpandLines(undefined);
+  const mainSlides = com.makeExpandSlides([nameSpacei], false, undefined, expandLines, originalExpandLines);
   const textsByTail = tails.map(tail =>
     makeCmEditorComTabBroadcastTrackTextsByMainSlide(
       mainSlides,
@@ -25,6 +26,7 @@ export const makeCmEditorComTabBroadcastLineTrackCopies = (
         false,
         undefined,
         com.makeExpandLines(undefined, { scope: CmComTextReplacementScope.TrackSlides, tail }),
+        originalExpandLines,
       ),
     ),
   );

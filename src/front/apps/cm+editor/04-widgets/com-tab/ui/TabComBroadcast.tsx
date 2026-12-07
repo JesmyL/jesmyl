@@ -66,7 +66,13 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
     }
 
     com
-      .makeExpandSlides([nameSpacei], true, undefined, com.makeExpandLines(undefined, simpleScope))
+      .makeExpandSlides(
+        [nameSpacei],
+        true,
+        undefined,
+        com.makeExpandLines(undefined, simpleScope),
+        com.makeExpandLines(undefined),
+      )
       .forEach(({ linei, lines, ord, repeati, samei }) => {
         const ordLineId = makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, samei);
 
@@ -86,6 +92,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
         false,
         undefined,
         tail ? com.makeExpandLines(undefined, { scope: CmComTextReplacementScope.TrackSlides, tail }) : undefined,
+        com.makeExpandLines(undefined),
       ),
       // Редактор показывает строки с простыми заменами, а кнопки переносов/слов работают по сырому тексту
       groups: com.makeExpandGroupedLines(undefined, simpleScope),

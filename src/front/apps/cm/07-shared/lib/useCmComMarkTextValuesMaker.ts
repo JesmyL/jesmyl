@@ -30,6 +30,7 @@ export const useCmComMarkTextValuesMaker = (
         true,
         textCase,
         com.makeExpandLines(textCase, rpScope && { scope: rpScope, tail: rpTail ?? null }),
+        com.makeExpandLines(textCase),
       ) ?? [],
     [com, nameSpacei, nameSpaceiVariants, textCase, rpScope, rpTail],
   );
