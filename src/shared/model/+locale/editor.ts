@@ -227,4 +227,5 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CmRpRuleDisabled]: LocaleSimpleString;
   [EditorLocaleKey.CmRpNoErrorsLeft]: LocaleSimpleString;
   [EditorLocaleKey.CmRpUnlockRule]: LocaleSimpleString;
+  [EditorLocaleKey.CheckKey]: number;
 };

@@ -93,4 +93,7 @@ export const enum RemoteLocaleKey {
   VersionsNotEqual = 45,
   /** Доступна новая версия пульта */
   NewPultVersionAvailable = 46,
+
+  /** Служебный ключ сверки целостности словаря. */
+  CheckKey = 47,
 }

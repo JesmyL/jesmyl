@@ -933,4 +933,5 @@ export const localeBaseUa = convertObjectToArray<LocaleBase<Langi.Ua>>({
 
   [BaseLocaleKey.VisitDetailsVersion]: 'Версія',
   [BaseLocaleKey.VisitDetailsPages]: 'Сторінки',
+  [BaseLocaleKey.CheckKey]: 3.16,
 });

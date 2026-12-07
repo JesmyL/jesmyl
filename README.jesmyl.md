@@ -138,6 +138,23 @@ Project-specific instructions for the jesmyl repo — read together with the uni
 - Before adding a NEW locale key anywhere, first search the EXISTING enums lower in the hierarchy — `BaseLocaleKey` first (the public dictionary), then `EditorLocaleKey` — and REUSE a fitting key via `translateBase`/`translateEditor` instead of recreating it in a higher-level enum: a generic **Сохранить** / **'Save'** button label must reuse the `BaseLocaleKey` entry if present and must never be duplicated into `TopKey`.
 - Lookup order for any new text is `BaseLocaleKey` → `EditorLocaleKey` → `TopKey`; a new key is added only when no lower enum fits, and only into the enum matching its scope: _generic texts go to `BaseLocaleKey`, cm-editor texts to `EditorLocaleKey`, TOP-only texts to `TopKey`_.
 
+#### CheckKey (служебный ключ целостности)
+
+- Член `CheckKey` в каждом фронтовом locale-`const enum` (`BaseLocaleKey`, `EditorLocaleKey`, `DynLocaleKey`, `TopKey`, `RemoteLocaleKey` и ЛЮБОМ новом фронтовом locale-enum в будущем) обязан быть самым последним членом и иметь ЦЕЛОЕ значение, равное значению последнего текстового ключа + 1 — последовательная нумерация СОХРАНЯЕТСЯ, исключения из неё нет. Doc-комментарий над ним: `/** Служебный ключ сверки целостности словаря. */`. Пример: в `BaseLocaleKey` последний текстовый ключ `VisitDetailsPages = 805`, значит `CheckKey = 806`.
+- В записях словарей по этому ключу лежит захардкоженный числовой sentinel `[X.CheckKey]: 3.16,` (без комментариев — комментарии в словарях запрещены). Головки типов (`base.ts` / `editor.ts` / `top.ts` / `dynamic.ts` + тип remote-словаря) объявляют поле `[X.CheckKey]: number;`.
+- Фронт при каждой проверке сверяет пришедшее `dict[X.CheckKey]` именно с захардкоженным `3.16`; несовпадение (включая случай, когда на месте слота оказался текст или `undefined` из-за расхождения наборов ключей бэкенда/фронта) → словарь НЕ применяется, пишется `console.error`, отметка группы не обновляется.
+- Проверка выполняется при каждом ПРИХОДЕ словарей: пуш-обработчики `baseLocConf`/`editorLocConf`/`topLocConf`/`dynLocConf` в `tsjrpc.shares.tsx`, каждый словарь dyn-пачки, плюс пути пульта `remote-locale.ts` и место применения словаря `RemoteLocaleKey`. Гидрация кэша НЕ проверяется.
+- `BackLocaleKey` (только бэкендовые тексты, клиенту не доставляются) CheckKey НЕ имеет.
+- Дописывание CheckKey в КОНЕЦ enum не требует подъёма `editorLocaleMinVersion`/`baseLocaleMinVersion`/`topLocaleMinVersion`.
+
+#### Свежесть локалей по группам
+
+- Отметка свежести хранится в одном атоме `localeGroupsModifiedAtAtom` (`src/front/basis/state/locale.ts`) формы `{ base: number; editor: number; top: number; dyn: Record<Langi, number> }` (нули как начальное значение); atomaric-ключ — `app:localeGroupsModifiedAt`.
+- Пуш-обработчики пишут СВОЁ поле через `Math.max`: `baseLocConf` → `base`, `editorLocConf` → `editor`, `topLocConf` → `top`; `dynLocConf` применяет batch-`maxMod` к полю `dyn` каждого языка из пачки (приближение — пачка несёт один mod на все словари, принято).
+- `requestFreshLocales` с фронта шлёт ОДНО число — МИНИМУМ ненулевых отметок групп (если все нули — `0`). Нулевые (недоставленные) группы покрываются существующим fallback: пустой словарь → `requestFullLocales(0)`. Включать нули в минимум ЗАПРЕЩЕНО — это дало бы полный перезапрос при каждом переподключении.
+- Пульт: `remote-locale.ts` обновляет только поле `base`; `remote-broadcast.relay.ts` отправляет пультам `baseMod` из поля `base`; `LangiPickerModal` сбрасывает атом через `reset()`.
+- Ключ хранилища переименован с `app:localesModifiedAt` на `app:localeGroupsModifiedAt` НАМЕРЕННО: atomaric применяет `map` только к set, а значение из `localStorage` загружает напрямую, поэтому старое числовое значение попало бы в объектный атом и сломало его (`NaN`). Старый ключ в `localStorage` специально НЕ вычищается — никакой миграционный код не нужен.
+
 ### Locale key comments
 
 - Doc comments belong ONLY above keys in the `const enum` key files: `_BaseLocaleKey.ts`, `_EditorLocaleKey.ts`, `_DynLocaleKey.ts`, `_BackLocaleKey.ts` in `src/shared/model/+locale/` (e.g. above `NewVersionAvailable = 812,`). Above EVERY such key entry there MUST be a doc comment `/** русский текст */` containing the RUSSIAN translation of that key's text (taken from the ru dictionary, e.g. `src/back/locales/base/ru.ts`). Keys marked `@deprecated` are exempt — no comment above them. Комментарий обязан ВСЕГДА совпадать с текущим русским текстом ключа: при смене ru-текста он правится в том же изменении, причём это касается КАЖДОГО ключа всех locale-`const enum` (`BackLocaleKey`, `BaseLocaleKey`, `EditorLocaleKey`, `TopKey`/`_TopLocaleKey.ts` и любых других файлов ключей локалей).

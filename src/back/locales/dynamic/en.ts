@@ -193,4 +193,6 @@ export const localeDynamicEn = convertObjectToArray<LocaleDynamic<Langi.En>>({
     '$b',
     '$c',
   ])`${SWITCH('$b').CASE(BibleTitleCodei.Пс)`Psalm $c`.DEFAULT`Chapter $c`}`,
+
+  [DynLocaleKey.CheckKey]: 3.16,
 });

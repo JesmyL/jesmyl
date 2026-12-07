@@ -234,4 +234,5 @@ export const localeEditorEn = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmRpRuleDisabled]: 'Rule disabled',
   [EditorLocaleKey.CmRpNoErrorsLeft]: 'No blocking errors left. This rule can be unlocked',
   [EditorLocaleKey.CmRpUnlockRule]: 'Unlock',
+  [EditorLocaleKey.CheckKey]: 3.16,
 });

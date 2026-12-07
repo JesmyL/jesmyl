@@ -1,6 +1,6 @@
 import { currentLangiAtom } from '#basis/locale';
 import { takeEffectiveGamutIndex } from '#basis/model/ColorGamut.model';
-import { localeLastModifiedAtAtom, takeBaseLanguageAtom } from '#basis/state/locale';
+import { localeGroupsModifiedAtAtom, takeBaseLanguageAtom } from '#basis/state/locale';
 import { syncPultFrontFiles } from '#basis/tsjrpc.electron/pult-front-sync';
 import { electronRemoteBroadcastTsjrpcClientMethods } from '#basis/tsjrpc.electron/remote-broadcast.cli.methods';
 import { broadcastNextLiveDataAtom } from '#features/broadcast/atoms';
@@ -24,7 +24,7 @@ const makeInstalledLocalesPayload = (langi: Langi): RemoteLocalePayload => {
   return {
     langi,
     ...(langi === currentLangiAtom.get() && objectLength(base)
-      ? { base, baseMod: localeLastModifiedAtAtom.get() }
+      ? { base, baseMod: localeGroupsModifiedAtAtom.get().base }
       : {}),
     ...(objectLength(remote) ? { remote, remoteMod: store.modByLangi?.[langi] ?? 0 } : {}),
   };

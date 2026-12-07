@@ -150,7 +150,7 @@ Payload может быть встроен в более длинный текс
 
 Хранилище при старте сравнивает сохранённый JSON с исходником (`checkIsEq`) и перезаписывает файл при расхождении, поэтому правка `.ts` подхватывается при следующем запуске бэка; меняется `fileModifiedAt`, и клиенты получают свежий словарь.
 
-**Отдача.** Основной путь — `requestFreshLocales` (`src/back/apps/index/tsjrpc.base/lib/requestFreshLocales.ts`): отдаёт только изменившееся после `lastModifiedAt`; базовый и редакторский словари дополнительно пересылаются целиком при смене языка (`prevLangi !== langi`). Методы `reqLocaleBaseConfig`, `reqLocaleEditorConfig`, `reqLocaleDynConfig` в `src/back/apps/index/tsjrpc.base/index.ts` объявлены и работают, но вызовов с фронта у них нет.
+**Отдача.** Основной путь — `requestFreshLocales` (`src/back/apps/index/tsjrpc.base/lib/requestFreshLocales.ts`): фронт присылает ОДНО число `lastModifiedAt` — минимум ненулевых отметок групп свежести (если все нули — `0`); сервер отдаёт только изменившееся после него; базовый и редакторский словари дополнительно пересылаются целиком при смене языка (`prevLangi !== langi`). Методы `reqLocaleBaseConfig`, `reqLocaleEditorConfig`, `reqLocaleDynConfig` в `src/back/apps/index/tsjrpc.base/index.ts` объявлены и работают, но вызовов с фронта у них нет.
 
 **Приём.** `src/front/apps/+index/07-shared/tsjrpc/tsjrpc.shares.tsx`:
 
@@ -160,9 +160,9 @@ Payload может быть встроен в более длинный текс
 | `editorLocConf` | `takeEditorLanguageAtom()` |
 | `dynLocConf` | `takeDynamicLanguageAtom(langi)` |
 
-**Кэш.** `src/front/basis/state/locale.ts` + `locale.storage.ts`: атомы держатся в памяти, гидратируются из трёх уровней (IndexedDB `locales` → Cache Storage `locales` → `localStorage` с префиксом `lc:`) и сохраняются в первый доступный уровень; остальные уровни при этом очищаются, чтобы устаревшая копия не пережила свежий перевод. Ключи кэша: `B`, `E`, `D0`…`D3`. Отметка свежести — `localeLastModifiedAtAtom`.
+**Кэш.** `src/front/basis/state/locale.ts` + `locale.storage.ts`: атомы держатся в памяти, гидратируются из трёх уровней (IndexedDB `locales` → Cache Storage `locales` → `localStorage` с префиксом `lc:`) и сохраняются в первый доступный уровень; остальные уровни при этом очищаются, чтобы устаревшая копия не пережила свежий перевод. Ключи кэша: `B`, `E`, `D0`…`D3`. Отметка свежести — `localeGroupsModifiedAtAtom` формы `{ base, editor, top, dyn: Record<Langi, number> }` (atomaric-ключ `app:localeGroupsModifiedAt`): `baseLocConf`/`editorLocConf`/`topLocConf` пишут своё поле через `Math.max`, `dynLocConf` — batch-max в поле `dyn` каждого языка пачки; на провод уходит минимум ненулевых отметок.
 
-**Смена языка.** `LangiPickerModal` (`src/front/basis/locale/LangiPickerModal.tsx`) пишет `currentLangiAtom`, сбрасывает `localeLastModifiedAtAtom` и перезагружает страницу; дальше сервер видит новый `visitInfo.langi` и присылает словари заново.
+**Смена языка.** `LangiPickerModal` (`src/front/basis/locale/LangiPickerModal.tsx`) пишет `currentLangiAtom`, сбрасывает `localeGroupsModifiedAtAtom` через `reset()` и перезагружает страницу; дальше сервер видит новый `visitInfo.langi` и присылает словари заново.
 
 **Ограничитель версии.** `baseLocaleMinVersion` и `editorLocaleMinVersion` (`src/back/apps/index/tsjrpc.base/lib/locale-version-blockers.ts`, обе равны `1341`) сравниваются с `visitInfo.version` — версией клиента (`jversion.num`, которую фронт отправляет при подключении). Клиент старее порога словарей не получает. `baseLocaleMinVersion` проверяется в `requestFreshes`, `requestFreshLocales` и `reqLocaleBaseConfig`; `editorLocaleMinVersion` — только в `reqLocaleEditorConfig`. Обе константы больше не поднимаются: повышение отрезало бы словари от старых фронтов.
 

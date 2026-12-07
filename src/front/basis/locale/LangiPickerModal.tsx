@@ -1,5 +1,5 @@
 import { currentLangiAtom, translateBase, translateDynamic } from '#basis/locale';
-import { isLangiPickerOpenAtom, localeLastModifiedAtAtom } from '#basis/state/locale';
+import { isLangiPickerOpenAtom, localeGroupsModifiedAtAtom } from '#basis/state/locale';
 import { Button } from '#shared/components/ui/button';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '#shared/ui/modal';
 import { LazyIcon } from '#shared/ui/the-icon/LazyIcon';
@@ -15,7 +15,7 @@ const reloadWithLangi = (langi: Langi | nil) => {
   if (langi == null) currentLangiAtom.reset();
   else currentLangiAtom.set(langi);
 
-  localeLastModifiedAtAtom.reset();
+  localeGroupsModifiedAtAtom.reset();
 
   window.location.reload();
 };

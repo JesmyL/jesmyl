@@ -3,7 +3,7 @@ import { QueryKey } from '#basis/model/QueryKey.model';
 import { constantsConfigAtom } from '#basis/state/constantsAtom';
 import { otherFooterIconAtom, otherFooterIconNamesAtom } from '#basis/state/otherFooterIconAtom';
 import {
-  localeLastModifiedAtAtom,
+  localeGroupsModifiedAtAtom,
   takeBaseLanguageAtom,
   takeEditorLanguageAtom,
   takeTopLanguageAtom,
@@ -16,8 +16,12 @@ import { LazyIcon } from '#shared/ui/the-icon/LazyIcon';
 import { localeIsLoadingAtom } from '$app/store/triggers';
 import type { InfiniteData } from '@tanstack/react-query';
 import { IndexTsjrpcSharesModel } from 'shared/api/tsjrpc/index/tsjrpc.methods.model';
+import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { DynLocaleKey } from 'shared/model/+locale/_DynLocaleKey';
+import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
+import { TopKey } from 'shared/model/+locale/_TopLocaleKey';
 import { DashCounters, DashMessageKind, DashMessagesPage } from 'shared/model/index/visitsDashboard';
+import { checkLocaleDictIntegrity } from 'shared/utils/locale/checkLocaleDict.utils';
 import { forEachObjectEntries } from 'shared/utils/object.utils';
 import { toast } from 'sonner';
 import {
@@ -27,9 +31,6 @@ import {
   indexVisitsOnlineAtom,
   lastUpdatedIconsMd5HashAtom,
 } from '../state';
-
-/** Каждый пришедший словарь несёт свою отметку свежести: храним самую позднюю. */
-const updateLocaleModifiedAt = (mod: number) => localeLastModifiedAtAtom.set(prev => Math.max(prev, mod));
 
 export const indexTsjrpcBaseClient = new (class Index extends TsjrpcBaseClient<IndexTsjrpcSharesModel> {
   constructor() {
@@ -143,24 +144,40 @@ export const indexTsjrpcBaseClient = new (class Index extends TsjrpcBaseClient<I
         },
 
         baseLocConf: async ({ base, mod }) => {
-          takeBaseLanguageAtom().set(base);
-          updateLocaleModifiedAt(mod);
+          if (checkLocaleDictIntegrity(base, BaseLocaleKey.CheckKey)) {
+            takeBaseLanguageAtom().set(base);
+            localeGroupsModifiedAtAtom.set(prev => ({ ...prev, base: Math.max(prev.base, mod) }));
+          } else console.error('base locale: CheckKey mismatch');
           localeIsLoadingAtom.do.increment(-1);
         },
 
         editorLocConf: async ({ editor, mod }) => {
-          takeEditorLanguageAtom().set(editor);
-          updateLocaleModifiedAt(mod);
+          if (checkLocaleDictIntegrity(editor, EditorLocaleKey.CheckKey)) {
+            takeEditorLanguageAtom().set(editor);
+            localeGroupsModifiedAtAtom.set(prev => ({ ...prev, editor: Math.max(prev.editor, mod) }));
+          } else console.error('editor locale: CheckKey mismatch');
         },
 
         topLocConf: async ({ top, mod }) => {
-          takeTopLanguageAtom().set(top);
-          updateLocaleModifiedAt(mod);
+          if (checkLocaleDictIntegrity(top, TopKey.CheckKey)) {
+            takeTopLanguageAtom().set(top);
+            localeGroupsModifiedAtAtom.set(prev => ({ ...prev, top: Math.max(prev.top, mod) }));
+          } else console.error('top locale: CheckKey mismatch');
         },
 
         dynLocConf: async ({ dyns, mod }) => {
-          dyns.forEach(config => takeDynamicLanguageAtom(config[DynLocaleKey.Langi]).set(config));
-          updateLocaleModifiedAt(mod);
+          if (dyns.every(config => checkLocaleDictIntegrity(config, DynLocaleKey.CheckKey))) {
+            dyns.forEach(config => takeDynamicLanguageAtom(config[DynLocaleKey.Langi]).set(config));
+            localeGroupsModifiedAtAtom.set(prev => {
+              const dyn = { ...prev.dyn };
+              dyns.forEach(config => {
+                const langi = config[DynLocaleKey.Langi];
+                dyn[langi] = Math.max(dyn[langi], mod);
+              });
+
+              return { ...prev, dyn };
+            });
+          } else console.error('dynamic locale: CheckKey mismatch');
           localeIsLoadingAtom.do.increment(-dyns.length);
         },
       },

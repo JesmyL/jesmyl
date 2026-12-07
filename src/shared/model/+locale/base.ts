@@ -835,6 +835,7 @@ export type LocaleBase<L extends Langi> = {
   [BaseLocaleKey.Save]: LocaleSimpleString;
   [BaseLocaleKey.VisitDetailsVersion]: LocaleSimpleString;
   [BaseLocaleKey.VisitDetailsPages]: LocaleSimpleString;
+  [BaseLocaleKey.CheckKey]: number;
 };
 
 export type UsedBaseLocaleKey = BaseLocaleKey;

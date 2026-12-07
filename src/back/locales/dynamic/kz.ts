@@ -193,4 +193,6 @@ export const localeDynamicKz = convertObjectToArray<LocaleDynamic<Langi.Kz>>({
     '$b',
     '$c',
   ])`${SWITCH('$b').CASE(BibleTitleCodei.Пс)`Забур $c`.DEFAULT`Бас $c`}`,
+
+  [DynLocaleKey.CheckKey]: 3.16,
 });

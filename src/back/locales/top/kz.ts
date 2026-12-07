@@ -38,4 +38,5 @@ export const localeTopKz = convertObjectToArray<LocaleTop<Langi.Kz>>({
   [TopKey.SshPasswordsMismatch]: 'Құпия сөздер сәйкес келмейді',
   [TopKey.SshConnectionName]: 'Қосылым атауы',
   [TopKey.SshMainAccount]: 'Негізгі',
+  [TopKey.CheckKey]: 3.16,
 });

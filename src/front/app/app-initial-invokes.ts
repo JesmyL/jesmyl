@@ -1,5 +1,5 @@
 import { translateBase } from '#basis/locale';
-import { localeLastModifiedAtAtom } from '#basis/state/locale';
+import { takeLocaleGroupsMinModifiedAt } from '#basis/state/locale';
 import { requestRemoteLocalesIfStale } from '#features/broadcast/remote/remote-locale';
 import { otherFooterIconAtom } from '#basis/state/otherFooterIconAtom';
 import { registerRemoteBroadcastClientBase } from '#basis/tsjrpc.electron/remote-broadcast.cli.base';
@@ -207,7 +207,7 @@ export const appInitialInvokes = () => {
       otherFooterIcon: otherFooterIconAtom.get(),
     });
 
-    void indexTsjrpcClientMethods.requestFreshLocales({ lastModifiedAt: localeLastModifiedAtAtom.get() });
+    void indexTsjrpcClientMethods.requestFreshLocales({ lastModifiedAt: takeLocaleGroupsMinModifiedAt() });
     void requestRemoteLocalesIfStale();
   };
 

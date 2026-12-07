@@ -193,4 +193,6 @@ export const localeDynamicRu = convertObjectToArray<LocaleDynamic<Langi.Ru>>({
     '$b',
     '$c',
   ])`${SWITCH('$b').CASE(BibleTitleCodei.Пс)`Псалом $c`.DEFAULT`Глава $c`}`,
+
+  [DynLocaleKey.CheckKey]: 3.16,
 });

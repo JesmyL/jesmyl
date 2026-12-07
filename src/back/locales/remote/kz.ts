@@ -1,6 +1,7 @@
 import { RemoteLocaleKey } from 'shared/model/+locale/_RemoteLocaleKey';
+import { LocaleRemote } from 'shared/model/+locale/remote';
 
-export const localeRemoteKz: Record<RemoteLocaleKey, string> = {
+export const localeRemoteKz: LocaleRemote = {
   [RemoteLocaleKey.Control]: 'Қашықтан басқару',
   [RemoteLocaleKey.Connected]: 'Қосылды',
   [RemoteLocaleKey.Disconnected]: 'Ажыратылды',
@@ -48,4 +49,5 @@ export const localeRemoteKz: Record<RemoteLocaleKey, string> = {
   [RemoteLocaleKey.SearchByBible]: 'Киелі кітап бойынша іздеу',
   [RemoteLocaleKey.VersionsNotEqual]: '$a !== $b',
   [RemoteLocaleKey.NewPultVersionAvailable]: 'Пульттің жаңа нұсқасы қолжетімді',
+  [RemoteLocaleKey.CheckKey]: 3.16,
 };

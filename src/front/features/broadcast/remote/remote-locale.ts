@@ -1,5 +1,5 @@
 import { currentLangiAtom } from '#basis/locale';
-import { localeLastModifiedAtAtom, takeBaseLanguageAtom } from '#basis/state/locale';
+import { localeGroupsModifiedAtAtom, takeBaseLanguageAtom } from '#basis/state/locale';
 import { indexTsjrpcClientMethods } from '$index/shared/tsjrpc/tsjrpc.methods';
 import { atom, useAtomValue } from 'atomaric';
 import { useMemo } from 'react';
@@ -8,6 +8,7 @@ import { RemoteBroadcastMessageKind } from 'shared/api/tsjrpc.electtron/remote-b
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { RemoteLocaleKey } from 'shared/model/+locale/_RemoteLocaleKey';
 import { LocaleBase } from 'shared/model/+locale/base';
+import { checkLocaleDictIntegrity } from 'shared/utils/locale/checkLocaleDict.utils';
 import { objectLength } from 'shared/utils/object.utils';
 import { translateBaseDefine } from 'shared/utils/locale/translate';
 import { IncomingRemoteBroadcastMessage } from './model';
@@ -15,10 +16,10 @@ import { IncomingRemoteBroadcastMessage } from './model';
 type RemoteLocaleStore = {
   modByLangi?: Record<Langi, number>;
   baseModByLangi?: Record<Langi, number>;
-  byLangi: Record<Langi, Record<number, string>>;
+  byLangi: Record<Langi, Record<number, string | number>>;
 };
 
-const emptyRemoteLocaleDict: Record<number, string> = {};
+const emptyRemoteLocaleDict: Record<number, string | number> = {};
 
 const makeModByLangi = (): Record<Langi, number> => ({
   [Langi.Ru]: 0,
@@ -50,7 +51,12 @@ export const useTranslateRemote = () => {
   return useMemo(() => translateBaseDefine(dict), [dict]);
 };
 
-export const applyRemoteLocaleDict = (langi: Langi, remote: Record<number, string>, mod: number) => {
+export const applyRemoteLocaleDict = (langi: Langi, remote: Record<number, string | number>, mod: number) => {
+  if (!checkLocaleDictIntegrity(remote, RemoteLocaleKey.CheckKey)) {
+    console.error('remote locale: CheckKey mismatch');
+    return;
+  }
+
   const store = remoteLocaleAtom.get();
   const modByLangi = store.modByLangi ?? makeModByLangi();
   const currentMod = modByLangi[langi] ?? 0;
@@ -66,6 +72,11 @@ export const applyRemoteLocaleDict = (langi: Langi, remote: Record<number, strin
 };
 
 const applyBaseLocaleDict = (langi: Langi, base: LocaleBase<Langi>, baseMod: number) => {
+  if (!checkLocaleDictIntegrity(base, BaseLocaleKey.CheckKey)) {
+    console.error('base locale: CheckKey mismatch');
+    return;
+  }
+
   if (langi !== currentLangiAtom.get()) return;
 
   const store = remoteLocaleAtom.get();
@@ -76,7 +87,7 @@ const applyBaseLocaleDict = (langi: Langi, base: LocaleBase<Langi>, baseMod: num
   if (currentBase[BaseLocaleKey.Langi] === langi && objectLength(currentBase) && baseMod <= currentMod) return;
 
   takeBaseLanguageAtom().set(base);
-  localeLastModifiedAtAtom.set(Math.max(localeLastModifiedAtAtom.get(), baseMod));
+  localeGroupsModifiedAtAtom.set(prev => ({ ...prev, base: Math.max(prev.base, baseMod) }));
   remoteLocaleAtom.set({
     ...store,
     baseModByLangi: { ...baseModByLangi, [langi]: Math.max(currentMod, baseMod) },

@@ -17,4 +17,5 @@ export type LocaleDynamic<L extends Langi> = {
   [DynLocaleKey.BibleChapterNum]: StringTemplaterInterpolation<{ c: string; b: BibleTitleCodei }>;
 
   [DynLocaleKey.CmComKindTags]: LocaleStrArrRecord<CmComBlockKindKey>;
+  [DynLocaleKey.CheckKey]: number;
 };

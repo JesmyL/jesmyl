@@ -16,11 +16,26 @@ import { loadLocaleCache, saveLocaleCache } from './locale.storage';
 const dynamicLangAtoms: { [L in Langi]?: Atom<LocaleDynamic<L>> } = {};
 
 /** Отметка свежести локальных словарей: сервер досылает только изменившееся после неё. */
-export const localeLastModifiedAtAtom = atom(0, 'app:localesModifiedAt');
+export const localeGroupsModifiedAtAtom = atom(
+  {
+    base: 0,
+    editor: 0,
+    top: 0,
+    dyn: { [Langi.Ru]: 0, [Langi.Ua]: 0, [Langi.Kz]: 0, [Langi.En]: 0 },
+  },
+  'app:localeGroupsModifiedAt',
+);
+
+export const takeLocaleGroupsMinModifiedAt = () => {
+  const { base, editor, top, dyn } = localeGroupsModifiedAtAtom.get();
+  const marks = [base, editor, top, ...Object.values(dyn)].filter(mark => mark > 0);
+
+  return marks.length ? Math.min(...marks) : 0;
+};
 
 export const isLangiPickerOpenAtom = atom(false);
 
-const requestFreshLocales = (lastModifiedAt = localeLastModifiedAtAtom.get()) =>
+const requestFreshLocales = (lastModifiedAt = takeLocaleGroupsMinModifiedAt()) =>
   indexTsjrpcClientMethods.requestFreshLocales({ lastModifiedAt });
 
 /** Отсутствующий кэш нельзя вылечить разницей отметок: сервер обязан прислать словари целиком. */

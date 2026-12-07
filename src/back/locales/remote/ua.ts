@@ -1,6 +1,7 @@
 import { RemoteLocaleKey } from 'shared/model/+locale/_RemoteLocaleKey';
+import { LocaleRemote } from 'shared/model/+locale/remote';
 
-export const localeRemoteUa: Record<RemoteLocaleKey, string> = {
+export const localeRemoteUa: LocaleRemote = {
   [RemoteLocaleKey.Control]: 'Дистанційне керування',
   [RemoteLocaleKey.Connected]: 'Підключено',
   [RemoteLocaleKey.Disconnected]: 'Відключено',
@@ -48,4 +49,5 @@ export const localeRemoteUa: Record<RemoteLocaleKey, string> = {
   [RemoteLocaleKey.SearchByBible]: 'Пошук по Біблії',
   [RemoteLocaleKey.VersionsNotEqual]: '$a !== $b',
   [RemoteLocaleKey.NewPultVersionAvailable]: 'Доступна нова версія пульта',
+  [RemoteLocaleKey.CheckKey]: 3.16,
 };

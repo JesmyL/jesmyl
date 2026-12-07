@@ -1,7 +1,7 @@
 import '#basis/config/atomaric';
 import { logFrontErrors } from '#basis/lib/error-catcher';
 import '#basis/locale';
-import { localeLastModifiedAtAtom, takeBaseLanguageAtom } from '#basis/state/locale';
+import { takeBaseLanguageAtom, takeLocaleGroupsMinModifiedAt } from '#basis/state/locale';
 import { requestRemoteLocalesIfStale } from '#features/broadcast/remote/remote-locale';
 import { renderApplication } from '#shared/lib/renders';
 import { soki } from '#shared/soki';
@@ -33,7 +33,7 @@ appInitEvent.invoke();
 takeBaseLanguageAtom().subscribe(() => localeForceUpdateAtom.do.increment());
 
 const requestLocales = () => {
-  void indexTsjrpcClientMethods.requestFreshLocales({ lastModifiedAt: localeLastModifiedAtAtom.get() });
+  void indexTsjrpcClientMethods.requestFreshLocales({ lastModifiedAt: takeLocaleGroupsMinModifiedAt() });
   void requestRemoteLocalesIfStale();
 };
 

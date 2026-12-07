@@ -210,7 +210,7 @@ export type RemoteBroadcastServerMessage =
       langi: Langi;
       base?: LocaleBase<Langi>;
       baseMod?: number;
-      remote?: Record<number, string>;
+      remote?: Record<number, string | number>;
       remoteMod?: number;
     };
 
@@ -218,7 +218,7 @@ export type RemoteLocalePayload = {
   langi: Langi;
   base?: LocaleBase<Langi>;
   baseMod?: number;
-  remote?: Record<number, string>;
+  remote?: Record<number, string | number>;
   remoteMod?: number;
 };
 

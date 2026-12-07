@@ -929,4 +929,5 @@ export const localeBaseKz = convertObjectToArray<LocaleBase<Langi.Kz>>({
 
   [BaseLocaleKey.VisitDetailsVersion]: 'Нұсқа',
   [BaseLocaleKey.VisitDetailsPages]: 'Беттер',
+  [BaseLocaleKey.CheckKey]: 3.16,
 });

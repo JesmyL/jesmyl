@@ -63,4 +63,7 @@ export const enum TopKey {
   SshConnectionName = 29,
   /** Основная */
   SshMainAccount = 30,
+
+  /** Служебный ключ сверки целостности словаря. */
+  CheckKey = 31,
 }

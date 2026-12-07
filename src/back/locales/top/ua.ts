@@ -38,4 +38,5 @@ export const localeTopUa = convertObjectToArray<LocaleTop<Langi.Ua>>({
   [TopKey.SshPasswordsMismatch]: 'Паролі не збігаються',
   [TopKey.SshConnectionName]: 'Назва підключення',
   [TopKey.SshMainAccount]: 'Основна',
+  [TopKey.CheckKey]: 3.16,
 });

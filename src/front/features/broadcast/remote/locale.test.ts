@@ -4,6 +4,7 @@ import { localeRemoteKz } from 'back/locales/remote/kz';
 import { localeRemoteRu } from 'back/locales/remote/ru';
 import { localeRemoteUa } from 'back/locales/remote/ua';
 import { Langi } from 'shared/api';
+import { RemoteLocaleKey } from 'shared/model/+locale/_RemoteLocaleKey';
 import { describe, expect, it } from 'vitest';
 
 describe('remote locale dictionaries', () => {
@@ -23,7 +24,9 @@ describe('remote locale dictionaries', () => {
 
   for (const [name, langi] of langiCases) {
     it(`fills ${name} remote texts`, () => {
-      const texts = Object.values(dictionaries[langi]);
+      const texts = Object.entries(dictionaries[langi])
+        .filter(([key]) => Number(key) !== RemoteLocaleKey.CheckKey)
+        .map(([, text]) => text);
 
       expect(texts.length).toBeGreaterThan(0);
       expect(texts.every(text => typeof text === 'string' && text.length > 0)).toBe(true);

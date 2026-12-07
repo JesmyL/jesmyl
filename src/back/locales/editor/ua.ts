@@ -235,4 +235,5 @@ export const localeEditorUa = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmRpRuleDisabled]: 'Правило вимкнено',
   [EditorLocaleKey.CmRpNoErrorsLeft]: 'Блокувальних помилок не залишилося. Можна розблокувати це правило',
   [EditorLocaleKey.CmRpUnlockRule]: 'Розблокувати',
+  [EditorLocaleKey.CheckKey]: 3.16,
 });

@@ -17,4 +17,7 @@ export const enum DynLocaleKey {
   BibleChapterNum = 6,
   /** Теги названий блоков песни: вступление, куплет, припев и т. д. */
   CmComKindTags = 7,
+
+  /** Служебный ключ сверки целостности словаря. */
+  CheckKey = 8,
 }

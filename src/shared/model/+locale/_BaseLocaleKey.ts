@@ -858,4 +858,7 @@ export const enum BaseLocaleKey {
   VisitDetailsVersion = 804,
   /** Страницы */
   VisitDetailsPages = 805,
+
+  /** Служебный ключ сверки целостности словаря. */
+  CheckKey = 806,
 }
