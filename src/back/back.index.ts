@@ -23,7 +23,7 @@ import { localeDynamicUa } from './locales/dynamic/ua';
 iife(async () => {
   if (!backConfig.isTest) await import('./initBack').then(m => m.initBack());
 
-  if (Do.It) if (backConfig.isTest) await import('./drizzle/cloneDrizzleToLocal').then(m => m.cloneDrizzleToLocal());
+  if (!Do.It) if (backConfig.isTest) await import('./drizzle/cloneDrizzleToLocal').then(m => m.cloneDrizzleToLocal());
 
   const ws = sokiServer.start();
   if (Do.It) await import('./startExpressRouting').then(m => m.startExpressRouting(ws));
