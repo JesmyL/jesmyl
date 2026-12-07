@@ -21,7 +21,7 @@ type RemoteLocaleStore = {
 
 const emptyRemoteLocaleDict: Record<number, string | number> = {};
 
-const makeModByLangi = (): Record<Langi, number> => ({
+export const makeModByLangi = (): Record<Langi, number> => ({
   [Langi.Ru]: 0,
   [Langi.Ua]: 0,
   [Langi.Kz]: 0,
@@ -105,16 +105,14 @@ export const applyRemoteLocaleMessage = (
 };
 
 export const requestRemoteLocalesIfStale = async () => {
-  const langi = currentLangiAtom.get();
   const store = remoteLocaleAtom.get();
 
   try {
     const result = await indexTsjrpcClientMethods.requestFreshRemoteLocales({
-      langi,
-      mod: store.modByLangi?.[langi] ?? 0,
+      modByLangi: store.modByLangi ?? makeModByLangi(),
     });
 
-    if (result) applyRemoteLocaleDict(langi, result.texts, result.mod);
+    if (result) applyRemoteLocaleDict(currentLangiAtom.get(), result.texts, result.mod);
   } catch {
     return;
   }

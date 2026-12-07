@@ -17,6 +17,7 @@ import {
 import { IndexTsjrpcModel } from 'shared/api/tsjrpc/index/basics.tsjrpc.model';
 import { howMillisecondsInDay, howMillisecondsInMin } from 'shared/const/ms';
 import { Bool } from 'shared/enums';
+import { LocaleGroupKey } from 'shared/model/+locale/_LocaleGroupKey';
 import { itNNil } from 'shared/utils';
 import { objectKeys, objectLength } from 'shared/utils/object.utils';
 import { knownStameskaIconNames, knownStameskaIconNamesMd5Hash } from 'shared/values/index/known-icons';
@@ -30,7 +31,7 @@ import { takeUserRoleTiny } from '../../tinies/userRoleTiny';
 import { takeUserTiny } from '../../tinies/userTiny';
 import { indexServerTsjrpcShareMethods } from '../../tsjrpc.methods';
 import { checkIsFreshClientVersion } from './checkIsFreshClientVersion';
-import { baseLocaleMinVersion } from './locale-version-blockers';
+import { localeGroupMinVersions } from './locale-version-blockers';
 import { makeUserAccessRights } from './makeUserAccessRights';
 import { rotateOtherFooterIcon } from './otherFooterIcons';
 
@@ -51,7 +52,7 @@ export const indexTSJRPCBaseRequestFreshes = {
     { lastModfiedAt, iconPacks: userIconPacks, iconsMd5Hash: userIconsMd5Hash, otherFooterIcon },
     { client, auth, visitInfo },
   ) => {
-    if (!visitInfo || visitInfo.version < baseLocaleMinVersion) return;
+    if (!visitInfo || visitInfo.version < localeGroupMinVersions[LocaleGroupKey.Base]) return;
 
     /** @deprecated */
     lastModfiedAt = Math.trunc(lastModfiedAt);

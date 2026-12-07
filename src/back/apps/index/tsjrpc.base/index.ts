@@ -23,6 +23,7 @@ import { escapeRegExpSymbols, makeRegExp } from 'regexpert';
 import { Langi, UserInfoUnsecure, UserLogin } from 'shared/api';
 import { IndexTsjrpcModel } from 'shared/api/tsjrpc/index/basics.tsjrpc.model';
 import { constantsConfigurator } from 'shared/const/cm/constants.def';
+import { LocaleGroupKey } from 'shared/model/+locale/_LocaleGroupKey';
 import { emojiList } from 'shared/const/emojiList';
 import { howMillisecondsInHour } from 'shared/const/ms';
 import { UserAccessRole, UserAccessRoleInfo } from 'shared/model/index/access-rights';
@@ -47,7 +48,7 @@ import { resetUserTiny, takeUserTiny } from '../tinies/userTiny';
 import { textTransferTsjrpcServer } from '../text-transfer.tsjrpc';
 import { indexServerTsjrpcShareMethods } from '../tsjrpc.methods';
 import { indexTSJRPCBaseGetIconExistsPacks } from './lib/getIconExistsPacks';
-import { baseLocaleMinVersion, editorLocaleMinVersion } from './lib/locale-version-blockers';
+import { localeGroupMinVersions } from './lib/locale-version-blockers';
 import { indexAuthByTgUser } from './lib/makeAuthFromUser';
 import { makeUserAccessRights } from './lib/makeUserAccessRights';
 import { indexTSJRPCBaseOtherFooterIcons } from './lib/otherFooterIcons';
@@ -369,7 +370,7 @@ export const indexServerTsjrpcBase = new (class Index extends TsjrpcBaseServer<I
         },
 
         reqLocaleBaseConfig: (_, { visitInfo, client }) => {
-          if (!visitInfo || visitInfo.version < baseLocaleMinVersion) return;
+          if (!visitInfo || visitInfo.version < localeGroupMinVersions[LocaleGroupKey.Base]) return;
 
           const baseFileStorage = langLocaleBaseFileStoragesLazy()[visitInfo.langi ?? Langi.Ru];
 
@@ -382,7 +383,7 @@ export const indexServerTsjrpcBase = new (class Index extends TsjrpcBaseServer<I
         },
 
         reqLocaleEditorConfig: async (_, { auth, visitInfo, client }) => {
-          if (!visitInfo || visitInfo.version < editorLocaleMinVersion) return;
+          if (!visitInfo || visitInfo.version < localeGroupMinVersions[LocaleGroupKey.Editor]) return;
 
           await throwIfNoEditorLocaleAccess(auth);
 

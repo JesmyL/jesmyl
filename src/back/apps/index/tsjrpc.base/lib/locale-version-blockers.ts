@@ -1,5 +1,12 @@
-/** Словарь редактора привязан к нумерации `EditorLocaleKey`: старые фронты его не получают. */
-export const editorLocaleMinVersion = 1377;
-/** Словарь базы привязан к нумерации `BaseLocaleKey`: старые фронты его не получают. */
-export const baseLocaleMinVersion = 1377;
-export const topLocaleMinVersion = 1377;
+import { LocaleGroupKey } from 'shared/model/+locale/_LocaleGroupKey';
+
+/** Словарь задаёт пороги получения словарей по группам; locConf отдаётся клиентам с версии 1382 (строго выше текущей релизной 1381), ниже — легаси-методы. */
+export const localeGroupMinVersions: { [K in LocaleGroupKey]: number } = {
+  [LocaleGroupKey.Base]: 1377,
+  [LocaleGroupKey.Editor]: 1377,
+  [LocaleGroupKey.Top]: 1377,
+  [LocaleGroupKey.Dyn]: 1377,
+  [LocaleGroupKey.Remote]: 1381,
+};
+
+export const locConfLocaleMinVersion = 1382;

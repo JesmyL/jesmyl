@@ -107,7 +107,7 @@ export type IndexTsjrpcModel = {
   reqLocaleDynConfig: (args: { langi: Langi }) => void;
 
   requestFreshLocales: (args: { lastModifiedAt: number }) => void;
-  requestFreshRemoteLocales: (args: { langi?: Langi; mod: number }) => {
+  requestFreshRemoteLocales: (args: { modByLangi: Record<Langi, number> } | { langi?: Langi; mod: number }) => {
     texts: Record<number, string | number>;
     mod: number;
   } | null;

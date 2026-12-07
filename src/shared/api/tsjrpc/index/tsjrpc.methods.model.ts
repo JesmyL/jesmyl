@@ -1,5 +1,6 @@
 import { Langi } from 'shared/api/complect/enums';
 import { SokiAuthLogin } from 'shared/api/complect/soki.model';
+import { LocConfArgs } from 'shared/model/+locale/locConf.model';
 import { LocaleBase } from 'shared/model/+locale/base';
 import { LocaleDynamic } from 'shared/model/+locale/dynamic';
 import { LocaleCmEditor } from 'shared/model/+locale/editor';
@@ -41,6 +42,8 @@ export type IndexTsjrpcSharesModel = {
 
   /** Live-ряд нового визита: дашборд вставляет его в начало вкладки VisitError без ожидания опроса. */
   dashVisit: (args: { visit: DashVisit }) => unknown;
+
+  locConf: (args: LocConfArgs) => unknown;
 
   baseLocConf: (args: { base: LocaleBase<Langi>; mod: number }) => unknown;
   editorLocConf: (args: { editor: LocaleCmEditor; mod: number }) => unknown;

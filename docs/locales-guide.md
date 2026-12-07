@@ -142,29 +142,51 @@ Payload может быть встроен в более длинный текс
 
 **Сервер.** `src/back/locales/file-storages.ts`:
 
-| Словарь | Хранилище | Путь |
-| --- | --- | --- |
-| Базовый | `FileStore` на язык | `/locales/base/{langi}.json` |
-| Редакторский | `FileStore` на язык | `/locales/editor/{langi}.json` |
-| Динамический | `DirStorage` по `DynLocaleKey.Langi` | `/locales/dynamic/` |
+| Словарь      | Хранилище                            | Путь                           |
+| ------------ | ------------------------------------ | ------------------------------ |
+| Базовый      | `FileStore` на язык                  | `/locales/base/{langi}.json`   |
+| Редакторский | `FileStore` на язык                  | `/locales/editor/{langi}.json` |
+| Динамический | `DirStorage` по `DynLocaleKey.Langi` | `/locales/dynamic/`            |
 
 Хранилище при старте сравнивает сохранённый JSON с исходником (`checkIsEq`) и перезаписывает файл при расхождении, поэтому правка `.ts` подхватывается при следующем запуске бэка; меняется `fileModifiedAt`, и клиенты получают свежий словарь.
 
-**Отдача.** Основной путь — `requestFreshLocales` (`src/back/apps/index/tsjrpc.base/lib/requestFreshLocales.ts`): фронт присылает ОДНО число `lastModifiedAt` — минимум ненулевых отметок групп свежести (если все нули — `0`); сервер отдаёт только изменившееся после него; базовый и редакторский словари дополнительно пересылаются целиком при смене языка (`prevLangi !== langi`). Методы `reqLocaleBaseConfig`, `reqLocaleEditorConfig`, `reqLocaleDynConfig` в `src/back/apps/index/tsjrpc.base/index.ts` объявлены и работают, но вызовов с фронта у них нет.
+**Отдача.** Основной путь — `requestFreshLocales` (`src/back/apps/index/tsjrpc.base/lib/requestFreshLocales.ts`): фронт присылает ОДНО число `lastModifiedAt` — минимум ненулевых отметок групп свежести (если все нули — `0`); сервер отдаёт только изменившееся после него. Правила свежести по группам прежние: словарь уходит, когда его mtime больше `lastModifiedAt` или сменился язык (`prevLangi !== langi`, для базового/редакторского/TOP); редакторский словарь по-прежнему требует права `cm:EDIT`/`dash:DASH`, TOP-словарь — роль `TOP`.
 
-**Приём.** `src/front/apps/+index/07-shared/tsjrpc/tsjrpc.shares.tsx`:
+**Единый `locConf`.** Клиентам с `visitInfo.version >= locConfLocaleMinVersion` (`1382`) словари доставляются одним методом `locConf` — по одному пушу на каждый словарь:
 
-| Метод сервера | Атом фронта |
-| --- | --- |
-| `baseLocConf` | `takeBaseLanguageAtom()` |
-| `editorLocConf` | `takeEditorLanguageAtom()` |
-| `dynLocConf` | `takeDynamicLanguageAtom(langi)` |
+```ts
+{ key: LocaleGroupKey, value, mod: number, langi: Langi }
+```
 
-**Кэш.** `src/front/basis/state/locale.ts` + `locale.storage.ts`: атомы держатся в памяти, гидратируются из трёх уровней (IndexedDB `locales` → Cache Storage `locales` → `localStorage` с префиксом `lc:`) и сохраняются в первый доступный уровень; остальные уровни при этом очищаются, чтобы устаревшая копия не пережила свежий перевод. Ключи кэша: `B`, `E`, `D0`…`D3`. Отметка свежести — `localeGroupsModifiedAtAtom` формы `{ base, editor, top, dyn: Record<Langi, number> }` (atomaric-ключ `app:localeGroupsModifiedAt`): `baseLocConf`/`editorLocConf`/`topLocConf` пишут своё поле через `Math.max`, `dynLocConf` — batch-max в поле `dyn` каждого языка пачки; на провод уходит минимум ненулевых отметок.
+- `key` — `const enum LocaleGroupKey` (`src/shared/model/+locale/_LocaleGroupKey.ts`): `Base`, `Editor`, `Top`, `Dyn`, `Remote`. Значения — случайные двузначные числа (для обфускации, в духе `CheckKey`), полагаться на их порядок нельзя.
+- `value` — сам словарь; его тип выбирается по `key` через дискриминированное объединение `LocConfArgs` (`src/shared/model/+locale/locConf.model.ts`): `base → LocaleBase<Langi>`, `editor → LocaleCmEditor`, `top → LocaleTop<Langi>`, `dyn → LocaleDynamic<Langi>`, `remote → LocaleRemote`.
+- `mod` — mtime именно этого словаря. Прежняя dyn-пачка с одним общим `maxMod` для новых клиентов больше не используется: каждый динамический словарь несёт свою точную отметку.
+- `langi` — язык словаря.
+
+**Старые клиенты.** Для `visitInfo.version < 1382` сервер по-прежнему шлёт четыре прежних пуша `baseLocConf` / `editorLocConf` / `topLocConf` / `dynLocConf` (все помечены `@deprecated`); их поведение не изменилось — динамические словари приходят пачкой `{ dyns, mod }` с одним общим `maxMod`. Легаси-запросы `reqLocaleBaseConfig` / `reqLocaleEditorConfig` / `reqLocaleDynConfig` в `src/back/apps/index/tsjrpc.base/index.ts` тоже помечены `@deprecated`, работают по-старому, но вызовов с фронта у них нет.
+
+**Приём.** `src/front/apps/+index/07-shared/tsjrpc/tsjrpc.shares.tsx`: один обработчик `locConf` разбирает пуш по `key`:
+
+| `key`    | Атом фронта                                |
+| -------- | ------------------------------------------ |
+| `Base`   | `takeBaseLanguageAtom()`                   |
+| `Editor` | `takeEditorLanguageAtom()`                 |
+| `Top`    | `takeTopLanguageAtom()`                    |
+| `Dyn`    | `takeDynamicLanguageAtom(langi)`           |
+| `Remote` | `applyRemoteLocaleDict(langi, value, mod)` |
+
+- Для `Base`/`Editor`/`Top` словарь пропускается, если его `langi` не совпадает с `currentLangiAtom` — так запоздавший словарь старого языка не перетирает свежий.
+- Целостность проверяется по группе соответствующим `CheckKey` (`checkLocaleDictIntegrity`); при несовпадении словарь не применяется и пишется `console.error`.
+- Атом словаря выставляется, отметка `localeGroupsModifiedAtAtom` двигается через `Math.max`; `localeIsLoadingAtom` уменьшается для базового словаря и для каждого dyn-словаря независимо от результата проверок.
+- Четыре старых обработчика остаются зарегистрированными, поэтому свежий фронт работает и против старого бэка.
+
+**Удалённый словарь (третий экран).** Участок сервер → 3kran-app работает через `requestFreshRemoteLocales` (`src/back/apps/index/tsjrpc.base/lib/requestFreshRemoteLocales.ts`): клиент отправляет ВСЮ карту `{ modByLangi }` своих отметок по языкам (из `remoteLocaleAtom`), сервер сравнивает с ней mtime каждого remote-словаря и отдаёт устаревшие пушем `locConf` с `key: LocaleGroupKey.Remote`. Участок 3kran-app → pult-app НЕ менялся: `remote-broadcast.relay.ts` по-прежнему использует легаси-форму запроса/ответа `requestFreshRemoteLocales` (`{ langi, mod }` → `{ texts, mod }`), а `applyRemoteLocaleDict` / `applyBaseLocaleDict` на принимающей стороне не тронуты.
+
+**Кэш.** `src/front/basis/state/locale.ts` + `locale.storage.ts`: атомы держатся в памяти, гидратируются из трёх уровней (IndexedDB `locales` → Cache Storage `locales` → `localStorage` с префиксом `lc:`) и сохраняются в первый доступный уровень; остальные уровни при этом очищаются, чтобы устаревшая копия не пережила свежий перевод. Ключи кэша: `B`, `E`, `D0`…`D3`. Отметка свежести — `localeGroupsModifiedAtAtom` формы `{ base, editor, top, dyn: Record<Langi, number> }` (atomaric-ключ `app:localeGroupsModifiedAt`): `locConf` пишет поле своей группы через `Math.max` (для `Dyn` — `mod` именно пришедшего словаря), легаси-`dynLocConf` — batch-max в поле `dyn` каждого языка пачки; на провод уходит минимум ненулевых отметок.
 
 **Смена языка.** `LangiPickerModal` (`src/front/basis/locale/LangiPickerModal.tsx`) пишет `currentLangiAtom`, сбрасывает `localeGroupsModifiedAtAtom` через `reset()` и перезагружает страницу; дальше сервер видит новый `visitInfo.langi` и присылает словари заново.
 
-**Ограничитель версии.** `baseLocaleMinVersion` и `editorLocaleMinVersion` (`src/back/apps/index/tsjrpc.base/lib/locale-version-blockers.ts`, обе равны `1341`) сравниваются с `visitInfo.version` — версией клиента (`jversion.num`, которую фронт отправляет при подключении). Клиент старее порога словарей не получает. `baseLocaleMinVersion` проверяется в `requestFreshes`, `requestFreshLocales` и `reqLocaleBaseConfig`; `editorLocaleMinVersion` — только в `reqLocaleEditorConfig`. Обе константы больше не поднимаются: повышение отрезало бы словари от старых фронтов.
+**Ограничитель версии.** `localeGroupMinVersions` (`src/back/apps/index/tsjrpc.base/lib/locale-version-blockers.ts`) задаёт пороги получения словарей по группам: `Base`/`Editor`/`Top`/`Dyn` — `1377`, `Remote` — `1381`. Порог сравнивается с `visitInfo.version` — версией клиента (`jversion.num`, которую фронт отправляет при подключении): клиент старее порога группы этот словарь не получает. `Base` проверяется в `requestFreshes`, `requestFreshLocales`, `requestFreshBaseLocalesFor` и `reqLocaleBaseConfig`; `Dyn` — в `requestFreshLocales` перед выдачей динамических словарей; `Editor` — в `requestFreshLocales` и `reqLocaleEditorConfig`; `Top` — в `requestFreshLocales` перед выдачей TOP-словаря; `Remote` — в `requestFreshRemoteLocales`. Отдельный порог единого пуша — `locConfLocaleMinVersion = 1382`: `locConf` уходит только клиентам с `visitInfo.version >= 1382` (текущий `num` в `src/shared/values/+version.json` — `1381`). Клиенты ниже порога продолжают получать легаси-пуши.
 
 **Инициализация.** `src/front/app/app-initial-invokes.ts` вызывает `requestFreshLocales` после авторизации и на каждом открытии соединения; `src/front/app/AppComponent.tsx` перемонтирует дерево, когда приходит словарь без текстов (или в первые 20 секунд после старта).
 
@@ -193,21 +215,21 @@ Payload может быть встроен в более длинный текс
 6. Перед добавлением ключа ищутся существующие: переиспользование предпочтительнее.
 7. `IF`/`THEN`/`ELSE` не должны иметь пустой ветки — общая часть выносится наружу, булево значение инвертируется в месте вызова.
 8. Сокращать слова в `FUNCTION('dec')` можно, когда общая часть ≈50 % и больше; иначе слова пишутся целиком.
-9. `editorLocaleMinVersion`/`baseLocaleMinVersion` не поднимаются. Изменения текстов доезжают за счёт `fileModifiedAt`, а не версии.
+9. `localeGroupMinVersions[LocaleGroupKey.Editor]`/`[LocaleGroupKey.Base]` не поднимаются. Изменения текстов доезжают за счёт `fileModifiedAt`, а не версии.
 10. Группировка: новые ключи в словарях ставятся рядом со смысловыми соседями, но в enum — строго в конец.
 11. Терминология: `coms`, не `songs`; в интерфейсе для людей показывается `fio | nick | email | login`, а не сырой логин.
 12. Серверные ошибки бросаются строкой: `throw backLocaleError(BackLocaleKey.X, { n })`.
 
 ## 13. Расхождения с ожиданиями (проверено по коду)
 
-1. **`reqLocaleBaseConfig` не используется фронтом.** Доставка идёт через `requestFreshLocales` → `baseLocConf`/`editorLocConf`/`dynLocConf`. Три метода `reqLocale*` остаются в API и в собранном `src/back/back.index.cjs`, но клиентских вызовов нет.
+1. **`reqLocale*` — легаси и не вызываются фронтом.** `reqLocaleBaseConfig` / `reqLocaleEditorConfig` / `reqLocaleDynConfig` помечены `@deprecated` и оставлены для клиентов с `visitInfo.version < 1382`; актуальная доставка идёт через `requestFreshLocales` → единый `locConf` (а для старых клиентов — через прежние `baseLocConf`/`editorLocConf`/`topLocConf`/`dynLocConf`). Клиентских вызовов у `reqLocale*` нет.
 2. **OTP-письмо локализовано частично.** Тема (`OtpEmailSubject`), хвост об истечении кода (`OtpEmailExpireTail`) и push (`OtpPushTitle`) — на языке пользователя; основной текст — случайная русская фраза из `src/back/apps/index/tsjrpc.base/const/emailSentOTPLetters.ts`.
 3. **Тело письма `Changes` не локализовано.** `langi` влияет только на тему письма; HTML собирается call-site и на практике русский, как и тексты Telegram-бота.
 4. **`EditorLocaleKey` не содержит `Langi`.** Язык редакторского словаря определяется только по базовому (`BaseLocaleKey.Langi`), отдельного поля нет.
 5. **У `BackLocaleKey` нет служебных полей.** Нумерация начинается сразу с текстов, поэтому индексы ошибок и `Langi` не связаны.
 6. **Заголовок загрузки локалей захардкожен.** `langCodeLoadingTitleDict` в `src/shared/const/+locale/index.ts` содержит четыре строки прямо в коде (используется в `AppComponent.tsx`) — единственное место интерфейса с инлайновыми переводами.
 7. **`@deprecated`-записей в словарях сейчас нет.** Правило действует, но фактических помеченных ключей в `src/back/locales/**` не осталось.
-8. **`LocaleVersion`/`Version` в словарях не влияют на доставку.** Ограничитель — версия клиента, а свежесть определяется `fileModifiedAt`.
+8. **`LocaleVersion`/`Version` в словарях не влияют на доставку.** Ограничитель — версия клиента, а свежесть определяется `fileModifiedAt`. У клиентов с версией `>= 1382` каждый словарь приходит отдельным `locConf` со своим точным mtime; у старых клиентов динамические словари по-прежнему идут пачкой с одним общим `maxMod` (приближение сохраняется только для них).
 
 ## 14. Шпаргалка «что править»
 

@@ -7,39 +7,67 @@ import {
 } from 'back/locales/file-storages';
 import { Langi } from 'shared/api';
 import { IndexTsjrpcModel } from 'shared/api/tsjrpc/index/basics.tsjrpc.model';
+import { DynLocaleKey } from 'shared/model/+locale/_DynLocaleKey';
+import { LocaleGroupKey } from 'shared/model/+locale/_LocaleGroupKey';
 import { checkIsNotNil } from 'shared/utils/checkIs';
 import { indexServerTsjrpcShareMethods } from '../../tsjrpc.methods';
-import { baseLocaleMinVersion, topLocaleMinVersion } from './locale-version-blockers';
+import { localeGroupMinVersions, locConfLocaleMinVersion } from './locale-version-blockers';
 import { throwIfNoEditorLocaleAccess } from './requestFreshes';
 import { takeFreshBaseLocalePayload } from './takeFreshBaseLocalePayload';
 
 export const indexTSJRPCBaseRequestFreshLocales = {
   requestFreshLocales: async ({ lastModifiedAt }, { client, auth, visitInfo }) => {
-    if (!client || !visitInfo || visitInfo.version < baseLocaleMinVersion) return;
+    if (!client || !visitInfo) return;
 
     const langi = visitInfo.langi ?? Langi.Ru;
     const langiChanged = checkIsNotNil(visitInfo.prevLangi) && visitInfo.prevLangi !== visitInfo.langi;
-    const { items, maxMod } = (await langLocaleDynamicFileStoragesLazy()).getFreshItems(lastModifiedAt);
+    const useLocConf = visitInfo.version >= locConfLocaleMinVersion;
+    const { items, maxMod, mods } = (await langLocaleDynamicFileStoragesLazy()).getFreshItems(lastModifiedAt);
     const basePayload = takeFreshBaseLocalePayload(langi, lastModifiedAt, langiChanged);
 
-    if (basePayload) indexServerTsjrpcShareMethods.baseLocConf(basePayload, client);
+    if (visitInfo.version >= localeGroupMinVersions[LocaleGroupKey.Base] && basePayload) {
+      if (useLocConf)
+        indexServerTsjrpcShareMethods.locConf(
+          { key: LocaleGroupKey.Base, value: basePayload.base, mod: basePayload.mod, langi },
+          client,
+        );
+      else indexServerTsjrpcShareMethods.baseLocConf(basePayload, client);
+    }
 
-    if (items.length) indexServerTsjrpcShareMethods.dynLocConf({ dyns: items, mod: maxMod }, client);
+    if (items.length && visitInfo.version >= localeGroupMinVersions[LocaleGroupKey.Dyn]) {
+      if (useLocConf)
+        items.forEach((item, index) =>
+          indexServerTsjrpcShareMethods.locConf(
+            { key: LocaleGroupKey.Dyn, value: item, mod: mods[index], langi: item[DynLocaleKey.Langi] },
+            client,
+          ),
+        );
+      else indexServerTsjrpcShareMethods.dynLocConf({ dyns: items, mod: maxMod }, client);
+    }
 
     try {
       await throwIfNoEditorLocaleAccess(auth);
 
-      const editorFileStorage = langLocaleEditorFileStoragesLazy()[langi];
-      const editorMod = editorFileStorage.fileModifiedAt();
+      if (visitInfo.version >= localeGroupMinVersions[LocaleGroupKey.Editor]) {
+        const editorFileStorage = langLocaleEditorFileStoragesLazy()[langi];
+        const editorMod = editorFileStorage.fileModifiedAt();
 
-      if (editorMod > lastModifiedAt || langiChanged) {
-        indexServerTsjrpcShareMethods.editorLocConf({ editor: editorFileStorage.getValue(), mod: editorMod }, client);
+        if (editorMod > lastModifiedAt || langiChanged) {
+          const editor = editorFileStorage.getValue();
+
+          if (useLocConf)
+            indexServerTsjrpcShareMethods.locConf(
+              { key: LocaleGroupKey.Editor, value: editor, mod: editorMod, langi },
+              client,
+            );
+          else indexServerTsjrpcShareMethods.editorLocConf({ editor, mod: editorMod }, client);
+        }
       }
     } catch {
       // Фронт без права на редактирование не получает словарь редактора.
     }
 
-    if (visitInfo.version >= topLocaleMinVersion) {
+    if (visitInfo.version >= localeGroupMinVersions[LocaleGroupKey.Top]) {
       try {
         const login = auth?.login;
         if (!login) return;
@@ -49,7 +77,11 @@ export const indexTSJRPCBaseRequestFreshLocales = {
         const topMod = topFileStorage.fileModifiedAt();
 
         if (topMod > lastModifiedAt || langiChanged) {
-          indexServerTsjrpcShareMethods.topLocConf({ top: topFileStorage.getValue(), mod: topMod }, client);
+          const top = topFileStorage.getValue();
+
+          if (useLocConf)
+            indexServerTsjrpcShareMethods.locConf({ key: LocaleGroupKey.Top, value: top, mod: topMod, langi }, client);
+          else indexServerTsjrpcShareMethods.topLocConf({ top, mod: topMod }, client);
         }
       } catch {
         return;

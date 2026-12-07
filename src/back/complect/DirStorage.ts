@@ -163,6 +163,7 @@ export class DirStorage<Item extends Record<IdKey, Id>, Id extends string | numb
 
   getFreshItems = (lastModfiedAt: number, filter: (item: Item) => boolean = retTrue) => {
     const items: Item[] = [];
+    const mods: number[] = [];
     let maxMod = lastModfiedAt;
 
     for (const id of this.ids) {
@@ -174,9 +175,10 @@ export class DirStorage<Item extends Record<IdKey, Id>, Id extends string | numb
 
       if (itemModTime > maxMod) maxMod = itemModTime;
       items.push(item);
+      mods.push(itemModTime);
     }
 
-    return { items: items, maxMod };
+    return { items, maxMod, mods };
   };
 
   getAllIds = () => this.ids;
