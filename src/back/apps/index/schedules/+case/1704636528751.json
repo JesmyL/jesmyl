@@ -5,7 +5,7 @@
   "start": 1793480400000,
   "prevStart": 1793221200000,
   "period": { "kind": 1 },
-  "appInform": 15,
+  "appInform": 30,
   "ctrl": {
     "cats": ["Основное"],
     "defu": 21,
