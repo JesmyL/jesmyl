@@ -155,8 +155,23 @@ export const cmEditComOrderServerTsjrpcRepeats = {
   }),
 
   removeRepeats: modifyOrd(ModifyOrdParent.Self, 'COM_REP', (ord, getCmComOrd) => {
-    delete ord.r;
+    const comOrd = getCmComOrd();
+    const inhi = comOrd.me.anchorInheritIndex;
 
-    return backLocaleError(BackLocaleKey.CmComOrdRepeatsRemoved, { b: getCmComOrd().me.header() });
+    // у ссылочных блоков явный 0 вместо удаления: блок перестаёт зеркалить повторы цели/якоря и показывает «без повторов»
+    if (inhi != null) {
+      const leadTop = comOrd.me.leadOrd?.me.source?.top;
+
+      if (leadTop) {
+        leadTop._r ??= [];
+        leadTop._r[inhi] = 0;
+      }
+    } else if (comOrd.isAnchor) {
+      ord.r = 0;
+    } else {
+      delete ord.r;
+    }
+
+    return backLocaleError(BackLocaleKey.CmComOrdRepeatsRemoved, { b: comOrd.me.header() });
   }),
 } satisfies ServerTsjrpcSatisfy<CmEditComOrderTsjrpcModel>;

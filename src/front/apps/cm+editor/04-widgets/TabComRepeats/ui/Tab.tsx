@@ -1,5 +1,6 @@
 import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
 import { translateEditorBase } from '#basis/locale';
+import { propagationStopper } from '#shared/lib/event-funcs';
 import { ChordVisibleVariant } from '#shared/model/cm/Cm.model';
 import { useConfirm } from '#shared/ui/modal';
 import { TheIconLoading } from '#shared/ui/the-icon/IconLoading';
@@ -63,6 +64,9 @@ export const CmEditorTabComRepeats = ({ ccom }: { ccom: EditableCom }) => {
                   : event => {
                       if (isCantRedact) return;
                       if (start == null || !isChordBlock) {
+                        const element = ord.element;
+                        const headerHeight = element?.firstElementChild?.clientHeight ?? 0;
+
                         cmEditorTabComRepeatsStateAtom.set(prev => ({
                           ...prev,
                           isChordBlock: true,
@@ -78,8 +82,8 @@ export const CmEditorTabComRepeats = ({ ccom }: { ccom: EditableCom }) => {
                           },
 
                           pos: {
-                            '--x': event.currentTarget.clientLeft,
-                            '--y': event.currentTarget.clientTop + 100,
+                            '--x': element?.offsetLeft ?? event.currentTarget.clientLeft,
+                            '--y': (element?.offsetTop ?? event.currentTarget.clientTop) + headerHeight + 100,
                           },
                         }));
                       } else {
@@ -103,14 +107,16 @@ export const CmEditorTabComRepeats = ({ ccom }: { ccom: EditableCom }) => {
                           <LazyIcon
                             icon="LinkBackward"
                             className="align-middle pointer mx-2"
-                            onClick={() => {
+                            onClick={event => {
+                              propagationStopper(event);
                               ord.me.watchOrd?.element?.scrollIntoView();
                             }}
                           />
                           <LazyIcon
                             icon="RowDelete"
                             className={`align-middle pointer ${ord.isInheritValue('r') ? 'disabled' : ''}`}
-                            onClick={async () => {
+                            onClick={async event => {
+                              propagationStopper(event);
                               const isClear = await confirm(
                                 translateEditorBase(EditorLocaleKey.CmEditorClearOwnRepeats),
                               );
