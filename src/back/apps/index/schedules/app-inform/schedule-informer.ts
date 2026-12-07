@@ -14,6 +14,7 @@ import {
   scheduleWidgetUserRights,
   ScheduleWidgetUserRoleRight,
   ScheduleWidgetWid,
+  takeScheduleCurrentPeriodShiftMs,
   takeSchedulePeriodNextStart,
 } from 'shared/api';
 import { howMillisecondsInMin } from 'shared/const/ms';
@@ -44,6 +45,7 @@ class SchedulePushInformer {
     const appInform = schedule.appInform ?? 0;
     const period = schedule.period;
     const isPeriodic = period != null && period.kind !== SchedulePeriodKind.Once;
+    const currentPeriodShiftMs = isPeriodic ? takeScheduleCurrentPeriodShiftMs(schedule, now) : 0;
     const periodicDelta = isPeriodic ? this.takePeriodicDelta(schedule, now) : null;
 
     for (let i = 0; i < schedule.days.length; i++) {
@@ -63,9 +65,17 @@ class SchedulePushInformer {
         const eventTimeMs = ScheduleWidgetCleans.takeEventTm(event, schedule.types[event.type]) * howMillisecondsInMin;
         const eventStartMs = dayStartMs + wakeupMs + times[eventi] * howMillisecondsInMin - eventTimeMs;
 
-        this.informEvent(schedule, dayi, eventi, eventStartMs, now, appInform, false);
+        if (!isPeriodic) {
+          this.informEvent(schedule, dayi, eventi, eventStartMs, now, appInform, false);
+          continue;
+        }
 
-        if (periodicDelta) this.informEvent(schedule, dayi, eventi, eventStartMs + periodicDelta, now, appInform, true);
+        const currentEventStartMs = eventStartMs + currentPeriodShiftMs;
+        const periodicEventStartMs = periodicDelta == null ? null : eventStartMs + periodicDelta;
+        const nextEventStartMs = currentEventStartMs > now ? currentEventStartMs : periodicEventStartMs;
+        if (nextEventStartMs == null) continue;
+
+        this.informEvent(schedule, dayi, eventi, nextEventStartMs, now, appInform, true);
       }
     }
   };
