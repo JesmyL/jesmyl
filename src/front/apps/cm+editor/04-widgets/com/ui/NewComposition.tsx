@@ -1,5 +1,4 @@
 import { translateEditorBase } from '#basis/locale';
-import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { constantsConfigAtom } from '#basis/state/constantsAtom';
 import { propagationStopper } from '#shared/lib/event-funcs';
 import { ChordVisibleVariant } from '#shared/model/cm/Cm.model';
@@ -8,7 +7,10 @@ import { SendButton } from '#shared/ui/sends/send-button/SendButton';
 import { TextInput } from '#shared/ui/TextInput';
 import { TheButton } from '#shared/ui/TheButton';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
-import { cmEditComClientTsjrpcMethods, cmEditorClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
+import {
+  cmEditComClientTsjrpcMethods,
+  cmEditorClientTsjrpcMethods,
+} from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
 import { takeComNameFromText } from '$cm+editor/shared/lib/takeComNameFromText.utils';
 import { takeKnownSiteLink } from '$cm+editor/shared/lib/takeKnownSiteLink.utils';
 import { useCmExtractHrefsFromHTML } from '$cm+editor/shared/lib/useCmExtractHrefsFromHTML';
@@ -21,11 +23,11 @@ import { useNavigate } from '@tanstack/react-router';
 import { Atom, useAtomValue } from 'atomaric';
 import { useMemo, useState } from 'react';
 import { makeRegExp } from 'regexpert';
-import { toast } from 'sonner';
 import { CmAudioSrc, CmMp3Rule, HttpNumLeadLink } from 'shared/api';
 import { CmCom } from 'shared/const/cm/Com';
 import { cmDefaultCom } from 'shared/const/cm/def.com';
 import { Bool } from 'shared/enums';
+import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { itIt } from 'shared/utils';
 import {
   chordsBlockIncorrectMessage,
@@ -35,6 +37,7 @@ import { comNameExtraSymbolsStr } from 'shared/utils/cm/com/const';
 import { takeTextBlockLocalIncorrects } from 'shared/utils/cm/com/takeTextBlockLocalIncorrects';
 import { textLinesLengthIncorrects } from 'shared/utils/cm/com/textLinesLengthIncorrects';
 import { mapObjectEntries, objectLength } from 'shared/utils/object.utils';
+import { toast } from 'sonner';
 import { CmEditorComCreateNameChange } from './NameChangeWithCorrects';
 import { CmEditorComCreateComTextableListRedactor } from './TextableListRedactor';
 

@@ -179,7 +179,9 @@ describe('real changes render path', () => {
   });
 
   it('localizes a bare JSON payload segment like the legacy prefixed payload', () => {
-    const prefixed = backLocalePayload(langi => translateBackTexts(langi, BackLocaleKey.CmComSystemChange, { n: 'Тест' }));
+    const prefixed = backLocalePayload(langi =>
+      translateBackTexts(langi, BackLocaleKey.CmComSystemChange, { n: 'Тест' }),
+    );
     const payloadPrefixLength = throwFormatter(LocalePayloadKind.LocaleError, '' as JsonString<never>).length;
     const bare = prefixed.slice(payloadPrefixLength);
     const message = (payload: string) => `Имя\n\n${payload}`;

@@ -4,8 +4,7 @@ import { CmComTextReplacementOptions } from './model';
 export const hasCmComTextReplacementRuleEmptyOrders = (options: CmComTextReplacementOptions) => !options.orderWids.size;
 
 export const hasCmComTextReplacementRuleTrackOnlyScope = (options: CmComTextReplacementOptions) =>
-  !!(options.scope & CmComTextReplacementScope.TrackSlides) &&
-  !(options.scope & CmComTextReplacementScope.SimpleText);
+  !!(options.scope & CmComTextReplacementScope.TrackSlides) && !(options.scope & CmComTextReplacementScope.SimpleText);
 
 export const hasCmComTextReplacementRuleTrackOnlyEmptyTails = (options: CmComTextReplacementOptions) =>
   hasCmComTextReplacementRuleTrackOnlyScope(options) && !options.tails.length;

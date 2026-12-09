@@ -4,10 +4,7 @@ import {
   parseCmComTextReplacementOptions,
 } from 'shared/utils/cm/com/textReplacement';
 
-export const takeCmEditorComTabBroadcastSelectableTails = (
-  tails: CmAudioTail[],
-  rules: CmComTextReplacementRule[],
-) =>
+export const takeCmEditorComTabBroadcastSelectableTails = (tails: CmAudioTail[], rules: CmComTextReplacementRule[]) =>
   tails.filter(tail =>
     rules.some(rule => {
       try {

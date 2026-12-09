@@ -11,11 +11,7 @@ export const userVisitStringified = (visitInfo: SokiVisit | nil) => {
   const t = Date.now() - visitInfo.clientTm;
 
   return `${visitInfo.urls[0]}\n\n<code>${escapeHtmlLazy()(
-    JSON.stringify(
-      { ...visitInfo, version: `${visitInfo.version}/${appVersionFileStore.getValue().num}` },
-      null,
-      1,
-    ),
+    JSON.stringify({ ...visitInfo, version: `${visitInfo.version}/${appVersionFileStore.getValue().num}` }, null, 1),
   )}</code>\n\n${backLocalePayload(langi => translateBackTexts(langi, BackLocaleKey.DashVisitDifference, { t }))}`;
 };
 

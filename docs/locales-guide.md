@@ -25,33 +25,33 @@ export const enum Langi {
 
 Порядок чисел важен: он же порядок текстов в payload ошибки (раздел 8).
 
-| Место | Соответствие |
-| --- | --- |
-| `langCodeDict` (`src/shared/const/+locale/index.ts`) | `Ru: 'ru'`, `Ua: 'ua'`, `Kz: 'kz'`, `En: 'en'` |
-| `currentLangiAtom` (`src/front/basis/locale/index.ts`) | `ru → Ru`, `ua`/`uk → Ua`, `kz`/`kk → Kz`, `en → En`, иначе `Ru` |
+| Место                                                        | Соответствие                                                                                    |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `langCodeDict` (`src/shared/const/+locale/index.ts`)         | `Ru: 'ru'`, `Ua: 'ua'`, `Kz: 'kz'`, `En: 'en'`                                                  |
+| `currentLangiAtom` (`src/front/basis/locale/index.ts`)       | `ru → Ru`, `ua`/`uk → Ua`, `kz`/`kk → Kz`, `en → En`, иначе `Ru`                                |
 | `takeRequestLangi` (`src/back/startExpressRouting/index.ts`) | то же самое, но из первого значения заголовка `Accept-Language`; неизвестный код → `nil` → `Ru` |
-| `langSystemCodeDict` (`src/front/basis/locale/index.ts`) | `ru-RU`, `uk-UA`, `kk-KZ`, `en-GB` |
+| `langSystemCodeDict` (`src/front/basis/locale/index.ts`)     | `ru-RU`, `uk-UA`, `kk-KZ`, `en-GB`                                                              |
 
 ## 3. Четыре словаря
 
-| Словарь | Enum | Тип словаря | Исходники | Кто переводит |
-| --- | --- | --- | --- | --- |
-| Базовый | `BaseLocaleKey` | `LocaleBase<L>` | `src/back/locales/base/{ru,ua,kz,en}.ts` | `translateBase(key, interp)` на фронте |
-| Редакторский | `EditorLocaleKey` | `LocaleCmEditor` | `src/back/locales/editor/{ru,ua,kz,en}.ts` | `translateEditorBase(key, interp)` на фронте |
-| Динамический | `DynLocaleKey` | `LocaleDynamic<L>` | `src/back/locales/dynamic/{ru,ua,kz,en}.ts` | `translateDynamic(langi)(...)` на фронте |
-| Серверный | `BackLocaleKey` | `Record<BackLocaleKey, string>` | `src/back/locales/back/{ru,ua,kz,en}.ts` | `translateBackTexts(langi, key, interp)` на бэке |
+| Словарь      | Enum              | Тип словаря                     | Исходники                                   | Кто переводит                                    |
+| ------------ | ----------------- | ------------------------------- | ------------------------------------------- | ------------------------------------------------ |
+| Базовый      | `BaseLocaleKey`   | `LocaleBase<L>`                 | `src/back/locales/base/{ru,ua,kz,en}.ts`    | `translateBase(key, interp)` на фронте           |
+| Редакторский | `EditorLocaleKey` | `LocaleCmEditor`                | `src/back/locales/editor/{ru,ua,kz,en}.ts`  | `translateEditorBase(key, interp)` на фронте     |
+| Динамический | `DynLocaleKey`    | `LocaleDynamic<L>`              | `src/back/locales/dynamic/{ru,ua,kz,en}.ts` | `translateDynamic(langi)(...)` на фронте         |
+| Серверный    | `BackLocaleKey`   | `Record<BackLocaleKey, string>` | `src/back/locales/back/{ru,ua,kz,en}.ts`    | `translateBackTexts(langi, key, interp)` на бэке |
 
 Общие типы: `src/shared/model/+locale/{base,editor,dynamic,model}.ts`.
 Имена экспортов: `localeBaseRu`, `localeEditorRu`, `localeDynamicRu`, `backLocalesRu` (и аналогично для остальных языков).
 
 Каждый словарь начинается со служебных полей:
 
-| Enum | Служебные поля в начале |
-| --- | --- |
-| `BaseLocaleKey` | `Langi = 0`, `LocaleVersion = 1` |
-| `DynLocaleKey` | `Langi = 0`, `Version = 1` |
+| Enum              | Служебные поля в начале                       |
+| ----------------- | --------------------------------------------- |
+| `BaseLocaleKey`   | `Langi = 0`, `LocaleVersion = 1`              |
+| `DynLocaleKey`    | `Langi = 0`, `Version = 1`                    |
 | `EditorLocaleKey` | только `LocaleVersion = 0` (поля `Langi` нет) |
-| `BackLocaleKey` | служебных полей нет, ключи начинаются с `0` |
+| `BackLocaleKey`   | служебных полей нет, ключи начинаются с `0`   |
 
 `LocaleVersion`/`Version` сейчас равны `0` (у динамических — `1`) и ни на что не влияют: доставку ограничивает не версия словаря, а версия клиента (раздел 10).
 
@@ -102,14 +102,14 @@ export const enum Langi {
 
 Как payload живёт дальше:
 
-| Этап | Что происходит |
-| --- | --- |
-| Ошибка RPC | `onErrorMessage` (`src/back/tsjrpc.base.server.ts`) пишет в дашборд исходную строку с payload и аргументами вызова |
-| Ответ клиенту | `SokiServer.sendInvokeEvent` (`src/back/complect/soki/SokiServer.ts`) заменяет payload на один текст на языке `visitInfo.langi` через `localizeBackLocaleErrorPayload` |
-| Хранение | `dashErrorDB` хранит сырой payload — язык зрителя на момент записи неизвестен |
+| Этап             | Что происходит                                                                                                                                                                                                                                                                                                                            |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ошибка RPC       | `onErrorMessage` (`src/back/tsjrpc.base.server.ts`) пишет в дашборд исходную строку с payload и аргументами вызова                                                                                                                                                                                                                        |
+| Ответ клиенту    | `SokiServer.sendInvokeEvent` (`src/back/complect/soki/SokiServer.ts`) заменяет payload на один текст на языке `visitInfo.langi` через `localizeBackLocaleErrorPayload`                                                                                                                                                                    |
+| Хранение         | `dashErrorDB` хранит сырой payload — язык зрителя на момент записи неизвестен                                                                                                                                                                                                                                                             |
 | Показ в дашборде | `makeDashMessageForViewer` (`src/back/dash/messageLocalization.ts`) готовит текст на языке запрашивающего (`visitInfo.langi`) ещё до отправки: для `DashMessageKind.Errors` — две строки (`Ru`, затем язык зрителя), для остальных видов — одна строка на языке зрителя. Фронт получает только готовый текст, payload'ов и JSON в нём нет |
-| Фронт дашборда | `src/front/basis/locale/backLocaleError.ts` + `src/front/apps/+index/03-pages/VisitsDashboardPage/ui/Page.tsx`: разворачивает только конверт Changes (экранирует готовый `t` и вставляет готовый HTML `d`), остальные секции показывает как есть; ничего не разбирает и не ищет payload'ы |
-| Push об ошибке | `takeErrorPushSummary` (`src/back/dash/errorPush.ts`) разворачивает payload в язык получателя и обрезает до 100 символов |
+| Фронт дашборда   | `src/front/basis/locale/backLocaleError.ts` + `src/front/apps/+index/03-pages/VisitsDashboardPage/ui/Page.tsx`: разворачивает только конверт Changes (экранирует готовый `t` и вставляет готовый HTML `d`), остальные секции показывает как есть; ничего не разбирает и не ищет payload'ы                                                 |
+| Push об ошибке   | `takeErrorPushSummary` (`src/back/dash/errorPush.ts`) разворачивает payload в язык получателя и обрезает до 100 символов                                                                                                                                                                                                                  |
 
 Payload может быть встроен в более длинный текст: парсер (`parseBackLocaleErrorPayload`) разбивает сообщение по `\n\n`; сегмент, который начинается с префикса `1 ` и содержит JSON с массивом ровно из четырёх строк, считается payload'ом, остальные сегменты остаются обычным текстом. Парсер и `localize*`-функции живут в `src/shared/utils/locale/backLocaleError.ts` и используются только бэком (дашборд, push, ошибки RPC) — фронт их не импортирует.
 
@@ -117,20 +117,20 @@ Payload может быть встроен в более длинный текс
 
 ## 9. Язык по каналам
 
-| Канал | Язык | Источник в коде |
-| --- | --- | --- |
-| Интерфейс фронта | Выбранный пользователем; по умолчанию — из `navigator.language` | `currentLangiAtom` (`src/front/basis/locale/index.ts`), отправка — `src/front/shared/soki.ts` |
-| Ошибка RPC пользователю | Язык пользователя, перевод на сервере | `localizeBackLocaleErrorPayload(raw, tool.visitInfo?.langi)` |
-| Дашборд: `Errors` | `Ru` + язык зрителя | `makeDashMessageForViewer` (`src/back/dash/messageLocalization.ts`) на сервере до отправки |
-| Дашборд: `Log`/`Changes`/`Support`/`VisitError` | Язык зрителя | там же; фронт получает готовый текст |
-| Письмо-отчёт о посещениях | Язык запросившего админа | `sendCurrentDashReport(auth.login, visitInfo?.langi)` (`src/back/apps/index/tsjrpc.base/lib/visitsDashboard.ts`) |
-| Письмо об изменениях (`Changes`) | Тема — язык инициатора (`visitInfo.langi`), тело — текст call-site (практически всегда `Ru`) | `sendChangesEmail(html, langi)` из `postJRPCMessage` |
-| OTP: письмо | Тема и хвост «код истечёт» — язык пользователя; основной текст письма — `Ru` | `src/back/apps/index/tsjrpc.base/lib/otp.methods.ts` |
-| OTP: push | Язык пользователя | там же, `OtpPushTitle` |
-| Push об ошибке (роль `TOP`) | `Ru` | `sendDashErrorPush` (`src/back/dash/visits.ts`) |
-| Push расписания | `Ru` | `translateBackTexts(null, ...)` в `schedule-informer.ts` |
-| Telegram-бот | `Ru` (тексты захардкожены) | `src/back/sides/telegram-bot/**` |
-| OG-мета страниц `/track`, `/audio` | Из `Accept-Language` запроса | `takeRequestLangi` + `makePage` в `src/back/startExpressRouting/index.ts` |
+| Канал                                           | Язык                                                                                         | Источник в коде                                                                                                  |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Интерфейс фронта                                | Выбранный пользователем; по умолчанию — из `navigator.language`                              | `currentLangiAtom` (`src/front/basis/locale/index.ts`), отправка — `src/front/shared/soki.ts`                    |
+| Ошибка RPC пользователю                         | Язык пользователя, перевод на сервере                                                        | `localizeBackLocaleErrorPayload(raw, tool.visitInfo?.langi)`                                                     |
+| Дашборд: `Errors`                               | `Ru` + язык зрителя                                                                          | `makeDashMessageForViewer` (`src/back/dash/messageLocalization.ts`) на сервере до отправки                       |
+| Дашборд: `Log`/`Changes`/`Support`/`VisitError` | Язык зрителя                                                                                 | там же; фронт получает готовый текст                                                                             |
+| Письмо-отчёт о посещениях                       | Язык запросившего админа                                                                     | `sendCurrentDashReport(auth.login, visitInfo?.langi)` (`src/back/apps/index/tsjrpc.base/lib/visitsDashboard.ts`) |
+| Письмо об изменениях (`Changes`)                | Тема — язык инициатора (`visitInfo.langi`), тело — текст call-site (практически всегда `Ru`) | `sendChangesEmail(html, langi)` из `postJRPCMessage`                                                             |
+| OTP: письмо                                     | Тема и хвост «код истечёт» — язык пользователя; основной текст письма — `Ru`                 | `src/back/apps/index/tsjrpc.base/lib/otp.methods.ts`                                                             |
+| OTP: push                                       | Язык пользователя                                                                            | там же, `OtpPushTitle`                                                                                           |
+| Push об ошибке (роль `TOP`)                     | `Ru`                                                                                         | `sendDashErrorPush` (`src/back/dash/visits.ts`)                                                                  |
+| Push расписания                                 | `Ru`                                                                                         | `translateBackTexts(null, ...)` в `schedule-informer.ts`                                                         |
+| Telegram-бот                                    | `Ru` (тексты захардкожены)                                                                   | `src/back/sides/telegram-bot/**`                                                                                 |
+| OG-мета страниц `/track`, `/audio`              | Из `Accept-Language` запроса                                                                 | `takeRequestLangi` + `makePage` в `src/back/startExpressRouting/index.ts`                                        |
 
 Почему push и бот — `Ru`: в базе нет языка пользователя. `userDB` (`src/back/drizzle/schema/user.ts`) и `pushSubscriptionsDB` (`src/back/drizzle/schema/pushSubscription.ts`) не содержат колонки `langi`; `visitDB` тоже её не хранит — язык есть только в живом подключении (`SokiVisit` в `src/shared/api/complect/soki.model.ts`).
 
@@ -233,12 +233,12 @@ Payload может быть встроен в более длинный текс
 
 ## 14. Шпаргалка «что править»
 
-| Задача | Файлы |
-| --- | --- |
-| Текст интерфейса | `src/shared/model/+locale/_BaseLocaleKey.ts`, `src/back/locales/base/*.ts`, `src/shared/model/+locale/base.ts` |
-| Текст редактора/дашборда | `src/shared/model/+locale/_EditorLocaleKey.ts`, `src/back/locales/editor/*.ts`, `src/shared/model/+locale/editor.ts` |
-| Названия блоков, книг, языков | `src/shared/model/+locale/_DynLocaleKey.ts`, `src/back/locales/dynamic/*.ts`, `src/shared/model/+locale/dynamic.ts` |
-| Серверная ошибка, push, письмо | `src/shared/model/+locale/_BackLocaleKey.ts`, `src/back/locales/back/*.ts` |
-| Показ ошибки в дашборде | `src/back/dash/messageLocalization.ts`, `src/front/basis/locale/backLocaleError.ts`, `src/front/apps/+index/03-pages/VisitsDashboardPage/ui/Page.tsx` |
-| Доставка словарей | `src/back/apps/index/tsjrpc.base/lib/requestFreshLocales.ts`, `src/back/locales/file-storages.ts`, `src/front/basis/state/locale.ts` |
-| Выбор языка пользователем | `src/front/basis/locale/index.ts`, `src/front/basis/locale/LangiPickerModal.tsx` |
+| Задача                         | Файлы                                                                                                                                                 |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Текст интерфейса               | `src/shared/model/+locale/_BaseLocaleKey.ts`, `src/back/locales/base/*.ts`, `src/shared/model/+locale/base.ts`                                        |
+| Текст редактора/дашборда       | `src/shared/model/+locale/_EditorLocaleKey.ts`, `src/back/locales/editor/*.ts`, `src/shared/model/+locale/editor.ts`                                  |
+| Названия блоков, книг, языков  | `src/shared/model/+locale/_DynLocaleKey.ts`, `src/back/locales/dynamic/*.ts`, `src/shared/model/+locale/dynamic.ts`                                   |
+| Серверная ошибка, push, письмо | `src/shared/model/+locale/_BackLocaleKey.ts`, `src/back/locales/back/*.ts`                                                                            |
+| Показ ошибки в дашборде        | `src/back/dash/messageLocalization.ts`, `src/front/basis/locale/backLocaleError.ts`, `src/front/apps/+index/03-pages/VisitsDashboardPage/ui/Page.tsx` |
+| Доставка словарей              | `src/back/apps/index/tsjrpc.base/lib/requestFreshLocales.ts`, `src/back/locales/file-storages.ts`, `src/front/basis/state/locale.ts`                  |
+| Выбор языка пользователем      | `src/front/basis/locale/index.ts`, `src/front/basis/locale/LangiPickerModal.tsx`                                                                      |

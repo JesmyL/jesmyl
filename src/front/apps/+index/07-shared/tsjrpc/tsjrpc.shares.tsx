@@ -2,14 +2,14 @@ import { defaultQueryClient } from '#basis/config/queryClient';
 import { currentLangiAtom } from '#basis/locale';
 import { QueryKey } from '#basis/model/QueryKey.model';
 import { constantsConfigAtom } from '#basis/state/constantsAtom';
-import { otherFooterIconAtom, otherFooterIconNamesAtom } from '#basis/state/otherFooterIconAtom';
 import {
   localeGroupsModifiedAtAtom,
   takeBaseLanguageAtom,
+  takeDynamicLanguageAtom,
   takeEditorLanguageAtom,
   takeTopLanguageAtom,
-  takeDynamicLanguageAtom,
 } from '#basis/state/locale';
+import { otherFooterIconAtom, otherFooterIconNamesAtom } from '#basis/state/otherFooterIconAtom';
 import { TsjrpcBaseClient } from '#basis/tsjrpc/TsjrpcBase.client';
 import { applyRemoteLocaleDict } from '#features/broadcast/remote/remote-locale';
 import { rootAppModalTextContentAtom } from '#shared/lib/atoms/rootAppModalTextContentAtom';
@@ -19,12 +19,12 @@ import { localeIsLoadingAtom } from '$app/store/triggers';
 import type { InfiniteData } from '@tanstack/react-query';
 import type { Langi } from 'shared/api';
 import { IndexTsjrpcSharesModel } from 'shared/api/tsjrpc/index/tsjrpc.methods.model';
-import type { LocConfArgs } from 'shared/model/+locale/locConf.model';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { DynLocaleKey } from 'shared/model/+locale/_DynLocaleKey';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { LocaleGroupKey } from 'shared/model/+locale/_LocaleGroupKey';
 import { TopKey } from 'shared/model/+locale/_TopLocaleKey';
+import type { LocConfArgs } from 'shared/model/+locale/locConf.model';
 import { DashCounters, DashMessageKind, DashMessagesPage } from 'shared/model/index/visitsDashboard';
 import { checkLocaleDictIntegrity } from 'shared/utils/locale/checkLocaleDict.utils';
 import { forEachObjectEntries } from 'shared/utils/object.utils';
