@@ -19,14 +19,22 @@ export const useCmComCommentBlockFastReactions = (listRef: React.RefObject<HTMLD
     if (isOpenMoversButtons || isMiniAnchor) return;
     let isFirstClick = true;
     let firstEvent = '';
+    let resetTimeoutId: ReturnType<typeof setTimeout> | undefined;
 
     const onDown = async (event: MouseEvent & TouchEvent) => {
+      if ('touches' in event && event.touches.length > 1) {
+        isFirstClick = true;
+        firstEvent = '';
+        clearTimeout(resetTimeoutId);
+        return;
+      }
+
       if (!firstEvent) firstEvent = event.type;
       if (firstEvent !== event.type) return;
 
       if (isFirstClick) {
         isFirstClick = false;
-        setTimeout(() => {
+        resetTimeoutId = setTimeout(() => {
           isFirstClick = true;
           firstEvent = '';
         }, 500);
