@@ -7,7 +7,14 @@ import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { CacheFirst } from 'workbox-strategies';
 import { cmEditorCacheMessageType, cmEditorCacheName } from '$cm/shared/lib/cmEditorCache';
+import { cacheDashPageChunks, dashPageCacheMessageType, dashPageCacheName } from '$index/shared/lib/dashPageCache';
+import {
+  cacheIndexAdminChunks,
+  indexAdminPageCacheMessageType,
+  indexAdminPageCacheName,
+} from '$index/shared/lib/indexAdminPageCache';
 import { cacheSshPageChunks, sshPageCacheMessageType } from '$index/shared/lib/sshPageCache';
+import { cacheQBlankChunks, qBlankCacheMessageType, qBlankCacheName } from '$q/shared/lib/qBlankCache';
 import type { PushNotificationAction, SchedulePushPayload } from 'shared/api/complect/push.model';
 import { checkIsArray, checkIsNotNil, checkIsObject, checkIsString } from 'shared/utils/checkIs';
 
@@ -27,7 +34,13 @@ const fontFileReg = /\.(ttf|otf|woff2)$/;
 const maxNotificationActionsCount = 2;
 
 const cmEditorAssetUrlMarker = 'assets/cm-edit-';
-const sshPageAssetUrlMarker = 'assets/ssh-page-';
+const gatedAssetUrlMarkers = [
+  cmEditorAssetUrlMarker,
+  'assets/ssh-page-',
+  'assets/dash-page-',
+  'assets/index-admin-',
+  'assets/q-blank-',
+];
 const precacheManifest = self.__WB_MANIFEST;
 
 const cmEditorPrecacheUrls = precacheManifest.flatMap(entry =>
@@ -36,9 +49,7 @@ const cmEditorPrecacheUrls = precacheManifest.flatMap(entry =>
 
 precacheAndRoute(
   precacheManifest.filter(
-    entry =>
-      typeof entry === 'string' ||
-      (!entry.url.includes(cmEditorAssetUrlMarker) && !entry.url.includes(sshPageAssetUrlMarker)),
+    entry => typeof entry === 'string' || !gatedAssetUrlMarkers.some(marker => entry.url.includes(marker)),
   ),
 );
 cleanupOutdatedCaches();
@@ -77,6 +88,30 @@ registerRoute(
   props => props.url.origin === self.location.origin && props.url.pathname.startsWith('/assets/ssh-page-'),
   new CacheFirst({
     cacheName: 'ssh-page-cache',
+    plugins: [new ExpirationPlugin({ maxEntries: 30, purgeOnQuotaError: true })],
+  }),
+);
+
+registerRoute(
+  props => props.url.origin === self.location.origin && props.url.pathname.startsWith('/assets/dash-page-'),
+  new CacheFirst({
+    cacheName: dashPageCacheName,
+    plugins: [new ExpirationPlugin({ maxEntries: 30, purgeOnQuotaError: true })],
+  }),
+);
+
+registerRoute(
+  props => props.url.origin === self.location.origin && props.url.pathname.startsWith('/assets/index-admin-'),
+  new CacheFirst({
+    cacheName: indexAdminPageCacheName,
+    plugins: [new ExpirationPlugin({ maxEntries: 30, purgeOnQuotaError: true })],
+  }),
+);
+
+registerRoute(
+  props => props.url.origin === self.location.origin && props.url.pathname.startsWith('/assets/q-blank-'),
+  new CacheFirst({
+    cacheName: qBlankCacheName,
     plugins: [new ExpirationPlugin({ maxEntries: 30, purgeOnQuotaError: true })],
   }),
 );
@@ -191,4 +226,13 @@ self.addEventListener('message', messageEvent => {
 
   if (type === sshPageCacheMessageType)
     messageEvent.waitUntil(cacheSshPageChunks(precacheManifest, self.registration.scope));
+
+  if (type === dashPageCacheMessageType)
+    messageEvent.waitUntil(cacheDashPageChunks(precacheManifest, self.registration.scope));
+
+  if (type === indexAdminPageCacheMessageType)
+    messageEvent.waitUntil(cacheIndexAdminChunks(precacheManifest, self.registration.scope));
+
+  if (type === qBlankCacheMessageType)
+    messageEvent.waitUntil(cacheQBlankChunks(precacheManifest, self.registration.scope));
 });

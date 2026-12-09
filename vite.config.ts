@@ -127,7 +127,34 @@ export default defineConfig(({ mode, command }) => {
 
             const isSshPageChunk = chunkInfo.moduleIds.some(id => id.includes('apps/+index/03-pages/SshPage/'));
 
-            const chunkPrefix = isSshPageChunk ? 'ssh-page-' : isCmEditorChunk ? 'cm-edit-' : '';
+            const isDashPageChunk = chunkInfo.moduleIds.some(
+              id =>
+                id.includes('apps/+index/03-pages/VisitsDashboardPage/') ||
+                id.includes('apps/+index/03-pages/ReportRecipientsPage/'),
+            );
+
+            const isIndexAdminChunk = chunkInfo.moduleIds.some(
+              id =>
+                id.includes('apps/+index/03-pages/UserListPage/') ||
+                id.includes('apps/+index/03-pages/NounPronsRedactorPage/') ||
+                id.includes('apps/+index/04-widgets/Console/'),
+            );
+
+            const isQBlankChunk = chunkInfo.moduleIds.some(
+              id => id.includes('apps/questioner/03-pages/BlankListPage/') || id.includes('routes/tree/q/r/'),
+            );
+
+            const chunkPrefix = isSshPageChunk
+              ? 'ssh-page-'
+              : isDashPageChunk
+                ? 'dash-page-'
+                : isIndexAdminChunk
+                  ? 'index-admin-'
+                  : isQBlankChunk
+                    ? 'q-blank-'
+                    : isCmEditorChunk
+                      ? 'cm-edit-'
+                      : '';
 
             return `assets/${chunkPrefix}[name]-[hash].js`;
           },

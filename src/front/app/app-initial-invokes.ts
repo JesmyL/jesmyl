@@ -12,6 +12,8 @@ import { bibleInitialInvokes } from '$bible/shared/lib';
 import { bibleTsjrpcBaseClient } from '$bible/shared/lib/tsjrpc';
 import { cmEditorCacheMessageType, purgeCmEditorCache } from '$cm/shared/lib/cmEditorCache';
 import { cmShareTsjrpcBaseClient } from '$cm/shared/tsjrpc';
+import { dashPageCacheMessageType } from '$index/shared/lib/dashPageCache';
+import { indexAdminPageCacheMessageType } from '$index/shared/lib/indexAdminPageCache';
 import { sshPageCacheMessageType } from '$index/shared/lib/sshPageCache';
 import {
   authIDB,
@@ -30,6 +32,7 @@ import {
   textTransferTsjrpcBaseClient,
 } from '$index/shared/tsjrpc';
 import { questionerAdminTsjrpcClientBase } from '$q/shared/tsjrpc/admin.tsjrpc';
+import { qBlankCacheMessageType } from '$q/shared/lib/qBlankCache';
 import { storagesStoresSharesTsjrpcBaseClient } from '$storages/shared/tsjrpc/tsjrpc.base';
 import { DeviceId, UserInfoUnsecure, UserLogin } from 'shared/api';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
@@ -41,10 +44,19 @@ import { preloadUngatedLazyModules } from './lazy-preloads';
 import { appInitEvent } from './store/triggers';
 
 const hasCmEditRight = (rights: IndexAccessScopeRules) => checkUserScopeAccessRight(null, rights, 'cm', 'EDIT');
+const hasGeneralAllRight = (rights: IndexAccessScopeRules) =>
+  checkUserScopeAccessRight(null, rights, 'general', 'ALL');
+const hasDashDashRight = (rights: IndexAccessScopeRules) => checkUserScopeAccessRight(null, rights, 'dash', 'DASH');
+const hasQEditURight = (rights: IndexAccessScopeRules) => checkUserScopeAccessRight(null, rights, 'q', 'EDIT', 'U');
+const hasCmChordRight = (rights: IndexAccessScopeRules) => checkUserScopeAccessRight(null, rights, 'cm', 'CHORD', 'R');
 
 let isCmEditorInvokesRun = false;
 let isCmEditorCachePurgeScheduled = false;
 let isSshPageInvokesRun = false;
+let isDashPageInvokesRun = false;
+let isIndexAdminInvokesRun = false;
+let isQBlankInvokesRun = false;
+let isChordPageInvokesRun = false;
 
 const cacheCmEditorChunksInServiceWorker = () => {
   if (!('serviceWorker' in navigator)) return;
@@ -78,6 +90,8 @@ const syncCmEditorAccess = (rights: IndexAccessScopeRules) => {
     runCmEditorInvokes();
     return;
   }
+
+  if (hasCmChordRight(rights)) return;
 
   if (isCmEditorCachePurgeScheduled) return;
 
@@ -117,6 +131,75 @@ const syncSshAccess = (userInfoDict: PRecord<UserLogin, UserInfoUnsecure> | null
     cacheSshPageChunksInServiceWorker();
     runSshPageInvokes();
   });
+};
+
+const cacheGatedChunksInServiceWorker = (messageType: string) => {
+  if (!('serviceWorker' in navigator)) return;
+
+  const message = { type: messageType };
+
+  void navigator.serviceWorker.ready
+    .then(registration => (navigator.serviceWorker.controller ?? registration.active)?.postMessage(message))
+    .catch(() => null);
+};
+
+const runDashPageInvokes = () => {
+  if (isDashPageInvokesRun) return;
+  isDashPageInvokesRun = true;
+
+  void Promise.all([import('$index/pages/VisitsDashboardPage'), import('$index/pages/ReportRecipientsPage')]).catch(
+    () => null,
+  );
+};
+
+const syncDashPageAccess = (rights: IndexAccessScopeRules) => {
+  if (!hasDashDashRight(rights)) return;
+
+  cacheGatedChunksInServiceWorker(dashPageCacheMessageType);
+  runDashPageInvokes();
+};
+
+const runIndexAdminInvokes = () => {
+  if (isIndexAdminInvokesRun) return;
+  isIndexAdminInvokesRun = true;
+
+  void Promise.all([
+    import('$index/pages/UserListPage/ui/UserListPage'),
+    import('$index/pages/NounPronsRedactorPage'),
+    import('$index/widgets/Console/ui/Console'),
+  ]).catch(() => null);
+};
+
+const syncIndexAdminAccess = (rights: IndexAccessScopeRules) => {
+  if (!hasGeneralAllRight(rights)) return;
+
+  cacheGatedChunksInServiceWorker(indexAdminPageCacheMessageType);
+  runIndexAdminInvokes();
+};
+
+const runQBlankInvokes = () => {
+  if (isQBlankInvokesRun) return;
+  isQBlankInvokesRun = true;
+
+  void import('$q/pages/BlankListPage/ui/Page').catch(() => null);
+};
+
+const syncQBlankAccess = (rights: IndexAccessScopeRules) => {
+  if (!hasQEditURight(rights)) return;
+
+  cacheGatedChunksInServiceWorker(qBlankCacheMessageType);
+  runQBlankInvokes();
+};
+
+const runChordPageInvokes = () => {
+  if (isChordPageInvokesRun) return;
+  isChordPageInvokesRun = true;
+
+  void import('$cm+editor/pages/ChordPage').catch(() => null);
+};
+
+const syncChordAccess = (rights: IndexAccessScopeRules) => {
+  if (hasCmChordRight(rights)) runChordPageInvokes();
 };
 
 const loadUserInfoDictForAuthorizedUser = () =>
@@ -167,10 +250,18 @@ export const appInitialInvokes = () => {
 
   syncCmEditorAccess(rights);
   syncSshAccess(indexAppUserInfoDictAtom.get());
+  syncDashPageAccess(rights);
+  syncIndexAdminAccess(rights);
+  syncQBlankAccess(rights);
+  syncChordAccess(rights);
   loadUserInfoDictForAuthorizedUser();
   // Rights may arrive after bootstrap (fresh login or server push `refreshAccessRights`),
   // so both the gated slice load and the cache purge follow the atom instead of a one-shot snapshot.
   indexUserAccessRightsAtom.subscribe(syncCmEditorAccess);
+  indexUserAccessRightsAtom.subscribe(syncDashPageAccess);
+  indexUserAccessRightsAtom.subscribe(syncIndexAdminAccess);
+  indexUserAccessRightsAtom.subscribe(syncQBlankAccess);
+  indexUserAccessRightsAtom.subscribe(syncChordAccess);
   indexAppUserInfoDictAtom.subscribe(syncSshAccess);
   soki.onAuthorizeEvent.listen(() => syncSshAccess(indexAppUserInfoDictAtom.get()));
 

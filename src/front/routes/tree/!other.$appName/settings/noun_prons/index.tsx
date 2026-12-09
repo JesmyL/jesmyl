@@ -1,6 +1,10 @@
 import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
-import { IndexNounPronsRedactorPage } from '$index/pages/NounPronsRedactorPage';
 import { createFileRoute } from '@tanstack/react-router';
+import { Suspense, lazy } from 'react';
+
+const LazyNounPronsRedactorPage = lazy(() =>
+  import('$index/pages/NounPronsRedactorPage').then(module => ({ default: module.IndexNounPronsRedactorPage })),
+);
 
 export const Route = createFileRoute('/!other/$appName/settings/noun_prons/')({
   component: RouteComponent,
@@ -8,5 +12,10 @@ export const Route = createFileRoute('/!other/$appName/settings/noun_prons/')({
 
 function RouteComponent() {
   const checkAccess = useCheckUserAccessRightsInScope();
-  if (checkAccess('general', 'ALL')) return <IndexNounPronsRedactorPage />;
+  if (checkAccess('general', 'ALL'))
+    return (
+      <Suspense fallback={null}>
+        <LazyNounPronsRedactorPage />
+      </Suspense>
+    );
 }

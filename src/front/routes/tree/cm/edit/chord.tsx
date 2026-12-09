@@ -1,7 +1,11 @@
 import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
-import { CmEditorChordPage } from '$cm+editor/pages/ChordPage';
 import { createFileRoute } from '@tanstack/react-router';
+import { Suspense, lazy } from 'react';
 import { checkIsString } from 'shared/utils/checkIs';
+
+const LazyChordPage = lazy(() =>
+  import('$cm+editor/pages/ChordPage').then(module => ({ default: module.CmEditorChordPage })),
+);
 
 export const Route = createFileRoute('/cm/edit/chord')({
   component: RouteComponent,
@@ -14,5 +18,10 @@ export const Route = createFileRoute('/cm/edit/chord')({
 
 function RouteComponent() {
   const checkAccess = useCheckUserAccessRightsInScope();
-  if (checkAccess('cm', 'CHORD', 'R')) return <CmEditorChordPage />;
+  if (checkAccess('cm', 'CHORD', 'R'))
+    return (
+      <Suspense fallback={null}>
+        <LazyChordPage />
+      </Suspense>
+    );
 }

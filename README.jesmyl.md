@@ -98,6 +98,13 @@ Project-specific instructions for the jesmyl repo — read together with the uni
 - Every `.ts`/`.tsx` file must be at most 50 lines — if it is larger, split the logic: for `.tsx` files break the component into small components per the FSD system; for lib-files the file must consist of functions and be exported via an `index.ts` from a file (folder) named after the functionality.
 - Test files (`*.test.ts` / `*.test.tsx`) are exempt from the 50-line limit — they may be arbitrarily long. (Тестовые файлы (`*.test.ts` / `*.test.tsx`) не подпадают под лимит 50 строк — они могут быть сколь угодно длинными.)
 
+## Access-gated components (lazy + preload)
+
+1. Every access-gated component (useIsTopUser / useCheckUserAccessRightsInScope) MUST be lazy (dynamic import, reference ssh.tsx) and registered in the app-start rights-gated preload in app-initial-invokes.ts — preloaded only for rights-holders, with atom subscription for late rights. (Каждый компонент за правами (useIsTopUser / useCheckUserAccessRightsInScope) обязан быть ленивым (динамический импорт, референс ssh.tsx) и зарегистрированным в прогрузке на старте в app-initial-invokes.ts — прогрузка только для holders прав, с подпиской на атом прав для прав, пришедших позже.)
+2. Gated chunks must be SW-cacheable: prefix in vite.config.ts, cache lib like sshPageCache.ts, handler in sw.ts, postMessage on rights match. (Чанки за правами должны кэшироваться service worker'ом: префикс в vite.config.ts, кэш-либа по образцу sshPageCache.ts, обработчик в sw.ts, postMessage при наличии прав.)
+3. New gated components follow the same recipe in the same change. (Новые компоненты за правами делаются по той же схеме в том же изменении.)
+4. Exception: small gated widgets inside already-gated slices stay as-is. (Исключение: мелкие виджеты за правами внутри уже закрытых слайсов остаются как есть.)
+
 ## Communications
 
 - All communications between app parts must happen via tsjrpc exchange over the appropriate transport; plain HTTP requests (frontend `fetch`/`axios`, express routes serving app APIs) must not be used — expose a tsjrpc method and call it through the tsjrpc client instead.
