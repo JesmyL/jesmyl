@@ -1,5 +1,6 @@
 import { ChordPack, CmComWid, CmMp3ContainsPageResult, CmMp3Rule, EeStorePack } from 'shared/api/complect/apps';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
+import { CmEditorComTab } from 'shared/model/cm/cm-editor-com-tab.enum';
 import { IIncorrects } from 'shared/model/cm/Incorrects';
 
 export type CmEditorTsjrpcModel = {
@@ -22,10 +23,13 @@ export type CmEditorTsjrpcModel = {
   addMp3Rule: (args: { rule: CmMp3Rule }) => void;
   setMp3Rule: (args: { rule: CmMp3Rule }) => void;
 
-  getSmartSearchFilters: () => { filters: { id: BackLocaleKey; title: string }[] };
-  getSmartSearchComws_1: (args: { filterId: BackLocaleKey }) => {
+  getSmartSearchFilters: () => {
+    filters: { id: BackLocaleKey; title: string; tab?: CmEditorComTab }[];
+  };
+  getSmartSearchComws_2: (args: { filterId: BackLocaleKey }) => {
     comws: CmComWid[];
-    descriptions?: PRecord<CmComWid, string>;
+    error?: PRecord<CmComWid, string>;
+    dsc?: PRecord<CmComWid, string>;
   };
 
   watchComBusies: (args: { comw: CmComWid }) => void;

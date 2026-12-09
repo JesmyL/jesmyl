@@ -42,4 +42,4 @@
 ## Умный поиск
 
 - `BackLocaleKey.CmSmartSearchChordsMismatch` (**Количество аккордов не равно аппликатуре**): _ком отбирается, если у какого-либо его орда есть индекс блока `c` и позиции аппликатуры `p`, а в блоке `c[ord.c]` хотя бы в одной строке, кроме последней, число аккордов (непустые фрагменты `line.trim().split(' ')`) не равно числу позиций `ord.p[linei]`; пустые строки пропускаются._
-- Оба фильтра выполняются на сервере: ветка `getSmartSearchComws_1` вызывает `takeChordsMismatchComws` из `src/back/apps/cm/smart-search/*`.
+- Оба фильтра выполняются на сервере: ветка `getSmartSearchComws_2` вызывает `takeChordsMismatchComws` из `src/back/apps/cm/smart-search/*`.

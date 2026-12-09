@@ -1,3 +1,11 @@
+export { cmSmartSearchFilterDict } from './cmSmartSearchFilterDict';
+export { cmSmartSearchFilterOrder } from './cmSmartSearchFilterOrder';
+export type {
+  CmSmartSearchFilterAction,
+  CmSmartSearchFilterDict,
+  CmSmartSearchFilterEntry,
+  CmSmartSearchFilterResult,
+} from './cmSmartSearchFilter.model';
 export { takeChordsMismatchComws } from './takeChordsMismatchComws';
 export { invalidateEeWordsCache, prepareEeWordsList, takeEeWordsPage } from './eeWordsPage';
 export { takeIncorrectYoYeComws } from './takeIncorrectYoYeComws';

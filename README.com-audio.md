@@ -35,12 +35,12 @@
 
 - Время неточное, если цифра сотых ненулевая: `Math.round(время * 100) % 10 !== 0`. Точные целые секунды (`X.0`, `X.10`) считаются точными; легаси `X.11` и свежие метки с `+0.01` — неточными.
 - Фронт (`findInctorrectTime` в `Tab.tsx`): красная отметка времени на кнопке настроек метки, кнопка перехода к последней неточной метке (переводит плеер и запускает воспроизведение; если неточных нет — тост).
-- Бэкенд-фильтр умного поиска (`getSmartSearchComws_1`, ветка `CmSmartSearchImpreciseMarkTimes`) считает по той же формуле по ключам `am`.
+- Бэкенд-фильтр умного поиска (`getSmartSearchComws_2`, ветка `CmSmartSearchImpreciseMarkTimes`) считает по той же формуле по ключам `am`.
 - Предикат фронта и фильтр бэкенда идентичны — менять их можно только вместе.
 
 ## Умный поиск
 
-- `BackLocaleKey.CmSmartSearchNoAudio` (**Песни без аудио**): _отбирает комы, у которых пуст или отсутствует список аудио `al` (колонка `al` в `comDB`); выполняется на сервере — ветка `getSmartSearchComws_1` в `src/back/apps/cm/editor.tsjrpc.base.ts` вызывает `takeNoAudioComws` из `src/back/apps/cm/smart-search/takeNoAudioComws.ts`._
+- `BackLocaleKey.CmSmartSearchNoAudio` (**Песни без аудио**): _отбирает комы, у которых пуст или отсутствует список аудио `al` (колонка `al` в `comDB`); выполняется на сервере — ветка `getSmartSearchComws_2` в `src/back/apps/cm/editor.tsjrpc.base.ts` вызывает `takeNoAudioComws` из `src/back/apps/cm/smart-search/takeNoAudioComws.ts`._
 - Фильтр «Не все слайды с временными метками» (`BackLocaleKey.CmSmartSearchTooFewSlides`, подробности — в `README.cm-smart-search.md`): _считает кортежные метки из паков `am` (только массивные селекторы; строковые подписи и `''` не считаются) и требует минимум три кортежные метки хотя бы в одном треке._
 - `BackLocaleKey.CmSmartSearchNoTrackTimemarks` (**Без timemarks для трека**): _отбирает комы, у которых есть аудио в `al` и хотя бы один трек — md5-хвост или legacy-ссылка `NNN~...` (проверяются все `src` без разбора) — для которого нет пака в `am` (включая `am = null`); у кома должен быть хотя бы один вычисленный слайд (то же разложение текстов, что у фильтра «Не все слайды с временными метками»); пустой `al` не попадает — такие комы покрывает «Песни без аудио»; helper `src/back/apps/cm/smart-search/takeNoTrackTimemarksComws.ts`._
 

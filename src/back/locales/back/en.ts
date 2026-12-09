@@ -514,7 +514,6 @@ export const backLocalesEn: Record<BackLocaleKey, string> = {
   [BackLocaleKey.SshHostKeyMismatch]: 'SSH host key mismatch',
   [BackLocaleKey.SshSessionsLimit]: 'SSH session limit reached',
 
-  [BackLocaleKey.CmSmartSearchTextReplacementErrors]: 'With text replacement errors',
   [BackLocaleKey.CmSmartSearchTextReplacements]: 'With text replacements',
   [BackLocaleKey.CmSmartSearchHiddenBlocks]: 'Songs with hidden blocks',
   [BackLocaleKey.DashArguments]: 'Arguments:',

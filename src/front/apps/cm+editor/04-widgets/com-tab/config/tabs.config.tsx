@@ -1,5 +1,6 @@
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import React from 'react';
+import { CmEditorComTab } from 'shared/model/cm/cm-editor-com-tab.enum';
 import { IndexAppAccessRightTitles } from 'shared/model/index/access-rights';
 
 const importTabAudioMarks = () =>
@@ -102,7 +103,7 @@ export const cmEditorComTabCompositionNavs = {
     scope: 'COM_MAIN',
   },
 } satisfies Record<
-  string,
+  CmEditorComTab,
   {
     Component: (props: { ccom: EditableCom }) => React.ReactNode;
     icon: KnownStameskaIconName;

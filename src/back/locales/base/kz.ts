@@ -147,6 +147,7 @@ export const localeBaseKz = convertObjectToArray<LocaleBase<Langi.Kz>>({
   [BaseLocaleKey.CmAudioUncachedNoQuota]: 'Жойылды «$n»: $d МБ. Алынған: $t МБ.',
   [BaseLocaleKey.CmAllCategoryName]: 'Барлық әндер',
   [BaseLocaleKey.CmSmartSearch]: 'Ақылды іздеу',
+  [BaseLocaleKey.CmComListEmpty]: 'Жазбалар жоқ',
 
   [BaseLocaleKey.QuestionerAnswer]: 'Жауап',
   [BaseLocaleKey.QuestionerEditor]: 'Редактор',

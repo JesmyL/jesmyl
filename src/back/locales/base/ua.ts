@@ -147,6 +147,7 @@ export const localeBaseUa = convertObjectToArray<LocaleBase<Langi.Ua>>({
   [BaseLocaleKey.CmAudioUncachedNoQuota]: 'Видалено «$n»: $d МБ. Зайнято: $t МБ.',
   [BaseLocaleKey.CmAllCategoryName]: 'Усі пісні',
   [BaseLocaleKey.CmSmartSearch]: 'Розумний пошук',
+  [BaseLocaleKey.CmComListEmpty]: 'Записів немає',
 
   [BaseLocaleKey.QuestionerAnswer]: 'Відповідь',
   [BaseLocaleKey.QuestionerEditor]: 'Редактор',

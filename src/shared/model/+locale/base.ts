@@ -738,6 +738,7 @@ export type LocaleBase<L extends Langi> = {
   [BaseLocaleKey.CmAudioUncachedNoQuota]: CmAudioCacheToastText;
   [BaseLocaleKey.CmAllCategoryName]: LocaleSimpleString;
   [BaseLocaleKey.CmSmartSearch]: LocaleSimpleString;
+  [BaseLocaleKey.CmComListEmpty]: LocaleSimpleString;
   [BaseLocaleKey.Presentations]: LocaleSimpleString;
   [BaseLocaleKey.PresentationsDesktopOnly]: LocaleSimpleString;
   [BaseLocaleKey.NumberSymbols]: StringTemplaterInterpolation<{ n: number }>;

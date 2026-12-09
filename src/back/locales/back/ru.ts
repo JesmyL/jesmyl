@@ -533,7 +533,6 @@ export const backLocalesRu: Record<BackLocaleKey, string> = {
   [BackLocaleKey.SshHostKeyMismatch]: 'Несовпадение ключа хоста SSH',
   [BackLocaleKey.SshSessionsLimit]: 'Достигнут лимит SSH-сессий',
 
-  [BackLocaleKey.CmSmartSearchTextReplacementErrors]: 'С ошибками в текст-заменах',
   [BackLocaleKey.CmSmartSearchTextReplacements]: 'С текст-заменами',
   [BackLocaleKey.CmSmartSearchHiddenBlocks]: 'Песни со скрытыми блоками',
   [BackLocaleKey.DashArguments]: 'Аргументы:',

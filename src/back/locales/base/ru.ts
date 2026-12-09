@@ -147,6 +147,7 @@ export const localeBaseRu = convertObjectToArray<LocaleBase<Langi.Ru>>({
   [BaseLocaleKey.CmAudioUncachedNoQuota]: 'Удалено «$n»: $d МБ. Занято: $t МБ.',
   [BaseLocaleKey.CmAllCategoryName]: 'Все песни',
   [BaseLocaleKey.CmSmartSearch]: 'Умный поиск',
+  [BaseLocaleKey.CmComListEmpty]: 'Записей нет',
 
   [BaseLocaleKey.QuestionerAnswer]: 'Ответ',
   [BaseLocaleKey.QuestionerEditor]: 'Редактор',

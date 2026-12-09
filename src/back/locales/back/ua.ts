@@ -524,7 +524,6 @@ export const backLocalesUa: Record<BackLocaleKey, string> = {
   [BackLocaleKey.SshHostKeyMismatch]: 'Невідповідність ключа хоста SSH',
   [BackLocaleKey.SshSessionsLimit]: 'Досягнуто ліміту SSH-сесій',
 
-  [BackLocaleKey.CmSmartSearchTextReplacementErrors]: 'З помилками в текст-замінах',
   [BackLocaleKey.CmSmartSearchTextReplacements]: 'З текст-замінами',
   [BackLocaleKey.CmSmartSearchHiddenBlocks]: 'Пісні з прихованими блоками',
   [BackLocaleKey.DashArguments]: 'Аргументи:',

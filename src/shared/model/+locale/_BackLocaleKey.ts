@@ -517,17 +517,15 @@ export const enum BackLocaleKey {
   /** Без timemarks для трека */
   CmSmartSearchNoTrackTimemarks = 487,
 
-  /** Песня: текст-замены */
+  /** песня: текст-замены */
   AccessRightRuleCmComRp = 488,
-  /** С ошибками в текст-заменах */
-  CmSmartSearchTextReplacementErrors = 489,
   /** Песни со скрытыми блоками */
-  CmSmartSearchHiddenBlocks = 490,
+  CmSmartSearchHiddenBlocks = 489,
   /** С текст-заменами */
-  CmSmartSearchTextReplacements = 491,
+  CmSmartSearchTextReplacements = 490,
 
   /** Аргументы: */
-  DashArguments = 492,
+  DashArguments = 491,
   /** Разница: $t мс */
-  DashVisitDifference = 493,
+  DashVisitDifference = 492,
 }

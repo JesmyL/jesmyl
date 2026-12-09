@@ -36,7 +36,7 @@
 ## Умный поиск
 
 - Фильтр `BackLocaleKey.CmSmartSearchAnchorsAndAnchorPlus` («Песни с якорями и якорь+») отбирает комы, в разобранном списке ордов которых (`new CmCom(...).setOrders()`) есть орды с `isAnchorInherit` и орды с `isAnchorInheritPlus`; при ошибке разбора ком пропускается.
-- Реализован в `src/back/apps/cm/editor.tsjrpc.base.ts`: пункт списка в `getSmartSearchFilters` и ветка `case` в `getSmartSearchComws_1`.
+- Реализован в `src/back/apps/cm/editor.tsjrpc.base.ts`: пункт списка в `getSmartSearchFilters` и ветка `case` в `getSmartSearchComws_2`.
 - Оба флага выставляет `cmComOrderListConstructor` (`src/shared/utils/cm/com/orderListConstructor.ts`), причем `isAnchorInheritPlus` ставится только при наличии у цели якоря inherit-продолжений — поэтому любой подходящий ком содержит оба вида.
 - Фильтр `BackLocaleKey.CmSmartSearchHiddenBlocks` («Песни со скрытыми блоками») отбирает комы, в разобранном списке ордов которых есть хотя бы один орд с `isVisible === false`; используется геттер `isVisible` (вся цепочка видимости), синтетический финальный ордер (`w-10000l0`, `CmComOrderWidNever`) исключён из проверки, ошибки разбора ком пропускаются.
 

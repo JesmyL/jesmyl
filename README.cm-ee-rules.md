@@ -25,4 +25,4 @@
 ## Умный поиск
 
 - `BackLocaleKey.CmSmartSearchIncorrectYoYe` (**Некорректные Ё-Е**): _слова из `eePackFileStore` с кодом `2` (или с массивом кодов, содержащим `2`) собираются в альтернацию и оборачиваются с обеих сторон в `([^…])`, где класс — славянские строчные буквы; регулярка регистронезависимая (только флаг `i`), проверяется по строке `' ' + name + '\n' + texts.join('\n') + ' '`, то есть по названию и всем текстам кома; комы без текстов (`t == null`) не проверяются._
-- Выполняется на сервере: ветка `getSmartSearchComws_1` в `src/back/apps/cm/editor.tsjrpc.base.ts` вызывает `takeIncorrectYoYeComws` из `src/back/apps/cm/smart-search/takeIncorrectYoYeComws.ts`; тот же отбор слов по коду `2` использует `getIncorrectEeWords`.
+- Выполняется на сервере: ветка `getSmartSearchComws_2` в `src/back/apps/cm/editor.tsjrpc.base.ts` вызывает `takeIncorrectYoYeComws` из `src/back/apps/cm/smart-search/takeIncorrectYoYeComws.ts`; тот же отбор слов по коду `2` использует `getIncorrectEeWords`.

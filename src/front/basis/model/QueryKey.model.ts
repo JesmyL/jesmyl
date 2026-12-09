@@ -21,4 +21,5 @@ export const enum QueryKey {
   QuestionerCheckAnswers,
   DashCounters,
   DashReportSelectableUsers,
+  CmEditorSmartSearchComws,
 }

@@ -521,7 +521,6 @@ export const backLocalesKz: Record<BackLocaleKey, string> = {
   [BackLocaleKey.SshHostKeyMismatch]: 'SSH хост кілтінің сәйкессіздігі',
   [BackLocaleKey.SshSessionsLimit]: 'SSH сессияларының шегіне жетті',
 
-  [BackLocaleKey.CmSmartSearchTextReplacementErrors]: 'Мәтін ауыстыру қателері бар',
   [BackLocaleKey.CmSmartSearchTextReplacements]: 'Мәтін ауыстырулары бар',
   [BackLocaleKey.CmSmartSearchHiddenBlocks]: 'Жасырын блоктары бар әндер',
   [BackLocaleKey.DashArguments]: 'Аргументтер:',
