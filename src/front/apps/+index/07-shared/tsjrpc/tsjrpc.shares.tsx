@@ -9,7 +9,7 @@ import {
   takeEditorLanguageAtom,
   takeTopLanguageAtom,
 } from '#basis/state/locale';
-import { otherFooterIconAtom, otherFooterIconNamesAtom } from '#basis/state/otherFooterIconAtom';
+import { otherFooterIconAtom } from '#basis/state/otherFooterIconAtom';
 import { TsjrpcBaseClient } from '#basis/tsjrpc/TsjrpcBase.client';
 import { applyRemoteLocaleDict } from '#features/broadcast/remote/remote-locale';
 import { rootAppModalTextContentAtom } from '#shared/lib/atoms/rootAppModalTextContentAtom';
@@ -76,8 +76,6 @@ const indexTsjrpcMethods = {
   },
 
   otherFooterIcon: async ({ icon }) => otherFooterIconAtom.set(icon),
-
-  otherFooterIconNames: async ({ iconNames }) => otherFooterIconNamesAtom.set(iconNames),
 
   userModal: async props => rootAppModalTextContentAtom.set(props),
 

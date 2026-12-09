@@ -6,8 +6,6 @@ import { IndexTsjrpcModel } from 'shared/api/tsjrpc/index/basics.tsjrpc.model';
 import { objectKeys } from 'shared/utils/object.utils';
 import { randomItem } from 'shared/randoms';
 import { indexStameskaIconsFileStore, otherFooterIconFileStore } from '../../file-stores';
-import { indexServerTsjrpcShareMethods } from '../../tsjrpc.methods';
-import { checkIsFreshClientVersion } from './checkIsFreshClientVersion';
 
 const takeExistingIconNamesSet = () => new Set(objectKeys(indexStameskaIconsFileStore.getValue()));
 
@@ -52,8 +50,6 @@ export const indexTSJRPCBaseOtherFooterIcons = {
     const store = otherFooterIconFileStore.getValue();
     store.iconNames = iconNames;
     otherFooterIconFileStore.saveValue();
-
-    await indexServerTsjrpcShareMethods.otherFooterIconNames({ iconNames }, checkIsFreshClientVersion);
 
     return { value: { iconNames } };
   },

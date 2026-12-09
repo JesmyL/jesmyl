@@ -20,7 +20,6 @@ export type IndexTsjrpcSharesModel = {
   }) => unknown;
 
   otherFooterIcon: (args: { icon: StameskaIconName | nil }) => unknown;
-  otherFooterIconNames: (args: { iconNames: StameskaIconName[] }) => unknown;
 
   /** from v1041 */
   userModal: (args: { text: string; header?: string; footer?: string }) => void;

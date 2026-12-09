@@ -55,6 +55,13 @@
 - `BackLocaleKey.DashVisitDifference = 493` — **Разница: $t мс** (_строка разницы визита, подстановка `t`_).
 - Метка языка в деталях визита по-прежнему берётся из `EditorLocaleKey.Language` (отдельный ключ не заводится), а само название языка выводится развёрнутым через `DynLocaleKey.Lang`.
 
+## Иконка «Иное» в футере
+
+- Список допустимых имён иконок НИКОГДА не хранится на клиенте: ни в глобальном атоме, ни в локальном состоянии. Конфигуратор (`OtherFooterIconsConfigurator` в `ui/Page.tsx`) запрашивает его через react-query (`useQuery`, ключ `QueryKey.OtherFooterIcons` из `src/front/basis/model/QueryKey.model.ts`) при монтировании.
+- После `updateOtherFooterIcons` (переключение иконки) запрос инвалидируется и список перезапрашивается с сервера; ответ мутации локально никуда не пишется.
+- Броадкаст списка клиентам (`otherFooterIconNames`) удалён: метода нет в `IndexTsjrpcSharesModel`, обработчика нет в `tsjrpc.shares.tsx`, вызова нет в `src/back/apps/index/tsjrpc.base/lib/otherFooterIcons.ts`. Решение разработчика (2026-12-09).
+- Всем клиентам приходит только ОДНА текущая иконка: пуш `otherFooterIcon` → `otherFooterIconAtom` (`src/front/basis/state/otherFooterIconAtom.ts`), который читает `AppFooter`; прокрутка (`updateOtherFooterIcon` / `rotateOtherFooterIcon`) и `getOtherFooterIcons` без изменений.
+
 ## Ключевые файлы
 
 | Что                           | Где                                                      |
@@ -69,4 +76,5 @@
 | Модели дашборда               | `src/shared/model/index/visitsDashboard.ts`              |
 | Страница                      | `src/front/apps/+index/03-pages/VisitsDashboardPage/`    |
 | Детали визита                 | `.../ui/VisitDetails.tsx`, `.../model/model.ts`          |
+| Конфигуратор иконки «Иное»    | `.../ui/Page.tsx` (`OtherFooterIconsConfigurator`)       |
 | Ключи локалей                 | `.../+locale/_BaseLocaleKey.ts`, `_BackLocaleKey.ts`     |

@@ -4,7 +4,7 @@ import { makeChangesMessageHtml, makeDashboardMessageSectionHtml } from '#basis/
 import { QueryKey } from '#basis/model/QueryKey.model';
 import { useAppNameContext } from '#basis/state/contexts';
 import { takeBaseLanguageAtom } from '#basis/state/locale';
-import { otherFooterIconAtom, otherFooterIconNamesAtom } from '#basis/state/otherFooterIconAtom';
+import { otherFooterIconAtom } from '#basis/state/otherFooterIconAtom';
 import { Button } from '#shared/components/ui/button';
 import { addEventListenerPipe, hookEffectPipe } from '#shared/lib/hookEffectPipe';
 import { soki } from '#shared/soki';
@@ -717,16 +717,19 @@ const DashboardEmailReportButton = () => {
 const fallbackOtherFooterIconNames = new Set<StameskaIconName>(['CircleArrowRight02']);
 
 const OtherFooterIconsConfigurator = () => {
-  const iconNames = useAtomValue(otherFooterIconNamesAtom);
-
-  useEffect(() => {
-    if (otherFooterIconNamesAtom.get().length) return;
-
-    indexTsjrpcClientMethods
-      .getOtherFooterIcons()
-      .then(({ iconNames }) => otherFooterIconNamesAtom.set(iconNames))
-      .catch(error => toast('' + error, makeToastKOMoodConfig()));
-  }, []);
+  const queryClient = useQueryClient();
+  const { data: otherFooterIcons = { iconNames: [] } } = useQuery({
+    queryKey: [QueryKey.OtherFooterIcons],
+    queryFn: async () => {
+      try {
+        return await indexTsjrpcClientMethods.getOtherFooterIcons();
+      } catch (error) {
+        toast('' + error, makeToastKOMoodConfig());
+        throw error;
+      }
+    },
+  });
+  const iconNames = otherFooterIcons.iconNames;
 
   const toggleIcon = async (icon: StameskaIconName) => {
     const nextIconNames = new Set(iconNames);
@@ -735,6 +738,7 @@ const OtherFooterIconsConfigurator = () => {
     else nextIconNames.add(icon);
 
     await indexTsjrpcClientMethods.updateOtherFooterIcons({ iconNames: [...nextIconNames] });
+    await queryClient.invalidateQueries({ queryKey: [QueryKey.OtherFooterIcons] });
   };
 
   const rollIcon = async () => {
