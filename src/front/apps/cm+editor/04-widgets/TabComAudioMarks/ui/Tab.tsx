@@ -52,6 +52,7 @@ import { lazyInit } from 'shared/utils/lazyInit';
 import { arrayByLength, forEachObjectEntries } from 'shared/utils/object.utils';
 import { toast } from 'sonner';
 import { twMerge } from 'tailwind-merge';
+import { useCmEditorTabComAudioMarksMissingSlideIds } from '../lib/useCmEditorTabComAudioMarksMissingSlideIds';
 import { CmEditorTabComAudioMarksShowSlideListButton } from './ShowSlideListButton';
 
 const preSwitchTimeAtom = lazyInit(() => atom(-1, 'cm+editor:comAudioPreSwitchTime'));
@@ -121,6 +122,10 @@ export const CmEditorTabComAudioMarks = iife(() => {
     }, [pinTime]);
 
     const { controls: audioMarkButtons, slides } = useCmAudioMarkControlButtonsContext() ?? {};
+    const { missingSlideIds, completeSlideIds } = useCmEditorTabComAudioMarksMissingSlideIds(
+      ccom.wid,
+      slides?.slides ?? [],
+    );
 
     const renderedSlideIds = useMemo(
       () => new Set(slides?.slides?.filter(slide => slide.ord.wid !== CmComOrderWidNever).map(slide => slide.id) ?? []),
@@ -245,7 +250,9 @@ export const CmEditorTabComAudioMarks = iife(() => {
                       <Button
                         icon="PlusSign"
                         onMouseDown={() => addTime(selector)}
-                        className="bg-x2!"
+                        className={
+                          missingSlideIds.has(id) ? 'bg-xKO!' : completeSlideIds.has(id) ? 'bg-xOK! text-x2' : 'bg-x2!'
+                        }
                       />
                       <div className="flex flex-wrap gap-x-1 gap-y-3 my-3">{audioMarkButtons?.idDict[id]}</div>
                     </>
