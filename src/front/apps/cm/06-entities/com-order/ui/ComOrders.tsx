@@ -13,10 +13,13 @@ export function CmComOrderList(props: ICmComOrderListProps) {
   let specChordedi = 0;
   let specTextedi = 0;
 
+  const isAutoFontSize = !(props.fontSize && props.fontSize > 0);
+
   const content = (
     <div
       className={twMerge(
         'com-ord-list inline-block pt-[0.06em] pb-[100px] min-h-full text-x3 transition-[padding] duration-200',
+        isAutoFontSize && 'auto-font',
         props.className,
       )}
       ref={props.listRef}
@@ -78,13 +81,13 @@ export function CmComOrderList(props: ICmComOrderListProps) {
     </div>
   );
 
-  return props.fontSize && props.fontSize > 0 ? (
-    content
-  ) : (
+  return isAutoFontSize ? (
     <OrdersWithAdaptiveFontSize
       content={content}
       com={props.com}
     />
+  ) : (
+    content
   );
 }
 

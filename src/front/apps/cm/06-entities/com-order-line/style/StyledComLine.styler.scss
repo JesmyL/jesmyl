@@ -214,3 +214,8 @@
     color: inherit;
   }
 }
+
+/* при авто-размере шрифта переносы по словам всегда выключены — подгон ориентируется по ширине */
+.com-ord-list:not(.auto-font) .without-chords [line-wordi] {
+  white-space: normal;
+}

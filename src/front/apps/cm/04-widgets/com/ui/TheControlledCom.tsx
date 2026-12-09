@@ -9,7 +9,7 @@ import {
   cmComCommentRegisteredAltKeysAtom,
   useCmComCommentBlockFastReactions,
 } from '$cm/entities/com-comment';
-import { cmComIsComMiniAnchorAtom, cmComSpeedRollKfAtom } from '$cm/entities/index';
+import { cmComFontSizeAtom, cmComIsComMiniAnchorAtom, cmComSpeedRollKfAtom } from '$cm/entities/index';
 import { useCmAudioMarkControlButtonsContext } from '$cm/ext';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
@@ -36,6 +36,8 @@ interface Props {
 
 export const TheCmComControlled = ({ com, comws, chordVisibleVariant }: Props) => {
   const { fontSize, ref: screenRef } = useCmComPinchFontSize();
+  const fontSizeReal = useAtomValue(cmComFontSizeAtom);
+  const comFontSize = fontSizeReal < 0 ? fontSizeReal : fontSize;
 
   const isMiniAnchor = useAtomValue(cmComIsComMiniAnchorAtom);
   const altCommentKeys = useAtomValue(cmComCommentCurrentComw2OpenAltiDictAtom);
@@ -95,18 +97,16 @@ export const TheCmComControlled = ({ com, comws, chordVisibleVariant }: Props) =
               chordVisibleVariant={chordVisibleVariant}
               isMiniAnchor={isMiniAnchor}
               listRef={listRef}
-              {...(isOpenMoversButtons
-                ? {
-                    fontSize: fontSize,
-                    asAfterSolidOrdNode: ({ ord }) => audioMarkControl?.controls.afterIdDict[ord.wid],
-                    asHeaderNode: ({ ord, node }) => (
-                      <div className="flex gap-1 flex-wrap max-w-[80%]">
-                        {node}
-                        {audioMarkControl?.controls.idDict[ord.wid]}
-                      </div>
-                    ),
-                  }
-                : { fontSize })}
+              fontSize={comFontSize}
+              {...(isOpenMoversButtons && {
+                asAfterSolidOrdNode: ({ ord }) => audioMarkControl?.controls.afterIdDict[ord.wid],
+                asHeaderNode: ({ ord, node }) => (
+                  <div className="flex gap-1 flex-wrap max-w-[80%]">
+                    {node}
+                    {audioMarkControl?.controls.idDict[ord.wid]}
+                  </div>
+                ),
+              })}
             />
           </TheCmComWithComments>
         </WithScrollProgress>
