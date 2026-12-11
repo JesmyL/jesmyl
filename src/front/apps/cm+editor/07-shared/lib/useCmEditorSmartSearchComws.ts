@@ -11,5 +11,6 @@ export const useCmEditorSmartSearchComws = () => {
     queryKey: [QueryKey.CmEditorSmartSearchComws, filterId],
     queryFn: filterId == null ? skipToken : () => cmEditorClientTsjrpcMethods.getSmartSearchComws_2({ filterId }),
     enabled: filterId != null,
+    refetchOnMount: 'always',
   });
 };

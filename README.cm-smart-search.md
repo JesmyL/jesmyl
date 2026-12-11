@@ -87,7 +87,7 @@
 ## Селектор
 
 - `CmEditorSmartSearchFilterSelector` (`src/front/apps/cm+editor/07-shared/ui/CmEditorSmartSearchFilterSelector.tsx`) — это `Dropdown` с placeholder `BaseLocaleKey.CmSmartSearch` (**Умный поиск**).
-- Выбранный фильтр хранится в `smartSearchFilterIdAtom`; комы и подписи приходят из запроса `useCmEditorSmartSearchComws` (кеш `@tanstack/react-query`; запрос использует контент страницы, селектор его больше не читает).
+- Выбранный фильтр хранится в `smartSearchFilterIdAtom`; комы и подписи приходят из запроса `useCmEditorSmartSearchComws` (кеш `@tanstack/react-query`; запрос использует контент страницы, селектор его больше не читает). У запроса задан `refetchOnMount: 'always'`: при каждом монтировании страницы `/cm/edit/coms` с выбранным фильтром комы запрашиваются у сервера заново — и при возврате со страницы редактора кома, и при переходе из другого раздела, — даже если в кеше уже есть свежие данные (глобальный `QueryClient` задаёт `staleTime: 700000` и `refetchOnWindowFocus: false`, поэтому без этого флага кеш считался бы свежим до истечения `staleTime`). Пока идёт фоновый refetch, на экране остаётся прежний закешированный список, который затем молча заменяется свежими данными; `StyledLoadingSpinner` по `isPending` показывается только при самой первой загрузке с пустым кешем.
 - Умный поиск подключается списком комов (`CmComListSearchFilterInput`) только в режиме `SearchMode.Smart`; пока фильтр не выбран, список пуст. Пока запрос в состоянии `isPending` и фильтр выбран — показывается `StyledLoadingSpinner`; пустой ответ — текст «Записей нет» (`BaseLocaleKey.CmComListEmpty`).
 - Ошибка RPC при отборе показывается тостом (эффект на `isError`/`error` запроса).
 
@@ -119,5 +119,6 @@
 - [ ] Каждый из двенадцати фильтров несёт `tab` из словаря, и клик по кому открывает именно его (по таблице фильтров); без загруженного списка фильтров остаётся `watch`.
 - [ ] `getSmartSearchFilters` собирает пункты map-ом по `objectEntries` словаря, порядок двенадцати пунктов не изменился; `switch`/`if/else` по `filterId` в `getSmartSearchComws_2` отсутствует.
 - [ ] Пока запрос комов `isPending` и фильтр выбран, в области списка виден `StyledLoadingSpinner`.
+- [ ] При каждом заходе на `/cm/edit/coms` с выбранным фильтром список комов запрашивается у сервера заново (`refetchOnMount: 'always'`), даже при свежем кеше: во время фонового refetch на экране остаётся прежний закешированный список, а `StyledLoadingSpinner` виден только при первой загрузке с пустым кешем.
 - [ ] Пустой `comws` показывает «Записей нет» (`BaseLocaleKey.CmComListEmpty`); без выбранного фильтра область списка пуста без текста.
 - [ ] Подписи `error`/`dsc` берутся прямо из ответа запроса, атомы `smartSearchComwsAtom`/`smartSearchComLabelsAtom` отсутствуют; ошибка RPC по-прежнему показывается тостом.
