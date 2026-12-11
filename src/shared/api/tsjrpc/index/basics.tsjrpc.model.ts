@@ -10,6 +10,7 @@ import {
 import { Bool } from 'shared/enums';
 import { ConstantsConfig } from 'shared/model/constantsConfig';
 import { LocaleBase } from 'shared/model/+locale/base';
+import { LocaleGroupsModifiedAt } from 'shared/model/+locale/locConf.model';
 import { IndexAppAccessRightTitles, UserAccessRole, UserAccessRoleInfo } from 'shared/model/index/access-rights';
 import { IndexValues } from 'shared/model/index/other';
 import { CRUDOperation } from 'shared/utils/index/utils';
@@ -106,7 +107,7 @@ export type IndexTsjrpcModel = {
   reqLocaleEditorConfig: () => void;
   reqLocaleDynConfig: (args: { langi: Langi }) => void;
 
-  requestFreshLocales: (args: { lastModifiedAt: number }) => void;
+  requestFreshLocales: (args: { mods: LocaleGroupsModifiedAt }) => void;
   requestFreshRemoteLocales: (args: { modByLangi: Record<Langi, number> } | { langi?: Langi; mod: number }) => {
     texts: Record<number, string | number>;
     mod: number;

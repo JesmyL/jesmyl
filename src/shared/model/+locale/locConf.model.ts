@@ -12,3 +12,10 @@ export type LocConfArgs =
   | { key: LocaleGroupKey.Top; value: LocaleTop<Langi>; mod: number; langi: Langi }
   | { key: LocaleGroupKey.Dyn; value: LocaleDynamic<Langi>; mod: number; langi: Langi }
   | { key: LocaleGroupKey.Remote; value: LocaleRemote; mod: number; langi: Langi };
+
+export type LocaleGroupsModifiedAt = {
+  base?: number;
+  editor?: number;
+  top?: number;
+  dyn?: Partial<Record<Langi, number>>;
+};

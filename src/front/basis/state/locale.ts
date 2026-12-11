@@ -5,6 +5,7 @@ import { Atom, atom } from 'atomaric';
 import { Langi } from 'shared/api';
 import { LocaleNameSpaceConfigs } from 'shared/model/+locale';
 import { LocaleBase } from 'shared/model/+locale/base';
+import { LocaleGroupsModifiedAt } from 'shared/model/+locale/locConf.model';
 import { LocaleDynamic } from 'shared/model/+locale/dynamic';
 import { LocaleCmEditor } from 'shared/model/+locale/editor';
 import { LocaleTop } from 'shared/model/+locale/top';
@@ -26,20 +27,13 @@ export const localeGroupsModifiedAtAtom = atom(
   'app:localeGroupsModifiedAt',
 );
 
-export const takeLocaleGroupsMinModifiedAt = () => {
-  const { base, editor, top, dyn } = localeGroupsModifiedAtAtom.get();
-  const marks = [base, editor, top, ...Object.values(dyn)].filter(mark => mark > 0);
-
-  return marks.length ? Math.min(...marks) : 0;
-};
-
 export const isLangiPickerOpenAtom = atom(false);
 
-const requestFreshLocales = (lastModifiedAt = takeLocaleGroupsMinModifiedAt()) =>
-  indexTsjrpcClientMethods.requestFreshLocales({ lastModifiedAt });
+const requestFreshLocales = (mods: LocaleGroupsModifiedAt = localeGroupsModifiedAtAtom.get()) =>
+  indexTsjrpcClientMethods.requestFreshLocales({ mods });
 
 /** Отсутствующий кэш нельзя вылечить разницей отметок: сервер обязан прислать словари целиком. */
-const requestFullLocales = () => requestFreshLocales(0);
+const requestFullLocales = () => requestFreshLocales({});
 
 let pendingLocaleCacheLoads = 0;
 let isAppInitInvoked = false;
