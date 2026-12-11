@@ -1,12 +1,17 @@
+import { translateEditorBase } from '#basis/locale';
+import { CmComTextReplacementScope } from 'shared/api';
+import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { CmComTextReplacementOptions } from 'shared/utils/cm/com/textReplacement';
-import { makeCmEditorComTabRpScopeTitle } from './scopeTitle';
 
 export const makeCmEditorComTabRpOptionsTitle = (options: CmComTextReplacementOptions | string) => {
   if (typeof options === 'string') return options;
 
-  return (
-    makeCmEditorComTabRpScopeTitle(options.scope) +
-    (!options.tails.length ? '' : ` · ${options.tails.length}`) +
-    (!options.orderWids.size ? '' : ` · ${options.orderWids.size}`)
-  );
+  const titles: string[] = [];
+
+  if (options.scope & CmComTextReplacementScope.SimpleText)
+    titles.push(translateEditorBase(EditorLocaleKey.CmRpScopeSimpleText));
+
+  titles.push(...options.tails);
+
+  return titles.join(' • ');
 };
