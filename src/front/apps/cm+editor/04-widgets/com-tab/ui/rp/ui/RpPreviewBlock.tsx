@@ -1,4 +1,5 @@
 import { twMerge } from 'tailwind-merge';
+import { CmEditorComTabRpPreviewState } from '../lib/previewState.enum';
 import { CmEditorComTabRpCulpritRuleButton } from './RpCulpritRuleButton';
 import { ICmEditorComTabRpPreviewBlockProps } from './RpPreviewBlock.model';
 import { CmEditorComTabRpPreviewBlockContent } from './RpPreviewBlockContent';
@@ -10,6 +11,8 @@ export const CmEditorComTabRpPreviewBlock = ({
   state,
   ...props
 }: ICmEditorComTabRpPreviewBlockProps) => {
+  const underlineChanges = state === CmEditorComTabRpPreviewState.Text;
+
   return (
     <div
       {...props.ord.me.kind?.takeBlockAttributes(props.ord.me.leadOrd?.me.kind?.key)}
@@ -27,6 +30,7 @@ export const CmEditorComTabRpPreviewBlock = ({
         {...props}
         hasNoChanges={hasNoChanges}
         state={state}
+        underlineChanges={underlineChanges}
       />
       {props.culpritRuleis?.map(rulei => (
         <CmEditorComTabRpCulpritRuleButton

@@ -1,43 +1,47 @@
 import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
-import { CmAudioTail } from 'shared/api';
-import React, { useReducer, useState } from 'react';
+import React, { useReducer } from 'react';
 import { cmEditorComTabRpEmptyRules } from './rp/lib/rules';
+import { useCmEditorComTabRpOptionSelection } from './rp/lib/useRpOptionSelection';
+import { useCmEditorComTabRpOptionsStatuses } from './rp/lib/useRpOptionsStatuses';
 import { useCmEditorComTabRpPreview } from './rp/lib/useRpPreview';
-import { CmEditorComTabTextBlockItem } from '../sub-ui/TextBlockItem';
+import { useCmEditorComTabRpPreviewState } from './rp/lib/useRpPreviewState';
 import { CmEditorComTabTextBlocksHistoryModal } from '../sub-ui/TextBlocksHistoryModal';
+import { CmEditorComTabTextBlocksItems } from '../sub-ui/TextBlocksItems';
 import { CmEditorComTabTextBlocksToolbar } from '../sub-ui/TextBlocksToolbar';
 import { CmEditorComTabTextBlocksTrackSelector } from '../sub-ui/TextBlocksTrackSelector';
 
 export const CmEditorComTabTextBlocks = ({ ccom }: { ccom: EditableCom }) => {
   const checkAccess = useCheckUserAccessRightsInScope();
   const [capsUpdateNum, setCapsUpdateNum] = useReducer(it => it + 1, 0);
-  const [tail, setTail] = useState<CmAudioTail | nil>(null);
   const rules = ccom.top.rp ?? cmEditorComTabRpEmptyRules;
-  const { blocks } = useCmEditorComTabRpPreview({ ccom, rules, isTrack: true, tail });
+  const { statuses } = useCmEditorComTabRpOptionsStatuses({ ccom, rules });
+  const [option, setOption] = useCmEditorComTabRpOptionSelection(statuses);
+  const tail = option?.tail ?? null;
+  const { blocks } = useCmEditorComTabRpPreview({ ccom, rules, isTrack: tail !== null, tail });
+  const { state } = useCmEditorComTabRpPreviewState();
   const isDisabled = !checkAccess('cm', 'COM_TXT', 'U');
 
   return (
     <React.Fragment key={capsUpdateNum}>
       <CmEditorComTabTextBlocksTrackSelector
-        tails={ccom.audio ?? []}
-        tail={tail}
-        onTailChange={setTail}
+        statuses={statuses}
+        option={option}
+        onOptionChange={setOption}
+        isToggleDisabled={!rules.length}
       />
       <CmEditorComTabTextBlocksToolbar
         ccom={ccom}
         onUpdate={setCapsUpdateNum}
       />
-      {(ccom.texts?.length ? ccom.texts : ['']).map((text, texti) => (
-        <CmEditorComTabTextBlockItem
-          key={texti}
-          ccom={ccom}
-          text={text}
-          texti={texti}
-          isDisabled={isDisabled}
-          previewBlocks={tail ? blocks : []}
-        />
-      ))}
+      <CmEditorComTabTextBlocksItems
+        ccom={ccom}
+        texts={ccom.texts?.length ? ccom.texts : ['']}
+        isDisabled={isDisabled}
+        previewBlocks={option ? blocks : []}
+        showChords={option?.tail == null}
+        state={state}
+      />
       <CmEditorComTabTextBlocksHistoryModal ccom={ccom} />
     </React.Fragment>
   );

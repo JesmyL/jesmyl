@@ -1,14 +1,13 @@
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
-import { CmAudioTail } from 'shared/api';
-import { CmComRpPreviewBlock } from 'shared/api/tsjrpc/cm/edit-com.rp.model';
+import { CmComRpOptionStatus, CmComRpPreviewBlock } from 'shared/api/tsjrpc/cm/edit-com.rp.model';
+import { CmEditorComTabRpOption } from '../lib/option.model';
 
 export type CmEditorComTabRpWholeSongPreviewProps = {
   ccom: EditableCom;
   blocks: CmComRpPreviewBlock[];
   isError: boolean;
   isTrack: boolean;
-  showModeSelector: boolean;
-  onIsTrackChange: (isTrack: boolean) => void;
-  tail: CmAudioTail | nil;
-  onTailChange: (tail: CmAudioTail) => void;
+  statuses: CmComRpOptionStatus[];
+  option: CmEditorComTabRpOption | nil;
+  onOptionChange: (option: CmEditorComTabRpOption) => void;
 };

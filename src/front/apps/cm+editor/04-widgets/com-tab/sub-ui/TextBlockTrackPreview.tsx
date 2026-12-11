@@ -1,20 +1,15 @@
-import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
-import { CmComRpPreviewBlock } from 'shared/api/tsjrpc/cm/edit-com.rp.model';
-import { CmComRpPreviewSegmentKind } from 'shared/api/tsjrpc/cm/edit-com.rp.enum';
-import { takeCmEditorComTabRpFinalText } from '../ui/rp/lib/finalText';
 import { checkCmEditorComTabRpBlockHasNoChanges } from '../ui/rp/lib/hasNoChanges';
 import { CmEditorComTabRpPreviewState } from '../ui/rp/lib/previewState.enum';
 import { CmEditorComTabRpPreviewBlockContent } from '../ui/rp/ui/RpPreviewBlockContent';
+import { ICmEditorComTabTextBlockTrackPreviewProps } from './TextBlockTrackPreview.model';
 
 export const CmEditorComTabTextBlockTrackPreview = ({
   ccom,
   texti,
   blocks,
-}: {
-  ccom: EditableCom;
-  texti: number;
-  blocks: CmComRpPreviewBlock[];
-}) => {
+  showChords,
+  state,
+}: ICmEditorComTabTextBlockTrackPreviewProps) => {
   const orders = ccom.orders ?? [];
   const previewBlock = blocks.find(({ ordw, segments }) => {
     const ord = orders.find(ord => ord.wid === ordw);
@@ -27,23 +22,20 @@ export const CmEditorComTabTextBlockTrackPreview = ({
   const ord = orders[ordi];
   if (!ord) return null;
 
-  const finalText = takeCmEditorComTabRpFinalText(previewBlock.segments);
+  const underlineChanges = state === CmEditorComTabRpPreviewState.Text;
 
   return (
     <div
       {...ord.me.kind?.takeBlockAttributes(ord.me.leadOrd?.me.kind?.key)}
-      className="composition-block styled-block text-left mb-3 chorded-block"
+      className={`composition-block styled-block text-left mb-3 ${showChords ? 'chorded-block' : 'without-chords'}`}
     >
       <CmEditorComTabRpPreviewBlockContent
-        block={{
-          ...previewBlock,
-          segments: [{ kind: CmComRpPreviewSegmentKind.Equal, text: finalText, isPrev: false }],
-          errors: [],
-        }}
+        block={{ ...previewBlock, errors: [] }}
         ord={ord}
         ordi={ordi}
-        showChords
-        state={CmEditorComTabRpPreviewState.Text}
+        showChords={showChords}
+        state={state}
+        underlineChanges={underlineChanges}
       />
     </div>
   );

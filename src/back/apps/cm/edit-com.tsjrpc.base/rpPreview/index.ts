@@ -7,15 +7,28 @@ import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { CmCom } from 'shared/const/cm/Com';
 import { CmEditComTsjrpcModel } from 'shared/api/tsjrpc/cm/edit-com.tsjrpc.model';
 import { makeRpPreview } from './makePreview';
+import { takeRpOptionsStatuses } from './takeOptionsStatuses';
 
 export const cmEditComServerTsjrpcRpPreview = {
   previewRp: async (args, tool) => {
-    if (await throwIfNoUserScopeAccessRight(tool.auth, 'cm', 'COM_RP', 'R')) throw '';
+    if (await throwIfNoUserScopeAccessRight(tool.auth, 'cm', 'COM', 'U')) throw '';
 
     const com = await selectPgCheckedExportableCom(args.comw, {});
 
     if (!com) throw backLocaleError(BackLocaleKey.CmComNotFound);
 
     return { value: makeRpPreview(new CmCom(com, null, null, Bool.False), args, tool.visitInfo?.langi) };
+  },
+
+  takeRpOptionsStatuses: async (args, tool) => {
+    if (await throwIfNoUserScopeAccessRight(tool.auth, 'cm', 'COM', 'U')) throw '';
+
+    const com = await selectPgCheckedExportableCom(args.comw, {});
+
+    if (!com) throw backLocaleError(BackLocaleKey.CmComNotFound);
+
+    return {
+      value: takeRpOptionsStatuses(new CmCom(com, null, null, Bool.False), args, tool.visitInfo?.langi),
+    };
   },
 } satisfies ServerTsjrpcSatisfy<CmEditComTsjrpcModel>;

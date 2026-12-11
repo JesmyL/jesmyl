@@ -111,7 +111,7 @@ export function Dropdown<Id, Item extends DropdownItem<Id> = DropdownItem<Id>>(p
                 <DropdownMenu.Item
                   key={JSON.stringify(item.id)}
                   disabled={isLoading || item.disabled || item.id === selectedId}
-                  className={item.className}
+                  className={twMerge(item.className, item.id === selectedId && 'text-x7')}
                   onClick={event => {
                     event.stopPropagation();
                     setId(item.id);

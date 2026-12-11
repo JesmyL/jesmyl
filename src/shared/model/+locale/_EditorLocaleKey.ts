@@ -384,9 +384,9 @@ export const enum EditorLocaleKey {
   /** Правило замены невалидно */
   CmRpInvalidRule = 189,
 
-  /** Текст */
+  /** @deprecated 1384 */
   CmRpTextMode = 190,
-  /** Трек-текст */
+  /** @deprecated 1384 */
   CmRpTrackTextMode = 191,
   /** Текст песни */
   CmRpScopeSimpleText = 192,

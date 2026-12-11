@@ -10,6 +10,8 @@ export const CmEditorComTabTextBlockItem = ({
   texti,
   isDisabled,
   previewBlocks,
+  showChords,
+  state,
 }: ICmEditorComTabTextBlockItemProps) => (
   <div className="my-5">
     <CmEditorComTabTextBlockItemHeader
@@ -27,6 +29,8 @@ export const CmEditorComTabTextBlockItem = ({
       ccom={ccom}
       texti={texti}
       blocks={previewBlocks}
+      showChords={showChords}
+      state={state}
     />
     <CmEditorComTabTextBlockInsertButton
       ccom={ccom}

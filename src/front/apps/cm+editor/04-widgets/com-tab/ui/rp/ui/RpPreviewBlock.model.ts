@@ -8,6 +8,7 @@ export interface ICmEditorComTabRpPreviewBlockProps {
   ordi: number;
   showChords: boolean;
   state: CmEditorComTabRpPreviewState;
+  underlineChanges?: boolean;
   isBound?: boolean;
   hasNoChanges?: boolean;
   culpritRuleis?: number[];
@@ -21,4 +22,5 @@ export interface ICmEditorComTabRpPreviewLineProps {
   linei: number;
   showChords: boolean;
   state: CmEditorComTabRpPreviewState;
+  underlineChanges?: boolean;
 }

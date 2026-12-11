@@ -15,6 +15,7 @@ export const CmEditorComTabRpPreviewLine = ({
   linei,
   showChords,
   state,
+  underlineChanges,
 }: ICmEditorComTabRpPreviewLineProps) => {
   const visibleLine = takeCmEditorComTabRpPreviewSegments(line, state);
   const text = takeCmEditorComTabRpPreviewTextSegments(line, state)
@@ -41,6 +42,7 @@ export const CmEditorComTabRpPreviewLine = ({
           key={chunki}
           chunk={chunk}
           isDiff={state === CmEditorComTabRpPreviewState.Diff}
+          underlineChanges={underlineChanges}
         />
       ))}
     </div>

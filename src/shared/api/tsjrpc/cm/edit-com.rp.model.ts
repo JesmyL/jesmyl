@@ -1,4 +1,5 @@
 import { CmAudioTail, CmComOrderWid, CmComTextReplacementRule, CmComWid } from 'shared/api/complect/apps';
+import { Bool } from 'shared/enums';
 import { CmComRpPreviewSegmentKind } from './edit-com.rp.enum';
 
 export type CmComRpPreviewSegment = {
@@ -25,4 +26,15 @@ export type CmComRpPreviewArgs = {
   rulei?: number;
   tail?: CmAudioTail | nil;
   isTrack: boolean;
+};
+
+export type CmComRpOptionsStatusesArgs = {
+  comw: CmComWid;
+  rules: CmComTextReplacementRule[];
+};
+
+export type CmComRpOptionStatus = {
+  tail: CmAudioTail | nil;
+  hasChanges: Bool;
+  hasErrors: Bool;
 };

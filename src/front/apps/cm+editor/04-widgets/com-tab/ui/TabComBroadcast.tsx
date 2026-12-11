@@ -7,11 +7,17 @@ import { WithAtom } from '#shared/ui/WithAtom';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { cmEditComClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
 import { cmBroadcastCurrentNameSpaceiAtom, CmBroadcastShowNlNameSpaceSelector } from '$cm/ext';
-import { useCmEditorComTabBroadcastTail } from '../lib/useBroadcastTail';
+import { makeCmEditorComTabBroadcastDiffLineWordSegmentsByTotalLinei } from '../sub-ui/BroadcastLineDiff.utils';
 import { CmEditorComTabBroadcastLineTrackCopies } from '../sub-ui/BroadcastLineTrackCopies';
+import { CmEditorComTabBroadcastRpText } from '../sub-ui/BroadcastRpText';
+import { makeCmEditorComTabBroadcastDiffSlideSegmentsById } from '../sub-ui/BroadcastSlideDiff.utils';
 import { makeCmEditorComTabBroadcastLineTrackCopies } from '../sub-ui/BroadcastTrackCopies.utils';
 import { CmEditorComTabBroadcastTrackSelector } from '../sub-ui/BroadcastTrackSelector';
+import { CmEditorComTabRpPreviewState } from './rp/lib/previewState.enum';
 import { cmEditorComTabRpEmptyRules } from './rp/lib/rules';
+import { useCmEditorComTabRpOptionSelection } from './rp/lib/useRpOptionSelection';
+import { useCmEditorComTabRpOptionsStatuses } from './rp/lib/useRpOptionsStatuses';
+import { useCmEditorComTabRpPreviewState } from './rp/lib/useRpPreviewState';
 import { CmEditorComTabComBroadcastCopyNL } from './TabComBroadcastCopyNL';
 import { useAtomValue } from 'atomaric';
 import React, { useMemo, useState } from 'react';
@@ -27,7 +33,6 @@ import {
 import { Bool } from 'shared/enums';
 import { CmBroadcastMonolineSlideOrdStrId, CmComNewlinerSymbolFreeUpperCaseLine } from 'shared/model/cm/broadcast';
 import { incrementNumber, nagativeNumber } from 'shared/utils';
-import { makeCmComTextInnerHtmlProp } from 'shared/utils/cm/com/const';
 import { makeCmBroadcastMonolineSlideOrdLineStrId } from 'shared/utils/cm/com/makeCmBroadcastMonolineSlideOrdId';
 import { takeCmComNewlinerLineFullConfig } from 'shared/utils/cm/com/newliner';
 import { squareBracketsReplacers } from 'shared/utils/cm/com/takeTextBlockIncorrects';
@@ -43,13 +48,17 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
   }, [ccom.top, nameSpacei]);
 
   const rules = ccom.top.rp ?? cmEditorComTabRpEmptyRules;
-  const [tail, setTail, selectableTails] = useCmEditorComTabBroadcastTail(ccom.wid, ccom.audio ?? [], rules);
+  const { statuses } = useCmEditorComTabRpOptionsStatuses({ ccom, rules });
+  const [option, setOption] = useCmEditorComTabRpOptionSelection(statuses);
+  const { state } = useCmEditorComTabRpPreviewState();
 
   const targetHighlightMap = useState(() => new Map<Element, TimeOut>())[0];
 
-  const { warns, slides, groups } = useMemo(() => {
+  const { warns, slides, groups, origLineByTotalLinei, diffWordsByTotalLinei, diffSlidesById } = useMemo(() => {
     const warns: PRecord<CmBroadcastMonolineSlideOrdStrId, [className: string, text: string]> = {};
     const simpleScope = { scope: CmComTextReplacementScope.SimpleText, tail: null };
+    const originalExpandLines = com.makeExpandLines(undefined);
+    const simpleExpandLines = com.makeExpandLines(undefined, simpleScope);
 
     let manyLinesLen;
     let maxLinesLen;
@@ -66,13 +75,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
     }
 
     com
-      .makeExpandSlides(
-        nameSpacei,
-        true,
-        undefined,
-        com.makeExpandLines(undefined, simpleScope),
-        com.makeExpandLines(undefined),
-      )
+      .makeExpandSlides(nameSpacei, true, undefined, simpleExpandLines, originalExpandLines)
       .forEach(({ linei, lines, ord, repeati, samei }) => {
         const ordLineId = makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, samei);
 
@@ -85,19 +88,42 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
         }
       });
 
+    const slidesScope = option
+      ? option.tail
+        ? { scope: CmComTextReplacementScope.TrackSlides, tail: option.tail }
+        : simpleScope
+      : null;
+
+    const slides =
+      state === CmEditorComTabRpPreviewState.Original
+        ? com.makeExpandSlides(nameSpacei, false, undefined, originalExpandLines, originalExpandLines)
+        : com.makeExpandSlides(
+            nameSpacei,
+            false,
+            undefined,
+            slidesScope ? com.makeExpandLines(undefined, slidesScope) : undefined,
+            originalExpandLines,
+          );
+
     return {
       warns,
-      slides: com.makeExpandSlides(
-        nameSpacei,
-        false,
-        undefined,
-        tail ? com.makeExpandLines(undefined, { scope: CmComTextReplacementScope.TrackSlides, tail }) : undefined,
-        com.makeExpandLines(undefined),
-      ),
+      slides,
       // Редактор показывает строки с простыми заменами, а кнопки переносов/слов работают по сырому тексту
       groups: com.makeExpandGroupedLines(undefined, simpleScope),
+      origLineByTotalLinei: new Map(originalExpandLines.map(({ totalLinei, line }) => [totalLinei, line])),
+      diffWordsByTotalLinei:
+        state === CmEditorComTabRpPreviewState.Original
+          ? null
+          : makeCmEditorComTabBroadcastDiffLineWordSegmentsByTotalLinei(simpleExpandLines, originalExpandLines),
+      diffSlidesById:
+        state === CmEditorComTabRpPreviewState.Original
+          ? null
+          : makeCmEditorComTabBroadcastDiffSlideSegmentsById(
+              slides,
+              com.makeExpandSlides(nameSpacei, false, undefined, originalExpandLines, originalExpandLines),
+            ),
     };
-  }, [com, nameSpacei, tail]);
+  }, [com, nameSpacei, option, state]);
 
   const lineTrackCopies = useMemo(
     () => makeCmEditorComTabBroadcastLineTrackCopies(com, nameSpacei, ccom.audio ?? []),
@@ -111,10 +137,10 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
       <CmBroadcastShowNlNameSpaceSelector />
       <div className="flex flex-wrap items-center gap-2">
         <CmEditorComTabBroadcastTrackSelector
-          tails={ccom.audio ?? []}
-          selectableTails={selectableTails}
-          tail={tail}
-          onTailChange={setTail}
+          statuses={statuses}
+          option={option}
+          onOptionChange={setOption}
+          isToggleDisabled={!rules.length}
         />
       </div>
       <CmEditorComTabComBroadcastCopyNL
@@ -135,8 +161,13 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                   <div
                     key={slidei}
                     className="my-5 white-pre"
-                    {...makeCmComTextInnerHtmlProp(slide.text)}
-                  />
+                  >
+                    <CmEditorComTabBroadcastRpText
+                      text={slide.text}
+                      segments={diffSlidesById?.get(slide.id) ?? null}
+                      state={state}
+                    />
+                  </div>
                 ))
               }
             </FullContent>
@@ -185,12 +216,17 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
             key={groupi}
             className="mt-20"
           >
-            {group?.map(({ line, ord, linei, repeati }, groupi) => {
+            {group?.map(({ line, ord, linei, repeati, totalLinei }, groupi) => {
               let samei = CmComNewlinerSameiZero;
               let prevLineId = '';
 
               const props = { 'solid-ord-selector': ord.wid };
               line = squareBracketsReplacers[CmComTextSquareBracketsMode.Remove](line);
+              if (state === CmEditorComTabRpPreviewState.Original)
+                line = squareBracketsReplacers[CmComTextSquareBracketsMode.Remove](
+                  origLineByTotalLinei.get(totalLinei) ?? line,
+                );
+              const diffWords = diffWordsByTotalLinei?.get(totalLinei);
 
               const invisibleOrdClassName = ord.isVisible ? '' : '*:line-through *:decoration-xKO *:decoration-2';
 
@@ -201,7 +237,15 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                     className={invisibleOrdClassName}
                     {...props}
                   >
-                    {line}
+                    {diffWords && state === CmEditorComTabRpPreviewState.Diff ? (
+                      <CmEditorComTabBroadcastRpText
+                        text={line}
+                        segments={diffWords.flat()}
+                        state={state}
+                      />
+                    ) : (
+                      line
+                    )}
                   </div>
                 );
 
@@ -351,7 +395,11 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                                   },
                                 }))}
                           >
-                            <span {...makeCmComTextInnerHtmlProp(word)} />
+                            <CmEditorComTabBroadcastRpText
+                              text={word}
+                              segments={diffWords?.[initWordi] ?? null}
+                              state={state}
+                            />
                           </Button>
                         );
 
@@ -385,7 +433,11 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                               })
                             }
                           >
-                            <span {...makeCmComTextInnerHtmlProp(word)} />
+                            <CmEditorComTabBroadcastRpText
+                              text={word}
+                              segments={diffWords?.[initWordi] ?? null}
+                              state={state}
+                            />
                           </Button>
                         </React.Fragment>
                       );

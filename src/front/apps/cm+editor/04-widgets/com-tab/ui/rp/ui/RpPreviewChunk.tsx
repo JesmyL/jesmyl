@@ -5,9 +5,11 @@ import { ICmEditorComTabRpPreviewLineChunk } from '../lib/lineChunks';
 export const CmEditorComTabRpPreviewChunk = ({
   chunk,
   isDiff,
+  underlineChanges,
 }: {
   chunk: ICmEditorComTabRpPreviewLineChunk;
   isDiff: boolean;
+  underlineChanges?: boolean;
 }) => (
   <span>
     {chunk.chord && (
@@ -23,6 +25,7 @@ export const CmEditorComTabRpPreviewChunk = ({
           isDiff && chunk.kind === CmComRpPreviewSegmentKind.Added && 'text-xOK',
           isDiff && chunk.kind === CmComRpPreviewSegmentKind.Removed && 'text-xKO',
           isDiff && chunk.isPrev && 'underline',
+          underlineChanges && chunk.kind === CmComRpPreviewSegmentKind.Added && 'underline',
         )}
       >
         {chunk.text}

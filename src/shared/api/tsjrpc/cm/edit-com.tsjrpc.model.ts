@@ -13,7 +13,12 @@ import {
 } from 'shared/api/complect/apps';
 import { TonType } from 'shared/const/cm/enums';
 import { CmComMetricNum } from 'shared/model/cm/com-metric-nums';
-import { CmComRpPreviewArgs, CmComRpPreviewBlock } from './edit-com.rp.model';
+import {
+  CmComRpOptionStatus,
+  CmComRpOptionsStatusesArgs,
+  CmComRpPreviewArgs,
+  CmComRpPreviewBlock,
+} from './edit-com.rp.model';
 
 type SimpleComValueSetter<Value> = (args: { comw: CmComWid; value: Value }) => CmComWid;
 
@@ -51,6 +56,8 @@ export type CmEditComTsjrpcModel = {
   takeRemovedComs: () => IExportableCom[];
 
   previewRp: (args: CmComRpPreviewArgs) => CmComRpPreviewBlock[];
+
+  takeRpOptionsStatuses: (args: CmComRpOptionsStatusesArgs) => CmComRpOptionStatus[];
 
   switchNLWord_v1: (args: {
     comw: CmComWid;

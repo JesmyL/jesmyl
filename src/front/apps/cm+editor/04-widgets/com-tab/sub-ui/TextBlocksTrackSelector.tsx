@@ -1,29 +1,30 @@
-import { translateBase, translateEditorBase } from '#basis/locale';
+import { translateEditorBase } from '#basis/locale';
 import { Dropdown } from '#shared/ui/dropdown/Dropdown';
 import { CmAudioTail } from 'shared/api';
-import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
+import { CmComRpOptionStatus } from 'shared/api/tsjrpc/cm/edit-com.rp.model';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
+import { CmEditorComTabRpOption } from '../ui/rp/lib/option.model';
+import { takeCmEditorComTabRpOptionItems } from '../ui/rp/lib/option.utils';
+import { CmEditorComTabRpPreviewStateToggle } from '../ui/rp/ui/RpPreviewStateToggle';
 
 export const CmEditorComTabTextBlocksTrackSelector = ({
-  tails,
-  tail,
-  onTailChange,
+  statuses,
+  option,
+  onOptionChange,
+  isToggleDisabled,
 }: {
-  tails: CmAudioTail[];
-  tail: CmAudioTail | nil;
-  onTailChange: (tail: CmAudioTail | nil) => void;
-}) => {
-  if (!tails.length) return null;
-
-  return (
-    <div className="flex flex-wrap gap-2">
-      <Dropdown
-        label={translateEditorBase(EditorLocaleKey.CmRpTracks)}
-        id={tail}
-        undTitle={translateBase(BaseLocaleKey.ConfigNotSelected)}
-        items={tails.map(item => ({ id: item, title: item }))}
-        onSelectId={id => onTailChange(id ?? null)}
-      />
-    </div>
-  );
-};
+  statuses: CmComRpOptionStatus[];
+  option: CmEditorComTabRpOption | nil;
+  onOptionChange: (option: CmEditorComTabRpOption) => void;
+  isToggleDisabled: boolean;
+}) => (
+  <div className="flex flex-wrap items-center gap-2">
+    <Dropdown<CmAudioTail | nil>
+      label={translateEditorBase(EditorLocaleKey.CmRpTracks)}
+      id={option?.tail}
+      items={takeCmEditorComTabRpOptionItems(statuses)}
+      onSelectId={id => onOptionChange({ tail: id })}
+    />
+    <CmEditorComTabRpPreviewStateToggle disabled={isToggleDisabled} />
+  </div>
+);

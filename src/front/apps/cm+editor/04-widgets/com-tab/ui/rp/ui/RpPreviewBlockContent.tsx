@@ -10,6 +10,7 @@ export const CmEditorComTabRpPreviewBlockContent = ({
   showChords,
   hasNoChanges,
   state,
+  underlineChanges,
 }: ICmEditorComTabRpPreviewBlockProps) => (
   <>
     {block.header ? (
@@ -26,6 +27,7 @@ export const CmEditorComTabRpPreviewBlockContent = ({
         linei={linei}
         showChords={showChords}
         state={state}
+        underlineChanges={underlineChanges}
       />
     ))}
     <CmEditorComTabRpPreviewBlockError

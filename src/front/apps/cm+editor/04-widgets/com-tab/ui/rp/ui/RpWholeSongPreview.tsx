@@ -1,5 +1,6 @@
 import { translateEditorBase } from '#basis/locale';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
+import { cmEditorComTabRpEmptyRules } from '../lib/rules';
 import { useCmEditorComTabRpPreviewState } from '../lib/useRpPreviewState';
 import { CmEditorComTabRpPreviewBlockList } from './RpPreviewBlockList';
 import { CmEditorComTabRpWholeSongPreviewProps } from './RpWholeSongPreview.model';
@@ -10,22 +11,20 @@ export const CmEditorComTabRpWholeSongPreview = ({
   blocks,
   isError,
   isTrack,
-  showModeSelector,
-  onIsTrackChange,
-  tail,
-  onTailChange,
+  statuses,
+  option,
+  onOptionChange,
 }: CmEditorComTabRpWholeSongPreviewProps) => {
   const { state } = useCmEditorComTabRpPreviewState();
+  const rules = ccom.top.rp ?? cmEditorComTabRpEmptyRules;
 
   return (
     <div className="flex custom-align-items w-full flex-col gap-2">
       <CmEditorComTabRpWholeSongPreviewToolbar
-        tails={ccom.audio ?? []}
-        isTrack={isTrack}
-        showModeSelector={showModeSelector}
-        onIsTrackChange={onIsTrackChange}
-        tail={tail}
-        onTailChange={onTailChange}
+        statuses={statuses}
+        option={option}
+        onOptionChange={onOptionChange}
+        isToggleDisabled={!rules.length}
       />
       {isError && <div className="text-xKO">{translateEditorBase(EditorLocaleKey.CmRpPreviewError)}</div>}
       <CmEditorComTabRpPreviewBlockList
