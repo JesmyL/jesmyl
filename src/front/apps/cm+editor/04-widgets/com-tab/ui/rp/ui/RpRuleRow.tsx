@@ -1,44 +1,43 @@
-import { Button } from '#shared/components/ui/button';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
+import { CSSProperties } from 'react';
 import { CmComTextReplacementRule } from 'shared/api';
-import { withInsertedBeforei } from 'shared/utils';
 import { twMerge } from 'tailwind-merge';
 import { checkCmEditorComTabRpRuleHasErrors } from '../lib/checkRuleErrors';
+import { checkCmEditorComTabRpRuleParticipatesLine } from '../lib/checkRuleParticipatesLine';
 import { makeCmEditorComTabRpOptionsTitle } from '../lib/optionsTitle';
 import { makeCmEditorComTabRpOptions } from '../lib/parseOptions';
-import { makeCmEditorComTabRpSaveRules } from '../lib/persist';
+import { CmEditorComTabRpLine } from '../lib/option.model';
 import { cmEditorComTabRpOpenedRuleiAtom } from '../state/atoms';
 
 type Props = {
   ccom: EditableCom;
   rules: CmComTextReplacementRule[];
+  line: CmEditorComTabRpLine;
   rule: CmComTextReplacementRule;
   rulei: number;
   isCulprit: boolean;
+  style: CSSProperties;
 };
 
-export const CmEditorComTabRpRuleRow = ({ ccom, rules, rule, rulei, isCulprit }: Props) => {
+export const CmEditorComTabRpRuleRow = ({ ccom, rules, line, rule, rulei, isCulprit, style }: Props) => {
   const options = makeCmEditorComTabRpOptions(rule[2]);
   const isDisabled = typeof options !== 'string' && options.disabled;
+  const isParticipating = checkCmEditorComTabRpRuleParticipatesLine(options, line);
   const hasErrors = isCulprit || checkCmEditorComTabRpRuleHasErrors(ccom, rules, rulei);
   const mutedClass = twMerge('text-x3', hasErrors && 'text-xKO');
 
   return (
     <div
       className={twMerge(
-        'flex items-center gap-2 border-b border-x3 py-1',
+        'rounded border border-x3 p-2',
+        isParticipating && 'border-x7',
         hasErrors && 'text-xKO',
         isDisabled && 'opacity-50',
       )}
+      style={style}
     >
-      {!rulei || (
-        <Button
-          icon="ArrowDataTransferVertical"
-          onClick={() => makeCmEditorComTabRpSaveRules(ccom, withInsertedBeforei(rules, rulei - 1, rulei))}
-        />
-      )}
       <div
-        className="min-w-0 flex-1 pointer"
+        className="min-w-0 pointer"
         onClick={() => cmEditorComTabRpOpenedRuleiAtom.set(rulei)}
       >
         <div className="truncate">{rule[0]}</div>
