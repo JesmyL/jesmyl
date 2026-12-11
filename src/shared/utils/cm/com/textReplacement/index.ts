@@ -13,7 +13,5 @@ export * from './parseOrderWids';
 export * from './parseTails';
 export * from './preview';
 export * from './pushEqualSegments';
-export * from './resolveCheckScope';
 export * from './ruleConditions';
-export * from './scope';
 export * from './serializeOptions';

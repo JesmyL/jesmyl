@@ -18,9 +18,7 @@ export const checkCmComRpRuleDForcing = (
   const options = parseCmComTextReplacementOptions(rules[rulei][2]);
   if (options.disabled) return false;
 
-  const hasNoChanges =
-    !!options.orderWids.size &&
-    !hasCmComTextReplacementRuleChanges(com.orders ?? [], rules, rulei, options.orderWids, options.scope);
+  const hasNoChanges = !hasCmComTextReplacementRuleChanges(com.orders ?? [], rules, rulei, options);
 
   return hasCmComTextReplacementRuleDForcing(options, knownTails, hasNoChanges);
 };

@@ -16,32 +16,32 @@ const context = (
 
 describe('applyCmComTextReplacements', () => {
   it('applies rules sequentially', () => {
-    const rules = [rule('/кот/g', 'пёс', 'o=1&s=1'), rule('/пёс/g', 'волк', 'o=1&s=1')];
+    const rules = [rule('/кот/g', 'пёс', 'o=1&s'), rule('/пёс/g', 'волк', 'o=1&s')];
 
     expect(applyCmComTextReplacements('кот', rules, context())).toBe('волк');
   });
 
   it('filters by scope, tail and order', () => {
     const rules = [
-      rule('/а/g', 'А', 'o=1;2&s=1'),
+      rule('/а/g', 'А', 'o=1;2&s'),
       rule('/б/g', 'Б', 'o=1;2'),
       rule('/в/g', 'В', 'o=1;2&t=aaa'),
-      rule('/г/g', 'Г', 'o=2&s=3'),
+      rule('/г/g', 'Г', 'o=2&s'),
     ];
     const text = 'абвг';
 
     expect(applyCmComTextReplacements(text, rules, context(2))).toBe('АбвГ');
     expect(
       applyCmComTextReplacements(text, rules, context(2, CmComTextReplacementScope.TrackSlides, 'bbb' as CmAudioTail)),
-    ).toBe('абвГ');
+    ).toBe('абвг');
     expect(
       applyCmComTextReplacements(text, rules, context(2, CmComTextReplacementScope.TrackSlides, 'aaa' as CmAudioTail)),
-    ).toBe('абВГ');
+    ).toBe('абВг');
     expect(applyCmComTextReplacements(text, rules, context(1, CmComTextReplacementScope.TrackSlides))).toBe('абВг');
   });
 
   it('silently skips invalid regexps', () => {
-    const rules = [rule('/[/g', 'пёс', 'o=3&s=1'), rule('/кот/g', 'волк', 'o=3&s=1')];
+    const rules = [rule('/[/g', 'пёс', 'o=3&s'), rule('/кот/g', 'волк', 'o=3&s')];
 
     expect(applyCmComTextReplacements('кот', rules, context(3))).toBe('волк');
   });

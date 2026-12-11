@@ -18,7 +18,7 @@ export const CmEditorComTabRpRulesList = ({
 
   return (
     <div className="flex flex-col">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-1">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-1">
         {rules.map((rule, rulei) => (
           <Fragment key={rulei}>
             <CmEditorComTabRpRuleRow

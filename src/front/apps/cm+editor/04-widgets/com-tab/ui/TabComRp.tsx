@@ -1,22 +1,24 @@
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { makeCmEditorComTabRpCulpritRuleis } from './rp/lib/culpritRuleis';
 import { cmEditorComTabRpEmptyRules } from './rp/lib/rules';
-import { useCmEditorComTabRpOptionSelection } from './rp/lib/useRpOptionSelection';
-import { useCmEditorComTabRpOptionsStatuses } from './rp/lib/useRpOptionsStatuses';
+import { useCmEditorComTabRpLine } from './rp/lib/useRpLine';
 import { useCmEditorComTabRpPreview } from './rp/lib/useRpPreview';
+import { CmEditorComTabRpLinesToolbar } from './rp/ui/RpLinesToolbar';
 import { CmEditorComTabRpRuleFullContent } from './rp/ui/RpRuleFullContent';
 import { CmEditorComTabRpRulesList } from './rp/ui/RpRulesList';
 import { CmEditorComTabRpWholeSongPreview } from './rp/ui/RpWholeSongPreview';
 
 export const CmEditorComTabRp = ({ ccom }: { ccom: EditableCom }) => {
   const rules = ccom.top.rp ?? cmEditorComTabRpEmptyRules;
-  const { statuses } = useCmEditorComTabRpOptionsStatuses({ ccom, rules });
-  const [option, setOption] = useCmEditorComTabRpOptionSelection(statuses);
-  const tail = option?.tail ?? null;
-  const { blocks, isError } = useCmEditorComTabRpPreview({ ccom, rules, isTrack: tail !== null, tail });
+  const { line } = useCmEditorComTabRpLine(rules);
+  const { blocks, isError } = useCmEditorComTabRpPreview({ ccom, rules, isTrack: line.isTrack, tail: line.tail });
 
   return (
     <div className="flex custom-align-items w-full flex-col gap-3">
+      <CmEditorComTabRpLinesToolbar
+        rules={rules}
+        isToggleDisabled={!rules.length}
+      />
       <CmEditorComTabRpRulesList
         ccom={ccom}
         culpritRuleis={makeCmEditorComTabRpCulpritRuleis(blocks)}
@@ -25,10 +27,7 @@ export const CmEditorComTabRp = ({ ccom }: { ccom: EditableCom }) => {
         ccom={ccom}
         blocks={blocks}
         isError={isError}
-        isTrack={tail !== null}
-        statuses={statuses}
-        option={option}
-        onOptionChange={setOption}
+        isTrack={line.isTrack}
       />
       <CmEditorComTabRpRuleFullContent
         ccom={ccom}

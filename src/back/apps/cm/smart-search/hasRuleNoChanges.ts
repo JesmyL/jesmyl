@@ -3,7 +3,6 @@ import { CmCom } from 'shared/const/cm/Com';
 import {
   hasCmComTextReplacementRuleNoChangeBlocks,
   parseCmComTextReplacementOptions,
-  resolveCmComTextReplacementCheckScope,
   serializeCmComTextReplacementOptions,
 } from 'shared/utils/cm/com/textReplacement';
 import { takeSmartSearchRpOptions } from './takeRuleOptions';
@@ -20,7 +19,5 @@ export const hasCmComRpRuleNoChanges = (com: CmCom, rules: CmComTextReplacementR
 
   const checkRules = options.disabled ? rules.map((rule, i) => (i === rulei ? enableRule(rule) : rule)) : rules;
 
-  const scope = resolveCmComTextReplacementCheckScope(options.scope);
-
-  return hasCmComTextReplacementRuleNoChangeBlocks(com.orders ?? [], checkRules, rulei, options.orderWids, scope);
+  return hasCmComTextReplacementRuleNoChangeBlocks(com.orders ?? [], checkRules, rulei, options);
 };

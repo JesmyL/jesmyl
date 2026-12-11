@@ -1,19 +1,14 @@
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
-import { CmComTextReplacementRule, CmComTextReplacementScope } from 'shared/api';
+import { CmComTextReplacementRule } from 'shared/api';
 import {
   hasCmComTextReplacementRuleEmptyOrders,
   hasCmComTextReplacementRuleNoChangeBlocks,
-  hasCmComTextReplacementRuleStaleTails,
-  hasCmComTextReplacementRuleTrackOnlyEmptyTails,
+  hasCmComTextReplacementRuleNoLines,
   hasCmComTextReplacementRuleUnknownTails,
   parseCmComTextReplacementOptions,
   parseCmComTextReplacementRegExp,
 } from 'shared/utils/cm/com/textReplacement';
-import {
-  isCmEditorComTabRpTrackOnlyScope,
-  makeCmEditorComTabRpReplacedRule,
-  makeCmEditorComTabRpRuleWithOptions,
-} from './rules';
+import { makeCmEditorComTabRpReplacedRule, makeCmEditorComTabRpRuleWithOptions } from './rules';
 
 export const checkCmEditorComTabRpRuleHasErrors = (
   ccom: EditableCom,
@@ -29,8 +24,7 @@ export const checkCmEditorComTabRpRuleHasErrors = (
     return true;
   }
   if (hasCmComTextReplacementRuleEmptyOrders(options)) return true;
-  if (hasCmComTextReplacementRuleTrackOnlyEmptyTails(options)) return true;
-  if (hasCmComTextReplacementRuleStaleTails(options)) return true;
+  if (hasCmComTextReplacementRuleNoLines(options)) return true;
   if (!parseCmComTextReplacementRegExp(rule[0])) return true;
   if (hasCmComTextReplacementRuleUnknownTails(options, new Set(ccom.audio ?? []))) return true;
 
@@ -38,9 +32,5 @@ export const checkCmEditorComTabRpRuleHasErrors = (
     ? makeCmEditorComTabRpReplacedRule(rules, rulei, makeCmEditorComTabRpRuleWithOptions(rule, { disabled: false }))
     : rules;
 
-  const scope = isCmEditorComTabRpTrackOnlyScope(options.scope)
-    ? CmComTextReplacementScope.TrackSlides
-    : CmComTextReplacementScope.SimpleText;
-
-  return hasCmComTextReplacementRuleNoChangeBlocks(ccom.orders ?? [], checkRules, rulei, options.orderWids, scope);
+  return hasCmComTextReplacementRuleNoChangeBlocks(ccom.orders ?? [], checkRules, rulei, options);
 };

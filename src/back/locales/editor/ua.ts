@@ -235,6 +235,7 @@ export const localeEditorUa = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmRpRuleDisabled]: 'Правило вимкнено',
   [EditorLocaleKey.CmRpNoErrorsLeft]: 'Блокувальних помилок не залишилося. Можна розблокувати це правило',
   [EditorLocaleKey.CmRpUnlockRule]: 'Розблокувати',
+  [EditorLocaleKey.CmRpMainLine]: 'Основний',
   ...editorLocaleTemplate(EditorLocaleKey.CmEditorRepeatNumber, [
     '$n',
   ])`${IF('$n').THEN`$n-й повтор`.ELSE`Не повторення`}`,

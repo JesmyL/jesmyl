@@ -1,13 +1,13 @@
 import { CmComTextReplacementOptionKey } from 'shared/api';
 import { CmComTextReplacementOptions } from './model';
 import { parseCmComTextReplacementOrderWids } from './parseOrderWids';
-import { parseCmComTextReplacementScope } from './scope';
 import { parseCmComTextReplacementTails } from './parseTails';
+import { parseCmComTextReplacementFlag } from './simpleFlag';
 
 export const parseCmComTextReplacementOptions = (options: string): CmComTextReplacementOptions => {
   const result: CmComTextReplacementOptions = {
     disabled: false,
-    scope: parseCmComTextReplacementScope(null),
+    hasSimple: false,
     tails: [],
     orderWids: new Set(),
   };
@@ -19,11 +19,13 @@ export const parseCmComTextReplacementOptions = (options: string): CmComTextRepl
     const segments = part.split('=');
     const [key, value] = segments;
 
-    if (key === CmComTextReplacementOptionKey.Disabled && segments.length === 1) {
+    if (key === CmComTextReplacementOptionKey.Disabled || key === CmComTextReplacementOptionKey.Scope) {
       if (seenKeys.has(key)) throw part;
 
       seenKeys.add(key);
-      result.disabled = true;
+      const flagged = parseCmComTextReplacementFlag(part);
+      if (key === CmComTextReplacementOptionKey.Disabled) result.disabled = flagged;
+      else result.hasSimple = flagged;
       continue;
     }
 
@@ -32,9 +34,6 @@ export const parseCmComTextReplacementOptions = (options: string): CmComTextRepl
     seenKeys.add(key);
 
     switch (key) {
-      case CmComTextReplacementOptionKey.Scope:
-        result.scope = parseCmComTextReplacementScope(value);
-        break;
       case CmComTextReplacementOptionKey.Tails:
         result.tails = parseCmComTextReplacementTails(value);
         break;

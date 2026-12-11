@@ -236,6 +236,7 @@ export const localeEditorKz = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmRpRuleDisabled]: 'Ереже өшірілді',
   [EditorLocaleKey.CmRpNoErrorsLeft]: 'Блоктаушы қателер қалмады. Бұл ережені құлпын ашуға болады',
   [EditorLocaleKey.CmRpUnlockRule]: 'Құлпын ашу',
+  [EditorLocaleKey.CmRpMainLine]: 'Негізгі',
   ...editorLocaleTemplate(EditorLocaleKey.CmEditorRepeatNumber, [
     '$n',
   ])`${IF('$n').THEN`$n-ші қайталау`.ELSE`Қайталау емес`}`,

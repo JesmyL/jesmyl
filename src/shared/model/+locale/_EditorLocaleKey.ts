@@ -390,7 +390,7 @@ export const enum EditorLocaleKey {
   CmRpTrackTextMode = 191,
   /** Текст песни */
   CmRpScopeSimpleText = 192,
-  /** Трек-слайды */
+  /** @deprecated 1384 */
   CmRpScopeTrackSlides = 193,
   /** Добавить правило */
   CmRpAddRule = 194,
@@ -434,7 +434,9 @@ export const enum EditorLocaleKey {
   CmRpUnlockRule = 213,
   /** $n-й повтор / Не повторение */
   CmEditorRepeatNumber = 214,
+  /** Основной */
+  CmRpMainLine = 215,
 
   /** Служебный ключ сверки целостности словаря. */
-  CheckKey = 215,
+  CheckKey = 216,
 }

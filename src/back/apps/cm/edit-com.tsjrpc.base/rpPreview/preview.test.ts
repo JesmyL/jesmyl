@@ -17,10 +17,10 @@ const simple = CmComTextReplacementScope.SimpleText;
 const track = CmComTextReplacementScope.TrackSlides;
 
 describe('rp preview rules', () => {
-  it('filters rules by simple and track scopes', () => {
+  it('filters rules by the simple flag and track tails', () => {
     const rules = [rule('/a/g', 'A', 's=1'), rule('/a/g', 'B', ''), rule('/a/g', 'C', 's=3')];
     expect(make(rules, simple, null).map(it => it.replaceTo)).toEqual(['A', 'C']);
-    expect(make(rules, track, null).map(it => it.replaceTo)).toEqual(['C']);
+    expect(make(rules, track, null).map(it => it.replaceTo)).toEqual([]);
   });
 
   it('filters track-scoped rules by the selected tail', () => {

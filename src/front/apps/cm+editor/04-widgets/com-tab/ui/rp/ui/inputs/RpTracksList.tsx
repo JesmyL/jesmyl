@@ -1,11 +1,10 @@
+import { translateEditorBase } from '#basis/locale';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { CmAudioTail, CmComTextReplacementRule } from 'shared/api';
-import { CmComTextReplacementOptions, parseCmComTextReplacementOptions } from 'shared/utils/cm/com/textReplacement';
-import {
-  isCmEditorComTabRpTrackScope,
-  makeCmEditorComTabRpRuleWithOptions,
-  makeCmEditorComTabRpToggledTails,
-} from '../../lib/rules';
+import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
+import { CmComTextReplacementOptions } from 'shared/utils/cm/com/textReplacement';
+import { twMerge } from 'tailwind-merge';
+import { makeCmEditorComTabRpRuleWithOptions, makeCmEditorComTabRpToggledTails } from '../../lib/rules';
 import { CmEditorComTabRpTrackRow } from './RpTrackRow';
 
 export const CmEditorComTabRpTracksList = ({
@@ -19,22 +18,22 @@ export const CmEditorComTabRpTracksList = ({
   options: CmComTextReplacementOptions;
   onChange: (rule: CmComTextReplacementRule) => void;
 }) => {
-  const { tails } = parseCmComTextReplacementOptions(rule[2]);
-  const tailsStale = !isCmEditorComTabRpTrackScope(options.scope);
+  const { tails, hasSimple } = options;
+  const isLineless = !hasSimple && !tails.length;
   const audio = ccom.audio ?? [];
   const allTails = [...new Set<CmAudioTail>([...audio, ...tails])];
 
   return (
     <div className="flex w-full flex-col gap-1">
-      {allTails.map(tail => {
-        const isChecked = tails.includes(tail);
-
-        return (
+      <span className={twMerge('text-[0.8em]', isLineless ? 'text-xKO' : 'text-x3')}>
+        {translateEditorBase(EditorLocaleKey.CmRpTracks)}
+      </span>
+      <div className={twMerge('flex w-full flex-col gap-1', isLineless && 'text-xKO')}>
+        {allTails.map(tail => (
           <CmEditorComTabRpTrackRow
             key={tail}
             tail={tail}
-            isChecked={isChecked}
-            isStale={tailsStale || !audio.includes(tail)}
+            isChecked={tails.includes(tail)}
             hasPlayer={audio.includes(tail)}
             onToggle={() =>
               onChange(
@@ -42,8 +41,8 @@ export const CmEditorComTabRpTracksList = ({
               )
             }
           />
-        );
-      })}
+        ))}
+      </div>
     </div>
   );
 };

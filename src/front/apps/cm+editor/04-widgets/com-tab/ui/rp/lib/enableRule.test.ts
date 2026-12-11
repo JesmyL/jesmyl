@@ -13,12 +13,12 @@ const canEnable = (rules: CmComTextReplacementRule[], audio: string[] = []) =>
 describe('rp rule enable check', () => {
   it('blocks enabling a disabled rule that still has errors', () => {
     expect(canEnable([['/a/g', 'A', 'D&s=1']])).toBe(false);
-    expect(canEnable([['/a/g', 'A', 'D&o=1&s=1&t=aaa']], ['aaa'])).toBe(false);
     expect(canEnable([['/a/g', 'A', 'D&o=1&s=1&t=bbb']])).toBe(false);
     expect(canEnable([['/z/g', 'Z', 'D&o=1&s=1']])).toBe(false);
   });
 
   it('allows enabling a valid disabled rule', () => {
     expect(canEnable([['/a/g', 'A', 'D&o=1&s=1']])).toBe(true);
+    expect(canEnable([['/a/g', 'A', 'D&o=1&s=1&t=aaa']], ['aaa'])).toBe(true);
   });
 });

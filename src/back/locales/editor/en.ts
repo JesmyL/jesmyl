@@ -234,6 +234,7 @@ export const localeEditorEn = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmRpRuleDisabled]: 'Rule disabled',
   [EditorLocaleKey.CmRpNoErrorsLeft]: 'No blocking errors left. This rule can be unlocked',
   [EditorLocaleKey.CmRpUnlockRule]: 'Unlock',
+  [EditorLocaleKey.CmRpMainLine]: 'Main',
   ...editorLocaleTemplate(EditorLocaleKey.CmEditorRepeatNumber, [
     '$n',
   ])`${IF('$n').THEN`$n-th repeat`.ELSE`Not a repeat`}`,

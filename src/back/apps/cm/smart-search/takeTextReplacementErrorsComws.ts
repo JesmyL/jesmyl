@@ -1,10 +1,8 @@
-import { audioLinkDB, comDB } from 'back/drizzle.schema';
+import { comDB } from 'back/drizzle.schema';
 import { db } from 'back/drizzle/drizzle.db';
 import { asc, eq, inArray } from 'drizzle-orm';
-import { CmAudioTail } from 'shared/api';
 import { Bool } from 'shared/enums';
 import { hasTextReplacementErrors } from './hasTextReplacementErrors';
-import { takeSmartSearchRpOptions } from './takeRuleOptions';
 
 export const takeTextReplacementErrorsComws = async () => {
   const candidates = (
@@ -17,22 +15,6 @@ export const takeTextReplacementErrorsComws = async () => {
 
   if (!candidates.length) return [];
 
-  const tails = new Set<CmAudioTail>();
-  candidates.forEach(({ rp }) =>
-    rp?.forEach(rule => takeSmartSearchRpOptions(rule)?.tails.forEach(tail => tails.add(tail))),
-  );
-
-  const knownTails = tails.size
-    ? new Set(
-        (
-          await db
-            .select({ key: audioLinkDB.key })
-            .from(audioLinkDB)
-            .where(inArray(audioLinkDB.key, [...tails]))
-        ).map(row => row.key),
-      )
-    : new Set<CmAudioTail>();
-
   const rows = await db
     .select()
     .from(comDB)
@@ -44,5 +26,5 @@ export const takeTextReplacementErrorsComws = async () => {
     )
     .orderBy(asc(comDB.w));
 
-  return rows.filter(row => hasTextReplacementErrors(row, knownTails)).map(row => row.w);
+  return rows.filter(hasTextReplacementErrors).map(row => row.w);
 };

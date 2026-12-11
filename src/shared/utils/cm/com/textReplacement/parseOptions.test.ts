@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { CmComTextReplacementScope } from 'shared/api';
 import { parseCmComTextReplacementOptions } from 'shared/utils/cm/com/textReplacement';
 
 const expectPlainStringThrow = (options: string) => {
@@ -13,11 +12,16 @@ const expectPlainStringThrow = (options: string) => {
 };
 
 describe('parseCmComTextReplacementOptions', () => {
-  it('decodes every scope digit and the absent default', () => {
-    expect(parseCmComTextReplacementOptions('s=1').scope).toBe(CmComTextReplacementScope.SimpleText);
-    expect(parseCmComTextReplacementOptions('s=2').scope).toBe(CmComTextReplacementScope.TrackSlides);
-    expect(parseCmComTextReplacementOptions('s=3').scope).toBe(3);
-    expect(parseCmComTextReplacementOptions('').scope).toBe(CmComTextReplacementScope.TrackSlides);
+  it('decodes the bare simple flag and the absent default', () => {
+    expect(parseCmComTextReplacementOptions('s').hasSimple).toBe(true);
+    expect(parseCmComTextReplacementOptions('s&o=1').hasSimple).toBe(true);
+    expect(parseCmComTextReplacementOptions('').hasSimple).toBe(false);
+  });
+
+  it('accepts old scope values as the simple flag', () => {
+    expect(parseCmComTextReplacementOptions('s=1').hasSimple).toBe(true);
+    expect(parseCmComTextReplacementOptions('s=2').hasSimple).toBe(false);
+    expect(parseCmComTextReplacementOptions('s=3').hasSimple).toBe(true);
   });
 
   it('decodes order wids into a set', () => {
@@ -28,18 +32,18 @@ describe('parseCmComTextReplacementOptions', () => {
     expect(parseCmComTextReplacementOptions('o=2;12.05').orderWids).toEqual(new Set([2, 12.05]));
   });
 
-  it('decodes the valueless disabled flag', () => {
+  it('decodes the valueless flags', () => {
     expect(parseCmComTextReplacementOptions('').disabled).toBe(false);
     expect(parseCmComTextReplacementOptions('D').disabled).toBe(true);
     expect(parseCmComTextReplacementOptions('o=1&D&t=aaa')).toEqual({
       disabled: true,
-      scope: CmComTextReplacementScope.TrackSlides,
+      hasSimple: false,
       orderWids: new Set([1]),
       tails: ['aaa'],
     });
   });
 
-  it.each(['x=1', 's=4', 's=0', 's=', 's=1=2', 's=1&s=2', 's=01', 's= 1', 't=zzz', 't=', 'o=x', 'o='])(
+  it.each(['x=1', 's=4', 's=0', 's=', 's=1=2', 's=1&s=2', 's&s', 's=01', 's= 1', 't=zzz', 't=', 'o=x', 'o='])(
     'rejects %s with a plain string',
     expectPlainStringThrow,
   );

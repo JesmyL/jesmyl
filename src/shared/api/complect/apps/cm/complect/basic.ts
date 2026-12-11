@@ -237,7 +237,7 @@ export const enum CmComNewlinerStrConfig {
 export type CmComTextReplacementRule = readonly [regExp: StrRegExp, replaceTo: string, options: string];
 
 export const enum CmComTextReplacementOptionKey {
-  /** область применения */
+  /** простая строка (голый флаг: наличие `s` включает строку «Текст песни») */
   Scope = 's',
   /** хвосты md5-имён аудио */
   Tails = 't',

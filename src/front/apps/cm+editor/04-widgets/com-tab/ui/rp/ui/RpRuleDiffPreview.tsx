@@ -21,9 +21,7 @@ export const CmEditorComTabRpRuleDiffPreview = ({
 
   return (
     <div className="border-t border-x3 pt-2">
-      {orderWids.size ? null : (
-        <div className="pb-2 text-xKO">{translateEditorBase(EditorLocaleKey.CmRpSelectOrders)}</div>
-      )}
+      {!orderWids.size && <div className="pb-2 text-xKO">{translateEditorBase(EditorLocaleKey.CmRpSelectOrders)}</div>}
       <CmEditorComTabRpPreviewBlockList
         ccom={ccom}
         blocks={blocks}

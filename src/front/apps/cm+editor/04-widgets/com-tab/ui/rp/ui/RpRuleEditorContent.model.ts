@@ -10,7 +10,6 @@ export interface ICmEditorComTabRpRuleEditorContentProps {
   rule: CmComTextReplacementRule;
   options: CmComTextReplacementOptions;
   isTrack: boolean;
-  showTracks: boolean;
   blocks: CmComRpPreviewBlock[];
   previewBlocks: CmComRpPreviewBlock[];
   hasBlockingErrors: boolean;

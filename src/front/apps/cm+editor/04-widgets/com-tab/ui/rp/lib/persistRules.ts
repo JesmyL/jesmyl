@@ -27,9 +27,7 @@ const checkDForcing = (ccom: EditableCom, rules: CmComTextReplacementRule[], rul
 
   if (options.disabled || !parseCmComTextReplacementRegExp(rule[0])) return false;
 
-  const hasNoChanges =
-    !!options.orderWids.size &&
-    !hasCmComTextReplacementRuleChanges(ccom.orders ?? [], rules, rulei, options.orderWids, options.scope);
+  const hasNoChanges = !hasCmComTextReplacementRuleChanges(ccom.orders ?? [], rules, rulei, options);
 
   return hasCmComTextReplacementRuleDForcing(options, new Set(ccom.audio ?? []), hasNoChanges);
 };
