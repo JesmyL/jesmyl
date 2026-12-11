@@ -10,7 +10,7 @@ const takeMarkedIds = (am: IExportableCom['am']) => {
   const markedIds = new Set<string>();
   objectValues(am).forEach(pack =>
     objectValues(pack).forEach(mark => {
-      if (Array.isArray(mark)) markedIds.add(convertCmBroadcastMonolineSlideOrdLineId(mark));
+      if (mark && Array.isArray(mark.sel)) markedIds.add(convertCmBroadcastMonolineSlideOrdLineId(mark.sel));
     }),
   );
   return markedIds;
@@ -19,9 +19,9 @@ const takeMarkedIds = (am: IExportableCom['am']) => {
 export const takeTooFewSlidesBothResult = (comRow: IExportableCom) => {
   const com = new CmCom(comRow, null, null, Bool.False);
   const expandLines = com.makeExpandLines(null);
-  const slides0 = com.makeExpandSlides([0], true, undefined, expandLines);
+  const slides0 = com.makeExpandSlides(0, true, undefined, expandLines);
   const slides1Com = new CmCom(comRow, null, null, Bool.False);
-  const slides1 = slides1Com.makeExpandSlides([1], true, undefined, slides1Com.makeExpandLines(null));
+  const slides1 = slides1Com.makeExpandSlides(1, true, undefined, slides1Com.makeExpandLines(null));
   const markedIds = takeMarkedIds(comRow.am);
   const isMarked = (slide: (typeof slides1)[number]) =>
     markedIds.has(slide.id) || [...slide.ids].some(id => markedIds.has(id));

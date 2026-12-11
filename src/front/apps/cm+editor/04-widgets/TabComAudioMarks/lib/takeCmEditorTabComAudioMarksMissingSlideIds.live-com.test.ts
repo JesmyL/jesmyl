@@ -9,6 +9,7 @@ import { Bool } from 'shared/enums';
 import { DynLocaleKey } from 'shared/model/+locale/_DynLocaleKey';
 import { LocaleDynamic } from 'shared/model/+locale/dynamic';
 import { CmBroadcastMonolineSlide } from 'shared/model/cm/broadcast';
+import { parseCmComAudioMarkPack } from 'shared/utils/cm/com/parseCmComAudioMarkPack.utils';
 import { takeSlideMarkCountByStrId } from 'shared/utils/cm/com/takeSlideMarkCountByStrId.utils';
 import { takeTimemarkGroupMarkStateSets } from 'shared/utils/cm/com/takeTimemarkDeficientSlideIds.utils';
 
@@ -154,35 +155,35 @@ const makeCom = () =>
     Bool.False,
   );
 
-const countByStrId = takeSlideMarkCountByStrId(liveComJson.am as CmComAudioMarkPack);
+const countByStrId = takeSlideMarkCountByStrId(parseCmComAudioMarkPack(liveComJson.am) as CmComAudioMarkPack);
 
 const rendered = (slides: CmBroadcastMonolineSlide[]) => slides.filter(slide => slide.ord.wid !== CmComOrderWidNever);
 
 const setsOf = (slides: CmBroadcastMonolineSlide[]) => takeTimemarkGroupMarkStateSets(slides, countByStrId);
 
 describe('takeCmEditorTabComAudioMarksMissingSlideIds on the live com', () => {
-  it('requires a fresh com instance for the back slides1 expansion to stay pollution-free', () => {
+  it('keeps the back slides1 expansion pollution-free across namespace runs', () => {
     const freshCom = makeCom();
-    const freshSlides1 = freshCom.makeExpandSlides([1], true, undefined, freshCom.makeExpandLines(null));
+    const freshSlides1 = freshCom.makeExpandSlides(1, true, undefined, freshCom.makeExpandLines(null));
     const freshSets = setsOf(freshSlides1);
 
     const pollutedCom = makeCom();
-    pollutedCom.makeExpandSlides([0], true, undefined, pollutedCom.makeExpandLines(null));
-    const pollutedSlides1 = pollutedCom.makeExpandSlides([1], true, undefined, pollutedCom.makeExpandLines(null));
+    pollutedCom.makeExpandSlides(0, true, undefined, pollutedCom.makeExpandLines(null));
+    const pollutedSlides1 = pollutedCom.makeExpandSlides(1, true, undefined, pollutedCom.makeExpandLines(null));
     const pollutedSets = setsOf(pollutedSlides1);
 
     expect(freshSlides1.length).toBe(36);
     expect(rendered(freshSlides1).length).toBe(35);
     expect(freshSets).toEqual({ deficientIds: new Set(), completeIds: new Set() });
 
-    expect(pollutedSlides1.length).toBe(29);
-    expect(rendered(pollutedSlides1).length).toBe(28);
-    expect(pollutedSets).toEqual({ deficientIds: new Set(), completeIds: new Set() });
+    expect(pollutedSlides1.length).toBe(freshSlides1.length);
+    expect(rendered(pollutedSlides1).length).toBe(rendered(freshSlides1).length);
+    expect(pollutedSets).toEqual(freshSets);
   });
 
-  it('stays clean on the union [1, 0] expansion', () => {
+  it('stays pure on the second-namespace expansion', () => {
     const com = makeCom();
-    const slides1 = com.makeExpandSlides([1, 0], true, undefined, com.makeExpandLines(null));
+    const slides1 = com.makeExpandSlides(1, true, undefined, com.makeExpandLines(null));
     const { deficientIds, completeIds } = setsOf(slides1);
 
     expect(rendered(slides1).length).toBe(35);

@@ -56,13 +56,13 @@ export const cmEditComExternalsClientTsjrpcMethods =
       super({
         scope: 'CmEditComExt',
         methods: {
-          updateAudioMarks_v2: {
+          updateAudioMarks_v3: {
             onResponse: ({ marks, comw }) => {
               cmIDB.tb.comAudioTrackMarks_v3.put({ marks, comw });
               cmComEditorAudioMarksEditPacksAtom.do.removeMarks(comw, marks);
             },
           },
-          changeAudioMarkTime_v1: {
+          changeAudioMarkTime_v2: {
             onResponse: pack => {
               if (!pack) return;
               cmIDB.tb.comAudioTrackMarks_v3.put({ marks: pack.marks, comw: pack.comw });

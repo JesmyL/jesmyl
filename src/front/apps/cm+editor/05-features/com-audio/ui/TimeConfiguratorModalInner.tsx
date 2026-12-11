@@ -23,7 +23,10 @@ import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { TextCase } from 'shared/model/common';
 import { extractNumber } from 'shared/utils';
 import { checkIsArray, checkIsNil } from 'shared/utils/checkIs';
+import { checkIsCmBroadcastMonolineSlideSelector } from 'shared/utils/cm/com/checkIsCmBroadcastMonolineSlideSelector.utils';
 import { makeCmComTextInnerHtmlProp } from 'shared/utils/cm/com/const';
+import { takeCmPhantomMonolineSlideText } from 'shared/utils/cm/com/takeCmPhantomMonolineSlideText.utils';
+import { CmEditorComAudioMarksRedactorTimeConfiguratorRepeatDropdown } from './TimeConfiguratorModalRepeatDropdown';
 
 interface Props {
   time: CmComAudioMarkPackTime;
@@ -45,13 +48,15 @@ export const CmEditorComAudioMarksRedactorOpenTimeConfiguratorModalInner = ({ ti
 
   const trackMarks = cmIDB.useAudioTrackMarks(com.wid);
   const editPacks = useAtomValue(cmComEditorAudioMarksEditPacksAtom);
-  const selector = trackMarks?.marks?.[src]?.[time] ?? editPacks[com.wid]?.[src]?.[time];
+  const value = trackMarks?.marks?.[src]?.[time] ?? editPacks[com.wid]?.[src]?.[time];
+  const selector = value?.sel ?? null;
+  const tupleSelector = checkIsCmBroadcastMonolineSlideSelector(selector) ? selector : null;
   const { title, isShortTime } = makeCmComAudioMarkTitleBySelector(time, com, selector, trackMarks?.marks?.[src]);
   const [currentTime, setCurrentTime] = useState(() => extractNumber(time));
   const isPlayState = useAtomValue(cmComAudioPlayerIsPlayAtom);
   const isPause = useDebounceValue(!isPlayState, 500);
 
-  const { timeSlideDict } = useCmComMarkTextValuesMaker(
+  const { timeSlideDict, slides } = useCmComMarkTextValuesMaker(
     com,
     src,
     TextCase.AsIs,
@@ -59,6 +64,8 @@ export const CmEditorComAudioMarksRedactorOpenTimeConfiguratorModalInner = ({ ti
     CmComTextReplacementScope.TrackSlides,
     src,
   );
+
+  const phantomText = tupleSelector && takeCmPhantomMonolineSlideText(slides, tupleSelector);
 
   const addMaker = (add: number) => () => {
     setCurrentTime(prev => {
@@ -141,10 +148,19 @@ export const CmEditorComAudioMarksRedactorOpenTimeConfiguratorModalInner = ({ ti
 
         <div
           className="white-pre"
-          {...makeCmComTextInnerHtmlProp(timeSlideDict[time]?.text)}
+          {...makeCmComTextInnerHtmlProp(phantomText ?? timeSlideDict[time]?.text)}
         />
       </ModalBody>
-      <ModalFooter>
+      <ModalFooter className="flex-wrap items-center gap-2">
+        {tupleSelector && (
+          <CmEditorComAudioMarksRedactorTimeConfiguratorRepeatDropdown
+            comw={com.wid}
+            src={src}
+            time={time}
+            selector={tupleSelector}
+            slides={slides}
+          />
+        )}
         <Button
           icon="CheckmarkCircle01"
           disabled={time === currentTime || currentTime < 0}

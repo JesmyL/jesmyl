@@ -1,5 +1,5 @@
 import { Atom } from 'atomaric';
-import { CmComAudioMarkPackTime, CmComAudioMarkSelector, CmComOrderWid } from 'shared/api';
+import { CmComAudioMarkEditPackValue, CmComAudioMarkPackTime, CmComAudioMarkSelector, CmComOrderWid } from 'shared/api';
 import { CmCom } from 'shared/const/cm/Com';
 import { CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
 
@@ -18,14 +18,17 @@ export type CmAudioMarkControlButtonsContextMapNode = (
   selector: CmComAudioMarkSelector,
   isUnknownMark: boolean,
   isPending: boolean,
+  ns: number | nil,
 ) => React.ReactNode;
 
 export type CmAudioMarkControlButtonsContextProps = {
   preTimeAtom: Atom<number>;
   isNeedCompute?: boolean;
+  isUsePhantomSlides?: boolean;
   com: CmCom;
   isHideShortTime?: boolean;
   mapNode: CmAudioMarkControlButtonsContextMapNode;
-  pendingMarks?: PRecord<CmComAudioMarkPackTime, CmComAudioMarkSelector | nil> | nil;
+  pendingMarks?: PRecord<CmComAudioMarkPackTime, CmComAudioMarkEditPackValue> | nil;
+  outerBoundSlideIds?: Set<CmBroadcastMonolineSlideOrdStrId>;
   children: React.ReactNode;
 };

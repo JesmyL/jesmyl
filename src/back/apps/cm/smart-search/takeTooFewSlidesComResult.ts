@@ -1,9 +1,11 @@
 import { IExportableCom } from 'shared/api';
+import { parseCmComAudioMarkPack } from 'shared/utils/cm/com/parseCmComAudioMarkPack.utils';
 import { takeTooFewSlidesBothResult } from './takeTooFewSlidesBothResult';
 import { takeTooFewSlidesOneResult } from './takeTooFewSlidesOneResult';
 import { takeTupleMarksCount } from './takeTupleMarksCount';
 
-export const takeTooFewSlidesComResult = (comRow: IExportableCom) => {
+export const takeTooFewSlidesComResult = (rawComRow: IExportableCom) => {
+  const comRow = { ...rawComRow, am: parseCmComAudioMarkPack(rawComRow.am) };
   const has0 = comRow.nl?.[0] != null;
   const has1 = comRow.nl?.[1] != null;
   if (!has0 && !has1) return null;

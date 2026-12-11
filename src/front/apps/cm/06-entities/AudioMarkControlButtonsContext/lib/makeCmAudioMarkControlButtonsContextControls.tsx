@@ -6,10 +6,10 @@ import {
 import { Atom } from 'atomaric';
 import {
   CmAudioTail,
+  CmComAudioMarkEditPackValue,
   CmComAudioMarkPack,
   CmComAudioMarkPackTime,
   CmComAudioMarkPackTimeZero,
-  CmComAudioMarkSelector,
 } from 'shared/api';
 import { CmCom } from 'shared/const/cm/Com';
 import { makeCmComAudioMarkTitleBySelector } from 'shared/const/cm/order/makeCmComAudioMarkTitleBySelector';
@@ -21,6 +21,8 @@ import {
 import { convertSecondsInStrTime, extractNumber, itNumSort } from 'shared/utils';
 import { checkIsArray, checkIsNil, checkIsNotNil, checkIsString } from 'shared/utils/checkIs';
 import { convertCmBroadcastMonolineSlideOrdLineId } from 'shared/utils/cm/com/makeCmBroadcastMonolineSlideOrdId';
+import { takeCmBroadcastMonolineSlideByStrId } from 'shared/utils/cm/com/takeCmBroadcastMonolineSlideByStrId.utils';
+import { takeCmPhantomBaseSlide } from 'shared/utils/cm/com/takeCmPhantomBaseSlide.utils';
 import { objectKeys, objectLength } from 'shared/utils/object.utils';
 import { twMerge } from 'tailwind-merge';
 import { StyledCmAudioMarkControlButtonsContextButtonMeta } from '../const';
@@ -33,11 +35,14 @@ import {
 type Props = {
   com: CmCom;
   comMarks: NonNullable<CmComAudioMarkPack[CmAudioTail]>;
-  pendingMarks?: PRecord<CmComAudioMarkPackTime, CmComAudioMarkSelector | nil> | nil;
+  pendingMarks?: PRecord<CmComAudioMarkPackTime, CmComAudioMarkEditPackValue> | nil;
   timeSlideDict: SPRecord<CmComAudioMarkPackTime, CmBroadcastMonolineSlide>;
   slideIds: Set<CmBroadcastMonolineSlideOrdStrId>;
+  slides: CmBroadcastMonolineSlide[];
+  outerBoundSlideIds?: Set<CmBroadcastMonolineSlideOrdStrId>;
   preTimeAtom: Atom<number>;
   isHideShortTime?: boolean;
+  isUsePhantomSlides?: boolean;
   mapNode: CmAudioMarkControlButtonsContextMapNode;
 };
 
@@ -47,6 +52,8 @@ export const makeCmAudioMarkControlButtonsContextControls = ({
   pendingMarks,
   timeSlideDict,
   slideIds,
+  slides,
+  outerBoundSlideIds,
   ...props
 }: Props) => {
   const idDict: CmAudioMarkControlButtonsContextIdDict = {};
@@ -65,8 +72,9 @@ export const makeCmAudioMarkControlButtonsContextControls = ({
 
   times.forEach((time, timei) => {
     const isConfirmed = Object.hasOwn(comMarks, time);
-    const selector = isConfirmed ? comMarks[time] : pendingMarks?.[time];
-    const isPending = !isConfirmed && checkIsNotNil(selector);
+    const markValue = isConfirmed ? comMarks[time] : pendingMarks?.[time];
+    const selector = markValue?.sel;
+    const isPending = !isConfirmed && checkIsNotNil(markValue);
     const dataMeta = `${timei + 1} ${convertSecondsInStrTime(+time)}`;
     const titleProps = makeCmComAudioMarkTitleBySelector(time, com, selector, comMarks);
 
@@ -94,6 +102,7 @@ export const makeCmAudioMarkControlButtonsContextControls = ({
         selector,
         !!isUnknownMark,
         isPending,
+        markValue?.ns ?? null,
       );
 
     if (checkIsString(selector)) {
@@ -114,23 +123,34 @@ export const makeCmAudioMarkControlButtonsContextControls = ({
 
     const value = make('');
     const slideId = convertCmBroadcastMonolineSlideOrdLineId(selector);
+    const owningSlide = takeCmBroadcastMonolineSlideByStrId(slides, slideId);
+    const phantomBaseSlide = takeCmPhantomBaseSlide(slides, selector);
+    const isOuterBound = outerBoundSlideIds?.has(slideId) ?? false;
 
     if (value) (idDict[selector[0]] ??= []).push(value);
 
     if (checkIsNotNil(timeSlideDict[time]) || slideIds.has(slideId)) {
       if (value) (idDict[slideId] ??= []).push(value);
-    } else if (checkIsArray(prevSelectorOrBefore)) {
-      const value = make('', true);
-      if (value) {
-        const prevSlideId = convertCmBroadcastMonolineSlideOrdLineId(prevSelectorOrBefore);
-        (afterIdDict[prevSlideId] ??= []).push(value);
+    } else if (owningSlide) {
+      if (value) (afterIdDict[owningSlide.id] ??= []).push(value);
+    } else if (phantomBaseSlide && !isOuterBound && !props.isUsePhantomSlides) {
+      if (value) (idDict[phantomBaseSlide.id] ??= []).push(value);
+    } else {
+      const unknownValue = make('', true);
+
+      if (unknownValue) {
+        const prevSlideId = checkIsArray(prevSelectorOrBefore)
+          ? convertCmBroadcastMonolineSlideOrdLineId(prevSelectorOrBefore)
+          : 'before';
+
+        (afterIdDict[prevSlideId] ??= []).push(unknownValue);
       }
     }
 
     prevSelectorOrBefore = selector;
   });
 
-  if (checkIsArray(comMarks[CmComAudioMarkPackTimeZero])) delete afterIdDict.before;
+  if (checkIsArray(comMarks[CmComAudioMarkPackTimeZero]?.sel)) delete afterIdDict.before;
 
   return result;
 };

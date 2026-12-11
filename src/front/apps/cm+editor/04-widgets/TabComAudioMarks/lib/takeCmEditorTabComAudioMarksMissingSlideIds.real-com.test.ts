@@ -20,6 +20,7 @@ import { LocaleDynamic } from 'shared/model/+locale/dynamic';
 import { CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
 import { TextCase } from 'shared/model/common';
 import { makeCmBroadcastMonolineSlideOrdLineStrId } from 'shared/utils/cm/com/makeCmBroadcastMonolineSlideOrdId';
+import { parseCmComAudioMarkPack } from 'shared/utils/cm/com/parseCmComAudioMarkPack.utils';
 import { takeCmEditorTabComAudioMarksMarkedCounts } from './takeCmEditorTabComAudioMarksMarkedCounts.utils';
 import { takeCmEditorTabComAudioMarksMissingSlideIds } from './takeCmEditorTabComAudioMarksMissingSlideIds.utils';
 
@@ -129,10 +130,11 @@ const localeStub = { [DynLocaleKey.CmComKind]: {} } as unknown as LocaleDynamic<
 CmComOrders.getLangLocales = () => localeStub;
 
 const comRow = { ...realComJson, m: CmComMod.def, l: Langi.Ru } as unknown as IExportableCom;
+const am = parseCmComAudioMarkPack(comRow.am);
 const com = new CmCom(comRow, null, null, Bool.False);
 
 const slides = com.makeExpandSlides(
-  [0, 0],
+  0,
   true,
   TextCase.AsIs,
   com.makeExpandLines(TextCase.AsIs, {
@@ -152,12 +154,12 @@ const strId = (ordw: number, linei: number, repeati = 0) =>
 
 describe('takeCmEditorTabComAudioMarksMissingSlideIds on a real com', () => {
   it('flags exactly the unmarked occurrences of the real com', () => {
-    const { countByStrId, isActive } = takeCmEditorTabComAudioMarksMarkedCounts(comRow.am, null);
+    const { countByStrId, isActive } = takeCmEditorTabComAudioMarksMarkedCounts(am, null);
 
     expect(isActive).toBe(true);
     expect(countByStrId).toEqual({ w8l0: 1, w0l0: 1, w1l0: 2, w9l0: 2, w2l0: 1, w6l0: 1 });
 
-    const { missingSlideIds, completeSlideIds } = takeCmEditorTabComAudioMarksMissingSlideIds(comRow.am, null, slides);
+    const { missingSlideIds, completeSlideIds } = takeCmEditorTabComAudioMarksMissingSlideIds(am, null, slides);
 
     expect(missingSlideIds).toEqual(new Set<CmBroadcastMonolineSlideOrdStrId>([strId(0, 2), strId(2, 2), strId(6, 2)]));
     expect(completeSlideIds).toEqual(

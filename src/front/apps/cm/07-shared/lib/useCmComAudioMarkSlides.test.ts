@@ -25,6 +25,7 @@ import { AtomaricLocalStorage } from 'atomaric';
 import {
   CmComLineiZero,
   CmComMod,
+  CmComNewlinerRepeati,
   CmComNewlinerRepeatiZero,
   CmComNewlinerSamei,
   CmComNewlinerStrConfig,
@@ -91,16 +92,18 @@ const foreignVerseSelector = makeCmBroadcastMonolineSlideOrdLineId(
   1 as CmComNewlinerSamei,
 );
 
+const markValue = (sel: unknown) => ({ sel, ns: null });
+
 const markPack = {
   [src]: {
-    0: '',
-    1000: 'Моя метка',
-    2000: verseSelector,
-    3000: foreignVerseSelector,
-    4000: '-',
-    5000: enteredSelector,
-    6000: enteredSelector,
-    7000: '',
+    0: markValue(''),
+    1000: markValue('Моя метка'),
+    2000: markValue(verseSelector),
+    3000: markValue(foreignVerseSelector),
+    4000: markValue('-'),
+    5000: markValue(enteredSelector),
+    6000: markValue(enteredSelector),
+    7000: markValue(''),
   },
 };
 
@@ -113,8 +116,8 @@ describe('useCmComAudioMarkSlides', () => {
     useAudioTrackMarksMock.mockReset().mockReturnValue({ comw, marks: markPack, m: 0 });
   });
 
-  const takeSlides = (nameSpaceiVariants?: number[]) =>
-    renderHook(() => useCmComAudioMarkSlides(com, src, TextCase.AsIs, nameSpaceiVariants)).result.current;
+  const takeSlides = (nameSpacei?: number) =>
+    renderHook(() => useCmComAudioMarkSlides(com, src, TextCase.AsIs, nameSpacei)).result.current;
 
   it('skips foreign razbivka marks and forms slides of the current namespace', () => {
     const { audioSlides, markTimes } = takeSlides();
@@ -135,8 +138,8 @@ describe('useCmComAudioMarkSlides', () => {
     expect(audioSlides.at(2)?.slide?.id).toBe('w22l0');
   });
 
-  it('resolves foreign razbivka marks when nameSpaceiVariants include their namespace', () => {
-    const { audioSlides, markTimes } = takeSlides([1, 0]);
+  it("resolves the second breakdown's own marks when its namespace is requested", () => {
+    const { audioSlides, markTimes } = takeSlides(1);
 
     expect(markTimes).toEqual([0, 1000, 2000, 3000, 5000, 6000, 7000]);
     expect(audioSlides.map(({ text }) => text)).toEqual([
@@ -152,6 +155,43 @@ describe('useCmComAudioMarkSlides', () => {
     expect(audioSlides.map(({ time }) => time)).toEqual(markTimes);
     expect(audioSlides.at(2)?.slide?.id).toBe('w22l0');
     expect(audioSlides.at(3)?.slide?.id).toBe('w22l0s1');
+  });
+
+  it('resolves a repeat mark to a phantom slide only in its home namespace', () => {
+    const phantomRepeatSelector = makeCmBroadcastMonolineSlideOrdLineId(
+      verseOrdw,
+      CmComLineiZero,
+      2 as CmComNewlinerRepeati,
+      null,
+    );
+    useAudioTrackMarksMock.mockReturnValue({
+      comw,
+      marks: { [src]: { 2000: markValue(verseSelector), 8000: { sel: phantomRepeatSelector, ns: 0 } } },
+      m: 0,
+    });
+
+    const { audioSlides, markTimes } = takeSlides();
+
+    expect(markTimes).toEqual([2000, 8000]);
+    expect(audioSlides.at(1)?.slide?.id).toBe('w22l0r2');
+  });
+
+  it('drops a phantom whose home namespace differs from the active one', () => {
+    const phantomRepeatSelector = makeCmBroadcastMonolineSlideOrdLineId(
+      verseOrdw,
+      CmComLineiZero,
+      2 as CmComNewlinerRepeati,
+      null,
+    );
+    useAudioTrackMarksMock.mockReturnValue({
+      comw,
+      marks: { [src]: { 2000: markValue(verseSelector), 8000: { sel: phantomRepeatSelector, ns: 1 } } },
+      m: 0,
+    });
+
+    const { markTimes } = takeSlides();
+
+    expect(markTimes).toEqual([2000]);
   });
 
   it('takes the namespace from the broadcast atom when no variants passed', () => {

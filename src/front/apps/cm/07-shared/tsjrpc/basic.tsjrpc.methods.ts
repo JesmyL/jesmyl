@@ -1,6 +1,7 @@
 import { TsjrpcClient } from '#basis/tsjrpc/Tsjrpc.client';
 import { CmTsjrpcModel } from 'shared/api/tsjrpc/cm/tsjrpc.model';
 import { extractNumber, itNumSort } from 'shared/utils';
+import { parseCmComAudioMarkPack } from 'shared/utils/cm/com/parseCmComAudioMarkPack.utils';
 import { forEachObjectEntries, objectKeys } from 'shared/utils/object.utils';
 import { cmIDB } from '../state/cmIDB';
 
@@ -9,26 +10,27 @@ export const cmTsjrpcClient = new (class Cm extends TsjrpcClient<CmTsjrpcModel> 
     super({
       scope: 'Cm',
       methods: {
-        takeFreshComAudioMarksPack_v1: {
+        takeFreshComAudioMarksPack_v2: {
           onResponse: pack => {
-            if (pack) {
-              const marks: typeof pack.marks = {};
+            const parsedMarks = pack && parseCmComAudioMarkPack(pack.marks);
+            if (!pack || !parsedMarks) return;
 
-              forEachObjectEntries(pack.marks, (key, srcPack) => {
-                if (!srcPack) return;
+            const marks: NonNullable<typeof pack.marks> = {};
 
-                marks[key] ??= {};
+            forEachObjectEntries(parsedMarks, (key, srcPack) => {
+              if (!srcPack) return;
 
-                objectKeys(srcPack)
-                  .map(extractNumber)
-                  .sort(itNumSort)
-                  .forEach(time => {
-                    if (marks[key]) marks[key][time] = srcPack[time];
-                  });
-              });
+              marks[key] ??= {};
 
-              cmIDB.tb.comAudioTrackMarks_v3.put({ ...pack, marks });
-            }
+              objectKeys(srcPack)
+                .map(extractNumber)
+                .sort(itNumSort)
+                .forEach(time => {
+                  if (marks[key]) marks[key][time] = srcPack[time];
+                });
+            });
+
+            cmIDB.tb.comAudioTrackMarks_v3.put({ ...pack, marks });
           },
         },
         pullComComments: {

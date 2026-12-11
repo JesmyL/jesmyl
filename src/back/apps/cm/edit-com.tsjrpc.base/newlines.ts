@@ -196,7 +196,7 @@ const updateNewlinerLineSet = <
         let sets: Sets | nil = null;
 
         new CmCom(com, null, null, Bool.False).makeExpandLines(TextCase.AsIs).find(slide => {
-          sets = slide.ord.makeNewlinerSets([props.spacei], slide.line, slide.linei, slide.repeati);
+          sets = slide.ord.makeNewlinerSets(props.spacei, slide.line, slide.linei, slide.repeati);
 
           return slide.ord.wid === ordw && slide.linei === linei && slide.repeati === itRepeati;
         });

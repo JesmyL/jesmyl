@@ -121,10 +121,26 @@ export class CmComTexts extends CmComChords {
   };
 
   makeExpandSlides = (
-    nameSpaceiVariants: number[],
+    nameSpacei: number,
     isShowInvisibleSlides: boolean,
     textCase?: TextCase | nil,
     expandLines: CmBroadcastSlideLine[] = this.makeExpandLines(textCase),
+    originalExpandLines?: CmBroadcastSlideLine[] | nil,
+  ) => {
+    const holder = this.newlinerSetHolder;
+    this.newlinerSetHolder = {};
+
+    try {
+      return this._expandSlides(nameSpacei, isShowInvisibleSlides, expandLines, originalExpandLines);
+    } finally {
+      this.newlinerSetHolder = holder;
+    }
+  };
+
+  private _expandSlides = (
+    nameSpacei: number,
+    isShowInvisibleSlides: boolean,
+    expandLines: CmBroadcastSlideLine[],
     originalExpandLines?: CmBroadcastSlideLine[] | nil,
   ) => {
     let slides: CmBroadcastMonolineSlide[] = [];
@@ -193,7 +209,7 @@ export class CmComTexts extends CmComChords {
 
       let samei = CmComNewlinerSameiZero;
       const { currentSet } = ord.makeNewlinerSets(
-        nameSpaceiVariants,
+        nameSpacei,
         line,
         linei,
         repeati,

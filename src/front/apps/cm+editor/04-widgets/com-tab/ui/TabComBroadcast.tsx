@@ -67,7 +67,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
 
     com
       .makeExpandSlides(
-        [nameSpacei],
+        nameSpacei,
         true,
         undefined,
         com.makeExpandLines(undefined, simpleScope),
@@ -88,7 +88,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
     return {
       warns,
       slides: com.makeExpandSlides(
-        [nameSpacei],
+        nameSpacei,
         false,
         undefined,
         tail ? com.makeExpandLines(undefined, { scope: CmComTextReplacementScope.TrackSlides, tail }) : undefined,
@@ -206,7 +206,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                 );
 
               const { currentSet, ownSet, firstSet, holdSet, upperLine } = ord.makeNewlinerSets(
-                [nameSpacei],
+                nameSpacei,
                 line,
                 linei,
                 repeati,

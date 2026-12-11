@@ -16,7 +16,7 @@ export const cmEditorComAudioMarkTimeApply = async (args: Args) => {
   const done = startCmComAudioMarkDirectChange(args.time);
 
   try {
-    await cmEditComExternalsClientTsjrpcMethods.changeAudioMarkTime_v1(args);
+    await cmEditComExternalsClientTsjrpcMethods.changeAudioMarkTime_v2(args);
   } finally {
     done();
   }

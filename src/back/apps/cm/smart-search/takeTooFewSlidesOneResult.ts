@@ -7,7 +7,7 @@ import { takeTupleMarksCount } from './takeTupleMarksCount';
 
 export const takeTooFewSlidesOneResult = (comRow: IExportableCom) => {
   const com = new CmCom(comRow, null, null, Bool.False);
-  const slides = com.makeExpandSlides([comRow.nl?.[0] != null ? 0 : 1], true, undefined, com.makeExpandLines(null));
+  const slides = com.makeExpandSlides(comRow.nl?.[0] != null ? 0 : 1, true, undefined, com.makeExpandLines(null));
   const tracks = comRow.al ?? [];
   const mismatchi = tracks.findIndex((_, tracki) => {
     const marksCount = takeTupleMarksCount(comRow.am?.[tracks[tracki]]);

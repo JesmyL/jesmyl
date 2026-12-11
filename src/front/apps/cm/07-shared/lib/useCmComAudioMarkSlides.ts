@@ -1,25 +1,33 @@
+import { cmBroadcastCurrentNameSpaceiAtom } from '$cm/entities/broadcast';
+import { useAtomValue } from 'atomaric';
 import { useMemo } from 'react';
 import {
   CmAudioSlide,
   CmAudioTail,
   CmComAudioMarkPackTime,
+  CmComAudioMarkPackValue,
   CmAudioSrc,
   CmComTextReplacementScope,
   Langi,
 } from 'shared/api';
 import { CmCom } from 'shared/const/cm/Com';
 import { makeCmComAudioMarkTitleEmptySelector } from 'shared/const/cm/order/makeCmComAudioMarkTitleBySelector';
+import { CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
 import { TextCase } from 'shared/model/common';
-import { checkIsArray, checkIsNil, checkIsString } from 'shared/utils/checkIs';
+import { checkIsArray, checkIsNil, checkIsNotNil, checkIsString } from 'shared/utils/checkIs';
 import { makeSymbolFreeUpperCaseSlavicText } from 'shared/utils/cm/com/const';
+import { convertCmBroadcastMonolineSlideOrdLineId } from 'shared/utils/cm/com/makeCmBroadcastMonolineSlideOrdId';
+import { takeCmBroadcastMonolineSlideBoundIds } from 'shared/utils/cm/com/takeCmBroadcastMonolineSlideByStrId.utils';
+import { takeCmPhantomMonolineSlides } from 'shared/utils/cm/com/takeCmPhantomMonolineSlides.utils';
 import { makeCmComOrderRepeatedText } from 'shared/utils/cm/order';
+import { objectValues } from 'shared/utils/object.utils';
 import { useCmComMarkTextValuesMaker } from './useCmComMarkTextValuesMaker';
 
 export const useCmComAudioMarkSlides = (
   com: CmCom | und,
   src: CmAudioSrc | nil,
   textCase: TextCase | nil,
-  nameSpaceiVariants?: number[],
+  nameSpacei?: number,
   rpScope?: CmComTextReplacementScope | 3,
   rpTail?: CmAudioTail | nil,
 ) => {
@@ -27,8 +35,36 @@ export const useCmComAudioMarkSlides = (
     markTimes: wholeMarkTimes,
     timeSlideDict,
     srcMarks,
-  } = useCmComMarkTextValuesMaker(com, src, textCase, nameSpaceiVariants, rpScope, rpTail);
+    slides: realSlides,
+  } = useCmComMarkTextValuesMaker(com, src, textCase, nameSpacei, rpScope, rpTail);
   const langi = com?.langi ?? Langi.Ru;
+  const broadcastNameSpacei = useAtomValue(cmBroadcastCurrentNameSpaceiAtom);
+  const currentNameSpacei = nameSpacei ?? broadcastNameSpacei;
+  const outerBoundSlideIds = useMemo(() => {
+    if (!com) return new Set<CmBroadcastMonolineSlideOrdStrId>();
+
+    const otherSlides = com.makeExpandSlides(
+      currentNameSpacei ? 0 : 1,
+      true,
+      textCase,
+      com.makeExpandLines(textCase, rpScope && { scope: rpScope, tail: rpTail ?? null }),
+      com.makeExpandLines(textCase),
+    );
+
+    return takeCmBroadcastMonolineSlideBoundIds(otherSlides);
+  }, [com, currentNameSpacei, rpScope, rpTail, textCase]);
+  const { phantomSlides } = useMemo(
+    () =>
+      takeCmPhantomMonolineSlides(
+        realSlides,
+        objectValues(srcMarks ?? {})
+          .filter((value): value is CmComAudioMarkPackValue => checkIsNotNil(value) && value.ns === currentNameSpacei)
+          .map(value => value.sel),
+        outerBoundSlideIds,
+      ),
+    [currentNameSpacei, outerBoundSlideIds, realSlides, srcMarks],
+  );
+  const phantomById = useMemo(() => new Map(phantomSlides.map(slide => [slide.id, slide])), [phantomSlides]);
 
   const { audioSlides, markTimes } = useMemo(() => {
     const audioSlides: CmAudioSlide[] = [];
@@ -39,7 +75,7 @@ export const useCmComAudioMarkSlides = (
 
     for (let timei = wholeMarkTimes.length - 1; timei >= 0; timei--) {
       const time = wholeMarkTimes[timei];
-      const selector = srcMarks?.[time];
+      const selector = srcMarks?.[time]?.sel;
 
       if (checkIsString(selector)) {
         if (selector === '-') continue;
@@ -60,7 +96,7 @@ export const useCmComAudioMarkSlides = (
       if (checkIsNil(selector)) continue;
       if (!checkIsArray(selector)) continue;
 
-      const slide = timeSlideDict[time];
+      const slide = timeSlideDict[time] ?? phantomById.get(convertCmBroadcastMonolineSlideOrdLineId(selector));
       if (!slide) continue;
 
       markPairs.push({
@@ -98,7 +134,7 @@ export const useCmComAudioMarkSlides = (
     });
 
     return { markTimes, audioSlides };
-  }, [com, langi, srcMarks, timeSlideDict, wholeMarkTimes]);
+  }, [com, langi, srcMarks, timeSlideDict, wholeMarkTimes, phantomById]);
 
   return { audioSlides, markTimes, timeSlideDict };
 };

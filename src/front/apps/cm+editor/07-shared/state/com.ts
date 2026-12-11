@@ -38,12 +38,11 @@ export const cmComEditorAudioMarksEditPacksAtom = atom((): CmComAudioMarkEditPac
       self.do.update(prev => {
         const linkPack = ((prev[comw] ??= {})[src] ??= {});
 
-        if (linkPack[time] === `+${time}+`) delete linkPack[time];
-        else linkPack[time] = null;
+        linkPack[time] = null;
       });
     },
     renameMark: (comw: CmComWid, src: CmAudioTail, time: CmComAudioMarkPackTime, title: string) => {
-      self.do.update(prev => (((prev[comw] ??= {})[src] ??= {})[time] = title));
+      self.do.update(prev => (((prev[comw] ??= {})[src] ??= {})[time] = { sel: title, ns: null }));
     },
     removeMarks: (comw: CmComWid, cMarks: CmComAudioMarkPack | nil) => {
       if (!cMarks) {

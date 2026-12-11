@@ -38,7 +38,7 @@ export const takeNoTrackTimemarksComws = async () =>
         const com = new CmCom(comRow, null, null, Bool.False);
         const expandLines = com.makeExpandLines(null);
         const has0 = comRow.nl?.[0] != null;
-        return com.makeExpandSlides([has0 ? 0 : 1], true, undefined, expandLines).length > 0;
+        return com.makeExpandSlides(has0 ? 0 : 1, true, undefined, expandLines).length > 0;
       } catch (_error) {
         return false;
       }

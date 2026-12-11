@@ -238,5 +238,8 @@ export const localeEditorRu = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmRpRuleDisabled]: 'Правило отключено',
   [EditorLocaleKey.CmRpNoErrorsLeft]: 'Блокирующих ошибок не осталось. Можно разблокировать это правило',
   [EditorLocaleKey.CmRpUnlockRule]: 'Разблокировать',
+  ...editorLocaleTemplate(EditorLocaleKey.CmEditorRepeatNumber, [
+    '$n',
+  ])`${IF('$n').THEN`$n-й повтор`.ELSE`Не повторение`}`,
   [EditorLocaleKey.CheckKey]: 3.16,
 });

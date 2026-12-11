@@ -3,11 +3,11 @@ import {
   CmComAudioMarkEditPack,
   CmComAudioMarkPack,
   CmComAudioMarkPackTime,
-  CmComAudioMarkSelector,
+  CmComAudioMarkPackValue,
   CmComWid,
 } from 'shared/api';
 import { extractNumber } from 'shared/utils';
-import { checkIsArray } from 'shared/utils/checkIs';
+import { checkIsArray, checkIsNil } from 'shared/utils/checkIs';
 import { takeSlideMarkCountByStrId } from 'shared/utils/cm/com/takeSlideMarkCountByStrId.utils';
 import { objectKeys } from 'shared/utils/object.utils';
 
@@ -25,14 +25,14 @@ export const takeCmEditorTabComAudioMarksMarkedCounts = (
       ...objectKeys(comMarks ?? {}).map(extractNumber),
       ...objectKeys(pendingMarks ?? {}).map(extractNumber),
     ]);
-    const mergedMarks: Record<CmComAudioMarkPackTime, CmComAudioMarkSelector> = {};
+    const mergedMarks: Record<CmComAudioMarkPackTime, CmComAudioMarkPackValue> = {};
     let tupleMarksCount = 0;
 
     times.forEach(time => {
-      const selector = Object.hasOwn(comMarks ?? {}, time) ? comMarks?.[time] : pendingMarks?.[time];
-      if (selector == null) return;
-      mergedMarks[time] = selector;
-      if (checkIsArray(selector)) tupleMarksCount++;
+      const value = Object.hasOwn(comMarks ?? {}, time) ? comMarks?.[time] : pendingMarks?.[time];
+      if (checkIsNil(value)) return;
+      mergedMarks[time] = value;
+      if (checkIsArray(value.sel)) tupleMarksCount++;
     });
 
     merged[src as CmAudioSrc] = mergedMarks;

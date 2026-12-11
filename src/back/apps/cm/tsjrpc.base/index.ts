@@ -21,6 +21,17 @@ import { cmEditorTsjrpcBaseServer } from '../editor.tsjrpc.base';
 import { cmUserStoreTsjrpcBaseServer } from '../user-store.tsjrpc.base';
 import { cmServerTsjrpcBaseExchangeFreshComCommentBlocks } from './exchangeFreshComCommentBlocks';
 import { cmServerTsjrpcBaseRequestFreshes } from './requestFreshes';
+import { makeFreshComAudioMarksPack_v1, makeFreshComAudioMarksPack_v2 } from './takeFreshComAudioMarksPack';
+
+const takeFreshAudioMarksHolder = async ({ mod, comw }: { mod: number; comw: CmComWid }) => {
+  if (checkIsNil(mod)) throw backLocaleError(BackLocaleKey.CmOperationFailed);
+
+  const marksHolder = (
+    await db.select({ marks: comDB.am, m: comDB.amMod }).from(comDB).where(eq(comDB.w, comw)).limit(1)
+  ).at(0);
+
+  return !marksHolder || (marksHolder.m <= mod && marksHolder.m) ? null : marksHolder;
+};
 
 export const cmServerTsjrpcBase = new (class Cm extends TsjrpcBaseServer<CmTsjrpcModel> {
   constructor() {
@@ -72,15 +83,13 @@ export const cmServerTsjrpcBase = new (class Cm extends TsjrpcBaseServer<CmTsjrp
           ),
         }),
 
-        takeFreshComAudioMarksPack_v1: async ({ mod, comw }) => {
-          if (checkIsNil(mod)) throw backLocaleError(BackLocaleKey.CmOperationFailed);
+        takeFreshComAudioMarksPack_v1: async ({ mod, comw }) => ({
+          value: makeFreshComAudioMarksPack_v1(comw, await takeFreshAudioMarksHolder({ mod, comw })),
+        }),
 
-          const marksHolder = (
-            await db.select({ marks: comDB.am, m: comDB.amMod }).from(comDB).where(eq(comDB.w, comw)).limit(1)
-          ).at(0);
-
-          return { value: !marksHolder || (marksHolder.m <= mod && marksHolder.m) ? null : { comw, ...marksHolder } };
-        },
+        takeFreshComAudioMarksPack_v2: async ({ mod, comw }) => ({
+          value: makeFreshComAudioMarksPack_v2(comw, await takeFreshAudioMarksHolder({ mod, comw })),
+        }),
 
         getSchEventComPackMod: async ({ schw, dayi }) => {
           const sch = await takeScheduleWidgetTiny({ w: schw });

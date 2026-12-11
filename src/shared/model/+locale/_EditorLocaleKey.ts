@@ -432,7 +432,9 @@ export const enum EditorLocaleKey {
   CmRpNoErrorsLeft = 212,
   /** Разблокировать */
   CmRpUnlockRule = 213,
+  /** $n-й повтор / Не повторение */
+  CmEditorRepeatNumber = 214,
 
   /** Служебный ключ сверки целостности словаря. */
-  CheckKey = 214,
+  CheckKey = 215,
 }

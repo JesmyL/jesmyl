@@ -5,6 +5,7 @@ import { useAtomValue } from 'atomaric';
 import { useMemo } from 'react';
 import { CmAudioTail, CmComAudioMarkPack, CmComTextReplacementScope, parseCmAudioTail } from 'shared/api';
 import { TextCase } from 'shared/model/common';
+import { useCmAudioMarkControlButtonsContextPhantomSlides } from '../lib/useCmPhantomContextSlides';
 import { CmAudioMarkControlButtonsContextProps } from '../model/common';
 import { CmAudioMarkControlButtonsContextInner } from '../state/context';
 import { makeCmAudioMarkControlButtonsContextControls } from '../lib/makeCmAudioMarkControlButtonsContextControls';
@@ -15,9 +16,11 @@ export const CmAudioMarkControlButtonsContextChild = ({
   com,
   isHideShortTime,
   isNeedCompute,
+  isUsePhantomSlides,
   mapNode,
   preTimeAtom,
   pendingMarks,
+  outerBoundSlideIds,
   children,
 }: CmAudioMarkControlButtonsContextProps) => {
   const src = useAtomValue(cmComAudioPlayerPlaySrcAtom);
@@ -34,7 +37,17 @@ export const CmAudioMarkControlButtonsContextChild = ({
     CmComTextReplacementScope.TrackSlides,
     marksSrc,
   );
-  const slideIds = useMemo(() => new Set(slides.slides?.map(slide => slide.id) ?? []), [slides.slides]);
+  const contextSlides = useCmAudioMarkControlButtonsContextPhantomSlides(
+    slides,
+    comMarks,
+    pendingMarks,
+    isUsePhantomSlides,
+    outerBoundSlideIds,
+  );
+  const visibleSlideIds = useMemo(
+    () => new Set(contextSlides.slides?.map(slide => slide.id) ?? []),
+    [contextSlides.slides],
+  );
 
   const controls = useMemo(() => {
     if (!isNeedCompute || !isActualSrc) return { idDict: {}, afterIdDict: {} };
@@ -44,9 +57,12 @@ export const CmAudioMarkControlButtonsContextChild = ({
       comMarks,
       pendingMarks,
       timeSlideDict: slides.timeSlideDict,
-      slideIds,
+      slideIds: visibleSlideIds,
+      slides: contextSlides.slides,
+      outerBoundSlideIds,
       preTimeAtom,
       isHideShortTime,
+      isUsePhantomSlides,
       mapNode,
     });
   }, [
@@ -57,13 +73,18 @@ export const CmAudioMarkControlButtonsContextChild = ({
     preTimeAtom,
     com,
     isHideShortTime,
+    isUsePhantomSlides,
     slides.timeSlideDict,
-    slideIds,
+    visibleSlideIds,
+    contextSlides.slides,
+    outerBoundSlideIds,
     mapNode,
   ]);
 
   return (
-    <CmAudioMarkControlButtonsContextInner value={useMemo(() => ({ controls, slides }), [controls, slides])}>
+    <CmAudioMarkControlButtonsContextInner
+      value={useMemo(() => ({ controls, slides: contextSlides }), [controls, contextSlides])}
+    >
       {children}
     </CmAudioMarkControlButtonsContextInner>
   );

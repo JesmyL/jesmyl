@@ -20,6 +20,7 @@ import {
 } from 'shared/api';
 import { CmBroadcastScreenConfig } from 'shared/model/cm/broadcast';
 import { checkIsNil, checkIsNotNil, checkIsObject } from 'shared/utils/checkIs';
+import { parseCmComAudioMarkPack } from 'shared/utils/cm/com/parseCmComAudioMarkPack.utils';
 import { takeCorrectComNumber } from 'shared/utils/cm/com/takeCorrectComNumber';
 import { parseLegacyICat } from 'shared/utils/cm/cat/parseLegacyICat';
 import { lazyInit } from 'shared/utils/lazyInit';
@@ -55,6 +56,24 @@ const purgeLegacyAudioMarks = async (transaction: Transaction) => {
   await transaction.table<ComAudioMarksRow, CmComWid>('comAudioTrackMarks_v3').toCollection().modify(cleanMarksHolder);
 
   await transaction.table<IExportableCom, CmComWid>('coms').toCollection().modify(cleanComAudioMarks);
+};
+
+const normalizeAudioMarks = async (transaction: Transaction) => {
+  await transaction
+    .table<ComAudioMarksRow, CmComWid>('comAudioTrackMarks_v3')
+    .toCollection()
+    .modify(row => {
+      row.marks = parseCmComAudioMarkPack(row.marks);
+    });
+
+  await transaction
+    .table<IExportableCom, CmComWid>('coms')
+    .toCollection()
+    .modify(com => {
+      const marks = parseCmComAudioMarkPack(com.am);
+      if (marks) com.am = marks;
+      else delete com.am;
+    });
 };
 
 /** Приводит legacy-категории IDB к актуальному виду: числовой `k` и без лишних полей. */
@@ -183,6 +202,7 @@ class CmIDB extends DexieDB<CmIDBStorage> {
          */
         [6, { randomList: null, randomListLinks: null, [randomListRepairStore]: '++i' }, repairRandomListStore],
         [7, { [randomListStore]: '++i', [randomListRepairStore]: null }, restoreRandomListStore],
+        [8, {}, normalizeAudioMarks],
       ],
     );
 

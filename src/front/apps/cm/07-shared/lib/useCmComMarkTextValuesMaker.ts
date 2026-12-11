@@ -15,24 +15,24 @@ export const useCmComMarkTextValuesMaker = (
   com: CmCom | und,
   src: CmAudioSrc | nil,
   textCase: TextCase | nil,
-  nameSpaceiVariants?: number[],
+  nameSpacei?: number,
   rpScope?: CmComTextReplacementScope | 3,
   rpTail?: CmAudioTail | nil,
 ) => {
   const marks = cmIDB.useAudioTrackMarks(com?.wid);
   const srcMarks = com && checkIsNotNil(src) ? marks?.marks?.[src] : null;
   const markTimes = useMemo(() => objectKeys(srcMarks).map(extractNumber).sort(itNumSort), [srcMarks]);
-  const nameSpacei = useAtomValue(cmBroadcastCurrentNameSpaceiAtom);
+  const broadcastNameSpacei = useAtomValue(cmBroadcastCurrentNameSpaceiAtom);
   const slides = useMemo(
     () =>
       com?.makeExpandSlides(
-        nameSpaceiVariants ?? [nameSpacei, 0],
+        nameSpacei ?? broadcastNameSpacei,
         true,
         textCase,
         com.makeExpandLines(textCase, rpScope && { scope: rpScope, tail: rpTail ?? null }),
         com.makeExpandLines(textCase),
       ) ?? [],
-    [com, nameSpacei, nameSpaceiVariants, textCase, rpScope, rpTail],
+    [com, broadcastNameSpacei, nameSpacei, textCase, rpScope, rpTail],
   );
 
   const { timeSlideDict, slideIdTimeSetDict } = useMemo(() => {
@@ -47,10 +47,10 @@ export const useCmComMarkTextValuesMaker = (
 
     slides.forEach(slide => (idSlideDict[slide.id] = slide));
 
-    forEachObjectEntries(srcMarks, (time, selector) => {
-      if (!checkIsArray(selector)) return;
+    forEachObjectEntries(srcMarks, (time, value) => {
+      if (!value || !checkIsArray(value.sel)) return;
 
-      const id = convertCmBroadcastMonolineSlideOrdLineId(selector);
+      const id = convertCmBroadcastMonolineSlideOrdLineId(value.sel);
       if (idSlideDict[id]) {
         timeSlideDict[time] = idSlideDict[id];
 

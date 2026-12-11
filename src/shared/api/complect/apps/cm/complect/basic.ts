@@ -329,7 +329,15 @@ export type CmComAudioMarkPackTime = NumberBrand<'CmComAudioMarkPackTime'>;
 export const CmComAudioMarkPackTimeZero = 0 as CmComAudioMarkPackTime;
 export const CmComAudioMarkPackTimeOne = 1 as CmComAudioMarkPackTime;
 
-export type CmComAudioMarkPack = SPRecord<CmAudioSrc, SPRecord<CmComAudioMarkPackTime, CmComAudioMarkSelector>>;
+export type CmComAudioMarkPackValue = {
+  sel: CmComAudioMarkSelector;
+  /** namespace the mark became a phantom in; nil for legacy and bound marks */
+  ns: number | nil;
+};
+
+export type CmComAudioMarkPack = SPRecord<CmAudioSrc, SPRecord<CmComAudioMarkPackTime, CmComAudioMarkPackValue>>;
+
+export type CmComAudioMarkPackLegacy = SPRecord<CmAudioSrc, SPRecord<CmComAudioMarkPackTime, CmComAudioMarkSelector>>;
 
 /** Отбрасывает паки маркеров, ключ которых не является md5-хвостом (устаревшие numLead-ключи). */
 export const filterCmComAudioMarkPack = (pack: CmComAudioMarkPack | nil): CmComAudioMarkPack | nil => {
@@ -347,7 +355,7 @@ export const filterCmComAudioMarkPack = (pack: CmComAudioMarkPack | nil): CmComA
   return isFiltered ? filteredPack : pack;
 };
 
-export type CmComAudioMarkEditPackValue = CmComAudioMarkSelector | null;
+export type CmComAudioMarkEditPackValue = CmComAudioMarkPackValue | null;
 
 export type CmComAudioMarkEditPack = SPRecord<
   CmComWid,
