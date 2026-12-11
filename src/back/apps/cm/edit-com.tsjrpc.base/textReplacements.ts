@@ -3,8 +3,11 @@ import { backLocalePayload } from 'back/locales/back';
 import { CmEditComTsjrpcModel } from 'shared/api/tsjrpc/cm/edit-com.tsjrpc.model';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { modifyCom } from './lib/modifiers';
+import { makePerComFeedbackLabeler } from './lib/perComFeedbackLabel.utils';
 import { takeCmComRpSaveRules } from './rpValidation';
 import { editorLocales } from './rpValidation/editorLocales';
+
+const takePerComFeedbackLabel = makePerComFeedbackLabeler();
 
 export const cmEditComServerTsjrpcTextReplacements = {
   changeRp: modifyCom('COM_RP', (com, { rp }) => {
@@ -12,6 +15,8 @@ export const cmEditComServerTsjrpcTextReplacements = {
 
     com.rp = rules.length ? rules : null;
 
-    return backLocalePayload(langi => editorLocales[langi][EditorLocaleKey.CmRpRulesSaved]);
+    return takePerComFeedbackLabel(com.w, () =>
+      backLocalePayload(langi => editorLocales[langi][EditorLocaleKey.CmRpRulesSaved]),
+    );
   }),
 } satisfies ServerTsjrpcSatisfy<CmEditComTsjrpcModel>;

@@ -14,7 +14,6 @@ import {
 import { CmEditComTsjrpcModel } from 'shared/api/tsjrpc/cm/edit-com.tsjrpc.model';
 import { CmCom } from 'shared/const/cm/Com';
 import { CmComOrder } from 'shared/const/cm/order/Order';
-import { howMillisecondsInMin } from 'shared/const/ms';
 import { Bool } from 'shared/enums';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { TextCase } from 'shared/model/common';
@@ -29,6 +28,7 @@ import {
 import { arrayByLength, forEachObjectEntries, objectLength } from 'shared/utils/object.utils';
 import { removeEmptyRightValues } from 'shared/utils/removeEmptyRightValues';
 import { modifyCom } from './lib/modifiers';
+import { makePerComFeedbackLabeler } from './lib/perComFeedbackLabel.utils';
 
 type Sets = ReturnType<CmComOrder['makeNewlinerSets']>;
 
@@ -100,14 +100,10 @@ export const cmEditComServerTsjrpcNewlines = () =>
 ////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////
 
-const timers: PRecord<CmComWid, TimeOut> = {};
-const retLabel = (comw: CmComWid) => {
-  if (checkIsNotNil(timers[comw])) return null;
+const takeFeedbackLabel = makePerComFeedbackLabeler();
 
-  timers[comw] = setTimeout(() => delete timers[comw], howMillisecondsInMin * 5);
-
-  return backLocaleError(BackLocaleKey.CmComSlidesChanged);
-};
+const retLabel = (comw: CmComWid) =>
+  takeFeedbackLabel(comw, () => backLocaleError(BackLocaleKey.CmComSlidesChanged));
 
 const updateSetByHoldSet = (
   getSets: () => Sets | nil,
