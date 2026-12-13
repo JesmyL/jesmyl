@@ -94,11 +94,15 @@ export const cmEditComOrderServerTsjrpcRepeats = {
       forEachObjectEntries(upd, (ordwStr, value) => {
         const ordw = extractNumber(ordwStr);
         const comOrd = ords.find(ord => ord.wid === ordw);
-        const ord = comOrd?.me.leadOrd?.me.source?.top ?? comOrd?.me.source?.top;
+        const inhi = comOrd?.me.anchorInheritIndex;
+        const ord =
+          comOrd == null
+            ? null
+            : checkIsNotNil(inhi)
+              ? (comOrd.me.leadOrd?.me.source?.top ?? comOrd.me.source?.top)
+              : (comOrd.me.source?.top ?? comOrd.me.leadOrd?.me.source?.top);
 
         if (!comOrd || !ord) throw backLocaleError(BackLocaleKey.CmComOrderBlockNotFound);
-
-        const inhi = comOrd.me.anchorInheritIndex;
 
         const prevValue = checkIsNotNil(inhi) ? ord._r?.[inhi] : ord.r;
         const ordText = comOrd.text;
