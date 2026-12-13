@@ -28,6 +28,7 @@ import { takeComwTiny } from '../com.tiny';
 import { cmComWidRefGroupDictFileStore } from '../file-stores';
 import { cmShareServerTsjrpcMethods } from '../tsjrpc.shares';
 import { cmEditComExternalsTsjrpcAudioMarks } from './audioMarks';
+import { cmEditComExternalsTsjrpcAudioMarkPlaceholders } from './audioMarkPlaceholders';
 import { cmEditComExternalsTsjrpcInterpretations } from './interpretations';
 
 export const cmEditComExternalsTsjrpcBaseServer =
@@ -38,6 +39,7 @@ export const cmEditComExternalsTsjrpcBaseServer =
         methods: {
           ...cmEditComExternalsTsjrpcInterpretations(),
           ...cmEditComExternalsTsjrpcAudioMarks,
+          ...cmEditComExternalsTsjrpcAudioMarkPlaceholders,
 
           addComwsInSchEvHistory: async ({ schw, dayi, eventMi, comws }, tool) => {
             const auth = takeLogginedAuthOrThrow(tool.auth);

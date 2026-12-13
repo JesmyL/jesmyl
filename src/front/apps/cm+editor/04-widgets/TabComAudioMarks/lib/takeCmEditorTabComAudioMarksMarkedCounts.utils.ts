@@ -3,16 +3,19 @@ import {
   CmComAudioMarkEditPack,
   CmComAudioMarkPack,
   CmComAudioMarkPackTime,
+  CmComAudioMarkPlaceholders,
   CmComWid,
 } from 'shared/api';
 import { extractNumber } from 'shared/utils';
 import { checkIsArray, checkIsNil } from 'shared/utils/checkIs';
+import { addCmAudioMarkPlaceholdersToSlideMarkCounts } from 'shared/utils/cm/com/addCmAudioMarkPlaceholdersToSlideMarkCounts.utils';
 import { takeSlideMarkCountByStrId } from 'shared/utils/cm/com/takeSlideMarkCountByStrId.utils';
 import { objectKeys } from 'shared/utils/object.utils';
 
 export const takeCmEditorTabComAudioMarksMarkedCounts = (
   marks: CmComAudioMarkPack | nil,
   pending: CmComAudioMarkEditPack[CmComWid] | nil,
+  amp?: CmComAudioMarkPlaceholders | nil,
 ) => {
   const merged: CmComAudioMarkPack = {};
   let isActive = false;
@@ -38,5 +41,9 @@ export const takeCmEditorTabComAudioMarksMarkedCounts = (
     if (tupleMarksCount >= 3) isActive = true;
   });
 
-  return { isActive, countByStrId: takeSlideMarkCountByStrId(merged) };
+  const maxCountByStrId = takeSlideMarkCountByStrId(merged);
+  const countByStrId = { ...maxCountByStrId };
+  addCmAudioMarkPlaceholdersToSlideMarkCounts(countByStrId, amp);
+
+  return { isActive, countByStrId, maxCountByStrId };
 };

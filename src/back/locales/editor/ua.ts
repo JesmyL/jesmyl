@@ -239,5 +239,9 @@ export const localeEditorUa = convertObjectToArray<LocaleCmEditor>({
   ...editorLocaleTemplate(EditorLocaleKey.CmEditorRepeatNumber, [
     '$n',
   ])`${IF('$n').THEN`$n-й повтор`.ELSE`Не повторення`}`,
+  [EditorLocaleKey.CmEditorRenameMark]: 'Перейменувати',
+  [EditorLocaleKey.CmEditorPinMark]: 'Закріпити',
+  [EditorLocaleKey.CmEditorMakePlaceholder]: 'Зробити плейсхолдером',
+  [EditorLocaleKey.CmEditorAddPlaceholderToSlide]: 'Додати плейсхолдер до цього слайда',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

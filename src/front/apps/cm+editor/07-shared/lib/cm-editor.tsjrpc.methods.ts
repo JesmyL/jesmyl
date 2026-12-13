@@ -69,6 +69,16 @@ export const cmEditComExternalsClientTsjrpcMethods =
               cmComEditorAudioMarksEditPacksAtom.do.removeMarks(pack.comw, pack.marks);
             },
           },
+          takeFreshComAudioMarkPlaceholders: {
+            onResponse: ({ comw, amp }) => {
+              cmIDB.tb.comAudioMarkPlaceholders.put({ comw, amp });
+            },
+          },
+          updateAudioMarkPlaceholders: {
+            onResponse: ({ comw, amp }) => {
+              cmIDB.tb.comAudioMarkPlaceholders.put({ comw, amp });
+            },
+          },
         },
       });
     }

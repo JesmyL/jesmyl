@@ -40,6 +40,7 @@ Project-specific instructions for the jesmyl repo — read together with the uni
 ## TSJRPC versioning
 
 - TSJRPC method versioning: a method gets a `_1`/`_2`/`_3`... postfix ONLY when its request or response data type changed (breaking change). A brand-new method (e.g. `getDashReportRecipients`) must NOT have a `_1` postfix.
+- Порог «старых версий» при создании версионного блокера (ограничения работы RPC-метода для старых фронтов) = версия (`num`), записанная в `src/shared/values/+version.json` на момент создания блокера; именно это число захардкоживается в проверку `visitInfo.version`. (Пояснение разработчика, 2026-12-13: «надо считать старыми уже ту, которая на момент создания блокера версии записана в +version.json».)
 
 ## OpenCode house rules
 
@@ -134,6 +135,7 @@ Project-specific instructions for the jesmyl repo — read together with the uni
 - Locale boolean interpolation values are typed `boolean | Bool` — call sites pass raw boolean expressions directly; never write `cond ? Bool.True : Bool.False` conversions for locale interpolations.
 - Where possible, locale interpolation types and values use the `Bool.True`/`Bool.False` constants instead of plain `boolean`: static call sites pass `Bool.True`/`Bool.False` directly, dynamic boolean expressions still pass raw booleans, and the prohibition of `cond ? Bool.True : Bool.False` conversions stays in force.
 - Спрашивай у пользователя о подъёме `localeGroupMinVersions[LocaleGroupKey.Editor]`/`[LocaleGroupKey.Base]` в `src/back/apps/index/tsjrpc.base/lib/locale-version-blockers.ts` ТОЛЬКО при сдвиге индексов в locale-`const enum`s (см. правило выше); при простом добавлении новых ключей в конец enum не спрашивай — и никогда не поднимай версию по своей инициативе.
+- Сдвиг члена `CheckKey` (его числового индекса — например, при добавлении нового ключа в конец enum) совершенно безопасен и НЕ требует вопроса разработчику: просто поднимай индекс CheckKey (и переноси сентинел `[X.CheckKey]: 3.16` во всех словарях) молча; спрашивать о подъёме `localeGroupMinVersions` из-за сдвига именно CheckKey не нужно. (Пояснение разработчика, 2026-12-11: «поднятие ключа CheckKey совершенно безопасно, и спрашивать про поднятие его индекса не надо — просто поднимай».)
 - Contract words in `FUNCTION('dec')`/plural and `IF` constructions when the shared part is ~50% or more of the words; below that keep full words (e.g. `видим`/`невидим`, `song`/`songs` → `song${...'', 's'}` are contractible; do not contract pairs with less than half shared).
 - Locale entries must NEVER be given an empty string value `''` (e.g. `[BaseLocaleKey.CmComReplaceConfirm]: '',` is forbidden): for any locale key whose text is no longer needed (unused/unreferenced), instead mark the entry as `@deprecated #version`, where `#version` is the current `num` value read from `src/shared/values/+version.json` (e.g. `@deprecated 12`).
 

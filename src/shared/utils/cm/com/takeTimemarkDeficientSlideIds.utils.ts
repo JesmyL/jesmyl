@@ -10,12 +10,13 @@ const takeGroupKey = (slide: CmBroadcastMonolineSlide) => `${takeCmOrderFamilyRo
 export const takeTimemarkGroupMarkStateSets = (
   slides: CmBroadcastMonolineSlide[],
   countByStrId: Record<CmBroadcastMonolineSlideOrdStrId, number>,
+  maxCountByStrId: Record<CmBroadcastMonolineSlideOrdStrId, number> = countByStrId,
 ) => {
   const maxByGroup = new Map<string, number>();
 
   slides.forEach(slide => {
     if (!isGroupedSlide(slide)) return;
-    const count = countByStrId[slide.id] ?? 0;
+    const count = maxCountByStrId[slide.id] ?? 0;
     const key = takeGroupKey(slide);
     if (count > (maxByGroup.get(key) ?? 0)) maxByGroup.set(key, count);
   });

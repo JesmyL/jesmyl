@@ -208,4 +208,26 @@ describe('takeTimemarkGroupMarkStateSets', () => {
 
     expect(markStateSets(slides, pack)).toEqual({ deficientIds: new Set(), completeIds: new Set() });
   });
+
+  it('boosts the owning slide without raising the family maximum', () => {
+    const slides = [makeSlide(22, 0, 1), makeSlide(22, 1, 1), makeSlide(22, 2, 1)];
+    const markCounts = { [strId(22, 0)]: 1, [strId(22, 1)]: 1 };
+    const boostedCounts = { ...markCounts, [strId(22, 2)]: 2 };
+
+    expect(takeTimemarkGroupMarkStateSets(slides, boostedCounts, markCounts)).toEqual({
+      deficientIds: new Set(),
+      completeIds: new Set(),
+    });
+  });
+
+  it('keeps a boosted slide deficient while it stays below the mark maximum', () => {
+    const slides = [makeSlide(22, 0, 1), makeSlide(22, 1, 1), makeSlide(22, 2, 1)];
+    const markCounts = { [strId(22, 0)]: 3, [strId(22, 1)]: 1 };
+    const boostedCounts = { ...markCounts, [strId(22, 2)]: 1 };
+
+    expect(takeTimemarkGroupMarkStateSets(slides, boostedCounts, markCounts)).toEqual({
+      deficientIds: new Set([strId(22, 1), strId(22, 2)]),
+      completeIds: new Set([strId(22, 0)]),
+    });
+  });
 });

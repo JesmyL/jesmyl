@@ -2,6 +2,7 @@ import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeA
 import { comDB } from 'back/drizzle.schema';
 import { dbUpdate } from 'back/drizzle/drizzle.db';
 import { selectPgCheckedExportableCom } from 'back/drizzle/ex/com.selectors';
+import { PgCheckFieldMode } from 'back/drizzle/ex';
 import {
   backLocaleError,
   backLocalePayload,
@@ -38,7 +39,7 @@ export const modifyCom =
     const [scope, operator] = checkIsString(rightsCheck) ? [rightsCheck] : rightsCheck;
     if (await throwIfNoUserScopeAccessRight(tool.auth?.login, 'cm', scope, operator)) throw '';
 
-    const com = await selectPgCheckedExportableCom(props.comw, {});
+    const com = await selectPgCheckedExportableCom(props.comw, { amp: PgCheckFieldMode.RemoveIfNull });
 
     if (!com) throw backLocaleError(BackLocaleKey.CmComNotFound);
     const comName = com.n;
@@ -66,13 +67,15 @@ export const modifyCom =
       resetComwTiny({ w: props.comw }, key);
     });
 
+    delete comUpdates.amp;
+
     const mod = comUpdates.amMod ?? comUpdates.m;
 
     if (mod) {
       await dbUpdate(comDB, { ...comUpdates, l: comUpdates.l ?? Langi.Ru }, eq(comDB.w, props.comw));
       const isComUpdated = !!comUpdates.m;
 
-      cmShareServerTsjrpcMethods.editedCom({ com: { ...com, am: undefined }, mod }, isComUpdated ? null : tool.client);
+      cmShareServerTsjrpcMethods.editedCom({ com: { ...com, am: undefined, amp: undefined }, mod }, isComUpdated ? null : tool.client);
     }
 
     return {

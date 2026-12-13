@@ -190,6 +190,28 @@ describe('takeCmEditorTabComAudioMarksMarkedCounts', () => {
     expect(takeCmEditorTabComAudioMarksMarkedCounts(four, null).isActive).toBe(false);
     expect(takeCmEditorTabComAudioMarksMarkedCounts(five, null).isActive).toBe(true);
   });
+
+  it('boosts the owning slide count but keeps the maximum from marks only', () => {
+    const pack = marksPack({ 1000: sel(22, 10, 0, 0), 2000: sel(22, 10, 0, 1) });
+    const amps = [{ [src]: ['22l10s2', '22l10s2'] } as never, { [src]: { '22l10s2': 2 } } as never];
+
+    amps.forEach(amp => {
+      const { countByStrId, maxCountByStrId } = takeCmEditorTabComAudioMarksMarkedCounts(pack, null, amp);
+
+      expect(countByStrId[markedId(22, 10, 0, 2)]).toBe(2);
+      expect(maxCountByStrId).toEqual({ [markedId(22, 10, 0, 0)]: 1, [markedId(22, 10, 0, 1)]: 1 });
+    });
+  });
+
+  it('counts an all-ones array exactly like a count-1 record', () => {
+    const pack = marksPack({ 1000: sel(22, 10, 0, 0), 2000: sel(22, 10, 0, 1) });
+    const ampArray = { [src]: ['22l10s2', '22l10s3'] } as never;
+    const ampRecord = { [src]: { '22l10s2': 1, '22l10s3': 1 } } as never;
+
+    expect(takeCmEditorTabComAudioMarksMarkedCounts(pack, null, ampArray).countByStrId).toEqual(
+      takeCmEditorTabComAudioMarksMarkedCounts(pack, null, ampRecord).countByStrId,
+    );
+  });
 });
 
 describe('takeCmEditorTabComAudioMarksMissingSlideIds', () => {
@@ -311,5 +333,18 @@ describe('takeCmEditorTabComAudioMarksMissingSlideIds', () => {
     expect(
       takeCmEditorTabComAudioMarksMissingSlideIds(pack, null, [markedSlide, unmarkedSlide]).missingSlideIds,
     ).toEqual(new Set([strId(22, 1, 0, 0)]));
+  });
+
+  it('clears a slide deficiency via placeholders without flagging its siblings', () => {
+    const slides = [makeSlide(22, 0, 0, 0, 0), makeSlide(22, 1, 0, 0, 0), makeSlide(22, 2, 0, 0, 0)];
+    const pack = marksPack({ 1000: sel(22, 0, 0, 0), 2000: sel(22, 1, 0, 0) });
+    const amps = [{ [src]: ['22l2', '22l2'] } as never, { [src]: { '22l2': 2 } } as never];
+
+    amps.forEach(amp =>
+      expect(takeCmEditorTabComAudioMarksMissingSlideIds(pack, null, slides, amp)).toEqual({
+        missingSlideIds: new Set(),
+        completeSlideIds: new Set(),
+      }),
+    );
   });
 });

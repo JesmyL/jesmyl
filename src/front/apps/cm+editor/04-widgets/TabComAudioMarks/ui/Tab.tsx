@@ -6,9 +6,16 @@ import { Dropdown } from '#shared/ui/dropdown/Dropdown';
 import { makeToastKOMoodConfig, Modal } from '#shared/ui/modal';
 import { IconCheckbox } from '#shared/ui/the-icon/IconCheckbox';
 import { cmEditorComAudioMarksRedactorOpenTimeConfiguratorAtom } from '$cm+editor/entities/com-audio';
-import { CmEditorComAudioMarksRedactorOpenTimeConfiguratorModalInner } from '$cm+editor/features/com-audio';
+import {
+  CmEditorComAudioAddMarkButton,
+  CmEditorComAudioMarkPlaceholderSettingsModal,
+  CmEditorComAudioMarkPlaceholderStacks,
+  CmEditorComAudioMarksRedactorOpenTimeConfiguratorModalInner,
+  useCmEditorComAudioPlaceholderAddConfirm,
+} from '$cm+editor/features/com-audio';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { cmEditComExternalsClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
+import { useFetchFreshComAudioMarkPlaceholders } from '$cm+editor/shared/api/useFetchFreshComAudioMarkPlaceholders';
 import { useCmComAudioMarkChanging } from '$cm+editor/shared/lib/useCmComAudioMarkChanging';
 import { cmComEditorAudioMarksEditPacksAtom, startCmComAudioMarkDirectChange } from '$cm+editor/shared/state/com';
 import {
@@ -21,6 +28,7 @@ import {
   cmComAudioPlayerSwitchIsPlay,
   cmComAudioPlayerUpdateCurrentTime,
   cmComAudioPlayerUpdatePlaybackRate,
+  cmIDB,
   takeCmComAudioPlayerCurrentTime,
   useCmAudioMarkControlButtonsContext,
   useCmComMarkTextValuesMaker,
@@ -44,10 +52,7 @@ import { TextCase } from 'shared/model/common';
 import { convertSecondsInStrTime, iife, wait } from 'shared/utils';
 import { checkIsNil, checkIsNotNil, checkIsString } from 'shared/utils/checkIs';
 import { makeCmComTextInnerHtmlProp } from 'shared/utils/cm/com/const';
-import {
-  takeCmBroadcastMonolineSlideByStrId,
-} from 'shared/utils/cm/com/takeCmBroadcastMonolineSlideByStrId.utils';
-import { takeCmPhantomBaseSlide } from 'shared/utils/cm/com/takeCmPhantomBaseSlide.utils';
+import { takeCmIsPhantomRepeatSlideSelector } from 'shared/utils/cm/com/takeCmIsPhantomRepeatSlideSelector.utils';
 import {
   convertCmBroadcastMonolineSlideOrdLineId,
   makeCmBroadcastMonolineSlideOrdLineId,
@@ -56,6 +61,7 @@ import { lazyInit } from 'shared/utils/lazyInit';
 import { arrayByLength, forEachObjectEntries } from 'shared/utils/object.utils';
 import { toast } from 'sonner';
 import { twMerge } from 'tailwind-merge';
+import { takeCmEditorTabComAudioMarksPlaceholderStacks } from '../lib/takeCmEditorTabComAudioMarksPlaceholderStacks.utils';
 import { takeCmEditorTabComAudioMarksOtherNameSpaceiIndex } from '../lib/takeCmEditorTabComAudioMarksOtherNameSpaceiIndex.utils';
 import { useCmEditorTabComAudioMarksMissingSlideIds } from '../lib/useCmEditorTabComAudioMarksMissingSlideIds';
 import { CmEditorTabComAudioMarksShowSlideListButton } from './ShowSlideListButton';
@@ -65,9 +71,16 @@ const pinTimeAtom = lazyInit(() => atom<CmComAudioMarkPackTime | null>(null));
 const playbackRateAtom = lazyInit(() => atom(1));
 
 export const CmEditorTabComAudioMarks = iife(() => {
-  const Child = ({ ccom }: { ccom: EditableCom }) => {
+  const Child = ({
+    ccom,
+    nameSpaceSlides,
+    nameSpacei,
+  }: {
+    ccom: EditableCom;
+    nameSpaceSlides: CmBroadcastMonolineSlide[][];
+    nameSpacei: number;
+  }) => {
     const navigate = useNavigate();
-    const nameSpacei = useAtomValue(cmBroadcastCurrentNameSpaceiAtom);
     const { src: editSrc } = useSearch({ from: '/cm/edit/coms/$comw/$tab/' });
     const { slideIdTimeSetDict, markTimes } = useCmComMarkTextValuesMaker(
       ccom,
@@ -134,6 +147,17 @@ export const CmEditorTabComAudioMarks = iife(() => {
       [phantomIds, slides],
     );
     const { missingSlideIds, completeSlideIds } = useCmEditorTabComAudioMarksMissingSlideIds(ccom.wid, realSlides);
+    const amp = cmIDB.useAudioMarkPlaceholders(ccom.wid)?.amp;
+    const placeholderStacks = useMemo(
+      () =>
+        takeCmEditorTabComAudioMarksPlaceholderStacks(
+          realSlides,
+          editSrc ? (amp?.[editSrc] ?? null) : null,
+          audioMarkButtons,
+        ),
+      [amp, audioMarkButtons, editSrc, realSlides],
+    );
+    useFetchFreshComAudioMarkPlaceholders(ccom.wid);
 
     const renderedSlideIds = useMemo(
       () => new Set(slides?.slides?.filter(slide => slide.ord.wid !== CmComOrderWidNever).map(slide => slide.id) ?? []),
@@ -156,7 +180,9 @@ export const CmEditorTabComAudioMarks = iife(() => {
       return checkIsNotNil(anchorTime) ? (slideIdByTime.get(anchorTime) ?? null) : null;
     }, [markTimes, pinTime, renderedSlideIds, slideIdTimeSetDict]);
 
-    const addTime = (value: CmComAudioMarkSelector, ns: number | nil) => {
+    const addPlaceholder = useCmEditorComAudioPlaceholderAddConfirm(ccom.wid, editSrc);
+
+    const addTime = (value: CmComAudioMarkSelector) => {
       if (!editSrc || takeCmComAudioPlayerCurrentTime() < 0.001) {
         toast(translateEditorBase(EditorLocaleKey.CmEditorComNotPlayed), makeToastKOMoodConfig());
         return;
@@ -166,7 +192,7 @@ export const CmEditorTabComAudioMarks = iife(() => {
       if (!findInctorrectTime(fixedTime)) fixedTime += 0.01;
 
       cmComEditorAudioMarksEditPacksAtom.do.putMarks(ccom.wid, editSrc, {
-        [fixedTime]: { sel: value, ns },
+        [fixedTime]: value,
       });
       scrollToNewAudioMark(fixedTime);
     };
@@ -209,7 +235,7 @@ export const CmEditorTabComAudioMarks = iife(() => {
                 <div className="flex gap-5 w-full">
                   <Button
                     icon="PlusSign"
-                    onMouseDown={() => addTime(convertSecondsInStrTime(takeCmComAudioPlayerCurrentTime()), null)}
+                    onMouseDown={() => addTime(convertSecondsInStrTime(takeCmComAudioPlayerCurrentTime()))}
                   />
                   <CmComAudioPlayerMarksMovers
                     src={src}
@@ -260,14 +286,19 @@ export const CmEditorTabComAudioMarks = iife(() => {
                 >
                   {checkIsNil(pinTime) ? (
                     <>
-                      <Button
-                        icon="PlusSign"
-                        onMouseDown={() => addTime(selector, nameSpacei)}
+                      <CmEditorComAudioAddMarkButton
+                        selector={selector}
+                        isHoldEnabled={!phantomIds?.has(id)}
                         className={
                           missingSlideIds.has(id) ? 'bg-xKO!' : completeSlideIds.has(id) ? 'bg-xOK! text-x2' : 'bg-x2!'
                         }
+                        onTap={addTime}
+                        onHold={addPlaceholder}
                       />
-                      <div className="flex flex-wrap gap-x-1 gap-y-3 my-3">{audioMarkButtons?.idDict[id]}</div>
+                      <div className="flex flex-wrap gap-x-1 gap-y-3 my-3">
+                        {audioMarkButtons?.idDict[id]}
+                        <CmEditorComAudioMarkPlaceholderStacks stacks={placeholderStacks[id]} />
+                      </div>
                     </>
                   ) : slideIdTimeSetDict[id]?.has(pinTime) || id === anchorSlideId ? (
                     <Button
@@ -293,6 +324,7 @@ export const CmEditorTabComAudioMarks = iife(() => {
                       }}
                     />
                   )}
+
                   <div
                     className={twMerge('white-pre', ord.isChBlock() && 'text-x7')}
                     {...makeCmComTextInnerHtmlProp(text)}
@@ -311,9 +343,17 @@ export const CmEditorTabComAudioMarks = iife(() => {
                   com={ccom}
                   src={editSrc}
                   pinTimeAtom={pinTimeAtom()}
+                  nameSpaceSlides={nameSpaceSlides}
+                  nameSpacei={nameSpacei}
                 />
               )}
             </Modal>
+
+            <CmEditorComAudioMarkPlaceholderSettingsModal
+              comw={ccom.wid}
+              src={editSrc}
+              slides={realSlides}
+            />
           </>
         )}
       </div>
@@ -360,15 +400,10 @@ export const CmEditorTabComAudioMarks = iife(() => {
         pendingMarks={pendingMarks}
         outerBoundSlideIds={outerBoundSlideIds}
         preTimeAtom={preSwitchTimeAtom()}
-        mapNode={(playNode, time, sel, isUnknownMark, isPending, ns) => {
+        mapNode={(playNode, time, sel, isUnknownMark, isPending) => {
           const selStrId = checkIsString(sel) ? '' : convertCmBroadcastMonolineSlideOrdLineId(sel);
           const isPhantomRepeat =
-            selStrId !== '' &&
-            !checkIsString(sel) &&
-            ns === nameSpacei &&
-            (sel[2] ?? 0) > 0 &&
-            nameSpaceSlides.every(list => checkIsNil(takeCmBroadcastMonolineSlideByStrId(list, selStrId))) &&
-            nameSpaceSlides.some(list => checkIsNotNil(takeCmPhantomBaseSlide(list, sel)));
+            !checkIsString(sel) && takeCmIsPhantomRepeatSlideSelector(nameSpaceSlides, nameSpacei, sel);
           let innerNode: ReactNode = (
             <>
               {pinTime === time ? (
@@ -440,6 +475,8 @@ export const CmEditorTabComAudioMarks = iife(() => {
         <Child
           key={key}
           ccom={com}
+          nameSpaceSlides={nameSpaceSlides}
+          nameSpacei={nameSpacei}
         />
       </CmAudioMarkControlButtonsContext>
     );

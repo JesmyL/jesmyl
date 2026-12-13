@@ -25,6 +25,8 @@ iife(async () => {
 
   if (!Do.It) if (backConfig.isTest) await import('./drizzle/cloneDrizzleToLocal').then(m => m.cloneDrizzleToLocal());
 
+  await import('./drizzle/migrateComAudioMarkPlaceholders').then(m => m.migrateComAudioMarkPlaceholders());
+
   const ws = sokiServer.start();
   if (Do.It) await import('./startExpressRouting').then(m => m.startExpressRouting(ws));
 

@@ -8,6 +8,7 @@ import {
   ChordPack,
   CmCatWid,
   CmComAudioMarkPack,
+  CmComAudioMarkPlaceholders,
   CmComWid,
   CmComWidRefGroupDict,
   ComsInScheduleIntp,
@@ -30,6 +31,7 @@ import { cmBroadcastDefaultConfig } from '../const/broadcast';
 import type { CmRandomListRow } from '../model/random-list';
 
 type ComAudioMarksRow = { comw: CmComWid; marks: CmComAudioMarkPack | nil; m: number };
+type ComAudioMarkPlaceholdersRow = { comw: CmComWid; amp: CmComAudioMarkPlaceholders | nil };
 type ComWithAudioMarks = { am?: CmComAudioMarkPack | nil };
 type MarksWithAudioPack = { marks?: CmComAudioMarkPack | nil };
 
@@ -109,6 +111,7 @@ export interface CmIDBStorage {
   fixedComs: IFixedCom[];
   cats: IExportableCat[];
   comAudioTrackMarks_v3: ComAudioMarksRow[];
+  comAudioMarkPlaceholders: ComAudioMarkPlaceholdersRow[];
   scheduleComIntp: ComsInScheduleIntp[];
   scheduleComws: ComsInSchEventComwsPack[];
 
@@ -170,6 +173,9 @@ class CmIDB extends DexieDB<CmIDBStorage> {
         comAudioTrackMarks_v3: {
           comw: '++',
         },
+        comAudioMarkPlaceholders: {
+          comw: '++',
+        },
       },
       4,
       async transaction => {
@@ -185,6 +191,7 @@ class CmIDB extends DexieDB<CmIDBStorage> {
          */
         [6, { randomList: null, randomListLinks: null, [randomListRepairStore]: '++i' }, repairRandomListStore],
         [7, { [randomListStore]: '++i', [randomListRepairStore]: null }, restoreRandomListStore],
+        [9, { comAudioMarkPlaceholders: '++comw' }],
       ],
     );
 
@@ -204,6 +211,9 @@ class CmIDB extends DexieDB<CmIDBStorage> {
 
     return useMemo(() => row && { ...row, marks: takeFlatCmComAudioMarkPack(row.marks) }, [row]);
   };
+
+  useAudioMarkPlaceholders = (comw: CmComWid | nil) =>
+    justUseLiveQuery(async () => (comw ? this.tb.comAudioMarkPlaceholders.get({ comw }) : undefined), [comw]);
 
   fixComTransPos = async (comw: CmComWid, newTransPos: number | null) => {
     await this.updateComFix(comw, async fixed => {

@@ -240,5 +240,9 @@ export const localeEditorKz = convertObjectToArray<LocaleCmEditor>({
   ...editorLocaleTemplate(EditorLocaleKey.CmEditorRepeatNumber, [
     '$n',
   ])`${IF('$n').THEN`$n-ші қайталау`.ELSE`Қайталау емес`}`,
+  [EditorLocaleKey.CmEditorRenameMark]: 'Атын өзгерту',
+  [EditorLocaleKey.CmEditorPinMark]: 'Бекіту',
+  [EditorLocaleKey.CmEditorMakePlaceholder]: 'Плейсхолдер ету',
+  [EditorLocaleKey.CmEditorAddPlaceholderToSlide]: 'Бұл слайдқа плейсхолдер қосу',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

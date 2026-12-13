@@ -23,4 +23,5 @@ export const enum QueryKey {
   DashReportSelectableUsers,
   CmEditorSmartSearchComws,
   OtherFooterIcons,
+  CmFreshComAudioMarkPlaceholders,
 }

@@ -5,6 +5,7 @@ import {
   CmComAudioMarkEditPackValue,
   CmComAudioMarkPack,
   CmComAudioMarkPackTime,
+  CmComAudioMarkPlaceholders,
   CmComAudioMarkSelector,
   CmComInSchDayEvWr,
   CmComOrderWid,
@@ -76,4 +77,19 @@ export type CmEditComExternalsTsjrpcModel = {
   };
 
   switchComwRefs: (args: { comw: CmComWid; withComw: CmComWid }) => void;
+
+  takeFreshComAudioMarkPlaceholders: (args: { comw: CmComWid }) => {
+    comw: CmComWid;
+    amp?: CmComAudioMarkPlaceholders | nil;
+  };
+
+  updateAudioMarkPlaceholders: (args: {
+    comw: CmComWid;
+    src: CmAudioSrc;
+    add?: CmComAudioMarkSelector;
+    remove?: CmComAudioMarkSelector;
+  }) => {
+    comw: CmComWid;
+    amp?: CmComAudioMarkPlaceholders | nil;
+  };
 };

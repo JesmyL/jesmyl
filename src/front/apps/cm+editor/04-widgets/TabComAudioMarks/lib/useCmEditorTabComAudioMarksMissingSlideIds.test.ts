@@ -13,7 +13,12 @@ configureAtomaric({
 
 const { useAudioTrackMarksMock } = vi.hoisted(() => ({ useAudioTrackMarksMock: vi.fn() }));
 
-vi.mock('$cm/ext', () => ({ cmIDB: { useAudioTrackMarks: useAudioTrackMarksMock } }));
+vi.mock('$cm/ext', () => ({
+  cmIDB: {
+    useAudioTrackMarks: useAudioTrackMarksMock,
+    useAudioMarkPlaceholders: () => undefined,
+  },
+}));
 
 vi.mock('$cm+editor/shared/state/com', async () => {
   const { atom } = await import('atomaric');

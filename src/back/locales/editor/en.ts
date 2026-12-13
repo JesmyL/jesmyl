@@ -238,5 +238,9 @@ export const localeEditorEn = convertObjectToArray<LocaleCmEditor>({
   ...editorLocaleTemplate(EditorLocaleKey.CmEditorRepeatNumber, [
     '$n',
   ])`${IF('$n').THEN`$n-th repeat`.ELSE`Not a repeat`}`,
+  [EditorLocaleKey.CmEditorRenameMark]: 'Rename',
+  [EditorLocaleKey.CmEditorPinMark]: 'Pin',
+  [EditorLocaleKey.CmEditorMakePlaceholder]: 'Make placeholder',
+  [EditorLocaleKey.CmEditorAddPlaceholderToSlide]: 'Add placeholder to this slide',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

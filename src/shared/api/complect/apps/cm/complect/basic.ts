@@ -193,6 +193,8 @@ export type IExportableCom = NullifyOptionals<
     isRemoved?: Bool;
 
     am?: CmComAudioMarkPack;
+
+    amp?: CmComAudioMarkPlaceholders;
   }
 >;
 
@@ -330,6 +332,10 @@ export const CmComAudioMarkPackTimeZero = 0 as CmComAudioMarkPackTime;
 export const CmComAudioMarkPackTimeOne = 1 as CmComAudioMarkPackTime;
 
 export type CmComAudioMarkPack = SPRecord<CmAudioSrc, SPRecord<CmComAudioMarkPackTime, CmComAudioMarkSelector>>;
+
+export type CmComAudioMarkPlaceholderTrack = string[] | PRecord<string, number>;
+
+export type CmComAudioMarkPlaceholders = SPRecord<CmAudioSrc, CmComAudioMarkPlaceholderTrack>;
 
 /** Отбрасывает паки маркеров, ключ которых не является md5-хвостом (устаревшие numLead-ключи). */
 export const filterCmComAudioMarkPack = (pack: CmComAudioMarkPack | nil): CmComAudioMarkPack | nil => {

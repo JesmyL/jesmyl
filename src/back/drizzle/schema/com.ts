@@ -2,6 +2,7 @@ import { bigint, integer, jsonb, pgTable, serial, smallint, text, varchar } from
 import {
   CmAudioTail,
   CmComAudioMarkPack,
+  CmComAudioMarkPlaceholders,
   CmComIntensityLevel,
   CmComMod,
   CmComTextReplacementRule,
@@ -70,6 +71,8 @@ export const comDB = pgTable('coms', {
 
   am: jsonb('audioMarks').$type<CmComAudioMarkPack>(),
   amMod: bigint('amMod', { mode: 'number' }).notNull().default(0),
+
+  amp: jsonb('amp').$type<CmComAudioMarkPlaceholders>(),
 });
 
 if (!Do.It) itIt<Required<IExportableCom>>(comDB.$inferSelect);

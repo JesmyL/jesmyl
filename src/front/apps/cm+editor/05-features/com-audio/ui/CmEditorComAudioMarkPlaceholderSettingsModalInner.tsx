@@ -1,0 +1,39 @@
+import { ModalBody, ModalFooter } from '#shared/ui/modal';
+import { CmAudioSrc, CmComWid } from 'shared/api';
+import { CmBroadcastMonolineSlide, CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
+import { checkIsNil, checkIsNotNil } from 'shared/utils/checkIs';
+import { makeCmComTextInnerHtmlProp } from 'shared/utils/cm/com/const';
+import { takeCmEditorComAudioMarkPlaceholderSlideText } from '../lib/takeCmEditorComAudioMarkPlaceholderSlideText';
+import { CmEditorComAudioMarkPlaceholderSettingsDeleteButton } from './CmEditorComAudioMarkPlaceholderSettingsDeleteButton';
+
+interface Props {
+  comw: CmComWid;
+  src: CmAudioSrc;
+  strId: CmBroadcastMonolineSlideOrdStrId;
+  slides: CmBroadcastMonolineSlide[];
+}
+
+export const CmEditorComAudioMarkPlaceholderSettingsModalInner = ({ comw, src, strId, slides }: Props) => {
+  const text = takeCmEditorComAudioMarkPlaceholderSlideText(slides, strId);
+
+  return (
+    <>
+      <ModalBody>
+        {checkIsNil(text) && <span className="text-xKO">??????</span>}
+        {checkIsNotNil(text) && (
+          <div
+            className="white-pre"
+            {...makeCmComTextInnerHtmlProp(text)}
+          />
+        )}
+      </ModalBody>
+      <ModalFooter>
+        <CmEditorComAudioMarkPlaceholderSettingsDeleteButton
+          comw={comw}
+          src={src}
+          strId={strId}
+        />
+      </ModalFooter>
+    </>
+  );
+};

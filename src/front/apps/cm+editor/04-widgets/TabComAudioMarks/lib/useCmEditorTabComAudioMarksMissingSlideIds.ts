@@ -8,7 +8,8 @@ import { takeCmEditorTabComAudioMarksMissingSlideIds } from './takeCmEditorTabCo
 
 export const useCmEditorTabComAudioMarksMissingSlideIds = (comw: CmComWid, slides: CmBroadcastMonolineSlide[]) => {
   const marks = cmIDB.useAudioTrackMarks(comw)?.marks;
+  const amp = cmIDB.useAudioMarkPlaceholders(comw)?.amp;
   const pending = useAtomValue(cmComEditorAudioMarksEditPacksAtom)[comw];
 
-  return useMemo(() => takeCmEditorTabComAudioMarksMissingSlideIds(marks, pending, slides), [marks, pending, slides]);
+  return useMemo(() => takeCmEditorTabComAudioMarksMissingSlideIds(marks, pending, slides, amp), [amp, marks, pending, slides]);
 };

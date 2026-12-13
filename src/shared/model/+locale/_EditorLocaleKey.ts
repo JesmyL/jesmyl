@@ -436,7 +436,15 @@ export const enum EditorLocaleKey {
   CmEditorRepeatNumber = 214,
   /** Основной */
   CmRpMainLine = 215,
+  /** Переименовать */
+  CmEditorRenameMark = 216,
+  /** Закрепить */
+  CmEditorPinMark = 217,
+  /** Сделать плейсхолдером */
+  CmEditorMakePlaceholder = 218,
+  /** Добавить плейсхолдер к этому слайду */
+  CmEditorAddPlaceholderToSlide = 219,
 
   /** Служебный ключ сверки целостности словаря. */
-  CheckKey = 216,
+  CheckKey = 220,
 }

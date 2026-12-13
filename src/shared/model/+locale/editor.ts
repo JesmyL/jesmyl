@@ -229,5 +229,9 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CmRpUnlockRule]: LocaleSimpleString;
   [EditorLocaleKey.CmRpMainLine]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorRepeatNumber]: StringTemplaterInterpolation<{ n: number }>;
+  [EditorLocaleKey.CmEditorRenameMark]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorPinMark]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorMakePlaceholder]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorAddPlaceholderToSlide]: LocaleSimpleString;
   [EditorLocaleKey.CheckKey]: number;
 };
