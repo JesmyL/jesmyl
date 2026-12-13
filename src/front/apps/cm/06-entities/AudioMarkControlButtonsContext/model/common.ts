@@ -18,7 +18,6 @@ export type CmAudioMarkControlButtonsContextMapNode = (
   selector: CmComAudioMarkSelector,
   isUnknownMark: boolean,
   isPending: boolean,
-  ns: number | nil,
 ) => React.ReactNode;
 
 export type CmAudioMarkControlButtonsContextProps = {

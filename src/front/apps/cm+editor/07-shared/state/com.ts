@@ -42,7 +42,7 @@ export const cmComEditorAudioMarksEditPacksAtom = atom((): CmComAudioMarkEditPac
       });
     },
     renameMark: (comw: CmComWid, src: CmAudioTail, time: CmComAudioMarkPackTime, title: string) => {
-      self.do.update(prev => (((prev[comw] ??= {})[src] ??= {})[time] = { sel: title, ns: null }));
+      self.do.update(prev => (((prev[comw] ??= {})[src] ??= {})[time] = title));
     },
     removeMarks: (comw: CmComWid, cMarks: CmComAudioMarkPack | nil) => {
       if (!cMarks) {

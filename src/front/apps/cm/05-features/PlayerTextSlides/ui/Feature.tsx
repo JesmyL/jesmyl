@@ -12,6 +12,8 @@ import { TextCase } from 'shared/model/common';
 import { makeCmComTextInnerHtmlProp } from 'shared/utils/cm/com/const';
 import { twMerge } from 'tailwind-merge';
 
+/** Player text slides prefer the second newliner variant, falling back to the first. */
+const PLAYER_NAME_SPACEI_VARIANTS = [1, 0];
 /** Half-height edges let the first and last slides reach the viewport center; they are not slides themselves. */
 const SLIDE_SPACER_ATTR = 'data-slide-spacer';
 const HALF_HEIGHT_SPACER_CLASS = 'h-1/2';
@@ -44,7 +46,7 @@ export const CmPlayerTextSlides = ({ com, src, className }: Props) => {
     com,
     src,
     TextCase.AsIs,
-    undefined,
+    PLAYER_NAME_SPACEI_VARIANTS,
     CmComTextReplacementScope.TrackSlides,
     parseCmAudioTail(src),
   );

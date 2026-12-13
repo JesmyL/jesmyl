@@ -3,7 +3,6 @@ import {
   CmComAudioMarkEditPack,
   CmComAudioMarkPack,
   CmComAudioMarkPackTime,
-  CmComAudioMarkPackValue,
   CmComWid,
 } from 'shared/api';
 import { extractNumber } from 'shared/utils';
@@ -25,14 +24,14 @@ export const takeCmEditorTabComAudioMarksMarkedCounts = (
       ...objectKeys(comMarks ?? {}).map(extractNumber),
       ...objectKeys(pendingMarks ?? {}).map(extractNumber),
     ]);
-    const mergedMarks: Record<CmComAudioMarkPackTime, CmComAudioMarkPackValue> = {};
+    const mergedMarks: NonNullable<CmComAudioMarkPack[CmAudioSrc]> = {};
     let tupleMarksCount = 0;
 
     times.forEach(time => {
       const value = Object.hasOwn(comMarks ?? {}, time) ? comMarks?.[time] : pendingMarks?.[time];
       if (checkIsNil(value)) return;
-      mergedMarks[time] = value;
-      if (checkIsArray(value.sel)) tupleMarksCount++;
+      mergedMarks[time as CmComAudioMarkPackTime] = value;
+      if (checkIsArray(value)) tupleMarksCount++;
     });
 
     merged[src as CmAudioSrc] = mergedMarks;

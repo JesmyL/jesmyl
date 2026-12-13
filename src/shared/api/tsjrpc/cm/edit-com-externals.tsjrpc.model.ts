@@ -4,7 +4,6 @@ import {
   CmComAudioMarkEditPack,
   CmComAudioMarkEditPackValue,
   CmComAudioMarkPack,
-  CmComAudioMarkPackLegacy,
   CmComAudioMarkPackTime,
   CmComAudioMarkSelector,
   CmComInSchDayEvWr,
@@ -55,24 +54,6 @@ export type CmEditComExternalsTsjrpcModel = {
       | {
           src: CmAudioTail;
           time: CmComAudioMarkPackTime;
-          sel: CmComAudioMarkSelector | null;
-        }
-      | {
-          marks: SPRecord<CmAudioSrc, PRecord<SKey<CmComAudioMarkPackTime>, CmComAudioMarkSelector | null>>;
-        }
-    ),
-  ) => {
-    comw: CmComWid;
-    marks?: CmComAudioMarkPackLegacy | nil;
-  };
-
-  updateAudioMarks_v3: (
-    args: {
-      comw: CmComWid;
-    } & (
-      | {
-          src: CmAudioTail;
-          time: CmComAudioMarkPackTime;
           sel: CmComAudioMarkEditPackValue;
         }
       | {
@@ -85,16 +66,6 @@ export type CmEditComExternalsTsjrpcModel = {
   };
 
   changeAudioMarkTime_v1: (args: {
-    src: CmAudioTail;
-    time: CmComAudioMarkPackTime;
-    newTime: CmComAudioMarkPackTime;
-    comw: CmComWid;
-  }) => null | {
-    comw: CmComWid;
-    marks?: CmComAudioMarkPackLegacy | nil;
-  };
-
-  changeAudioMarkTime_v2: (args: {
     src: CmAudioTail;
     time: CmComAudioMarkPackTime;
     newTime: CmComAudioMarkPackTime;

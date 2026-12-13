@@ -1,7 +1,8 @@
 import { TsjrpcClient } from '#basis/tsjrpc/Tsjrpc.client';
+import { CmComAudioMarkPack } from 'shared/api';
 import { CmTsjrpcModel } from 'shared/api/tsjrpc/cm/tsjrpc.model';
 import { extractNumber, itNumSort } from 'shared/utils';
-import { parseCmComAudioMarkPack } from 'shared/utils/cm/com/parseCmComAudioMarkPack.utils';
+import { takeFlatCmComAudioMarkPack } from 'shared/utils/cm/com/takeFlatCmComAudioMarkPack.utils';
 import { forEachObjectEntries, objectKeys } from 'shared/utils/object.utils';
 import { cmIDB } from '../state/cmIDB';
 
@@ -10,12 +11,14 @@ export const cmTsjrpcClient = new (class Cm extends TsjrpcClient<CmTsjrpcModel> 
     super({
       scope: 'Cm',
       methods: {
-        takeFreshComAudioMarksPack_v2: {
+        takeFreshComAudioMarksPack_v1: {
           onResponse: pack => {
-            const parsedMarks = pack && parseCmComAudioMarkPack(pack.marks);
-            if (!pack || !parsedMarks) return;
+            if (!pack) return;
 
-            const marks: NonNullable<typeof pack.marks> = {};
+            const parsedMarks = takeFlatCmComAudioMarkPack(pack.marks);
+            if (!parsedMarks) return;
+
+            const marks: CmComAudioMarkPack = {};
 
             forEachObjectEntries(parsedMarks, (key, srcPack) => {
               if (!srcPack) return;

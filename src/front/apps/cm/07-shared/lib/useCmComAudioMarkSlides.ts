@@ -5,7 +5,6 @@ import {
   CmAudioSlide,
   CmAudioTail,
   CmComAudioMarkPackTime,
-  CmComAudioMarkPackValue,
   CmAudioSrc,
   CmComTextReplacementScope,
   Langi,
@@ -27,7 +26,7 @@ export const useCmComAudioMarkSlides = (
   com: CmCom | und,
   src: CmAudioSrc | nil,
   textCase: TextCase | nil,
-  nameSpacei?: number,
+  nameSpaceiVariants?: number[],
   rpScope?: CmComTextReplacementScope | 3,
   rpTail?: CmAudioTail | nil,
 ) => {
@@ -36,33 +35,31 @@ export const useCmComAudioMarkSlides = (
     timeSlideDict,
     srcMarks,
     slides: realSlides,
-  } = useCmComMarkTextValuesMaker(com, src, textCase, nameSpacei, rpScope, rpTail);
+  } = useCmComMarkTextValuesMaker(com, src, textCase, nameSpaceiVariants, rpScope, rpTail);
   const langi = com?.langi ?? Langi.Ru;
   const broadcastNameSpacei = useAtomValue(cmBroadcastCurrentNameSpaceiAtom);
-  const currentNameSpacei = nameSpacei ?? broadcastNameSpacei;
+  const currentNameSpacei = nameSpaceiVariants?.[0] ?? broadcastNameSpacei;
   const outerBoundSlideIds = useMemo(() => {
-    if (!com) return new Set<CmBroadcastMonolineSlideOrdStrId>();
+    const boundIds = new Set<CmBroadcastMonolineSlideOrdStrId>();
+    if (!com) return boundIds;
 
-    const otherSlides = com.makeExpandSlides(
-      currentNameSpacei ? 0 : 1,
-      true,
-      textCase,
-      com.makeExpandLines(textCase, rpScope && { scope: rpScope, tail: rpTail ?? null }),
-      com.makeExpandLines(textCase),
-    );
+    const expandLines = com.makeExpandLines(textCase, rpScope && { scope: rpScope, tail: rpTail ?? null });
+    const originalExpandLines = com.makeExpandLines(textCase);
 
-    return takeCmBroadcastMonolineSlideBoundIds(otherSlides);
+    (com.top.nl ?? []).forEach((_, nli) => {
+      if (nli === currentNameSpacei) return;
+
+      takeCmBroadcastMonolineSlideBoundIds(
+        com.makeExpandSlides([nli], true, textCase, expandLines, originalExpandLines),
+      ).forEach(id => boundIds.add(id));
+    });
+
+    return boundIds;
   }, [com, currentNameSpacei, rpScope, rpTail, textCase]);
   const { phantomSlides } = useMemo(
     () =>
-      takeCmPhantomMonolineSlides(
-        realSlides,
-        objectValues(srcMarks ?? {})
-          .filter((value): value is CmComAudioMarkPackValue => checkIsNotNil(value) && value.ns === currentNameSpacei)
-          .map(value => value.sel),
-        outerBoundSlideIds,
-      ),
-    [currentNameSpacei, outerBoundSlideIds, realSlides, srcMarks],
+      takeCmPhantomMonolineSlides(realSlides, objectValues(srcMarks ?? {}).filter(checkIsNotNil), outerBoundSlideIds),
+    [outerBoundSlideIds, realSlides, srcMarks],
   );
   const phantomById = useMemo(() => new Map(phantomSlides.map(slide => [slide.id, slide])), [phantomSlides]);
 
@@ -75,7 +72,7 @@ export const useCmComAudioMarkSlides = (
 
     for (let timei = wholeMarkTimes.length - 1; timei >= 0; timei--) {
       const time = wholeMarkTimes[timei];
-      const selector = srcMarks?.[time]?.sel;
+      const selector = srcMarks?.[time];
 
       if (checkIsString(selector)) {
         if (selector === '-') continue;

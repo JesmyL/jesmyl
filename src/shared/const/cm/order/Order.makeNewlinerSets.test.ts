@@ -44,7 +44,7 @@ const makeSlides = (com: CmCom, scope: CmComTextReplacementScope, tail: CmAudioT
   const replacedLines = com.makeExpandLines(undefined, { scope, tail });
   const originalLines = com.makeExpandLines(undefined);
 
-  return com.makeExpandSlides(0, true, undefined, replacedLines, originalLines);
+  return com.makeExpandSlides([0], true, undefined, replacedLines, originalLines);
 };
 
 const slidesOf = (slides: CmBroadcastMonolineSlide[], ordw: number) =>
@@ -84,7 +84,7 @@ describe('CmComOrder.makeNewlinerSets with rp', () => {
   it('keeps sharing identical lines without rp', () => {
     const com = makeCom(['общая строка текст', 'общая строка текст'], undefined, [{ 1: '2' }]);
 
-    const slides = com.makeExpandSlides(0, true, undefined);
+    const slides = com.makeExpandSlides([0], true, undefined);
 
     expect(slidesOf(slides, 1)[0].lines).toEqual(['Общая', 'строка текст']);
     expect(slidesOf(slides, 2)[0].lines).toEqual(['Общая', 'строка текст']);
@@ -101,5 +101,39 @@ describe('CmComOrder.makeNewlinerSets with rp', () => {
 
     expect(blockB).toHaveLength(1);
     expect(blockB[0].lines).toEqual(['Общая', 'строка новая текст']);
+  });
+});
+
+describe('CmComOrder.makeNewlinerSets namespace variants', () => {
+  const makeVariantSlides = (com: CmCom, nameSpaceiVariants: number[]) =>
+    com.makeExpandSlides(nameSpaceiVariants, true, undefined);
+
+  it('falls back to nl[0] for a block configured only there when [1, 0] is used', () => {
+    const com = makeCom(['одна две три', 'четыре пять шесть'], undefined, [{ 1: '2' }]);
+
+    const slides = makeVariantSlides(com, [1, 0]);
+
+    expect(slidesOf(slides, 1)[0].lines).toEqual(['Одна', 'две три']);
+    expect(slidesOf(slides, 2)[0].lines).toEqual(['Четыре пять шесть']);
+  });
+
+  it('renders the same shapes as nl[0] for [1, 0] when nl[1] is absent', () => {
+    const com = makeCom(['одна две три'], undefined, [{ 1: '2' }]);
+
+    expect(makeVariantSlides(com, [1, 0]).map(slide => slide.text)).toEqual(
+      makeVariantSlides(com, [0]).map(slide => slide.text),
+    );
+  });
+
+  it('shows blocks as-is when nl is absent', () => {
+    const com = makeCom(['одна две три'], undefined, undefined);
+
+    expect(slidesOf(makeVariantSlides(com, [1, 0]), 1)[0].lines).toEqual(['Одна две три']);
+  });
+
+  it('does not fall back to nl[0] for a single [1] variant when nl[1] is absent', () => {
+    const com = makeCom(['одна две три'], undefined, [{ 1: '2' }]);
+
+    expect(slidesOf(makeVariantSlides(com, [1]), 1)[0].lines).toEqual(['Одна две три']);
   });
 });

@@ -39,13 +39,12 @@ import {
 import { Bool } from 'shared/enums';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
-import { CmBroadcastMonolineSlide, CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
+import { CmBroadcastMonolineSlide } from 'shared/model/cm/broadcast';
 import { TextCase } from 'shared/model/common';
 import { convertSecondsInStrTime, iife, wait } from 'shared/utils';
 import { checkIsNil, checkIsNotNil, checkIsString } from 'shared/utils/checkIs';
 import { makeCmComTextInnerHtmlProp } from 'shared/utils/cm/com/const';
 import {
-  takeCmBroadcastMonolineSlideBoundIds,
   takeCmBroadcastMonolineSlideByStrId,
 } from 'shared/utils/cm/com/takeCmBroadcastMonolineSlideByStrId.utils';
 import { takeCmPhantomBaseSlide } from 'shared/utils/cm/com/takeCmPhantomBaseSlide.utils';
@@ -283,11 +282,11 @@ export const CmEditorTabComAudioMarks = iife(() => {
                       onClick={() => {
                         const done = startCmComAudioMarkDirectChange(pinTime);
                         cmEditComExternalsClientTsjrpcMethods
-                          .updateAudioMarks_v3({
+                          .updateAudioMarks_v2({
                             comw: ccom.wid,
                             src: editSrc,
                             time: pinTime,
-                            sel: { sel: selector, ns: phantomIds?.has(id) ? nameSpacei : null },
+                            sel: selector,
                           })
                           .then(pinTimeAtom().reset)
                           .finally(done);
@@ -323,12 +322,7 @@ export const CmEditorTabComAudioMarks = iife(() => {
 
   return ({ ccom }: { ccom: EditableCom }) => {
     const nameSpacei = useAtomValue(cmBroadcastCurrentNameSpaceiAtom);
-    const com = useMemo(() => {
-      if (nameSpacei) {
-        //
-      }
-      return new EditableCom(ccom.top, null, null, Bool.False);
-    }, [ccom.top, nameSpacei]);
+    const com = useMemo(() => new EditableCom(ccom.top, null, null, Bool.False), [ccom.top]);
     const nameSpaceTitleList = [
       translateBase(BaseLocaleKey.CmBroadcastFive),
       translateBase(BaseLocaleKey.CmBroadcastDuo),
@@ -338,7 +332,7 @@ export const CmEditorTabComAudioMarks = iife(() => {
     const [isShowOtherMarks, setIsShowOtherMarks] = useState(false);
     const key = `${nameSpacei}-${isShowOtherMarks}`;
     const { src: editSrc } = useSearch({ from: '/cm/edit/coms/$comw/$tab/' });
-    // ????? показывается только для меток, не привязанных ни к одной из двух разбивок (проверка slide.id и slide.ids)
+    // ????? показывается только для меток, чей селектор отсутствует по slide.id в списках ОБОИХ разбивок; метки, найденные в другой разбивке, скрыты по умолчанию и показываются под галочкой «показать другие метки»
     const nameSpaceSlides = useMemo(() => {
       const expandLines = com.makeExpandLines(TextCase.AsIs, {
         scope: CmComTextReplacementScope.TrackSlides,
@@ -346,18 +340,13 @@ export const CmEditorTabComAudioMarks = iife(() => {
       });
       const originalExpandLines = com.makeExpandLines(TextCase.AsIs);
 
-      return [0, 1].map(nli => com.makeExpandSlides(nli, true, TextCase.AsIs, expandLines, originalExpandLines));
+      return [0, 1].map(nli => com.makeExpandSlides([nli, 0], true, TextCase.AsIs, expandLines, originalExpandLines));
     }, [com, editSrc]);
-    const outerBoundSlideIds = useMemo(() => {
-      const boundIds = new Set<CmBroadcastMonolineSlideOrdStrId>();
-
-      nameSpaceSlides.forEach((slides, nli) => {
-        if (nli === nameSpacei) return;
-        takeCmBroadcastMonolineSlideBoundIds(slides).forEach(id => boundIds.add(id));
-      });
-
-      return boundIds;
-    }, [nameSpacei, nameSpaceSlides]);
+    const outerBoundSlideIds = useMemo(
+      () =>
+        new Set(nameSpaceSlides.flatMap((slides, nli) => (nli === nameSpacei ? [] : slides.map(slide => slide.id)))),
+      [nameSpacei, nameSpaceSlides],
+    );
     const editPacks = useAtomValue(cmComEditorAudioMarksEditPacksAtom);
     const pendingMarks = checkIsNotNil(editSrc) ? editPacks[ccom.wid]?.[editSrc] : null;
     const isMarkChanging = useCmComAudioMarkChanging(ccom.wid, editSrc);
@@ -407,7 +396,7 @@ export const CmEditorTabComAudioMarks = iife(() => {
 
           if (isUnknownMark && !isPhantomRepeat) {
             const otherNlIndex = selStrId
-              ? takeCmEditorTabComAudioMarksOtherNameSpaceiIndex(nameSpaceSlides, nameSpacei, selStrId, ns)
+              ? takeCmEditorTabComAudioMarksOtherNameSpaceiIndex(nameSpaceSlides, nameSpacei, selStrId)
               : -1;
 
             if (otherNlIndex > -1) {

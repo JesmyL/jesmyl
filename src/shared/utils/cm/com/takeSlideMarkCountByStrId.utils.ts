@@ -8,8 +8,8 @@ export const takeSlideMarkCountByStrId = (pack: CmComAudioMarkPack | nil) => {
 
   objectValues(pack ?? {}).forEach(marks =>
     objectValues(marks).forEach(mark => {
-      if (!mark || !Array.isArray(mark.sel)) return;
-      const strId = convertCmBroadcastMonolineSlideOrdLineId(mark.sel);
+      if (!mark || !Array.isArray(mark)) return;
+      const strId = convertCmBroadcastMonolineSlideOrdLineId(mark);
       countByStrId[strId] = (countByStrId[strId] ?? 0) + 1;
     }),
   );

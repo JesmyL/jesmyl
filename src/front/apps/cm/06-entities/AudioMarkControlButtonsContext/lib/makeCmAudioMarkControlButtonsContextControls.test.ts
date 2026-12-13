@@ -86,7 +86,7 @@ const repeatSelector = makeCmBroadcastMonolineSlideOrdLineId(
 );
 
 const comMarks: NonNullable<CmComAudioMarkPack[CmAudioTail]> = {};
-comMarks[1000 as CmComAudioMarkPackTime] = { sel: repeatSelector, ns: null };
+comMarks[1000 as CmComAudioMarkPackTime] = repeatSelector;
 
 const run = (outerBoundSlideIds?: Set<CmBroadcastMonolineSlideOrdStrId>) => {
   const calls: { isUnknownMark: boolean }[] = [];

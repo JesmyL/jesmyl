@@ -92,7 +92,7 @@ const foreignVerseSelector = makeCmBroadcastMonolineSlideOrdLineId(
   1 as CmComNewlinerSamei,
 );
 
-const markValue = (sel: unknown) => ({ sel, ns: null });
+const markValue = (sel: unknown) => sel;
 
 const markPack = {
   [src]: {
@@ -116,8 +116,8 @@ describe('useCmComAudioMarkSlides', () => {
     useAudioTrackMarksMock.mockReset().mockReturnValue({ comw, marks: markPack, m: 0 });
   });
 
-  const takeSlides = (nameSpacei?: number) =>
-    renderHook(() => useCmComAudioMarkSlides(com, src, TextCase.AsIs, nameSpacei)).result.current;
+  const takeSlides = (nameSpaceiVariants?: number[]) =>
+    renderHook(() => useCmComAudioMarkSlides(com, src, TextCase.AsIs, nameSpaceiVariants)).result.current;
 
   it('skips foreign razbivka marks and forms slides of the current namespace', () => {
     const { audioSlides, markTimes } = takeSlides();
@@ -139,7 +139,7 @@ describe('useCmComAudioMarkSlides', () => {
   });
 
   it("resolves the second breakdown's own marks when its namespace is requested", () => {
-    const { audioSlides, markTimes } = takeSlides(1);
+    const { audioSlides, markTimes } = takeSlides([1]);
 
     expect(markTimes).toEqual([0, 1000, 2000, 3000, 5000, 6000, 7000]);
     expect(audioSlides.map(({ text }) => text)).toEqual([
@@ -157,7 +157,7 @@ describe('useCmComAudioMarkSlides', () => {
     expect(audioSlides.at(3)?.slide?.id).toBe('w22l0s1');
   });
 
-  it('resolves a repeat mark to a phantom slide only in its home namespace', () => {
+  it('resolves a repeat mark to a phantom slide when the exact slide exists in no split', () => {
     const phantomRepeatSelector = makeCmBroadcastMonolineSlideOrdLineId(
       verseOrdw,
       CmComLineiZero,
@@ -166,7 +166,7 @@ describe('useCmComAudioMarkSlides', () => {
     );
     useAudioTrackMarksMock.mockReturnValue({
       comw,
-      marks: { [src]: { 2000: markValue(verseSelector), 8000: { sel: phantomRepeatSelector, ns: 0 } } },
+      marks: { [src]: { 2000: markValue(verseSelector), 8000: markValue(phantomRepeatSelector) } },
       m: 0,
     });
 
@@ -176,16 +176,16 @@ describe('useCmComAudioMarkSlides', () => {
     expect(audioSlides.at(1)?.slide?.id).toBe('w22l0r2');
   });
 
-  it('drops a phantom whose home namespace differs from the active one', () => {
-    const phantomRepeatSelector = makeCmBroadcastMonolineSlideOrdLineId(
+  it('does not fabricate a phantom when the target line exists only in another split', () => {
+    const foreignRepeatSelector = makeCmBroadcastMonolineSlideOrdLineId(
       verseOrdw,
       CmComLineiZero,
       2 as CmComNewlinerRepeati,
-      null,
+      1 as CmComNewlinerSamei,
     );
     useAudioTrackMarksMock.mockReturnValue({
       comw,
-      marks: { [src]: { 2000: markValue(verseSelector), 8000: { sel: phantomRepeatSelector, ns: 1 } } },
+      marks: { [src]: { 2000: markValue(verseSelector), 8000: markValue(foreignRepeatSelector) } },
       m: 0,
     });
 

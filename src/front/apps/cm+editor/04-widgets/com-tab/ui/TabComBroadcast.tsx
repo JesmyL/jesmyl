@@ -75,7 +75,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
     }
 
     com
-      .makeExpandSlides(nameSpacei, true, undefined, simpleExpandLines, originalExpandLines)
+      .makeExpandSlides([nameSpacei], true, undefined, simpleExpandLines, originalExpandLines)
       .forEach(({ linei, lines, ord, repeati, samei }) => {
         const ordLineId = makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, samei);
 
@@ -96,9 +96,9 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
 
     const slides =
       state === CmEditorComTabRpPreviewState.Original
-        ? com.makeExpandSlides(nameSpacei, false, undefined, originalExpandLines, originalExpandLines)
+        ? com.makeExpandSlides([nameSpacei], false, undefined, originalExpandLines, originalExpandLines)
         : com.makeExpandSlides(
-            nameSpacei,
+            [nameSpacei],
             false,
             undefined,
             slidesScope ? com.makeExpandLines(undefined, slidesScope) : undefined,
@@ -120,7 +120,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
           ? null
           : makeCmEditorComTabBroadcastDiffSlideSegmentsById(
               slides,
-              com.makeExpandSlides(nameSpacei, false, undefined, originalExpandLines, originalExpandLines),
+              com.makeExpandSlides([nameSpacei], false, undefined, originalExpandLines, originalExpandLines),
             ),
     };
   }, [com, nameSpacei, option, state]);
@@ -250,7 +250,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                 );
 
               const { currentSet, ownSet, firstSet, holdSet, upperLine } = ord.makeNewlinerSets(
-                nameSpacei,
+                [nameSpacei],
                 line,
                 linei,
                 repeati,

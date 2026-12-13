@@ -3,7 +3,7 @@ import { db } from 'back/drizzle/drizzle.db';
 import { asc, eq, inArray } from 'drizzle-orm';
 import { CmComWid } from 'shared/api';
 import { Bool } from 'shared/enums';
-import { parseCmComAudioMarkPack } from 'shared/utils/cm/com/parseCmComAudioMarkPack.utils';
+import { takeFlatCmComAudioMarkPack } from 'shared/utils/cm/com/takeFlatCmComAudioMarkPack.utils';
 import { objectLength } from 'shared/utils/object.utils';
 import { takeTooFewSlidesComResult } from './takeTooFewSlidesComResult';
 import { takeTupleMarksCount } from './takeTupleMarksCount';
@@ -16,7 +16,7 @@ export const takeTooFewSlidesComws = async () => {
     .orderBy(asc(comDB.w));
   const candidateWids = comRows
     .filter(({ nl, al, am }) => {
-      const marks = parseCmComAudioMarkPack(am);
+      const marks = takeFlatCmComAudioMarkPack(am);
 
       return (nl?.[0] != null || nl?.[1] != null) && (al ?? []).some(src => takeTupleMarksCount(marks?.[src]) >= 3);
     })

@@ -79,7 +79,7 @@ export const useCmComAudioPlayerMoversController = (
 
             if (isInitialButtonClassNameNeedSet || lastMarkTime !== actualMarkTime) {
               isInitialButtonClassNameNeedSet = false;
-              const selector = audioMarkPack[actualMarkTime]?.sel;
+              const selector = audioMarkPack[actualMarkTime];
 
               const titleProps = (selectorToTitlePropsDict[actualMarkTime] ??= makeCmComAudioMarkTitleBySelector(
                 actualMarkTime,

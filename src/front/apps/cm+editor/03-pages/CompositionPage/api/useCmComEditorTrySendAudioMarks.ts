@@ -15,7 +15,7 @@ export const useCmEditorCompositionTrySendAudioMarks = () => {
       forEachObjectEntries(marksOnLoad, (comw, marks) => {
         if (!objectLength(marks)) return;
         trackCmComEditorAudioMarksSend(
-          cmEditComExternalsClientTsjrpcMethods.updateAudioMarks_v3({ comw: extractNumber(comw), marks }),
+          cmEditComExternalsClientTsjrpcMethods.updateAudioMarks_v2({ comw: extractNumber(comw), marks }),
         );
       });
     }, 200);

@@ -20,7 +20,7 @@ import { LocaleDynamic } from 'shared/model/+locale/dynamic';
 import { CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
 import { TextCase } from 'shared/model/common';
 import { makeCmBroadcastMonolineSlideOrdLineStrId } from 'shared/utils/cm/com/makeCmBroadcastMonolineSlideOrdId';
-import { parseCmComAudioMarkPack } from 'shared/utils/cm/com/parseCmComAudioMarkPack.utils';
+import { takeFlatCmComAudioMarkPack } from 'shared/utils/cm/com/takeFlatCmComAudioMarkPack.utils';
 import { takeCmEditorTabComAudioMarksMarkedCounts } from './takeCmEditorTabComAudioMarksMarkedCounts.utils';
 import { takeCmEditorTabComAudioMarksMissingSlideIds } from './takeCmEditorTabComAudioMarksMissingSlideIds.utils';
 
@@ -130,11 +130,11 @@ const localeStub = { [DynLocaleKey.CmComKind]: {} } as unknown as LocaleDynamic<
 CmComOrders.getLangLocales = () => localeStub;
 
 const comRow = { ...realComJson, m: CmComMod.def, l: Langi.Ru } as unknown as IExportableCom;
-const am = parseCmComAudioMarkPack(comRow.am);
+const am = takeFlatCmComAudioMarkPack(comRow.am);
 const com = new CmCom(comRow, null, null, Bool.False);
 
 const slides = com.makeExpandSlides(
-  0,
+  [0],
   true,
   TextCase.AsIs,
   com.makeExpandLines(TextCase.AsIs, {

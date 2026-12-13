@@ -286,14 +286,18 @@ export class CmComOrder extends CmComOrderWidClass<CmComOrder> {
   isVisibleOrd = () => !this.isHeaderNoneForce && this.isVisible;
 
   makeNewlinerSets = (
-    nameSpacei: number,
+    nameSpaceiVariants: number[],
     line: CmComLineText,
     linei: CmComLinei,
     repeati: CmComNewlinerRepeati,
     originalLine?: CmComLineText | nil,
   ) => {
     const setHolder = this.com.newlinerSetHolder;
-    const ownSet = cmComNewlinerLineConfigToSet(this.com.top.nl?.[nameSpacei]?.[this.wid], linei, repeati);
+    const ownSet = cmComNewlinerLineConfigToSet(
+      (this.com.top.nl?.[nameSpaceiVariants[0]] ?? this.com.top.nl?.[nameSpaceiVariants[1]])?.[this.wid],
+      linei,
+      repeati,
+    );
     let firstSet;
     let currentSet = ownSet;
 

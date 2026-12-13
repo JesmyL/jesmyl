@@ -21,7 +21,9 @@ import { cmEditorTsjrpcBaseServer } from '../editor.tsjrpc.base';
 import { cmUserStoreTsjrpcBaseServer } from '../user-store.tsjrpc.base';
 import { cmServerTsjrpcBaseExchangeFreshComCommentBlocks } from './exchangeFreshComCommentBlocks';
 import { cmServerTsjrpcBaseRequestFreshes } from './requestFreshes';
-import { makeFreshComAudioMarksPack_v1, makeFreshComAudioMarksPack_v2 } from './takeFreshComAudioMarksPack';
+import { makeFreshComAudioMarksPack_v1 } from './takeFreshComAudioMarksPack';
+
+const audioMarksMinVersion = 1386;
 
 const takeFreshAudioMarksHolder = async ({ mod, comw }: { mod: number; comw: CmComWid }) => {
   if (checkIsNil(mod)) throw backLocaleError(BackLocaleKey.CmOperationFailed);
@@ -83,12 +85,11 @@ export const cmServerTsjrpcBase = new (class Cm extends TsjrpcBaseServer<CmTsjrp
           ),
         }),
 
-        takeFreshComAudioMarksPack_v1: async ({ mod, comw }) => ({
-          value: makeFreshComAudioMarksPack_v1(comw, await takeFreshAudioMarksHolder({ mod, comw })),
-        }),
-
-        takeFreshComAudioMarksPack_v2: async ({ mod, comw }) => ({
-          value: makeFreshComAudioMarksPack_v2(comw, await takeFreshAudioMarksHolder({ mod, comw })),
+        takeFreshComAudioMarksPack_v1: async ({ mod, comw }, { visitInfo }) => ({
+          value:
+            !visitInfo || visitInfo.version < audioMarksMinVersion
+              ? { comw, m: 0, marks: null }
+              : makeFreshComAudioMarksPack_v1(comw, await takeFreshAudioMarksHolder({ mod, comw })),
         }),
 
         getSchEventComPackMod: async ({ schw, dayi }) => {

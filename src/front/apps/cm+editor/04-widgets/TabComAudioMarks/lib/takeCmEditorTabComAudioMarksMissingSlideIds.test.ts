@@ -40,10 +40,7 @@ const strId = (ordw: number, linei: number, repeati: number, samei: number) =>
 const markedId = (ordw: number, linei: number, repeati: number, samei: number) =>
   convertCmBroadcastMonolineSlideOrdLineId(sel(ordw, linei, repeati, samei));
 
-const wrapMarks = (marks: Record<string | number, unknown>) =>
-  Object.fromEntries(
-    Object.entries(marks).map(([time, mark]) => [time, mark === null ? null : { sel: mark, ns: null }]),
-  );
+const wrapMarks = (marks: Record<string | number, unknown>) => marks;
 
 const marksPack = (marks: Record<string | number, unknown>, source = src): CmComAudioMarkPack =>
   ({ [source]: wrapMarks(marks) }) as never;
@@ -178,15 +175,15 @@ describe('takeCmEditorTabComAudioMarksMarkedCounts', () => {
 
   it('requires three tuple marks within one src, not across srcs', () => {
     const four = {
-      aaaaaa: { 1000: { sel: sel(11, 1, 0, 0), ns: null }, 2000: { sel: sel(11, 1, 0, 1), ns: null } },
-      bbbbbb: { 1000: { sel: sel(22, 10, 0, 0), ns: null }, 2000: { sel: sel(22, 10, 0, 1), ns: null } },
+      aaaaaa: { 1000: sel(11, 1, 0, 0), 2000: sel(11, 1, 0, 1) },
+      bbbbbb: { 1000: sel(22, 10, 0, 0), 2000: sel(22, 10, 0, 1) },
     } as never;
     const five = {
-      aaaaaa: { 1000: { sel: sel(11, 1, 0, 0), ns: null }, 2000: { sel: sel(11, 1, 0, 1), ns: null } },
+      aaaaaa: { 1000: sel(11, 1, 0, 0), 2000: sel(11, 1, 0, 1) },
       bbbbbb: {
-        1000: { sel: sel(22, 10, 0, 0), ns: null },
-        2000: { sel: sel(22, 10, 0, 1), ns: null },
-        3000: { sel: sel(22, 10, 0, 2), ns: null },
+        1000: sel(22, 10, 0, 0),
+        2000: sel(22, 10, 0, 1),
+        3000: sel(22, 10, 0, 2),
       },
     } as never;
 

@@ -43,7 +43,7 @@ export const CmBroadcastSlidesContext = ({
   const currentSlideId = isSlideOfCurrentCom ? slideId : null;
   const showChordedSlideMode = useAtomValue(cmShowChordedSlideModeAtom);
   const slides = useMemo(() => {
-    const expanded = com?.makeExpandSlides(nameSpacei, false, textCase) ?? [];
+    const expanded = com?.makeExpandSlides([nameSpacei, 0], false, textCase) ?? [];
     const rules = com?.top.rp;
 
     if (!com || !rules?.length) return expanded;

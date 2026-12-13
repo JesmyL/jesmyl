@@ -21,7 +21,6 @@ import {
 import { convertSecondsInStrTime, extractNumber, itNumSort } from 'shared/utils';
 import { checkIsArray, checkIsNil, checkIsNotNil, checkIsString } from 'shared/utils/checkIs';
 import { convertCmBroadcastMonolineSlideOrdLineId } from 'shared/utils/cm/com/makeCmBroadcastMonolineSlideOrdId';
-import { takeCmBroadcastMonolineSlideByStrId } from 'shared/utils/cm/com/takeCmBroadcastMonolineSlideByStrId.utils';
 import { takeCmPhantomBaseSlide } from 'shared/utils/cm/com/takeCmPhantomBaseSlide.utils';
 import { objectKeys, objectLength } from 'shared/utils/object.utils';
 import { twMerge } from 'tailwind-merge';
@@ -73,7 +72,7 @@ export const makeCmAudioMarkControlButtonsContextControls = ({
   times.forEach((time, timei) => {
     const isConfirmed = Object.hasOwn(comMarks, time);
     const markValue = isConfirmed ? comMarks[time] : pendingMarks?.[time];
-    const selector = markValue?.sel;
+    const selector = markValue;
     const isPending = !isConfirmed && checkIsNotNil(markValue);
     const dataMeta = `${timei + 1} ${convertSecondsInStrTime(+time)}`;
     const titleProps = makeCmComAudioMarkTitleBySelector(time, com, selector, comMarks);
@@ -102,7 +101,6 @@ export const makeCmAudioMarkControlButtonsContextControls = ({
         selector,
         !!isUnknownMark,
         isPending,
-        markValue?.ns ?? null,
       );
 
     if (checkIsString(selector)) {
@@ -123,7 +121,6 @@ export const makeCmAudioMarkControlButtonsContextControls = ({
 
     const value = make('');
     const slideId = convertCmBroadcastMonolineSlideOrdLineId(selector);
-    const owningSlide = takeCmBroadcastMonolineSlideByStrId(slides, slideId);
     const phantomBaseSlide = takeCmPhantomBaseSlide(slides, selector);
     const isOuterBound = outerBoundSlideIds?.has(slideId) ?? false;
 
@@ -131,8 +128,6 @@ export const makeCmAudioMarkControlButtonsContextControls = ({
 
     if (checkIsNotNil(timeSlideDict[time]) || slideIds.has(slideId)) {
       if (value) (idDict[slideId] ??= []).push(value);
-    } else if (owningSlide) {
-      if (value) (afterIdDict[owningSlide.id] ??= []).push(value);
     } else if (phantomBaseSlide && !isOuterBound && !props.isUsePhantomSlides) {
       if (value) (idDict[phantomBaseSlide.id] ??= []).push(value);
     } else {
@@ -150,7 +145,7 @@ export const makeCmAudioMarkControlButtonsContextControls = ({
     prevSelectorOrBefore = selector;
   });
 
-  if (checkIsArray(comMarks[CmComAudioMarkPackTimeZero]?.sel)) delete afterIdDict.before;
+  if (checkIsArray(comMarks[CmComAudioMarkPackTimeZero])) delete afterIdDict.before;
 
   return result;
 };

@@ -32,10 +32,7 @@ const strId = (ordw: number, linei: number, repeati = 0) =>
     0 as CmComNewlinerSamei,
   );
 
-const marksPack = (marks: Record<string | number, unknown>): CmComAudioMarkPack =>
-  ({
-    a1b2c3: Object.fromEntries(Object.entries(marks).map(([time, mark]) => [time, { sel: mark, ns: null }])),
-  }) as never;
+const marksPack = (marks: Record<string | number, unknown>): CmComAudioMarkPack => ({ a1b2c3: marks }) as never;
 
 const makeSlide = (
   ordw: number,

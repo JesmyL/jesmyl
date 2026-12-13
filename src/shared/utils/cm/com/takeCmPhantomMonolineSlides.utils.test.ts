@@ -129,6 +129,12 @@ describe('takeCmPhantomMonolineSlides', () => {
     ]);
   });
 
+  it('keeps a repeat whose exact slide is bound in another split out of phantoms', () => {
+    expect(takeCmPhantomMonolineSlides(family(22), [sel(22, 1, 2)], new Set([strId(22, 1, 2)])).phantomSlides).toEqual(
+      [],
+    );
+  });
+
   it('skips a broken selector without a target slide', () => {
     expect(takeCmPhantomMonolineSlides(family(22), [sel(99, 1, 2)]).phantomSlides).toEqual([]);
   });
