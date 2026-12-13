@@ -11,5 +11,8 @@ export const useCmEditorTabComAudioMarksMissingSlideIds = (comw: CmComWid, slide
   const amp = cmIDB.useAudioMarkPlaceholders(comw)?.amp;
   const pending = useAtomValue(cmComEditorAudioMarksEditPacksAtom)[comw];
 
-  return useMemo(() => takeCmEditorTabComAudioMarksMissingSlideIds(marks, pending, slides, amp), [amp, marks, pending, slides]);
+  return useMemo(
+    () => takeCmEditorTabComAudioMarksMissingSlideIds(marks, pending, slides, amp),
+    [amp, marks, pending, slides],
+  );
 };

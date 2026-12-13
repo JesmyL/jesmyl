@@ -7,9 +7,7 @@ export const takeCmEditorTabComAudioMarksPlaceholderAnchorIndex = (
   selector: CmComAudioMarkSelector,
   bearsStacks: (slide: CmBroadcastMonolineSlide) => boolean,
 ) => {
-  const referenceIndex = checkIsArray(selector)
-    ? documentSlides.findIndex(slide => slide.ord.wid === selector[0])
-    : -1;
+  const referenceIndex = checkIsArray(selector) ? documentSlides.findIndex(slide => slide.ord.wid === selector[0]) : -1;
 
   for (let slidei = referenceIndex - 1; slidei >= 0; slidei--) {
     if (bearsStacks(documentSlides[slidei])) return slidei;

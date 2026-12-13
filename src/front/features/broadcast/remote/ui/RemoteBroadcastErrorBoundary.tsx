@@ -19,7 +19,7 @@ export class RemoteBroadcastErrorBoundary extends React.Component<Props, State> 
     return (
       <div className="flex center column gap-3 p-4 text-center text-sm text-xKO">
         <div>{translateBase(BaseLocaleKey.Oops)}</div>
-        <pre className="max-h-[50vh] overflow-auto whitespace-pre-wrap break-all text-left text-xs">
+        <pre className="max-h-[50vh] overflow-auto whitespace-pre-wrap break-all text-center text-xs">
           {String(this.state.error)}
         </pre>
         <Button onClick={() => this.setState({ error: null })}>{translateBase(BaseLocaleKey.Update)}</Button>

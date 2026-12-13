@@ -44,8 +44,7 @@ import { preloadUngatedLazyModules } from './lazy-preloads';
 import { appInitEvent } from './store/triggers';
 
 const hasCmEditRight = (rights: IndexAccessScopeRules) => checkUserScopeAccessRight(null, rights, 'cm', 'EDIT');
-const hasGeneralAllRight = (rights: IndexAccessScopeRules) =>
-  checkUserScopeAccessRight(null, rights, 'general', 'ALL');
+const hasGeneralAllRight = (rights: IndexAccessScopeRules) => checkUserScopeAccessRight(null, rights, 'general', 'ALL');
 const hasDashDashRight = (rights: IndexAccessScopeRules) => checkUserScopeAccessRight(null, rights, 'dash', 'DASH');
 const hasQEditURight = (rights: IndexAccessScopeRules) => checkUserScopeAccessRight(null, rights, 'q', 'EDIT', 'U');
 const hasCmChordRight = (rights: IndexAccessScopeRules) => checkUserScopeAccessRight(null, rights, 'cm', 'CHORD', 'R');

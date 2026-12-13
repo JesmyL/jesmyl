@@ -35,7 +35,12 @@ export const CmEditorComAudioTimeConfiguratorRepeatGroup = ({ state }: Props) =>
             <span className={cmEditorComAudioTakeRepeatUnderlineClass(repeati, realRepeatis)}>
               {translateEditorBase(EditorLocaleKey.CmEditorRepeatNumber, { n: repeati })}
             </span>
-            {repeati === selectedRepeati && <LazyIcon icon="CheckmarkCircle01" className="size-4" />}
+            {repeati === selectedRepeati && (
+              <LazyIcon
+                icon="CheckmarkCircle01"
+                className="size-4"
+              />
+            )}
           </DropdownMenu.Item>
         );
       })}

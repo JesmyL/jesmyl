@@ -102,8 +102,7 @@ export const cmEditComServerTsjrpcNewlines = () =>
 
 const takeFeedbackLabel = makePerComFeedbackLabeler();
 
-const retLabel = (comw: CmComWid) =>
-  takeFeedbackLabel(comw, () => backLocaleError(BackLocaleKey.CmComSlidesChanged));
+const retLabel = (comw: CmComWid) => takeFeedbackLabel(comw, () => backLocaleError(BackLocaleKey.CmComSlidesChanged));
 
 const updateSetByHoldSet = (
   getSets: () => Sets | nil,

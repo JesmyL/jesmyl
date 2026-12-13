@@ -4,7 +4,9 @@ import { CmEditorComAudioTimeConfiguratorModalBody } from './CmEditorComAudioTim
 import { CmEditorComAudioTimeConfiguratorModalFooter } from './CmEditorComAudioTimeConfiguratorModalFooter';
 import { CmEditorComAudioTimeConfiguratorModalHeader } from './CmEditorComAudioTimeConfiguratorModalHeader';
 
-export const CmEditorComAudioMarksRedactorOpenTimeConfiguratorModalInner = (props: CmEditorComAudioTimeConfiguratorModalSource) => {
+export const CmEditorComAudioMarksRedactorOpenTimeConfiguratorModalInner = (
+  props: CmEditorComAudioTimeConfiguratorModalSource,
+) => {
   const { state, currentTime, isPause, addMaker, text } = useCmEditorComAudioTimeConfiguratorModalState(props);
 
   return (

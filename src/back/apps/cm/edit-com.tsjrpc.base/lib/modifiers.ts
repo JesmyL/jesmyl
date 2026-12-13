@@ -75,7 +75,10 @@ export const modifyCom =
       await dbUpdate(comDB, { ...comUpdates, l: comUpdates.l ?? Langi.Ru }, eq(comDB.w, props.comw));
       const isComUpdated = !!comUpdates.m;
 
-      cmShareServerTsjrpcMethods.editedCom({ com: { ...com, am: undefined, amp: undefined }, mod }, isComUpdated ? null : tool.client);
+      cmShareServerTsjrpcMethods.editedCom(
+        { com: { ...com, am: undefined, amp: undefined }, mod },
+        isComUpdated ? null : tool.client,
+      );
     }
 
     return {

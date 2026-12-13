@@ -1,9 +1,4 @@
-import {
-  CmComAudioMarkEditPack,
-  CmComAudioMarkPack,
-  CmComAudioMarkPlaceholders,
-  CmComWid,
-} from 'shared/api';
+import { CmComAudioMarkEditPack, CmComAudioMarkPack, CmComAudioMarkPlaceholders, CmComWid } from 'shared/api';
 import { CmBroadcastMonolineSlide, CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
 import { takeTimemarkGroupMarkStateSets } from 'shared/utils/cm/com/takeTimemarkDeficientSlideIds.utils';
 import { takeCmEditorTabComAudioMarksMarkedCounts } from './takeCmEditorTabComAudioMarksMarkedCounts.utils';
