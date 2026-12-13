@@ -613,7 +613,14 @@ export const pullPushDirFilesDictLazy = lazyInit(
         nouns: makeFileStoreConfig<'apps/index/', 'nouns'>()(nounsFileStorage),
         pronouns: makeFileStoreConfig<'apps/index/', 'pronouns'>()(pronounsFileStorage),
         constantsConfig: makeFileStoreConfig<'apps/index/', 'constantsConfig'>()(constantsConfigFileStore),
-        otherFooterIcon: makeFileStoreConfig<'apps/index/', 'otherFooterIcon'>()(otherFooterIconFileStore),
+        otherFooterIcon: {
+          pull: async file => ({
+            data: { iconNames: otherFooterIconFileStore.getValue().iconNames },
+            file,
+            name: file,
+          }),
+          PUSH: data => otherFooterIconFileStore.setValue({ iconNames: data.iconNames, icon: null, m: 0 }),
+        },
       },
 
       'apps/q/': {

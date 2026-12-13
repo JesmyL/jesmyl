@@ -61,6 +61,8 @@
 - После `updateOtherFooterIcons` (переключение иконки) запрос инвалидируется и список перезапрашивается с сервера; ответ мутации локально никуда не пишется.
 - Броадкаст списка клиентам (`otherFooterIconNames`) удалён: метода нет в `IndexTsjrpcSharesModel`, обработчика нет в `tsjrpc.shares.tsx`, вызова нет в `src/back/apps/index/tsjrpc.base/lib/otherFooterIcons.ts`. Решение разработчика (2026-12-09).
 - Всем клиентам приходит только ОДНА текущая иконка: пуш `otherFooterIcon` → `otherFooterIconAtom` (`src/front/basis/state/otherFooterIconAtom.ts`), который читает `AppFooter`; прокрутка (`updateOtherFooterIcon` / `rotateOtherFooterIcon`) и `getOtherFooterIcons` без изменений.
+- Push-pull для `otherFooterIcon.json` (`do/push-pull.utils.ts` + `src/back/startExpressRouting/lib/pull-push.configurer.ts`) передаёт ТОЛЬКО список `iconNames`: runtime-поля `icon` (текущая иконка) и `m` (день последней ротации) — локальное состояние каждой машины и через push-pull не передаются.
+- При PUSH эти поля сбрасываются (`icon = null`, `m = 0`), и ротация иконки поднимается заново при следующем проходе `requestFreshes`. Решение разработчика (2026-12-13).
 
 ## Ключевые файлы
 

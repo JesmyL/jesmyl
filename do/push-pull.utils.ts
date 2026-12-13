@@ -77,7 +77,7 @@ export const pullPushFileDirNameNet = {
     nouns: T<NounPronsType, string>(),
     pronouns: T<NounPronsType, string>(),
     constantsConfig: T<ConstantsConfig, string>(),
-    otherFooterIcon: T<{ iconNames: StameskaIconName[]; icon: StameskaIconName | nil; m: number }, string>(),
+    otherFooterIcon: T<{ iconNames: StameskaIconName[] }, string>(),
   },
 
   'apps/cm/': {
