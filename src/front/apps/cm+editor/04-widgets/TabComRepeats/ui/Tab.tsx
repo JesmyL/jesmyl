@@ -16,6 +16,7 @@ import { CmComWidZero, OrderRepeats } from 'shared/api';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { cmComOrderMakeRepeatPortalKey, makeCmComOrderRepeatOrSelf } from 'shared/utils/cm/repeat-keys';
 import { twMerge } from 'tailwind-merge';
+import { takeCmEditorTabComRepeatsWordClass } from '../lib/takeCmEditorTabComRepeatsWordClass.utils';
 import { cmEditorTabComRepeatsOnLoadAtom, cmEditorTabComRepeatsStateAtom } from '../state/atoms';
 import { CmEditorTabComRepeatsCountButtonPanel } from './CountButtonPanel';
 
@@ -30,10 +31,7 @@ export const CmEditorTabComRepeats = ({ ccom }: { ccom: EditableCom }) => {
   const { flashCount, isChordBlock, start, comw } = useAtomValue(cmEditorTabComRepeatsStateAtom);
   const { linei: startLinei, wordi: startWordi, ord: startOrd } = start || {};
 
-  let startedFlashes = 0;
-  let beforeFlashes = 0;
-  let isInRegion = false;
-  let isRegionEnds = false;
+  const takeWordClass = takeCmEditorTabComRepeatsWordClass(ccom.orders, start, isChordBlock);
 
   useEffect(() => cmEditorTabComRepeatsStateAtom.do.reComw(ccom.wid), [ccom.wid]);
 
@@ -138,53 +136,7 @@ export const CmEditorTabComRepeats = ({ ccom }: { ccom: EditableCom }) => {
                   return (
                     <CmComOrderLine
                       {...props}
-                      setWordClass={(props, wordi) => {
-                        if (!start) return '';
-                        const { wordCount, linei } = props;
-
-                        const openers = ord.regions?.reduce(
-                          (count: number, { startLinei, startWordi, startKey }) =>
-                            count +
-                            +(linei === startLinei && wordi === startWordi && !(startKey || '').startsWith('~')),
-                          0,
-                        );
-                        if (openers) {
-                          if (!isInRegion) beforeFlashes++;
-                          startedFlashes += isInRegion ? openers : 1;
-                        }
-
-                        const prevStarteds = startedFlashes;
-                        const prevEnds = isRegionEnds;
-
-                        const closers = ord.regions?.reduce(
-                          (count, { finLinei, finWordi = wordCount - 1 }) =>
-                            count + +(linei === finLinei && wordi === finWordi),
-                          0,
-                        );
-
-                        if (closers) {
-                          if (isInRegion) {
-                            if (startedFlashes && startedFlashes === beforeFlashes) isRegionEnds = true;
-                          } else beforeFlashes--;
-                          startedFlashes -= closers;
-                        }
-
-                        const isLastInRange =
-                          ord === startOrd &&
-                          linei === startLinei &&
-                          wordi === startWordi &&
-                          startedFlashes + 1 === prevStarteds;
-
-                        if (isLastInRange) isRegionEnds = true;
-
-                        if (!isInRegion && ord === startOrd && linei === startLinei && wordi === startWordi)
-                          isInRegion = true;
-
-                        return isLastInRange ||
-                          (isInRegion && (isLastInRange ? prevStarteds : startedFlashes) <= beforeFlashes && !prevEnds)
-                          ? ''
-                          : 'inactive-word';
-                      }}
+                      setWordClass={takeWordClass}
                       onClick={event => {
                         if (isCantRedact) return;
 
@@ -208,7 +160,7 @@ export const CmEditorTabComRepeats = ({ ccom }: { ccom: EditableCom }) => {
                         } else {
                           const nextLetter = ccom.getRegionNextLetter();
                           const [startDiap, finishDiap] =
-                            startOrd === ord
+                            startOrd?.wid === ord.wid
                               ? startLinei === 0 &&
                                 startWordi === 0 &&
                                 linei === linesLen - 1 &&
@@ -268,7 +220,7 @@ const Content = styled.div`
 
     &.inactive-word {
       pointer-events: none;
-      color: grey;
+      opacity: 0.5;
     }
   }
 `;
