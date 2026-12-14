@@ -50,6 +50,10 @@ export type CmEditComOrderTsjrpcModel = {
     lineChangesText: string;
   }) => CmComWid;
 
+  copyOwnApplikatura: (args: { comw: CmComWid; ordw: CmComOrderWid }) => CmComWid;
+
+  removeOwnApplikatura: (args: { comw: CmComWid; ordw: CmComOrderWid }) => CmComWid;
+
   trimOverPositions: (args: { comw: CmComWid; ordw: CmComOrderWid }) => CmComWid;
 
   setModulationValue: (args: { comw: CmComWid; ordw: CmComOrderWid; value: number }) => CmComWid;

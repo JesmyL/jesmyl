@@ -95,16 +95,17 @@ export const cmEditComOrderServerTsjrpcRepeats = {
         const ordw = extractNumber(ordwStr);
         const comOrd = ords.find(ord => ord.wid === ordw);
         const inhi = comOrd?.me.anchorInheritIndex;
+        const isAnchorInherit = !!comOrd?.me.isAnchorInherit;
         const ord =
           comOrd == null
             ? null
-            : checkIsNotNil(inhi)
+            : isAnchorInherit
               ? (comOrd.me.leadOrd?.me.source?.top ?? comOrd.me.source?.top)
               : (comOrd.me.source?.top ?? comOrd.me.leadOrd?.me.source?.top);
 
         if (!comOrd || !ord) throw backLocaleError(BackLocaleKey.CmComOrderBlockNotFound);
 
-        const prevValue = checkIsNotNil(inhi) ? ord._r?.[inhi] : ord.r;
+        const prevValue = isAnchorInherit && checkIsNotNil(inhi) ? ord._r?.[inhi] : ord.r;
         const ordText = comOrd.text;
 
         const makeTitle = (value: OrderRepeats | nil) => {
@@ -127,7 +128,7 @@ export const cmEditComOrderServerTsjrpcRepeats = {
 
         if (value === 1) value = 0;
 
-        if (checkIsNotNil(inhi)) {
+        if (isAnchorInherit && checkIsNotNil(inhi)) {
           ord._r ??= [];
 
           if (isDel) delete ord._r[inhi];
@@ -163,7 +164,7 @@ export const cmEditComOrderServerTsjrpcRepeats = {
     const inhi = comOrd.me.anchorInheritIndex;
 
     // у ссылочных блоков явный 0 вместо удаления: блок перестаёт зеркалить повторы цели/якоря и показывает «без повторов»
-    if (inhi != null) {
+    if (comOrd.me.isAnchorInherit && checkIsNotNil(inhi)) {
       const leadTop = comOrd.me.leadOrd?.me.source?.top;
 
       if (leadTop) {

@@ -496,7 +496,7 @@ export const enum BackLocaleKey {
   VisitReportMinVersionColumn = 477,
   /** Песни без аудио */
   CmSmartSearchNoAudio = 478,
-  /** Количество аккордов не равно аппликатуре */
+  /** Проблемы с аппликатурой */
   CmSmartSearchChordsMismatch = 479,
   /** Некорректные Ё-Е */
   CmSmartSearchIncorrectYoYe = 480,

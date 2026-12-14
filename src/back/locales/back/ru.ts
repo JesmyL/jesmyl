@@ -11,7 +11,7 @@ export const backLocalesRu: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmSmartSearchAnchorsAndAnchorPlus]: 'Песни с якорями и якорь+',
   [BackLocaleKey.CmSmartSearchNoAudio]: 'Песни без аудио',
   [BackLocaleKey.CmSmartSearchNoTrackTimemarks]: 'Без timemarks для трека',
-  [BackLocaleKey.CmSmartSearchChordsMismatch]: 'Количество аккордов не равно аппликатуре',
+  [BackLocaleKey.CmSmartSearchChordsMismatch]: 'Проблемы с аппликатурой',
   [BackLocaleKey.CmSmartSearchIncorrectYoYe]: 'Некорректные Ё-Е',
   [BackLocaleKey.CmChordBlockIncorrectChords]: `Некорректны${FUNCTION('dec')('$n', 'й', 'е')} аккорд${FUNCTION('dec')('$n', '', 'ы')}: $c`,
   [BackLocaleKey.CmChordBlockComplexChords]: `Слишком сложны${FUNCTION('dec')('$n', 'й', 'е')} аккорд${FUNCTION('dec')('$n', '', 'ы')}: $c`,

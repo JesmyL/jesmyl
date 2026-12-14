@@ -10,7 +10,7 @@ export const backLocalesKz: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmSmartSearchAnchorsAndAnchorPlus]: 'Якорь мен якорь+ бар әндер',
   [BackLocaleKey.CmSmartSearchNoAudio]: 'Аудиосыз әндер',
   [BackLocaleKey.CmSmartSearchNoTrackTimemarks]: 'Трек үшін белгі уақыты жоқ',
-  [BackLocaleKey.CmSmartSearchChordsMismatch]: 'Аккордтар саны аппликатураға сәйкес емес',
+  [BackLocaleKey.CmSmartSearchChordsMismatch]: 'Аппликатура мәселелері',
   [BackLocaleKey.CmSmartSearchIncorrectYoYe]: 'Қате Ё-Е',
   [BackLocaleKey.CmChordBlockIncorrectChords]: 'Дұрыс емес аккордтар: $c',
   [BackLocaleKey.CmChordBlockComplexChords]: 'Тым күрделі аккордтар: $c',

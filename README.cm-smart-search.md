@@ -11,7 +11,7 @@
 - Все двенадцать фильтров описаны словарём `cmSmartSearchFilterDict` (`{ [BackLocaleKey.X]: { action, tab } }`) в `src/back/apps/cm/smart-search/`; порядок пунктов дропдауна задаёт явный список `cmSmartSearchFilterOrder` (числовые ключи enum в объекте сортируются по возрастанию, поэтому одного словаря для порядка недостаточно). `action` одного вида получает `visitInfo` и возвращает `{ comws, error?, dsc? }`; функционал каждого пункта вынесен в отдельный файл (`≤50` строк), а вложенная логика больших пунктов разбита на вспомогательные файлы (см. «Не все слайды с временными метками»). `getSmartSearchComws_2` просто берёт `dict[filterId]`; неизвестный `filterId` бросает `BackLocaleKey.CmSmartSearchUnknownFilter` (**Неизвестный фильтр умного поиска**).
 - Список фильтров фронт кеширует на сессию (`filtersCache` в `useCmEditorSmartSearchFilters`).
 - Комы выбранного фильтра фронт получает через `useCmEditorSmartSearchComws` (`src/front/apps/cm+editor/07-shared/lib/`) на `@tanstack/react-query`: ключ запроса включает `QueryKey.CmEditorSmartSearchComws` и выбранный `smartSearchFilterIdAtom`, запрос активен только при выбранном фильтре. Страница редактора композиций использует тот же запрос: пока `isPending` и фильтр выбран — `StyledLoadingSpinner`; пустой `comws` — текст «Записей нет» (`BaseLocaleKey.CmComListEmpty`); с данными — `CmComFaceList` с подписями из полей ответа. Атомы `smartSearchComwsAtom`/`smartSearchComLabelsAtom` удалены — остаётся только `smartSearchFilterIdAtom`.
-- Подробности по фильтрам, привязанным к своим фичам, — в `README.com-audio.md`, `README.cm-ord-visibility.md`, `README.cm-chords.md` и `README.cm-ee-rules.md`.
+- Подробности по фильтрам, привязанным к своим фичам, — в `README.com-audio.md`, `README.cm-ord-visibility.md`, `README.cm-chords.md`, `README.cm-aps.md` и `README.cm-ee-rules.md`.
 
 ## Список фильтров
 
@@ -25,10 +25,19 @@
 | `CmSmartSearchAnchorsAndAnchorPlus` | **Песни с якорями и якорь+**                    | `'ord'`    |
 | `CmSmartSearchNoAudio`              | **Песни без аудио**                             | `'audio'`  |
 | `CmSmartSearchNoTrackTimemarks`     | **Без timemarks для трека**                     | `'points'` |
-| `CmSmartSearchChordsMismatch`       | **Количество аккордов не равно аппликатуре**    | `'aps'`    |
+| `CmSmartSearchChordsMismatch`       | **Проблемы с аппликатурой**                     | `'aps'`    |
 | `CmSmartSearchIncorrectYoYe`        | **Некорректные Ё-Е**                            | `'txt'`    |
 | `CmSmartSearchTextReplacements`     | **С текст-заменами**                            | `'rp'`     |
 | `CmSmartSearchHiddenBlocks`         | **Песни со скрытыми блоками**                   | `'ord'`    |
+
+## Проблемы с аппликатурой
+
+- `BackLocaleKey.CmSmartSearchChordsMismatch` (**Проблемы с аппликатурой**) — action `takeChordsMismatchComws` (`src/back/apps/cm/smart-search/`), таб `'aps'`, право `COM_APPS`; имя ключа и его значение не менялись, заголовок обновлён во всех четырёх back-словарях и в doc-комментарии enum, версия не поднималась.
+- Матч — объединение двух условий: `hasChordsCountMismatch(comRow) || hasIdenticalLinkApplikatura(comRow)`. Число пунктов умного поиска, порядок `cmSmartSearchFilterOrder` и список `cmScheduleEventProblemFilterKeys` не менялись.
+- `hasChordsCountMismatch` — прежнее правило: у орда есть индекс блока `c` и позиции `p`, а в блоке `c[ord.c]` хотя бы в одной строке, кроме последней, число аккордов (непустые фрагменты `line.trim().split(' ')`) не равно числу позиций `ord.p[linei]`; пустые строки пропускаются.
+- `hasIdenticalLinkApplikatura` — новое правило: в разобранном коме (`new CmCom(comRow, null, null, Bool.False).setOrders() ?? []`) есть блок-ссылка, чья собственная аппликатура полностью совпадает с «чужой» — той, которую блок показывал бы без своего переопределения (`isCmOrderApplikaturaOwnApsIdenticalToForeign` из `src/shared/utils/cm/com/applikatura/`; сравнение построчное, «обе пустые» считаются совпадением).
+- Ошибка разбора кома не роняет фильтр: `hasIdenticalLinkApplikatura` ловит её в `try/catch` и возвращает `false`, а `hasChordsCountMismatch` разбор не выполняет; ответ — только `{ comws }`, `error`/`dsc` фильтр не заполняет.
+- _Механика собственной аппликатуры и кнопок разрыва — в `README.cm-aps.md`, прежнее правило по аккордам — в `README.cm-chords.md`._
 
 ## Не все слайды с временными метками
 
@@ -93,7 +102,7 @@
   - `COM_AMARK` (`points`) — «**Не все слайды с временными метками**», «**Неточное время временных меток для слайдов**», «**Без timemarks для трека**».
   - `COM_ORD` (`ord`) — «**Песни с якорями и якорь+**», «**Песни со скрытыми блоками**».
   - `COM_AUDIO` (`audio`) — «**Песни без аудио**».
-  - `COM_APPS` (`aps`) — «**Количество аккордов не равно аппликатуре**».
+  - `COM_APPS` (`aps`) — «**Проблемы с аппликатурой**».
   - `COM_TXT` (`txt`) — «**Некорректные Ё-Е**» (намеренно БЕЗ права `cm/EE`: словарь Ё-Е слов — внутренние данные фильтра).
   - `COM_RP` (`rp`) — «**С текст-заменами**».
 - Фронт логики прав для списка не содержит: сервер уже отдаёт только разрешённые пункты. Если выбранный `smartSearchFilterIdAtom` пропал из вернувшегося списка (права сменились посреди сессии или кеш устарел), селектор `CmEditorSmartSearchFilterSelector` сбрасывает выбор сам — эффект в компоненте, только `reset()` атома, кеш `filtersCache` не мутируется.
@@ -143,6 +152,8 @@
 - [ ] «С текст-заменами» выдаёт сначала комы с ошибками (по возрастанию `w`), затем остальные (по возрастанию `w`), и каждый ком — ровно один раз.
 - [ ] «С текст-заменами» кладёт в `error` «Ошибка» только для ошибочных комов; при отсутствии ошибок поля `error` нет, `dsc` эта ветка не заполняет.
 - [ ] Ошибочный ком показывает красную подпись, чистый ком подписи не показывает; клик по кому открывает таб `rp`.
+- [ ] «Проблемы с аппликатурой» отбирает ком и по старому правилу (число аккордов в строке, кроме последней, не равно числу позиций), и по новому — блок-ссылка с собственной аппликатурой, полностью повторяющей чужую.
+- [ ] Ошибка разбора в `hasIdenticalLinkApplikatura` не роняет фильтр: ком остаётся только под старым правилом; `error`/`dsc` фильтр не заполняет.
 - [ ] Каждый из двенадцати фильтров несёт `tab` из словаря, и клик по кому открывает именно его (по таблице фильтров); без загруженного списка фильтров остаётся `watch`.
 - [ ] `getSmartSearchFilters` собирает пункты map-ом по `objectEntries` словаря, порядок двенадцати пунктов не изменился; `switch`/`if/else` по `filterId` в `getSmartSearchComws_2` отсутствует.
 - [ ] `getSmartSearchFilters` требует `cm/EDIT/R` и отдаёт только пункты, чей cm-скоуп (по `tab` записи через `cmEditorComTabScopes`) прошёл право `R`.

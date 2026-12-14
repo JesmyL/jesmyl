@@ -131,6 +131,7 @@ export const cmComOrderListConstructor = <OrderConstructor extends CmComOrderWid
     }
 
     let isAnchorInheritPlus = false;
+    let nextAnchorInheritIndex = 0;
 
     if (targetOrd && me.top.a != null) {
       const srcIndex = targetOrd.me.sourceIndex || 0;
@@ -166,6 +167,8 @@ export const cmComOrderListConstructor = <OrderConstructor extends CmComOrderWid
         anc = ords[++anci];
         ancStyle = getStyle(anc);
       }
+
+      nextAnchorInheritIndex = anchorInheritIndex;
     }
 
     let nexti = topi + 1;
@@ -173,14 +176,23 @@ export const cmComOrderListConstructor = <OrderConstructor extends CmComOrderWid
     let nextStyle = getStyle(next);
 
     while (nextStyle?.isInherit) {
-      const nextMe = cmComOrderGetWithExtendableFields(targetOrd?.me.source, next);
+      const nextTargetOrd = checkIsNotNil(next.top.a) ? orders.find(o => o.wid === next.top.a) : null;
+      const nextMe = cmComOrderGetWithExtendableFields(
+        checkIsNotNil(next.top.a) ? nextTargetOrd?.me.source : targetOrd?.me.source,
+        next,
+      );
+
+      if (checkIsNotNil(next.top.a)) nextMe.targetOrd = nextMe.watchOrd = nextTargetOrd;
 
       nextMe.isInherit = true;
       nextMe.kind = nextStyle;
       nextMe.leadOrd = newOrder;
       nextMe.prev = prev;
       nextMe.isNextInherit = !!getStyle(ords[nexti + 1])?.isInherit;
-      if (isAnchorInheritPlus) nextMe.isAnchorInheritPlus = true;
+      if (isAnchorInheritPlus) {
+        nextMe.isAnchorInheritPlus = true;
+        nextMe.anchorInheritIndex = nextAnchorInheritIndex++;
+      }
       nextMe.header = me.header;
       nextMe.source = next;
       nextMe.sourceIndex = ords.indexOf(next);

@@ -1,0 +1,1 @@
+export { isCmOrderApplikaturaOwnApsIdenticalToForeign as isCmEditorComOrderApplikaturaOwnApsIdenticalToForeign } from 'shared/utils/cm/com/applikatura/isOwnApsIdenticalToForeign';

@@ -106,6 +106,9 @@ export type IExportableOrder = NullifyOptionals<
     _v?: WatchInherited<'v'>;
     _r?: WatchInherited<'r'>;
 
+    /** Собственная аппликатура звеньев ссылки (индексируется по anchorInheritIndex) */
+    _p?: ((number[] | nil)[] | nil)[];
+
     /**
      * время создания (существует при времени жизни менее суток)
      */

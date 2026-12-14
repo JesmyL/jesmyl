@@ -14,7 +14,7 @@ import {
 } from 'shared/api';
 import { defaultTextCase } from 'shared/const/textCase';
 import { TextCase } from 'shared/model/common';
-import { checkIsNil, checkIsNumber, checkIsObject } from 'shared/utils/checkIs';
+import { checkIsNil, checkIsNotNil, checkIsNumber, checkIsObject } from 'shared/utils/checkIs';
 import { makeSymbolFreeUpperCaseSlavicText } from 'shared/utils/cm/com/const';
 import { cmComNewlinerLineConfigToSet } from 'shared/utils/cm/com/newliner';
 import { cmComOrderMakeRegions } from 'shared/utils/cm/makeRegions';
@@ -89,6 +89,17 @@ export class CmComOrder extends CmComOrderWidClass<CmComOrder> {
   }
 
   get positions(): (number[] | nil)[] | nil {
+    const leadOrd = this.me.leadOrd;
+    const inhi = this.me.anchorInheritIndex;
+
+    if (checkIsNotNil(leadOrd) && checkIsNotNil(inhi)) {
+      const ownPositions = leadOrd.me.source?.top._p?.[inhi];
+
+      if (checkIsNotNil(ownPositions)) return ownPositions;
+    }
+
+    if (this.me.isAnchor) return this.me.source?.top.p ?? this.me.targetOrd?.me.source?.top.p ?? null;
+
     return this.me.watchOrd?.me.source?.top.p ?? this.me.source?.top.p ?? this.me.targetOrd?.me.source?.top.p;
   }
 

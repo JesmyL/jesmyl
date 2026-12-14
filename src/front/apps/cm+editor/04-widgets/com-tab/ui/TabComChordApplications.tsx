@@ -1,9 +1,17 @@
+import { translateEditorBase } from '#basis/locale';
 import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
 import { cmComChordsErrorDict } from 'shared/model/cm/chords';
+import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { ChordVisibleVariant } from '#shared/model/cm/Cm.model';
 import { makeToastKOMoodConfig } from '#shared/ui/modal';
 import { StyledLoadingSpinner } from '#shared/ui/the-icon/IconLoading';
 import { TheIconButton } from '#shared/ui/the-icon/TheIconButton';
+import {
+  CmEditorComOrderApplikaturaButton,
+  isCmEditorComOrderApplikaturaLinkWithoutOwnAps,
+  isCmEditorComOrderApplikaturaOwnApsIdenticalToForeign,
+  makeCmEditorComOrderApplikaturaLinkWithoutOwnApsToast,
+} from '$cm+editor/features/com-order-applikatura';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { cmEditComOrderClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
 import { CmComOrderLine, TheCmCom, TheCmComOrder, useCmComPinchFontSize } from '$cm/ext';
@@ -55,6 +63,9 @@ export const CmEditorComTabChordApplications = ({ ccom }: { ccom: EditableCom })
       {ccom.orders?.map((ord, ordi) => {
         if (!ord.isVisible) return;
 
+        const isOwnApsRepeatsForeign = isCmEditorComOrderApplikaturaOwnApsIdenticalToForeign(ord);
+        const isLinkWithoutOwnAps = isCmEditorComOrderApplikaturaLinkWithoutOwnAps(ord);
+
         return (
           <React.Fragment key={ordi}>
             <TheCmComOrder
@@ -62,10 +73,29 @@ export const CmEditorComTabChordApplications = ({ ccom }: { ccom: EditableCom })
               ordi={ordi}
               chordVisibleVariant={ChordVisibleVariant.Maximal}
               com={ccom}
+              specialClassId={isOwnApsRepeatsForeign ? 'relative border-2 border-xKO' : undefined}
               asHeaderNode={({ node }) => (
-                <div className="flex gap-2">
+                <div className={isOwnApsRepeatsForeign ? 'flex gap-2 pr-8' : 'flex gap-2'}>
                   {node}
+                  {isAdmin && (
+                    <CmEditorComOrderApplikaturaButton
+                      comw={ccom.wid}
+                      ord={ord}
+                    />
+                  )}
                   {!linesOnUpdateSet[ord.wid]?.size || <StyledLoadingSpinner icon="Loading03" />}
+                  {isOwnApsRepeatsForeign && (
+                    <TheIconButton
+                      icon="MessageQuestion"
+                      className="absolute right-0 top-0"
+                      onClick={() =>
+                        toast(
+                          translateEditorBase(EditorLocaleKey.CmEditorOwnApplikaturaRepeatsOriginal),
+                          makeToastKOMoodConfig(),
+                        )
+                      }
+                    />
+                  )}
                 </div>
               )}
               asLineNode={props => {
@@ -76,11 +106,15 @@ export const CmEditorComTabChordApplications = ({ ccom }: { ccom: EditableCom })
                 const { cutLine, diffCount } = ord.makeCutChordPositions(linePositions, line, linei);
 
                 return (
-                  <div>
+                  <div className={isLinkWithoutOwnAps ? 'opacity-50' : undefined}>
                     <div
                       className={`binder pointer${linePositions?.includes(-1) ? ' active' : ''}`}
                       com-letter-chorded="pre"
-                      onClick={() => updateLinePositions(ord, linei, -1)}
+                      onClick={() => {
+                        if (makeCmEditorComOrderApplikaturaLinkWithoutOwnApsToast(ord)) return;
+
+                        updateLinePositions(ord, linei, -1);
+                      }}
                     />
                     <CmComOrderLine
                       key={linei}
@@ -97,6 +131,8 @@ export const CmEditorComTabChordApplications = ({ ccom }: { ccom: EditableCom })
                           ?.getAttribute('com-letter-index');
 
                         if (letteriStr != null) {
+                          if (makeCmEditorComOrderApplikaturaLinkWithoutOwnApsToast(ord)) return;
+
                           updateLinePositions(ord, linei, +letteriStr);
                         }
                       }}
@@ -104,7 +140,11 @@ export const CmEditorComTabChordApplications = ({ ccom }: { ccom: EditableCom })
                     <div
                       className={'binder pointer' + (linePositions?.includes(-2) ? ' active' : '')}
                       com-letter-chorded="post"
-                      onClick={() => updateLinePositions(ord, linei, -2)}
+                      onClick={() => {
+                        if (makeCmEditorComOrderApplikaturaLinkWithoutOwnApsToast(ord)) return;
+
+                        updateLinePositions(ord, linei, -2);
+                      }}
                     />
                     {!diffCount ||
                       (cutLine ? (

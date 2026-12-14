@@ -246,5 +246,10 @@ export const localeEditorRu = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorPinMark]: 'Закрепить',
   [EditorLocaleKey.CmEditorMakePlaceholder]: 'Сделать плейсхолдером',
   [EditorLocaleKey.CmEditorAddPlaceholderToSlide]: 'Добавить плейсхолдер к этому слайду',
+  [EditorLocaleKey.CmEditorCreateOwnApplikatura]: 'Создать собственную аппликатуру?',
+  [EditorLocaleKey.CmEditorRemoveOwnApplikatura]: 'Удалить собственную аппликатуру?',
+  [EditorLocaleKey.CmEditorLinkNoOwnApplikatura]: 'У ссылки нет собственной аппликатуры',
+  [EditorLocaleKey.CmEditorOwnApplikaturaRepeatsOriginal]:
+    'Аппликатура полностью повторяет оригинальную. Собственную можно удалить',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

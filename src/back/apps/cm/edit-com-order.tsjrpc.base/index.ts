@@ -11,6 +11,7 @@ import { objectLength } from 'shared/utils/object.utils';
 import { removeEmptyRightValues } from 'shared/utils/removeEmptyRightValues';
 import { updateCmComOrderModulationValue, updateCmComOrderTonTypeSwitcherValue } from '../utils';
 import { cmEditComOrderServerTsjrpcOutside } from './outside';
+import { cmEditComOrderServerTsjrpcPositions } from './positions';
 import { cmEditComOrderServerTsjrpcRepeats } from './repeats';
 import { modifyOrd, ModifyOrdParent } from './utils';
 
@@ -22,6 +23,7 @@ export const cmEditComOrderServerTsjrpcBase =
         methods: {
           ...cmEditComOrderServerTsjrpcRepeats,
           ...cmEditComOrderServerTsjrpcOutside,
+          ...cmEditComOrderServerTsjrpcPositions,
 
           setKind: modifyOrd(ModifyOrdParent.Self, 'COM_ORD', (ord, getCmComOrd, { kind, newTypeTitle }) => {
             if (kind == null) throw backLocaleError(BackLocaleKey.CmComOrderUnknownKind);
@@ -65,7 +67,7 @@ export const cmEditComOrderServerTsjrpcBase =
             const cmOrd = getCmComOrd();
             const inhi = cmOrd.me.anchorInheritIndex;
 
-            if (checkIsNil(inhi) || checkIsNil(cmOrd.me.leadOrd))
+            if (!cmOrd.me.isAnchorInherit || checkIsNil(inhi) || checkIsNil(cmOrd.me.leadOrd))
               throw backLocaleError(BackLocaleKey.CmComOrderContinuationNotFound);
 
             const isVisible = cmOrd.isVisible;
@@ -135,16 +137,21 @@ export const cmEditComOrderServerTsjrpcBase =
           setPositionsLine: modifyOrd(
             ModifyOrdParent.WatchOrSelf,
             'COM_APPS',
-            (ord, getCmComOrd, { linei, line, lineChangesText }, _tool, _com, _, getCmComOrds) => {
-              if (checkIsNotNil(ord.a)) {
-                const targetOrd = getCmComOrds().find(o => o.wid === ord.a)?.me.source?.top;
+            (ord, getCmComOrd, { linei, line, lineChangesText }) => {
+              const inhi = getCmComOrd().me.anchorInheritIndex;
+              const sortedLine = Array.from(new Set(line)).sort((a, b) => a - b);
 
-                if (!targetOrd) throw backLocaleError(BackLocaleKey.CmComOrderBlockNotFound);
-                ord = targetOrd;
+              if (checkIsNotNil(inhi)) {
+                const leadTop = getCmComOrd().me.leadOrd?.me.source?.top;
+                if (!leadTop) throw backLocaleError(BackLocaleKey.CmComOrderContinuationNotFound);
+
+                const pack = (leadTop._p ??= []);
+                const ownLine = (pack[inhi] ??= []);
+                ownLine[linei] = sortedLine;
+              } else {
+                ord.p ??= [];
+                ord.p[linei] = sortedLine;
               }
-
-              ord.p ??= [];
-              ord.p[linei] = Array.from(new Set(line)).sort((a, b) => a - b);
 
               return backLocaleError(BackLocaleKey.CmComOrdApplikaturaChanged, {
                 b: makeOrdTitle(getCmComOrd),
@@ -154,14 +161,17 @@ export const cmEditComOrderServerTsjrpcBase =
             },
           ),
 
-          trimOverPositions: modifyOrd(ModifyOrdParent.TargetOrSelf, 'COM_APPS', (ord, getCmComOrd, _, __, com) => {
+          trimOverPositions: modifyOrd(ModifyOrdParent.Self, 'COM_APPS', (ord, getCmComOrd, _, __, com) => {
             if (checkIsNil(com.t)) throw backLocaleError(BackLocaleKey.CmComNoTexts);
 
+            const inhi = getCmComOrd().me.anchorInheritIndex;
+            const positions = checkIsNotNil(inhi) ? getCmComOrd().me.leadOrd?.me.source?.top._p?.[inhi] : ord.p;
+
             if (checkIsNil(ord.t) || !com.t[ord.t]) throw backLocaleError(BackLocaleKey.CmComTextMissing);
-            if (checkIsNil(ord.p)) throw backLocaleError(BackLocaleKey.CmComApplikaturaMissing);
+            if (checkIsNil(positions)) return null;
 
             const textLinesCount = objectLength(com.t[ord.t].split(makeRegExp('/\n/')));
-            if (textLinesCount < objectLength(ord.p)) ord.p.length = textLinesCount;
+            if (textLinesCount < objectLength(positions)) positions.length = textLinesCount;
 
             return backLocaleError(BackLocaleKey.CmComOrdApplikaturaTrimmed, {
               b: makeOrdTitle(getCmComOrd),
