@@ -528,4 +528,7 @@ export const enum BackLocaleKey {
   DashArguments = 491,
   /** Разница: $t мс */
   DashVisitDifference = 492,
+
+  /** В расписании $s найдены ошибки умного поиска: $n */
+  CmSchEvSmartSearchProblems = 493,
 }

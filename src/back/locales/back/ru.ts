@@ -537,4 +537,5 @@ export const backLocalesRu: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmSmartSearchHiddenBlocks]: 'Песни со скрытыми блоками',
   [BackLocaleKey.DashArguments]: 'Аргументы:',
   [BackLocaleKey.DashVisitDifference]: 'Разница: $t мс',
+  [BackLocaleKey.CmSchEvSmartSearchProblems]: 'В расписании $s найдены ошибки умного поиска: $n',
 };

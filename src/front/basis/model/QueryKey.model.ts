@@ -24,4 +24,5 @@ export const enum QueryKey {
   CmEditorSmartSearchComws,
   OtherFooterIcons,
   CmFreshComAudioMarkPlaceholders,
+  CmMeetingEventComProblems,
 }

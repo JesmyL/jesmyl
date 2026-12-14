@@ -525,4 +525,5 @@ export const backLocalesKz: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmSmartSearchHiddenBlocks]: 'Жасырын блоктары бар әндер',
   [BackLocaleKey.DashArguments]: 'Аргументтер:',
   [BackLocaleKey.DashVisitDifference]: 'Айырмашылық: $t мс',
+  [BackLocaleKey.CmSchEvSmartSearchProblems]: '$s кестесінде ақылды іздеу қателері табылды: $n',
 };

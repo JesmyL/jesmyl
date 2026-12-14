@@ -83,8 +83,31 @@
 
 ## Доступ
 
-- `getSmartSearchComws_2` проверяет право чтения редактора той же схемой, что и `setChords`: `if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EDIT', 'R')) throw '';`.
-- Список фильтров (`getSmartSearchFilters`) проверки прав не требует — фильтры нужны для отрисовки селектора.
+- Оба метода требуют базовое право `cm/EDIT/R`: `if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EDIT', 'R')) throw '';`.
+- `getSmartSearchFilters` отдаёт только те пункты, чья запись словаря прошла собственное право чтения: операцию `R` на cm-скоупе, взятом из общей карты таб → скоуп `cmEditorComTabScopes` (`Record<CmEditorComTab, CmEditorComScope>` в `src/shared/const/cm/cmEditorComTabScopes.ts`; тип `CmEditorComScope` — `src/shared/model/cm/cm-editor-com-scope.model.ts`). Скоуп резолвится по `tab` записи `cmSmartSearchFilterDict`; если `tab` не задан — берётся скоуп таба `watch` (`'COM'`).
+- Проверка права — булева `checkAuthUserScopeAccessRight` (`src/back/complect/userScopeAccessRights.utils.ts`) поверх общего `checkUserScopeAccessRight`; резолв auth → `userInfo`/`roleInfo` у неё и у `throwIfNoUserScopeAccessRight` общий — `resolveUserAccessRights` из того же файла. Резолв скоупа фильтра — `takeCmSmartSearchFilterScope` (`src/back/apps/cm/smart-search/`).
+- `getSmartSearchComws_2` оставляет базовую проверку `cm/EDIT/R` и дополнительно проверяет скоуп выбранного фильтра (по его `tab`, фолбэк на `watch`) через `R` (после гарда неизвестного фильтра) — defense in depth.
+- Права по фильтрам — по `tab` записи словаря через общую карту `cmEditorComTabScopes`:
+  - `COM_TR` (`tr`) — «**Только с первой разбивкой текстов на слайды**», «**Без разбивок текстов на слайды**», «**Неуклюжие переносы строк**».
+  - `COM_CH` (`ch`) — «**Некорректные аккорды**».
+  - `COM_AMARK` (`points`) — «**Не все слайды с временными метками**», «**Неточное время временных меток для слайдов**», «**Без timemarks для трека**».
+  - `COM_ORD` (`ord`) — «**Песни с якорями и якорь+**», «**Песни со скрытыми блоками**».
+  - `COM_AUDIO` (`audio`) — «**Песни без аудио**».
+  - `COM_APPS` (`aps`) — «**Количество аккордов не равно аппликатуре**».
+  - `COM_TXT` (`txt`) — «**Некорректные Ё-Е**» (намеренно БЕЗ права `cm/EE`: словарь Ё-Е слов — внутренние данные фильтра).
+  - `COM_RP` (`rp`) — «**С текст-заменами**».
+- Фронт логики прав для списка не содержит: сервер уже отдаёт только разрешённые пункты. Если выбранный `smartSearchFilterIdAtom` пропал из вернувшегося списка (права сменились посреди сессии или кеш устарел), селектор `CmEditorSmartSearchFilterSelector` сбрасывает выбор сам — эффект в компоненте, только `reset()` атома, кеш `filtersCache` не мутируется.
+- Ориентир — права пользователя, а не роль: у роли ADMIN в `userRoles.json` права `COM_RP` нет вовсе, поэтому пункт «С текст-заменами» скрыт у пользователей ADMIN, пока им лично не выдано `COM_RP` (решение разработчика: админу ничего нового не добавлять).
+
+## Проверка комов события расписания
+
+- При отправке комов в событие расписания (`addComwsInSchEvHistory`, модалка «Отправить выбранное» на `/cm/li/events`) сервер сверяет отправленный список с участвующими фильтрами умного поиска. Участвует ровно девять ключей — явный упорядоченный список `cmScheduleEventProblemFilterKeys` в `src/back/apps/cm/smart-search/`: `CmSmartSearchNoSecondTextSplit`, `CmSmartSearchNoTextSplits`, `CmSmartSearchIncorrectChords`, `CmSmartSearchTooFewSlides`, `CmSmartSearchImpreciseMarkTimes`, `CmSmartSearchNoTrackTimemarks`, `CmSmartSearchChordsMismatch`, `CmSmartSearchIncorrectYoYe`, `CmSmartSearchTextReplacements`. Пустой список выключает проверку целиком.
+- Не участвуют: `CmSmartSearchAnchorsAndAnchorPlus`, `CmSmartSearchNoAudio`, `CmSmartSearchHiddenBlocks`, `CmSmartSearchAwkwardLineBreaks`. У «С текст-заменами» участвует только ветка ошибок (`takeTextReplacementErrorsComws`): валидные, `D`-отключённые и инертные правила ошибкой не считаются.
+- Право доступа к фильтру берётся по `tab` записи `cmSmartSearchFilterDict[id]` из общей карты таб → скоуп `cmEditorComTabScopes` (фолбэк на `watch`/`COM`, если `tab` нет). READ = бит операции `R` на `('cm', скоуп)`; эффективные права пользователя резолвятся на сервере по логину через `makeUserAccessRights` и проверяются `checkUserScopeAccessRight`, поэтому правило работает и для офлайн-получателей пуша; роль TOP всемогуща.
+- Пуш: получатели — `takeDashReportRecipients` (email), сопоставленные с аккаунтами по email; несопоставленные email пропускаются, виды писем игнорируются. Каждому получателю считается ЛИЧНОЕ число проблемных комов, у которых хотя бы один совпавший фильтр РАЗРЕШЁН ему на чтение (по `tab` через `cmEditorComTabScopes`); при нуле `sendSchedulePush` для него не вызывается. Текст на языке получателя — `translateBackTexts(langi, BackLocaleKey.CmSchEvSmartSearchProblems, { s, n })` («В расписании $s найдены ошибки умного поиска: $n», `s` — название расписания в кавычках, `n` — число); body ≤ 200 символов; URL — `/cm/li/events?schw=<schw>&dayi=<dayi>&eventMi=<eventMi>`.
+- Повторный пуш в тот же день: до перезаписи списка (ветка `dbUpdate`) запоминаются проблемные комы предыдущего списка; пуш уходит ТОЛЬКО если среди новых проблемных комов есть ком, которого не было в предыдущем проблемном наборе. Первая вставка за день пушит при любых проблемах, полностью исправленная пересылка не пушит. Сохранение не блокируется, неизвестные комы пропускаются молча; проверка выполняется после сохранения и рассылки (`persist → broadcast → payload → check/push`), сбой проверки не влияет на сохранение.
+- Подписи на странице события — RPC `getSchEvComProblems` (`{ schw, dayi, eventMi }`) из того же файла: по текущему сохранённому списку комов события отдаёт для каждого проблемного кома переведённые заглавия только РАЗРЕШЁННЫХ (по `tab` через `cmEditorComTabScopes`) совпавших фильтров и таб редактора первого из них. Гард — как у чтения комов события (`cm EVENT R`), затем погонная проверка права каждого фильтра.
+- Постоянное правило: при создании НОВОГО фильтра умного поиска агент ОБЯЗАН спросить разработчика, добавлять ли его в этот список уведомлений, — никогда не добавлять автоматически.
 
 ## Селектор
 
@@ -122,6 +145,10 @@
 - [ ] Ошибочный ком показывает красную подпись, чистый ком подписи не показывает; клик по кому открывает таб `rp`.
 - [ ] Каждый из двенадцати фильтров несёт `tab` из словаря, и клик по кому открывает именно его (по таблице фильтров); без загруженного списка фильтров остаётся `watch`.
 - [ ] `getSmartSearchFilters` собирает пункты map-ом по `objectEntries` словаря, порядок двенадцати пунктов не изменился; `switch`/`if/else` по `filterId` в `getSmartSearchComws_2` отсутствует.
+- [ ] `getSmartSearchFilters` требует `cm/EDIT/R` и отдаёт только пункты, чей cm-скоуп (по `tab` записи через `cmEditorComTabScopes`) прошёл право `R`.
+- [ ] `getSmartSearchComws_2` требует и `cm/EDIT/R`, и право выбранного фильтра; неизвестный `filterId` по-прежнему бросает «Неизвестный фильтр умного поиска».
+- [ ] У роли ADMIN без личного права `COM_RP` в списке нет пункта «С текст-заменами», остальные двенадцать пунктов видны.
+- [ ] Если выбранный фильтр пропал из вернувшегося списка, `smartSearchFilterIdAtom` сбрасывается селектором, а кеш `filtersCache` не мутируется.
 - [ ] Пока запрос комов `isPending` и фильтр выбран, в области списка виден `StyledLoadingSpinner`.
 - [ ] При каждом заходе на `/cm/edit/coms` с выбранным фильтром список комов запрашивается у сервера заново (`refetchOnMount: 'always'`), даже при свежем кеше: во время фонового refetch на экране остаётся прежний закешированный список, а `StyledLoadingSpinner` виден только при первой загрузке с пустым кешем.
 - [ ] Пустой `comws` показывает «Записей нет» (`BaseLocaleKey.CmComListEmpty`); без выбранного фильтра область списка пуста без текста.

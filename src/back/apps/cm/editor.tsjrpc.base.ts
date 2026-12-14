@@ -1,4 +1,5 @@
 import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { checkAuthUserScopeAccessRight } from 'back/complect/userScopeAccessRights.utils';
 import { backLocaleError, translateBackTexts } from 'back/locales/back';
 import { TsjrpcBaseServer } from 'back/tsjrpc.base.server';
 import { EeStorePack } from 'shared/api';
@@ -15,6 +16,7 @@ import {
   cmSmartSearchFilterOrder,
   invalidateEeWordsCache,
   prepareEeWordsList,
+  takeCmSmartSearchFilterScope,
   takeEeWordsPage,
 } from './smart-search';
 import { cmShareServerTsjrpcMethods } from './tsjrpc.shares';
@@ -116,20 +118,33 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
         },
         getResourceHTMLString: cmGetResourceHTMLString,
         getMp3RulesList: async () => ({ value: mp3ResourcesFileStorage.getValue() }),
-        getSmartSearchFilters: async (_, { visitInfo }) => ({
-          value: {
-            filters: mapObjectEntries(cmSmartSearchFilterDict, (key, entry) => {
-              if (!entry) throw 'Smart search filter entry is missing';
-              const id = +key as BackLocaleKey;
-              return { id, title: translateBackTexts(visitInfo?.langi, id), tab: entry.tab };
-            }).sort((a, b) => cmSmartSearchFilterOrder.indexOf(a.id) - cmSmartSearchFilterOrder.indexOf(b.id)),
-          },
-        }),
+        getSmartSearchFilters: async (_, { auth, visitInfo }) => {
+          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EDIT', 'R')) throw '';
+
+          const filters = (
+            await Promise.all(
+              mapObjectEntries(cmSmartSearchFilterDict, async (key, entry) => {
+                if (!entry) throw 'Smart search filter entry is missing';
+                if (!(await checkAuthUserScopeAccessRight(auth, 'cm', takeCmSmartSearchFilterScope(entry), 'R')))
+                  return null;
+
+                const id = +key as BackLocaleKey;
+                return { id, title: translateBackTexts(visitInfo?.langi, id), tab: entry.tab };
+              }),
+            )
+          )
+            .filter(filter => filter !== null)
+            .sort((a, b) => cmSmartSearchFilterOrder.indexOf(a.id) - cmSmartSearchFilterOrder.indexOf(b.id));
+
+          return { value: { filters } };
+        },
         getSmartSearchComws_2: async ({ filterId }, { auth, visitInfo }) => {
           if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EDIT', 'R')) throw '';
 
           const entry = cmSmartSearchFilterDict[filterId];
           if (!entry) throw backLocaleError(BackLocaleKey.CmSmartSearchUnknownFilter);
+
+          if (!(await checkAuthUserScopeAccessRight(auth, 'cm', takeCmSmartSearchFilterScope(entry), 'R'))) throw '';
 
           return { value: await entry.action(visitInfo) };
         },

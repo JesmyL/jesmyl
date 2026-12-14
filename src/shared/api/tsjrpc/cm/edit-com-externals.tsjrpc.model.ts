@@ -14,6 +14,7 @@ import {
 } from 'shared/api/complect/apps';
 import { ScheduleWidgetDayEventMi, ScheduleWidgetDayi, ScheduleWidgetWid } from 'shared/api/complect/schedule-widget';
 import { TonType } from 'shared/const/cm/enums';
+import { CmSchEvComProblems } from './edit-com-externals.model';
 
 export type CmEditComExternalsTsjrpcModel = {
   addComwsInSchEvHistory: (args: {
@@ -37,6 +38,11 @@ export type CmEditComExternalsTsjrpcModel = {
   bpmIntp: (args: { schw: ScheduleWidgetWid; comw: CmComWid; bpm: number | nil }) => void;
 
   getSchEvHistory: (args: { schw: ScheduleWidgetWid; dayi: ScheduleWidgetDayi }) => ScheduleComPackHistoryItem[];
+  getSchEvComProblems: (args: {
+    schw: ScheduleWidgetWid;
+    dayi: ScheduleWidgetDayi;
+    eventMi: ScheduleWidgetDayEventMi;
+  }) => CmSchEvComProblems;
   getSchEvHistoryStatistic: (args: { schw: ScheduleWidgetWid; dayi: ScheduleWidgetDayi }) => {
     comwCount: Record<SKey<CmComWid>, number>;
     totalCount: number;

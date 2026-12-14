@@ -10,6 +10,9 @@ export type CmSmartSearchFilterResult = {
 
 export type CmSmartSearchFilterAction = (visitInfo: SokiVisit | nil) => Promise<CmSmartSearchFilterResult>;
 
-export type CmSmartSearchFilterEntry = { action: CmSmartSearchFilterAction; tab?: CmEditorComTab };
+export type CmSmartSearchFilterEntry = {
+  action: CmSmartSearchFilterAction;
+  tab?: CmEditorComTab;
+};
 
 export type CmSmartSearchFilterDict = PRecord<BackLocaleKey, CmSmartSearchFilterEntry>;

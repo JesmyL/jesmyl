@@ -1,7 +1,6 @@
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import React from 'react';
 import { CmEditorComTab } from 'shared/model/cm/cm-editor-com-tab.enum';
-import { IndexAppAccessRightTitles } from 'shared/model/index/access-rights';
 
 const importTabAudioMarks = () =>
   import('$cm+editor/widgets/TabComAudioMarks').then(m => ({ default: m.CmEditorTabComAudioMarks }));
@@ -40,74 +39,60 @@ export const cmEditorComTabCompositionNavs = {
   watch: {
     Component: CmEditorComTabWatch,
     icon: 'View',
-    scope: 'COM',
   },
   txt: {
     Component: CmEditorComTabTextBlocks,
     icon: 'TextVerticalAlignment',
-    scope: 'COM_TXT',
   },
   ch: {
     Component: CmEditorComTabChordsBlocks,
     icon: 'Playlist03',
-    scope: 'COM_CH',
   },
   ord: {
     Component: CmEditorComTabComOrders,
     icon: 'DistributeVerticalTop',
-    scope: 'COM_ORD',
   },
   aps: {
     Component: CmEditorComTabChordApplications,
     icon: 'Umbrella',
-    scope: 'COM_APPS',
   },
   rep: {
     Component: CmEditorTabComRepeats,
     icon: 'Layers01',
-    scope: 'COM_REP',
   },
   cat: {
     Component: CmEditorComTabCategoryBinds,
     icon: 'BookOpen02',
-    scope: 'COM_CAT',
   },
   audio: {
     Component: CmEditorComTabAudio,
     icon: 'Voice',
-    scope: 'COM_AUDIO',
   },
   tr: {
     Component: CmEditorComTabComBroadcast,
     icon: 'Computer',
-    scope: 'COM_TR',
   },
   rp: {
     Component: CmEditorComTabRp,
     icon: 'SortingAZ01',
-    scope: 'COM_RP',
   },
   points: {
     Component: CmEditorTabComAudioMarks,
     icon: 'PinLocation01',
-    scope: 'COM_AMARK',
   },
   ref: {
     Component: CmEditorComTabComRefs,
     icon: 'Link01',
-    scope: 'COM_REF',
   },
   main: {
     Component: CmEditorComTabMain,
     icon: 'SchoolReportCard',
-    scope: 'COM_MAIN',
   },
 } satisfies Record<
   CmEditorComTab,
   {
     Component: (props: { ccom: EditableCom }) => React.ReactNode;
     icon: KnownStameskaIconName;
-    scope: keyof OmitOwn<IndexAppAccessRightTitles['cm'], 'info'>;
   }
 >;
 

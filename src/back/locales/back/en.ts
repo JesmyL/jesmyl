@@ -518,4 +518,5 @@ export const backLocalesEn: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmSmartSearchHiddenBlocks]: 'Songs with hidden blocks',
   [BackLocaleKey.DashArguments]: 'Arguments:',
   [BackLocaleKey.DashVisitDifference]: 'Difference: $t ms',
+  [BackLocaleKey.CmSchEvSmartSearchProblems]: 'Smart search errors found in schedule $s: $n',
 };

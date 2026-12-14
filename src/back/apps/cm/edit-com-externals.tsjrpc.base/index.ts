@@ -30,6 +30,9 @@ import { cmShareServerTsjrpcMethods } from '../tsjrpc.shares';
 import { cmEditComExternalsTsjrpcAudioMarks } from './audioMarks';
 import { cmEditComExternalsTsjrpcAudioMarkPlaceholders } from './audioMarkPlaceholders';
 import { cmEditComExternalsTsjrpcInterpretations } from './interpretations';
+import { takeCmSchEvComProblems } from './takeCmSchEvComProblems';
+import { takeCmSchEvComProblemPush } from './takeCmSchEvComProblemPush';
+import { takeCmSchEvProblemCheck } from './takeCmSchEvProblemCheck';
 
 export const cmEditComExternalsTsjrpcBaseServer =
   new (class CmEditComExternals extends TsjrpcBaseServer<CmEditComExternalsTsjrpcModel> {
@@ -49,7 +52,7 @@ export const cmEditComExternalsTsjrpcBaseServer =
 
             const prevItem = (
               await db
-                .select({ w: schComHistoryDB.w })
+                .select({ w: schComHistoryDB.w, comws: schComHistoryDB.comws })
                 .from(schComHistoryDB)
                 .where(
                   and(
@@ -61,8 +64,12 @@ export const cmEditComExternalsTsjrpcBaseServer =
                 .limit(1)
             ).at(0);
             const wr = Date.now() as CmComInSchDayEvWr;
+            const isSameDayPrev = prevItem != null && checkIsNowInCurrentDay(prevItem.w);
+            const problemCheck = comws.length
+              ? await takeCmSchEvProblemCheck(prevItem?.comws ?? null, isSameDayPrev)
+              : null;
 
-            if (prevItem && checkIsNowInCurrentDay(prevItem.w)) {
+            if (isSameDayPrev) {
               await dbUpdate(schComHistoryDB, { comws, w: wr }, eq(schComHistoryDB.w, prevItem.w));
             } else {
               const user = await takeUserTiny({ l: auth.login });
@@ -89,6 +96,17 @@ export const cmEditComExternalsTsjrpcBaseServer =
               }),
             );
             const scheduleTitle = `"${sch.title ?? '??'}"`;
+
+            if (problemCheck) {
+              await takeCmSchEvComProblemPush({
+                sch,
+                dayi,
+                eventMi,
+                comws,
+                problemFilterDict: problemCheck.problemFilterDict,
+                prevProblemComws: problemCheck.prevProblemComws,
+              }).catch(() => null);
+            }
 
             return {
               description: backLocalePayload(langi =>
@@ -130,6 +148,13 @@ export const cmEditComExternalsTsjrpcBaseServer =
             }
 
             return { value: packs };
+          },
+          getSchEvComProblems: async ({ schw, dayi, eventMi }, { auth, visitInfo }) => {
+            if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EVENT', 'R')) throw '';
+
+            const sch = await takeScheduleWidgetTiny({ w: schw });
+
+            return { value: await takeCmSchEvComProblems(sch.id, dayi, eventMi, auth, visitInfo?.langi) };
           },
           getSchEvHistoryStatistic: async ({ schw, dayi }, { auth }) => {
             if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EVENT', 'R')) throw '';

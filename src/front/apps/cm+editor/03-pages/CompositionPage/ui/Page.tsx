@@ -15,6 +15,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { useAtomValue } from 'atomaric';
 import { Suspense, useEffect, useState } from 'react';
 import { CmComWid } from 'shared/api';
+import { cmEditorComTabScopes } from 'shared/const/cm/cmEditorComTabScopes';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { checkIsNaN } from 'shared/utils/checkIs';
 import { objectEntries } from 'shared/utils/object.utils';
@@ -35,9 +36,7 @@ export const CmEditorCompositionPage = ({
   const navigate = useNavigate();
   const checkAccess = useCheckUserAccessRightsInScope();
   const TabComponent =
-    (tab &&
-      checkAccess('cm', cmEditorComTabCompositionNavs[tab]?.scope) &&
-      cmEditorComTabCompositionNavs[tab]?.Component) ||
+    (tab && checkAccess('cm', cmEditorComTabScopes[tab]) && cmEditorComTabCompositionNavs[tab]?.Component) ||
     cmEditorComTabCompositionNavs.watch.Component;
 
   useCmEditorCompositionTrySendAudioMarks();
@@ -103,8 +102,8 @@ export const CmEditorCompositionPage = ({
 
           <div className="flex justify-around gap-x-2 px-2 sticky -top-[8px] bg-x1 overflow-auto no-scrollbar">
             {objectEntries(cmEditorComTabCompositionNavs).map(
-              ([tab, { icon, scope }]) =>
-                checkAccess('cm', scope) && (
+              ([tab, { icon }]) =>
+                checkAccess('cm', cmEditorComTabScopes[tab]) && (
                   <Link
                     key={tab}
                     to="/cm/edit/coms/$comw/$tab"
