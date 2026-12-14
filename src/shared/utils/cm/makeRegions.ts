@@ -19,7 +19,7 @@ export const cmComOrderMakeRegions = <Ord extends CmComOrder>(
   repeats: OrderRepeats | nil,
   comOrders: Ord[] | nil,
 ) => {
-  const lineWordsList = (text || '').split(makeRegExp('/\\n+/')).map((txt: string) => txt.split(makeRegExp('/\\s+/')));
+  const lineWordsList = (text || '').split(makeRegExp('/\\n+/')).map((txt: string) => txt.split(makeRegExp('/\\s/')));
   const lines = lineWordsList.length;
 
   return repeats === 0

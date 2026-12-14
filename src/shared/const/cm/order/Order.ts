@@ -266,8 +266,18 @@ export class CmComOrder extends CmComOrderWidClass<CmComOrder> {
     textCase?: TextCase | nil,
     replacedText?: string | nil,
   ) => {
-    if (replacedText != null)
-      return cmComOrderMakeRepeatedText(this.transformedText(squareBracketsMode, textCase, replacedText), regions);
+    if (replacedText != null) {
+      // Текст-замены делаются до формирования регионов повторов — маркеры встают на слова заменённого текста (уточнение пользователя, 2026-12-14).
+      const text = this.transformedText(squareBracketsMode, textCase, replacedText);
+      const replacedRegions = cmComOrderMakeRegions(
+        this.self<CmComOrder>(),
+        text,
+        this.repeats,
+        this.comOrders() as CmComOrder[],
+      );
+
+      return cmComOrderMakeRepeatedText(text, replacedRegions);
+    }
 
     return (this._rt[textCase ?? defaultTextCase] ??= cmComOrderMakeRepeatedText(
       this.transformedText(squareBracketsMode, textCase),
