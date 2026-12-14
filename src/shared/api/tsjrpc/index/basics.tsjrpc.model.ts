@@ -13,6 +13,7 @@ import { LocaleBase } from 'shared/model/+locale/base';
 import { LocaleGroupsModifiedAt } from 'shared/model/+locale/locConf.model';
 import { IndexAppAccessRightTitles, UserAccessRole, UserAccessRoleInfo } from 'shared/model/index/access-rights';
 import { IndexValues } from 'shared/model/index/other';
+import { PushLogoutEvent } from 'shared/model/index/push.model';
 import { CRUDOperation } from 'shared/utils/index/utils';
 import { StameskaIconName } from 'stameska-icon/pack';
 import { StameskaIconPack } from 'stameska-icon/utils';
@@ -36,6 +37,7 @@ export type IndexTsjrpcModel = {
   getPushVapidPublicKey: () => string;
   subscribePush: (args: { subscription: PushSubscriptionPayload }) => void;
   unsubscribePush: (args: { endpoint: string }) => void;
+  unsubscribePushOnLogout: (args: PushLogoutEvent) => void;
   getPushSettings: () => { mutedUntil: number | nil; isSilent: Bool };
   updatePushSettings: (args: { mutedUntil: number | nil; isSilent: Bool }) => void;
   getUserPushInfo: (args: { login: SokiAuthLogin }) => UserPushInfo;

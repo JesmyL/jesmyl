@@ -14,6 +14,9 @@ import { cmEditorCacheMessageType, purgeCmEditorCache } from '$cm/shared/lib/cmE
 import { cmShareTsjrpcBaseClient } from '$cm/shared/tsjrpc';
 import { dashPageCacheMessageType } from '$index/shared/lib/dashPageCache';
 import { indexAdminPageCacheMessageType } from '$index/shared/lib/indexAdminPageCache';
+import { flushPendingLogoutEvent } from '$index/shared/lib/push-logout.utils';
+import { unsubscribeLocalPush } from '$index/shared/lib/push-local.utils';
+import { resubscribePushIfGranted } from '$index/shared/lib/push-resubscribe.utils';
 import { sshPageCacheMessageType } from '$index/shared/lib/sshPageCache';
 import {
   authIDB,
@@ -263,6 +266,10 @@ export const appInitialInvokes = () => {
   indexUserAccessRightsAtom.subscribe(syncChordAccess);
   indexAppUserInfoDictAtom.subscribe(syncSshAccess);
   soki.onAuthorizeEvent.listen(() => syncSshAccess(indexAppUserInfoDictAtom.get()));
+  soki.onAuthorizeEvent.listen(async () => {
+    await flushPendingLogoutEvent();
+    await resubscribePushIfGranted().catch(() => null);
+  });
 
   const getFreshes = async () => {
     appInitEvent.invoke();
@@ -305,6 +312,7 @@ export const appInitialInvokes = () => {
   soki.onAuthorizeEvent.listen(getFreshes);
 
   soki.listenOnConnectionOpenEvent(getFreshes);
+  soki.listenOnConnectionOpenEvent(() => void flushPendingLogoutEvent());
 
   soki.onAuthorizeEvent.listen(async () => {
     await indexIDB.remove.lastModifiedAt();
@@ -313,6 +321,7 @@ export const appInitialInvokes = () => {
   soki.onTokenInvalidEvent.listen(async () => {
     await authIDB.remove.auth();
     await authIDB.remove.token();
+    await unsubscribeLocalPush();
     syncSshAccess(indexAppUserInfoDictAtom.get());
   });
 };

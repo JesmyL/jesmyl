@@ -5,11 +5,13 @@ import { db, dbDelete, dbUpdate } from 'back/drizzle/drizzle.db';
 import { pushSubscriptionsDB, userDB } from 'back/drizzle.schema';
 import { takeLogginedAuthOrThrow } from 'back/utils';
 import { and, eq } from 'drizzle-orm';
-import { PushSubscriptionPayload } from 'shared/api';
+import { PushSubscriptionPayload, SokiAuthLogin, UserAuth } from 'shared/api';
 import { IndexTsjrpcModel } from 'shared/api/tsjrpc/index/basics.tsjrpc.model';
 import { Bool } from 'shared/enums';
 import { checkIsNumber, checkIsObject, checkIsString } from 'shared/utils/checkIs';
 import { makeRegExp } from 'regexpert';
+import jwt from 'jsonwebtoken';
+import { tokenSecretFileStore } from 'back/complect/soki/file-stores';
 import { takeVapidPublicKey } from '../../schedules/app-inform/web-push';
 import { takeUserTiny } from '../../tinies/userTiny';
 
@@ -54,12 +56,8 @@ const parsePushSubscription = (subscription: unknown): PushSubscriptionPayload =
   };
 };
 
-const takeUserEndpointWhere = async (
-  endpoint: unknown,
-  tool: { auth: Parameters<typeof takeLogginedAuthOrThrow>[0] },
-) => {
-  const auth = takeLogginedAuthOrThrow(tool.auth);
-  const user = await takeUserTiny({ l: auth.login });
+const takeUserEndpointWhere = async (endpoint: unknown, login: SokiAuthLogin) => {
+  const user = await takeUserTiny({ l: login });
 
   return and(eq(pushSubscriptionsDB.endpoint, takeCheckedEndpoint(endpoint)), eq(pushSubscriptionsDB.userId, user.id))!;
 };
@@ -86,7 +84,24 @@ export const indexPushMethods = {
   },
 
   unsubscribePush: async ({ endpoint }, tool) => {
-    await dbDelete(pushSubscriptionsDB, await takeUserEndpointWhere(endpoint, tool));
+    await dbDelete(
+      pushSubscriptionsDB,
+      await takeUserEndpointWhere(endpoint, takeLogginedAuthOrThrow(tool.auth).login),
+    );
+  },
+
+  unsubscribePushOnLogout: async ({ token, endpoint }) => {
+    try {
+      jwt.verify(token, tokenSecretFileStore.getValue().token);
+    } catch {
+      throw backLocaleError(BackLocaleKey.NotAuthorized);
+    }
+
+    const auth = jwt.decode(token) as UserAuth | nil;
+
+    if (!auth?.login) throw backLocaleError(BackLocaleKey.NotAuthorized);
+
+    await dbDelete(pushSubscriptionsDB, await takeUserEndpointWhere(endpoint, auth.login));
   },
 
   getPushSettings: async (_, tool) => {

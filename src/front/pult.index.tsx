@@ -9,6 +9,7 @@ import '$app/App.scss';
 import { appInitEvent, localeForceUpdateAtom } from '$app/store/triggers';
 import '$app/tw.css';
 import { authIDB } from '$index/shared/state';
+import { unsubscribeLocalPush } from '$index/shared/lib/push-local.utils';
 import { indexTsjrpcClientMethods } from '$index/shared/tsjrpc/tsjrpc.methods';
 import { indexTsjrpcBaseClient } from '$index/shared/tsjrpc/tsjrpc.shares';
 import { PultApp } from '$remote/PultApp';
@@ -43,6 +44,7 @@ soki.onAuthorizeEvent.listen(requestLocales);
 soki.onTokenInvalidEvent.listen(() => {
   authIDB.remove.auth();
   authIDB.remove.token();
+  void unsubscribeLocalPush();
 });
 
 renderApplication(
