@@ -51,7 +51,9 @@ export const localeBaseEn = convertObjectToArray<LocaleBase<Langi.En>>({
   [BaseLocaleKey.CmChangeSelectedList]: 'Replace selected',
   [BaseLocaleKey.CmForEachBlock]: 'For each "$n;" block',
   [BaseLocaleKey.CmCanSelectMaximumCount]: `You can select at most $s songs`,
-  [BaseLocaleKey.CmWatchedCount]: 'Song views (total $c;)',
+  [BaseLocaleKey.CmWatchedCount]: GENERATE<'' | 'd'>().NEXT('')`Song views (total $c`.NEXT('d')`$d`.NEXT(
+    '',
+  )`)`.toString(['$c', '$d']),
   ...baseLocaleTemplate(BaseLocaleKey.CmWillAdd)`Will add $c song${FUNCTION('dec')('$c', '', 's')}`,
   ...baseLocaleTemplate(BaseLocaleKey.CmWillLost)`Will lose $c song${FUNCTION('dec')('$c', '', 's')}`,
   [BaseLocaleKey.CmTwiceClickPrevious]: 'double click&nbsp;-\nprevious song',
@@ -931,5 +933,6 @@ export const localeBaseEn = convertObjectToArray<LocaleBase<Langi.En>>({
 
   [BaseLocaleKey.VisitDetailsVersion]: 'Version',
   [BaseLocaleKey.VisitDetailsPages]: 'Pages',
+  [BaseLocaleKey.CmVisitsDataFrom]: 'Data from $d',
   [BaseLocaleKey.CheckKey]: 3.16,
 });

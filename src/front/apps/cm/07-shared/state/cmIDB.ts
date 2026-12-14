@@ -126,6 +126,7 @@ export interface CmIDBStorage {
   comFontSize: number | null;
   speedRollKf: number | null;
   comWidRefDict: CmComWidRefGroupDict;
+  comwVisits: { visits: PRecord<CmComWid, number>; m: number } | nil;
 }
 
 class CmIDB extends DexieDB<CmIDBStorage> {
@@ -146,6 +147,7 @@ class CmIDB extends DexieDB<CmIDBStorage> {
         lastOpenComw: [null],
         isShowFavouritesInBroadcast: [null],
         comWidRefDict: [{}],
+        comwVisits: [null],
 
         coms: {
           w: '++',

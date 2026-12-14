@@ -29,7 +29,7 @@ export type LocaleBase<L extends Langi> = {
   [BaseLocaleKey.CmChangeSelectedList]: LocaleSimpleString;
   [BaseLocaleKey.CmForEachBlock]: StringTemplaterInterpolation<{ n: string }>;
   [BaseLocaleKey.CmCanSelectMaximumCount]: StringTemplaterInterpolation<{ s: number }>;
-  [BaseLocaleKey.CmWatchedCount]: StringTemplaterInterpolation<{ c: number }>;
+  [BaseLocaleKey.CmWatchedCount]: StringTemplaterInterpolation<{ c: number; d: number }, '' | 'd'>;
   [BaseLocaleKey.CmWillAdd]: StringTemplaterInterpolation<{ c: number }>;
   [BaseLocaleKey.CmWillLost]: StringTemplaterInterpolation<{ c: number }>;
   [BaseLocaleKey.CmTwiceClickPrevious]: LocaleSimpleString;
@@ -836,6 +836,7 @@ export type LocaleBase<L extends Langi> = {
   [BaseLocaleKey.Save]: LocaleSimpleString;
   [BaseLocaleKey.VisitDetailsVersion]: LocaleSimpleString;
   [BaseLocaleKey.VisitDetailsPages]: LocaleSimpleString;
+  [BaseLocaleKey.CmVisitsDataFrom]: StringTemplaterInterpolation<{ d: string }>;
   [BaseLocaleKey.CheckKey]: number;
 };
 

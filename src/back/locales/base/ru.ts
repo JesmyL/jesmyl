@@ -51,7 +51,9 @@ export const localeBaseRu = convertObjectToArray<LocaleBase<Langi.Ru>>({
   [BaseLocaleKey.CmChangeSelectedList]: 'Заменить выбранные',
   [BaseLocaleKey.CmForEachBlock]: 'Для каждого блока "$n;"',
   [BaseLocaleKey.CmCanSelectMaximumCount]: `Можно выбрать максимум $s песен`,
-  [BaseLocaleKey.CmWatchedCount]: 'Просмотры песен (общ. $c;)',
+  [BaseLocaleKey.CmWatchedCount]: GENERATE<'' | 'd'>().NEXT('')`Просмотры песен (общ. $c`.NEXT('d')`$d`.NEXT(
+    '',
+  )`)`.toString(['$c', '$d']),
   ...baseLocaleTemplate(BaseLocaleKey.CmWillAdd)`Добавится $c пес${FUNCTION('dec')('$c', 'ня', 'ни', 'ен')}`,
   ...baseLocaleTemplate(BaseLocaleKey.CmWillLost)`Потеряется $c пес${FUNCTION('dec')('$c', 'ня', 'ни', 'ен')}`,
   [BaseLocaleKey.CmTwiceClickPrevious]: 'дважды клик&nbsp;-\nпредыдущая песня',
@@ -936,5 +938,6 @@ export const localeBaseRu = convertObjectToArray<LocaleBase<Langi.Ru>>({
 
   [BaseLocaleKey.VisitDetailsVersion]: 'Версия',
   [BaseLocaleKey.VisitDetailsPages]: 'Страницы',
+  [BaseLocaleKey.CmVisitsDataFrom]: 'Данные от $d',
   [BaseLocaleKey.CheckKey]: 3.16,
 });

@@ -51,7 +51,9 @@ export const localeBaseKz = convertObjectToArray<LocaleBase<Langi.Kz>>({
   [BaseLocaleKey.CmChangeSelectedList]: 'Таңдалғандарды ауыстыру',
   [BaseLocaleKey.CmForEachBlock]: 'Әрбір "$n;" блогы үшін',
   [BaseLocaleKey.CmCanSelectMaximumCount]: `Ең көбі $s ән таңдауға болады`,
-  [BaseLocaleKey.CmWatchedCount]: 'Әндерді көру саны (жалпы $c;)',
+  [BaseLocaleKey.CmWatchedCount]: GENERATE<'' | 'd'>().NEXT('')`Әндерді көру саны (жалпы $c`.NEXT('d')`$d`.NEXT(
+    '',
+  )`)`.toString(['$c', '$d']),
   [BaseLocaleKey.CmWillAdd]: 'Қосылады: $c ән',
   [BaseLocaleKey.CmWillLost]: 'Жоғалады: $c ән',
   [BaseLocaleKey.CmTwiceClickPrevious]: 'екі рет басу&nbsp;-\nалдыңғы ән',
@@ -930,5 +932,6 @@ export const localeBaseKz = convertObjectToArray<LocaleBase<Langi.Kz>>({
 
   [BaseLocaleKey.VisitDetailsVersion]: 'Нұсқа',
   [BaseLocaleKey.VisitDetailsPages]: 'Беттер',
+  [BaseLocaleKey.CmVisitsDataFrom]: '$d күніндегі деректер',
   [BaseLocaleKey.CheckKey]: 3.16,
 });

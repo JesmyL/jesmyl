@@ -51,7 +51,9 @@ export const localeBaseUa = convertObjectToArray<LocaleBase<Langi.Ua>>({
   [BaseLocaleKey.CmChangeSelectedList]: 'Замінити вибрані',
   [BaseLocaleKey.CmForEachBlock]: 'Для кожного блоку "$n;"',
   [BaseLocaleKey.CmCanSelectMaximumCount]: `Можно вибрати максимум $s пісень`,
-  [BaseLocaleKey.CmWatchedCount]: 'Перегляди пісень (заг. $c;)',
+  [BaseLocaleKey.CmWatchedCount]: GENERATE<'' | 'd'>().NEXT('')`Перегляди пісень (заг. $c`.NEXT('d')`$d`.NEXT(
+    '',
+  )`)`.toString(['$c', '$d']),
   ...baseLocaleTemplate(BaseLocaleKey.CmWillAdd)`Додасться $c піс${FUNCTION('dec')('$c', 'ня', 'ні', 'ень')}`,
   ...baseLocaleTemplate(BaseLocaleKey.CmWillLost)`Втратиться $c піс${FUNCTION('dec')('$c', 'ня', 'ні', 'ень')}`,
   [BaseLocaleKey.CmTwiceClickPrevious]: 'подвійний клік&nbsp;-\nпопередня пісня',
@@ -934,5 +936,6 @@ export const localeBaseUa = convertObjectToArray<LocaleBase<Langi.Ua>>({
 
   [BaseLocaleKey.VisitDetailsVersion]: 'Версія',
   [BaseLocaleKey.VisitDetailsPages]: 'Сторінки',
+  [BaseLocaleKey.CmVisitsDataFrom]: 'Дані від $d',
   [BaseLocaleKey.CheckKey]: 3.16,
 });

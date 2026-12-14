@@ -11,6 +11,7 @@ export const enum BaseLocaleKey {
   CmChangeSelectedList = 8,
   CmForEachBlock = 9,
   CmCanSelectMaximumCount = 10,
+  /** Просмотры песен (общ. $c+$d) */
   CmWatchedCount = 11,
   CmWillAdd = 12,
   CmWillLost = 13,
@@ -861,6 +862,9 @@ export const enum BaseLocaleKey {
   /** Записей нет */
   CmComListEmpty = 806,
 
+  /** Данные от $d */
+  CmVisitsDataFrom = 807,
+
   /** Служебный ключ сверки целостности словаря. */
-  CheckKey = 807,
+  CheckKey = 808,
 }
