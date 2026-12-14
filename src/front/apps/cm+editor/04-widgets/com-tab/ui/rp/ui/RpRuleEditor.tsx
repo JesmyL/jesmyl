@@ -7,7 +7,7 @@ import { CmEditorComTabRpRuleEditorContent } from './RpRuleEditorContent';
 import { CmEditorComTabRpRuleDisabledLabel } from './RpRuleDisabledLabel';
 
 export const CmEditorComTabRpRuleEditor = ({ ccom, rulei, previewBlocks }: ICmEditorComTabRpRuleEditorProps) => {
-  const { rules, rule, options, line, blocks, isError, isLoading, onChange } = useCmEditorComTabRpRuleEditor(
+  const { rules, rule, options, line, setTail, blocks, isError, isLoading, onChange } = useCmEditorComTabRpRuleEditor(
     ccom,
     rulei,
   );
@@ -26,7 +26,8 @@ export const CmEditorComTabRpRuleEditor = ({ ccom, rulei, previewBlocks }: ICmEd
         rulei={rulei}
         rule={rule}
         options={options}
-        isTrack={line.isTrack}
+        line={line}
+        onSelectTail={setTail}
         blocks={blocks}
         previewBlocks={previewBlocks}
         hasBlockingErrors={hasBlockingErrors}
