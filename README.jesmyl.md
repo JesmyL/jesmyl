@@ -85,7 +85,7 @@ Project-specific instructions for the jesmyl repo — read together with the uni
 - Never use raw `addEventListener`/`removeEventListener` — use the project's own `addEventListenerPipe` event/subscription system instead.
 - Small styles — via Tailwind utility classes; complex `@keyframes` (e.g. `playingPulse`) — keep in `styled` from `@emotion/styled`, not in the global Tailwind entry.
 - Decide between Tailwind classes and emotion `styled.*\`\``(or`css\`\``) by the FINAL production bundle size: prefer `styled.\*\`\``when its raw CSS is smaller than the Tailwind utilities that would be generated — e.g. complex computed arbitrary values like`[--size:min(calc(100vw/10),70px)]`, or many descendant-variant classes like `[&_.button]:…`, which each emit extra generated CSS.
-- Never write blind type casts like `as CmAudioTail` (branded/type asserts on unverified data) — write proper types and parse/validate at the boundary so the casts become unnecessary.
+- Avoid `as` type casts by all means (e.g. `as CmComAudioMarkPackTime`, `as CmAudioTail`) — write proper types and parse/validate at the boundary so the casts become unnecessary.
 - Never use `throw new Error('...')` — always throw the plain string: `throw '...'`. Catch-sites must treat thrown values as strings, not Error instances.
 - In this project, the term `songs` is not used — the correct name is `coms` (short for "compositions"). Name variables, types, files and identifiers accordingly.
 - Inside useLiveQuery the callback must contain no extra logic and must return raw Dexie values only (or undefined to skip querying when there is nothing to fetch); never wrap/transform results inside — do it outside via useMemo (e.g. new CmCat(icat)).
