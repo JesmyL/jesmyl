@@ -6,10 +6,9 @@ import {
   CmEditorComTabBroadcastTrackCopyFragment,
 } from './BroadcastTrackCopies.model';
 import { takeCmEditorComTabBroadcastEndLinesBySlide } from './BroadcastTrackCopiesEndLine.utils';
-import { takeCmEditorComTabBroadcastTrackChunkText } from './BroadcastTrackCopiesFallback.utils';
-import { makeCmEditorComTabBroadcastTrackTextsByMainSlide } from './BroadcastTrackCopiesTexts.utils';
+import { makeCmEditorComTabBroadcastTrackTextsByTail } from './BroadcastTrackCopiesTails.utils';
+import { makeCmEditorComTabBroadcastTrackCopyFragment } from './BroadcastTrackCopyFragment.utils';
 
-// Копии показывают, как каждый трек интерпретирует каждый чанк слайда
 export const makeCmEditorComTabBroadcastLineTrackCopies = (
   com: EditableCom,
   nameSpacei: number,
@@ -18,17 +17,12 @@ export const makeCmEditorComTabBroadcastLineTrackCopies = (
   const expandLines = com.makeExpandLines(undefined, { scope: CmComTextReplacementScope.SimpleText, tail: null });
   const originalExpandLines = com.makeExpandLines(undefined);
   const mainSlides = com.makeExpandSlides([nameSpacei], false, undefined, expandLines, originalExpandLines);
-  const textsByTail = tails.map(tail =>
-    makeCmEditorComTabBroadcastTrackTextsByMainSlide(
-      mainSlides,
-      com.makeExpandSlides(
-        [nameSpacei],
-        false,
-        undefined,
-        com.makeExpandLines(undefined, { scope: CmComTextReplacementScope.TrackSlides, tail }),
-        originalExpandLines,
-      ),
-    ),
+  const textsByTail = makeCmEditorComTabBroadcastTrackTextsByTail(
+    com,
+    nameSpacei,
+    mainSlides,
+    originalExpandLines,
+    tails,
   );
   const endLines = takeCmEditorComTabBroadcastEndLinesBySlide(expandLines, mainSlides);
   const byEndLine: CmEditorComTabBroadcastTrackCopiesByEndLine = {};
@@ -37,12 +31,14 @@ export const makeCmEditorComTabBroadcastLineTrackCopies = (
     const endLine = endLines.get(slide);
     if (!endLine) return;
 
-    const mainText = takeCmEditorComTabBroadcastTrackChunkText(slide);
-    const fragments: CmEditorComTabBroadcastTrackCopyFragment[] = tails.flatMap((tail, taili) => {
-      const trackText = textsByTail[taili].get(slide);
-
-      return trackText === undefined || trackText === mainText ? [] : [{ tail, text: trackText }];
-    });
+    const fragments: CmEditorComTabBroadcastTrackCopyFragment[] = tails.flatMap((tail, taili) =>
+      makeCmEditorComTabBroadcastTrackCopyFragment(
+        tail,
+        slide,
+        textsByTail[taili].rp.get(slide),
+        textsByTail[taili].raw.get(slide),
+      ),
+    );
     const key = makeCmBroadcastMonolineSlideOrdLineStrId(endLine.ord.wid, endLine.linei, endLine.repeati, null);
 
     (byEndLine[key] ??= []).push(fragments);

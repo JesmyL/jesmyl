@@ -9,7 +9,7 @@ import { commentHolderNodes } from 'shared/const/cm/commentHolderNodes';
 import { CmComOrder } from 'shared/const/cm/order/Order';
 import { applyCmComTextReplacements } from 'shared/utils/cm/com/textReplacement';
 import { twJoin, twMerge } from 'tailwind-merge';
-import { useCmComOrderTextReplacement } from '../lib/textReplacement';
+import { useCmComOrderTextReplacementOrDefault } from '../lib/textReplacement';
 
 interface Props {
   asLineNode?: (props: ICmComOrderLineAsComponentProps) => React.ReactNode;
@@ -26,7 +26,7 @@ interface Props {
 
 export function TheCmComOrder(props: Props) {
   const ord = props.ord;
-  const rp = useCmComOrderTextReplacement();
+  const rp = useCmComOrderTextReplacementOrDefault(props.com);
 
   if (
     (props.isMiniAnchor && (ord.me.isAnchorInherit || ord.me.isAnchorInheritPlus)) ||

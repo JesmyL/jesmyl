@@ -7,18 +7,21 @@ import {
   CmComToolIsComToolIconItemsContext,
   CmComToolMiniAnchorSwitch,
 } from '$cm/entities/com-tool';
+import { takeCmComOrderTextReplacementOrDefault } from '$cm/entities/com-order';
 import { cmComChordVisibleVariantAtom, cmComIsComMiniAnchorAtom } from '$cm/entities/index';
 import { TheCmComCurrent } from '$cm/widgets/com';
 import { useAtomValue } from 'atomaric';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CmComTextSquareBracketsMode } from 'shared/api';
 import { CmCom } from 'shared/const/cm/Com';
 import { comNbspReg } from 'shared/utils/cm/com/const';
+import { makeCmComCopyTextReplacedText } from '../lib/makeCmComCopyTextReplacedText.utils';
 
 export const CmComCopyTextModalInner = ({ com }: { com: CmCom }) => {
   const [text, setText] = useState('');
   const chordVisibleVariant = useAtomValue(cmComChordVisibleVariantAtom);
   const isMiniAnchor = useAtomValue(cmComIsComMiniAnchorAtom);
+  const rp = useMemo(() => takeCmComOrderTextReplacementOrDefault(com), [com]);
 
   useEffect(() => {
     return hookEffectPipe()
@@ -39,7 +42,14 @@ export const CmComCopyTextModalInner = ({ com }: { com: CmCom }) => {
                 if (!ord.text)
                   return `\n${ord.me.header()}.${isShowChordsInText ? `\n${chordLabels?.map(line => line.join(' ')).join('\n') ?? ''}` : ''}`;
 
-                const preparedText = ord.repeatedText(CmComTextSquareBracketsMode.NlBrackets).replace(comNbspReg, ' ');
+                const preparedText = ord
+                  .repeatedText(
+                    CmComTextSquareBracketsMode.NlBrackets,
+                    undefined,
+                    undefined,
+                    rp ? makeCmComCopyTextReplacedText(ord.text, ord.wid, rp) : null,
+                  )
+                  .replace(comNbspReg, ' ');
                 if (!isShowChordsInText) return `${header && `\n${header}\n`}${preparedText}`;
 
                 const textLines = preparedText.split('\n');
@@ -59,7 +69,7 @@ export const CmComCopyTextModalInner = ({ com }: { com: CmCom }) => {
         }, 200),
       )
       .effect();
-  }, [chordVisibleVariant, com.chordLabels, com.orders, isMiniAnchor]);
+  }, [chordVisibleVariant, com.chordLabels, com.orders, isMiniAnchor, rp]);
 
   return (
     <>

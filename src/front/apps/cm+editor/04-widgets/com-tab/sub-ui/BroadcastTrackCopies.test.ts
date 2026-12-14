@@ -30,6 +30,7 @@ import { Bool } from 'shared/enums';
 import { DynLocaleKey } from 'shared/model/+locale/_DynLocaleKey';
 import { LocaleDynamic } from 'shared/model/+locale/dynamic';
 import { CmComBlockKindKey } from 'shared/values/cm/block-kinds/BlockKind.model';
+import { CmComRpPreviewSegmentKind } from 'shared/api/tsjrpc/cm/edit-com.rp.enum';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { CmEditorComTabBroadcastTrackCopyFragment } from './BroadcastTrackCopies.model';
 import { makeCmEditorComTabBroadcastLineTrackCopies } from './BroadcastTrackCopies.utils';
@@ -144,7 +145,7 @@ describe('makeCmEditorComTabBroadcastLineTrackCopies', () => {
       .flat();
 
     expect(fragments.some(({ tail }) => tail === tail12d)).toBe(true);
-    expect(fragments.some(({ text }) => text.includes('Билитростью'))).toBe(true);
+    expect(fragments.some(({ rpText }) => rpText.includes('Билитростью'))).toBe(true);
 
     const mainSlides = com.makeExpandSlides(
       [1],
@@ -163,5 +164,47 @@ describe('makeCmEditorComTabBroadcastLineTrackCopies', () => {
       .flat();
 
     expect(fragments).toEqual([]);
+  });
+
+  it('exposes raw track chunk text alongside the rp text', () => {
+    const byLine = makeCmEditorComTabBroadcastLineTrackCopies(com, 1, [tail12d]);
+    const fragment = Object.values(byLine)
+      .flatMap(chunks => chunks ?? [])
+      .flat()
+      .find(({ rpText }) => rpText.includes('Билитростью'));
+
+    expect(fragment?.rpText).toContain('Билитростью');
+    expect(fragment?.rawText).toContain('Били ею');
+  });
+
+  it('builds word diff segments of the track chunk against the main chunk', () => {
+    const byLine = makeCmEditorComTabBroadcastLineTrackCopies(com, 1, [tail12d]);
+    const fragment = Object.values(byLine)
+      .flatMap(chunks => chunks ?? [])
+      .flat()
+      .find(({ rpText }) => rpText.includes('Билитростью'));
+    const added = fragment?.segments.filter(({ kind }) => kind === CmComRpPreviewSegmentKind.Added) ?? [];
+    const removed = fragment?.segments.filter(({ kind }) => kind === CmComRpPreviewSegmentKind.Removed) ?? [];
+
+    expect(added.some(({ text }) => text.includes('тростью'))).toBe(true);
+    expect(removed.some(({ text }) => text.includes('ею'))).toBe(true);
+  });
+
+  it('concatenates non-removed segments into the whole track chunk text', () => {
+    const byLine = makeCmEditorComTabBroadcastLineTrackCopies(com, 1, [tail12d]);
+    const fragments = Object.values(byLine)
+      .flatMap(chunks => chunks ?? [])
+      .flat();
+
+    expect(fragments.length).toBeGreaterThan(0);
+
+    fragments.forEach(({ rpText, segments }) => {
+      const rendered = segments
+        .filter(({ kind }) => kind !== CmComRpPreviewSegmentKind.Removed)
+        .map(({ text }) => text)
+        .join('');
+
+      expect(rendered).toBe(rpText);
+    });
   });
 });
