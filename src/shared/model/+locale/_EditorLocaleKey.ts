@@ -440,7 +440,7 @@ export const enum EditorLocaleKey {
   CmEditorRenameMark = 216,
   /** Закрепить */
   CmEditorPinMark = 217,
-  /** Сделать плейсхолдером */
+  /** @deprecated 1386 */
   CmEditorMakePlaceholder = 218,
   /** Добавить плейсхолдер к этому слайду */
   CmEditorAddPlaceholderToSlide = 219,

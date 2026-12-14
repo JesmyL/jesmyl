@@ -1,3 +1,4 @@
+import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
 import { translateBase, translateEditorBase } from '#basis/locale';
 import { makeToastKOMoodConfig, useConfirm } from '#shared/ui/modal';
 import { cmEditComExternalsClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
@@ -10,9 +11,11 @@ import { toast } from 'sonner';
 
 export const useCmEditorComAudioPlaceholderAddConfirm = (comw: CmComWid, src: CmAudioTail | nil) => {
   const confirm = useConfirm();
+  const checkAccess = useCheckUserAccessRightsInScope();
 
   return useCallback(
     async (selector: CmComAudioMarkSelector) => {
+      if (!checkAccess('cm', 'COM_AMARK', 'C')) return;
       if (checkIsNil(src)) return;
       if (!(await confirm(translateEditorBase(EditorLocaleKey.CmEditorAddPlaceholderToSlide)))) return;
 
@@ -22,6 +25,6 @@ export const useCmEditorComAudioPlaceholderAddConfirm = (comw: CmComWid, src: Cm
         toast(translateBase(BaseLocaleKey.Error), makeToastKOMoodConfig());
       }
     },
-    [comw, confirm, src],
+    [checkAccess, comw, confirm, src],
   );
 };

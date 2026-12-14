@@ -5,6 +5,10 @@ import { cmEditComExternalsTsjrpcAudioMarks } from './audioMarks';
 
 const { state } = vi.hoisted(() => ({ state: { storedPack: null as unknown } }));
 
+vi.mock('back/complect/throwIfNoUserScopeAccessRight', () => ({
+  throwIfNoUserScopeAccessRight: async () => false,
+}));
+
 vi.mock('back/drizzle/drizzle.db', () => ({
   db: {
     execute: async () => [],
@@ -29,6 +33,7 @@ const time = 2000 as CmComAudioMarkPackTime;
 const newTime = 3000 as CmComAudioMarkPackTime;
 const selector = [22, 1, 2] as CmBroadcastMonolineSlideSelectorId;
 const args = { src, time, newTime, comw };
+const tool = { client: null, auth: undefined, visitInfo: undefined };
 const storedPack = { a1b2c3: { 1000: selector, 2000: 'label' } };
 const movedPack = { a1b2c3: { 1000: selector, 3000: 'label' } };
 
@@ -36,12 +41,15 @@ beforeEach(() => (state.storedPack = structuredClone(storedPack)));
 
 describe('updateAudioMarks_v2', () => {
   it('writes a bare selector and keeps the auto-created zero key', async () => {
-    const result = await cmEditComExternalsTsjrpcAudioMarks.updateAudioMarks_v2({
-      comw,
-      src,
-      time,
-      sel: selector,
-    });
+    const result = await cmEditComExternalsTsjrpcAudioMarks.updateAudioMarks_v2(
+      {
+        comw,
+        src,
+        time,
+        sel: selector,
+      },
+      tool,
+    );
 
     expect(result.value).toEqual({ comw, marks: { a1b2c3: { 0: '', 1000: selector, 2000: selector } } });
     expect(state.storedPack).toEqual({ a1b2c3: { 0: '', 1000: selector, 2000: selector } });
@@ -52,7 +60,7 @@ describe('updateAudioMarks_v2', () => {
 
     const removalMarks: CmComAudioMarkEditPack[CmComWid] = { [src]: { [time]: null } };
 
-    await cmEditComExternalsTsjrpcAudioMarks.updateAudioMarks_v2({ comw, marks: removalMarks });
+    await cmEditComExternalsTsjrpcAudioMarks.updateAudioMarks_v2({ comw, marks: removalMarks }, tool);
 
     expect(state.storedPack).toEqual({ a1b2c3: { 0: '', 1000: selector } });
   });
@@ -60,12 +68,15 @@ describe('updateAudioMarks_v2', () => {
   it('deletes a src that falls below two keys', async () => {
     state.storedPack = { a1b2c3: { 0: '', 1000: selector } };
 
-    const result = await cmEditComExternalsTsjrpcAudioMarks.updateAudioMarks_v2({
-      comw,
-      src,
-      time: 1000 as CmComAudioMarkPackTime,
-      sel: null,
-    });
+    const result = await cmEditComExternalsTsjrpcAudioMarks.updateAudioMarks_v2(
+      {
+        comw,
+        src,
+        time: 1000 as CmComAudioMarkPackTime,
+        sel: null,
+      },
+      tool,
+    );
 
     expect(result.value).toEqual({ comw, marks: null });
     expect(state.storedPack).toBeNull();
@@ -74,13 +85,13 @@ describe('updateAudioMarks_v2', () => {
 
 describe('changeAudioMarkTime_v1', () => {
   it('returns the moved bare marks', async () => {
-    const result = await cmEditComExternalsTsjrpcAudioMarks.changeAudioMarkTime_v1(args);
+    const result = await cmEditComExternalsTsjrpcAudioMarks.changeAudioMarkTime_v1(args, tool);
 
     expect(result.value).toEqual({ comw, marks: movedPack });
   });
 
   it('stores the moved mark with its bare selector', async () => {
-    await cmEditComExternalsTsjrpcAudioMarks.changeAudioMarkTime_v1(args);
+    await cmEditComExternalsTsjrpcAudioMarks.changeAudioMarkTime_v1(args, tool);
 
     expect(state.storedPack).toEqual(movedPack);
   });

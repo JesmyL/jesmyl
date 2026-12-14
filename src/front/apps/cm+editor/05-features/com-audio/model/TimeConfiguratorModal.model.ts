@@ -8,8 +8,6 @@ export interface CmEditorComAudioTimeConfiguratorModalSource {
   com: EditableCom;
   src: CmAudioTail;
   pinTimeAtom: Atom<CmComAudioMarkPackTime | null>;
-  nameSpaceSlides: CmBroadcastMonolineSlide[][];
-  nameSpacei: number;
 }
 
 export interface CmEditorComAudioTimeConfiguratorModalState {
@@ -21,6 +19,5 @@ export interface CmEditorComAudioTimeConfiguratorModalState {
   tupleSelector: CmBroadcastMonolineSlideSelectorId | null;
   title: string;
   isShortTime: boolean;
-  isPhantom: boolean;
   slides: CmBroadcastMonolineSlide[];
 }

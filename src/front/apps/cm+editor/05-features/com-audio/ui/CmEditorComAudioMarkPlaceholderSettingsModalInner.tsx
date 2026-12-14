@@ -1,3 +1,4 @@
+import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
 import { ModalBody, ModalFooter } from '#shared/ui/modal';
 import { CmAudioSrc, CmComWid } from 'shared/api';
 import { CmBroadcastMonolineSlide, CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
@@ -15,6 +16,7 @@ interface Props {
 
 export const CmEditorComAudioMarkPlaceholderSettingsModalInner = ({ comw, src, strId, slides }: Props) => {
   const text = takeCmEditorComAudioMarkPlaceholderSlideText(slides, strId);
+  const isCanDelete = useCheckUserAccessRightsInScope()('cm', 'COM_AMARK', 'D');
 
   return (
     <>
@@ -27,13 +29,15 @@ export const CmEditorComAudioMarkPlaceholderSettingsModalInner = ({ comw, src, s
           />
         )}
       </ModalBody>
-      <ModalFooter>
-        <CmEditorComAudioMarkPlaceholderSettingsDeleteButton
-          comw={comw}
-          src={src}
-          strId={strId}
-        />
-      </ModalFooter>
+      {isCanDelete && (
+        <ModalFooter>
+          <CmEditorComAudioMarkPlaceholderSettingsDeleteButton
+            comw={comw}
+            src={src}
+            strId={strId}
+          />
+        </ModalFooter>
+      )}
     </>
   );
 };

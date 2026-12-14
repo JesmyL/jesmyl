@@ -1,3 +1,4 @@
+import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
 import { Button } from '#shared/components/ui/button';
 import { ModalBody } from '#shared/ui/modal';
 import {
@@ -16,64 +17,72 @@ interface Props {
   text: string | nil;
 }
 
-export const CmEditorComAudioTimeConfiguratorModalBody = ({ currentTime, isPause, addMaker, text }: Props) => (
-  <ModalBody>
-    <div className="flex justify-around">
-      <Button
-        icon="PlayCircle"
-        onClick={() => {
-          cmComAudioPlayerIsFromPlayerPageAtom.set(false);
-          cmComAudioPlayerUpdateCurrentTime(currentTime);
-          cmComAudioPlayerSwitchIsPlay(true);
-        }}
-      />
-      <div>
-        <div className="flex gap-2 justify-center">
-          <CmEditorComAudioTimeConfiguratorDeltaButton
-            delta={1}
-            isAdd={1}
-            isPause={isPause}
-            addMaker={addMaker}
-          />
-          .
-          <CmEditorComAudioTimeConfiguratorDeltaButton
-            delta={0.1}
-            isAdd={1}
-            isPause={isPause}
-            addMaker={addMaker}
-          />
-          <CmEditorComAudioTimeConfiguratorDeltaButton
-            delta={0.01}
-            isAdd={1}
-            isPause={isPause}
-            addMaker={addMaker}
-          />
-        </div>
-        <div className="flex justify-center text-2xl">{currentTime.toFixed(2)}</div>
-        <div className="flex gap-2 justify-center">
-          <CmEditorComAudioTimeConfiguratorDeltaButton
-            delta={-1}
-            isPause={isPause}
-            addMaker={addMaker}
-          />
-          .
-          <CmEditorComAudioTimeConfiguratorDeltaButton
-            delta={-0.1}
-            isPause={isPause}
-            addMaker={addMaker}
-          />
-          <CmEditorComAudioTimeConfiguratorDeltaButton
-            delta={-0.01}
-            isPause={isPause}
-            addMaker={addMaker}
-          />
-        </div>
-      </div>
-    </div>
+export const CmEditorComAudioTimeConfiguratorModalBody = ({ currentTime, isPause, addMaker, text }: Props) => {
+  const checkAccess = useCheckUserAccessRightsInScope();
+  const isCanUpdate = checkAccess('cm', 'COM_AMARK', 'U');
 
-    <div
-      className="white-pre"
-      {...makeCmComTextInnerHtmlProp(text)}
-    />
-  </ModalBody>
-);
+  return (
+    <ModalBody>
+      <div className="flex justify-around">
+        <Button
+          icon="PlayCircle"
+          onClick={() => {
+            cmComAudioPlayerIsFromPlayerPageAtom.set(false);
+            cmComAudioPlayerUpdateCurrentTime(currentTime);
+            cmComAudioPlayerSwitchIsPlay(true);
+          }}
+        />
+        {isCanUpdate && (
+          <div>
+            <div className="flex gap-2 justify-center">
+              <CmEditorComAudioTimeConfiguratorDeltaButton
+                delta={1}
+                isAdd={1}
+                isPause={isPause}
+                addMaker={addMaker}
+              />
+              .
+              <CmEditorComAudioTimeConfiguratorDeltaButton
+                delta={0.1}
+                isAdd={1}
+                isPause={isPause}
+                addMaker={addMaker}
+              />
+              <CmEditorComAudioTimeConfiguratorDeltaButton
+                delta={0.01}
+                isAdd={1}
+                isPause={isPause}
+                addMaker={addMaker}
+              />
+            </div>
+            <div className="flex justify-center text-2xl">{currentTime.toFixed(2)}</div>
+            <div className="flex gap-2 justify-center">
+              <CmEditorComAudioTimeConfiguratorDeltaButton
+                delta={-1}
+                isPause={isPause}
+                addMaker={addMaker}
+              />
+              .
+              <CmEditorComAudioTimeConfiguratorDeltaButton
+                delta={-0.1}
+                isPause={isPause}
+                addMaker={addMaker}
+              />
+              .
+              <CmEditorComAudioTimeConfiguratorDeltaButton
+                delta={-0.01}
+                isPause={isPause}
+                addMaker={addMaker}
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div
+        className="white-pre"
+        {...makeCmComTextInnerHtmlProp(text)}
+      />
+    </ModalBody>
+  );
+};

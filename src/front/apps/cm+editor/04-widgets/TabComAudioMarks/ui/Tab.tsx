@@ -1,4 +1,5 @@
 import { translateBase, translateEditorBase } from '#basis/locale';
+import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
 import { Button } from '#shared/components/ui/button';
 import { ButtonGroup } from '#shared/components/ui/button-group';
 import { scrollIntoViewOfContainer } from '#shared/lib/utils';
@@ -71,16 +72,11 @@ const pinTimeAtom = lazyInit(() => atom<CmComAudioMarkPackTime | null>(null));
 const playbackRateAtom = lazyInit(() => atom(1));
 
 export const CmEditorTabComAudioMarks = iife(() => {
-  const Child = ({
-    ccom,
-    nameSpaceSlides,
-    nameSpacei,
-  }: {
-    ccom: EditableCom;
-    nameSpaceSlides: CmBroadcastMonolineSlide[][];
-    nameSpacei: number;
-  }) => {
+  const Child = ({ ccom }: { ccom: EditableCom }) => {
     const navigate = useNavigate();
+    const checkAccess = useCheckUserAccessRightsInScope();
+    const isCanCreate = checkAccess('cm', 'COM_AMARK', 'C');
+    const isCanUpdate = checkAccess('cm', 'COM_AMARK', 'U');
     const { src: editSrc } = useSearch({ from: '/cm/edit/coms/$comw/$tab/' });
     const { slideIdTimeSetDict, markTimes } = useCmComMarkTextValuesMaker(
       ccom,
@@ -183,6 +179,8 @@ export const CmEditorTabComAudioMarks = iife(() => {
     const addPlaceholder = useCmEditorComAudioPlaceholderAddConfirm(ccom.wid, editSrc);
 
     const addTime = (value: CmComAudioMarkSelector) => {
+      if (!isCanCreate) return;
+
       if (!editSrc || takeCmComAudioPlayerCurrentTime() < 0.001) {
         toast(translateEditorBase(EditorLocaleKey.CmEditorComNotPlayed), makeToastKOMoodConfig());
         return;
@@ -233,10 +231,12 @@ export const CmEditorTabComAudioMarks = iife(() => {
               links={editSrc}
               addRender={src => (
                 <div className="flex gap-5 w-full">
-                  <Button
-                    icon="PlusSign"
-                    onMouseDown={() => addTime(convertSecondsInStrTime(takeCmComAudioPlayerCurrentTime()))}
-                  />
+                  {isCanCreate && (
+                    <Button
+                      icon="PlusSign"
+                      onMouseDown={() => addTime(convertSecondsInStrTime(takeCmComAudioPlayerCurrentTime()))}
+                    />
+                  )}
                   <CmComAudioPlayerMarksMovers
                     src={src}
                     com={ccom}
@@ -286,15 +286,21 @@ export const CmEditorTabComAudioMarks = iife(() => {
                 >
                   {checkIsNil(pinTime) ? (
                     <>
-                      <CmEditorComAudioAddMarkButton
-                        selector={selector}
-                        isHoldEnabled={!phantomIds?.has(id)}
-                        className={
-                          missingSlideIds.has(id) ? 'bg-xKO!' : completeSlideIds.has(id) ? 'bg-xOK! text-x2' : 'bg-x2!'
-                        }
-                        onTap={addTime}
-                        onHold={addPlaceholder}
-                      />
+                      {isCanCreate && (
+                        <CmEditorComAudioAddMarkButton
+                          selector={selector}
+                          isHoldEnabled={!phantomIds?.has(id)}
+                          className={
+                            missingSlideIds.has(id)
+                              ? 'bg-xKO!'
+                              : completeSlideIds.has(id)
+                                ? 'bg-xOK! text-x2'
+                                : 'bg-x2!'
+                          }
+                          onTap={addTime}
+                          onHold={addPlaceholder}
+                        />
+                      )}
                       <div className="flex flex-wrap gap-x-1 gap-y-3 my-3">
                         {audioMarkButtons?.idDict[id]}
                         <CmEditorComAudioMarkPlaceholderStacks stacks={placeholderStacks[id]} />
@@ -308,21 +314,23 @@ export const CmEditorTabComAudioMarks = iife(() => {
                       onClick={pinTimeAtom().reset}
                     />
                   ) : (
-                    <Button
-                      icon="PinLocation01"
-                      onClick={() => {
-                        const done = startCmComAudioMarkDirectChange(pinTime);
-                        cmEditComExternalsClientTsjrpcMethods
-                          .updateAudioMarks_v2({
-                            comw: ccom.wid,
-                            src: editSrc,
-                            time: pinTime,
-                            sel: selector,
-                          })
-                          .then(pinTimeAtom().reset)
-                          .finally(done);
-                      }}
-                    />
+                    isCanUpdate && (
+                      <Button
+                        icon="PinLocation01"
+                        onClick={() => {
+                          const done = startCmComAudioMarkDirectChange(pinTime);
+                          cmEditComExternalsClientTsjrpcMethods
+                            .updateAudioMarks_v2({
+                              comw: ccom.wid,
+                              src: editSrc,
+                              time: pinTime,
+                              sel: selector,
+                            })
+                            .then(pinTimeAtom().reset)
+                            .finally(done);
+                        }}
+                      />
+                    )
                   )}
 
                   <div
@@ -343,8 +351,6 @@ export const CmEditorTabComAudioMarks = iife(() => {
                   com={ccom}
                   src={editSrc}
                   pinTimeAtom={pinTimeAtom()}
-                  nameSpaceSlides={nameSpaceSlides}
-                  nameSpacei={nameSpacei}
                 />
               )}
             </Modal>
@@ -362,6 +368,9 @@ export const CmEditorTabComAudioMarks = iife(() => {
 
   return ({ ccom }: { ccom: EditableCom }) => {
     const nameSpacei = useAtomValue(cmBroadcastCurrentNameSpaceiAtom);
+    const checkAccess = useCheckUserAccessRightsInScope();
+    const isCanUpdate = checkAccess('cm', 'COM_AMARK', 'U');
+    const isCanDelete = checkAccess('cm', 'COM_AMARK', 'D');
     const com = useMemo(() => new EditableCom(ccom.top, null, null, Bool.False), [ccom.top]);
     const nameSpaceTitleList = [
       translateBase(BaseLocaleKey.CmBroadcastFive),
@@ -414,17 +423,21 @@ export const CmEditorTabComAudioMarks = iife(() => {
                   onClick={pinTimeAtom().reset}
                 />
               ) : checkIsNotNil(pinTime) || !time ? (
-                <Button
-                  icon="PinLocation02"
-                  onClick={() => pinTimeAtom().set(time)}
-                />
-              ) : (
+                isCanUpdate && (
+                  <Button
+                    icon="PinLocation02"
+                    onClick={() => pinTimeAtom().set(time)}
+                  />
+                )
+              ) : isCanUpdate || isCanDelete ? (
                 <ButtonWithMeta
                   icon={isPending || isMarkChanging(time) ? 'Loading03' : isPhantomRepeat ? 'HelpSquare' : 'Settings01'}
                   data-meta={time}
                   meta-dot-pos={findInctorrectTime(time) ? 'x' : '.'}
                   onClick={() => cmEditorComAudioMarksRedactorOpenTimeConfiguratorAtom.set(time)}
                 />
+              ) : (
+                <span className={findInctorrectTime(time) ? 'text-xKO' : undefined}>{time}</span>
               )}
             </>
           );
@@ -475,8 +488,6 @@ export const CmEditorTabComAudioMarks = iife(() => {
         <Child
           key={key}
           ccom={com}
-          nameSpaceSlides={nameSpaceSlides}
-          nameSpacei={nameSpacei}
         />
       </CmAudioMarkControlButtonsContext>
     );

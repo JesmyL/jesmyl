@@ -1,6 +1,7 @@
 import { backLocaleError } from 'back/locales/back';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { ServerTsjrpcSatisfy } from 'back/complect/model/tsjrpc.satisfy';
+import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
 import { comDB } from 'back/drizzle.schema';
 import { db, dbUpdate } from 'back/drizzle/drizzle.db';
 import { eq } from 'drizzle-orm';
@@ -16,12 +17,13 @@ import {
 import { CmEditComExternalsTsjrpcModel } from 'shared/api/tsjrpc/cm/edit-com-externals.tsjrpc.model';
 import { makeRegExp } from 'regexpert';
 import { extractNumber, itNumSort } from 'shared/utils';
+import { CRUDOperation } from 'shared/utils/index/utils';
 import { takeFlatCmComAudioMarkPack } from 'shared/utils/cm/com/takeFlatCmComAudioMarkPack.utils';
 import { checkIsArray, checkIsNil, checkIsNotNil, checkIsString } from 'shared/utils/checkIs';
 import { forEachObjectEntries, objectEntries, objectKeys, objectLength } from 'shared/utils/object.utils';
 
 export const cmEditComExternalsTsjrpcAudioMarks = {
-  updateAudioMarks_v2: async args => {
+  updateAudioMarks_v2: async (args, { auth }) => {
     const comw = args.comw;
     let description: string | null = null;
 
@@ -31,6 +33,31 @@ export const cmEditComExternalsTsjrpcAudioMarks = {
       takeFlatCmComAudioMarkPack(
         (await db.select({ am: comDB.am }).from(comDB).where(eq(comDB.w, comw)).limit(1)).at(0)?.am,
       ) ?? {};
+
+    const requiredOperations = new Set<CRUDOperation>();
+
+    for (const [src, newPack] of packEntries) {
+      if (!newPack) continue;
+
+      const existingMarks = comMarks[src];
+
+      for (const [time, selector] of objectEntries(newPack)) {
+        if (checkIsNil(selector)) {
+          requiredOperations.add('D');
+          continue;
+        }
+
+        const existingSelector = existingMarks?.[takeMarkTimeScalar(time) as CmComAudioMarkPackTime];
+
+        requiredOperations.add(checkIsNotNil(existingSelector) && existingSelector !== '' ? 'U' : 'C');
+      }
+    }
+
+    if (
+      requiredOperations.size &&
+      (await throwIfNoUserScopeAccessRight(auth, 'cm', 'COM_AMARK', [...requiredOperations]))
+    )
+      throw '';
 
     for (const [src, newPack] of packEntries) {
       if (!newPack) continue;
@@ -72,12 +99,7 @@ export const cmEditComExternalsTsjrpcAudioMarks = {
           return;
         }
 
-        let timeScalar = +time;
-        if (timeScalar === 0.11) timeScalar = 0;
-
-        timeScalar = +timeScalar.toFixed(2);
-
-        srcPackMarks[timeScalar as CmComAudioMarkPackTime] = selector;
+        srcPackMarks[takeMarkTimeScalar(time) as CmComAudioMarkPackTime] = selector;
       });
 
       const sortedMarksPack: CmComAudioMarkPack[CmAudioTail] = (retPack[src] = {});
@@ -93,7 +115,9 @@ export const cmEditComExternalsTsjrpcAudioMarks = {
     return { value: { marks, comw }, description };
   },
 
-  changeAudioMarkTime_v1: async ({ newTime, src, time, comw }) => {
+  changeAudioMarkTime_v1: async ({ newTime, src, time, comw }, { auth }) => {
+    if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'COM_AMARK', 'U')) throw '';
+
     const comMarks =
       takeFlatCmComAudioMarkPack(
         (await db.select({ am: comDB.am }).from(comDB).where(eq(comDB.w, comw)).limit(1)).at(0)?.am,
@@ -128,6 +152,12 @@ const updateComPack = async (comw: CmComWid, sortedMarksPack: CmComAudioMarkPack
 
   await dbUpdate(comDB, { am, amMod: Date.now() }, eq(comDB.w, comw));
   return am;
+};
+
+const takeMarkTimeScalar = (time: SKey<CmComAudioMarkPackTime>) => {
+  const scalar = +time === 0.11 ? 0 : +time;
+
+  return +scalar.toFixed(2);
 };
 
 const isAudioMarkSelectorOnFirstSlide = (selector: CmComAudioMarkSelector | nil, ordw: CmComOrderWid) => {

@@ -1,3 +1,4 @@
+import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
 import { translateEditorBase } from '#basis/locale';
 import { Button } from '#shared/components/ui/button';
 import { ModalFooter } from '#shared/ui/modal';
@@ -13,17 +14,23 @@ interface Props {
   comw: CmComWid;
 }
 
-export const CmEditorComAudioTimeConfiguratorModalFooter = ({ time, currentTime, src, comw }: Props) => (
-  <ModalFooter>
-    <Button
-      icon="CheckmarkCircle01"
-      disabled={time === currentTime || currentTime < 0}
-      onClick={async () => {
-        await cmEditorComAudioMarkTimeApply({ newTime: currentTime, src, time, comw });
-        cmEditorComAudioMarksRedactorOpenTimeConfiguratorAtom.reset();
-      }}
-    >
-      {translateEditorBase(EditorLocaleKey.CmEditorApply)}
-    </Button>
-  </ModalFooter>
-);
+export const CmEditorComAudioTimeConfiguratorModalFooter = ({ time, currentTime, src, comw }: Props) => {
+  const checkAccess = useCheckUserAccessRightsInScope();
+
+  if (!checkAccess('cm', 'COM_AMARK', 'U')) return null;
+
+  return (
+    <ModalFooter>
+      <Button
+        icon="CheckmarkCircle01"
+        disabled={time === currentTime || currentTime < 0}
+        onClick={async () => {
+          await cmEditorComAudioMarkTimeApply({ newTime: currentTime, src, time, comw });
+          cmEditorComAudioMarksRedactorOpenTimeConfiguratorAtom.reset();
+        }}
+      >
+        {translateEditorBase(EditorLocaleKey.CmEditorApply)}
+      </Button>
+    </ModalFooter>
+  );
+};
