@@ -21,7 +21,7 @@ import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { TopKey } from 'shared/model/+locale/_TopLocaleKey';
 import { checkIsNotNil } from 'shared/utils/checkIs';
 import { checkUserScopeAccessRight, makeTopAccessRights } from 'shared/utils/index/utils';
-import { objectEntries, objectKeys, objectLength } from 'shared/utils/object.utils';
+import { objectEntries, objectKeys, objectLength, objectValues } from 'shared/utils/object.utils';
 import { takeUserAuthName } from 'shared/utils/user.utils';
 import { twMerge } from 'tailwind-merge';
 import { IndexUserListAccessRightsUpdateTable } from './AccessRightsUpdateTable';
@@ -44,12 +44,17 @@ const takeUserSearchText = (userInfo: UserInfoUnsecure) =>
     .join(' ')
     .toLowerCase();
 
-// Сортирует пользователей так, чтобы сначала шли обладатели роли, а внутри группы — по имени.
+const takeUserHasRules = (userInfo: UserInfoUnsecure | nil): boolean =>
+  objectValues(userInfo?.rights ?? {}).some(rules => objectValues(rules ?? {}).some(checkIsNotNil));
+
+const takeUserSortWeight = (userInfo: UserInfoUnsecure | nil) => (userInfo?.r ? 0 : takeUserHasRules(userInfo) ? 1 : 2);
+
+// Сортирует пользователей: сначала обладатели роли, затем пользователи с личными правилами, затем остальные; внутри группы — по имени.
 const compareUsersByRoleThenName = (
   [loginA, infoA]: [string, UserInfoUnsecure | nil],
   [loginB, infoB]: [string, UserInfoUnsecure | nil],
 ) =>
-  Number(!infoA?.r) - Number(!infoB?.r) ||
+  takeUserSortWeight(infoA) - takeUserSortWeight(infoB) ||
   (takeUserAuthName(infoA?.uauth) || loginA).localeCompare(takeUserAuthName(infoB?.uauth) || loginB);
 
 export function IndexUserListPage() {
@@ -92,17 +97,20 @@ export function IndexUserListPage() {
     <>
       <PageContainerConfigurer
         className="index-access-rights"
-        headTitle={translateBase(BaseLocaleKey.Users)}
-        onMoreClick={isMoreOpenAtom.set}
-        content={
+        headClass="flex between w-full"
+        head={
           <>
             {/* Поиск по пользователям: фильтрует список по имени, логинам и роли. */}
             <DebouncedSearchInput
-              className="debounced-searcher round-styled mb-2"
+              className="debounced-searcher round-styled"
               placeholder={translateBase(BaseLocaleKey.Search)}
               termAtom={searchTermAtom}
             />
-
+          </>
+        }
+        onMoreClick={isMoreOpenAtom.set}
+        content={
+          <>
             {/* Список пользователей: строка занимает всю ширину списка, содержимое центрируется текстом; клик открывает попап с правами и PUSH-проверкой. */}
             <div className="flex flex-col gap-1">
               {userEntries.map(([userLogin, userInfo]) => {
@@ -118,6 +126,7 @@ export function IndexUserListPage() {
                       className={twMerge(
                         'inline-block max-w-full truncate align-middle',
                         objectLength(userInfo) < 2 && 'opacity-70',
+                        !userInfo.r && takeUserHasRules(userInfo) && 'text-x7',
                       )}
                     >
                       {takeUserAuthName(userInfo.uauth)}
