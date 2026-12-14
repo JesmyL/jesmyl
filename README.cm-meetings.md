@@ -6,9 +6,9 @@
 
 ## Ошибки умного поиска в событии
 
-- В списке комов события (`CmMeetingEventComPackListBlock`, `src/front/apps/cm/06-entities/meeting/ui/`) подписи приходят из RPC `getSchEvComProblems` (`CmEditComExt`, аргументы `{ schw, dayi, eventMi }`) через `@tanstack/react-query`: ключ включает `QueryKey.CmMeetingEventComProblems`, `schw`/`dayi`/`eventMi` и `pack.w`; у запроса `refetchOnMount: 'always'`, поэтому после пересылки списка (`pack.w` меняется) подписи перезапрашиваются.
+- Список комов события с подписями проблем умного поиска живёт в общем компоненте `CmMeetingEventComList` (`src/front/apps/cm/06-entities/meeting/ui/EventComList.tsx`), который рендерится и в аккордеоне через `CmMeetingEventComPackListBlock` (путь `ListAccordion`), и в контенте одиночного события через `useCmMeetingEventParticipants` (`ui/OnlyEventContent.tsx`). Подписи приходят из RPC `getSchEvComProblems` (`CmEditComExt`, аргументы `{ schw, dayi, eventMi }`) через `@tanstack/react-query`: ключ включает `QueryKey.CmMeetingEventComProblems`, `schw`/`dayi`/`eventMi` и `pack.w`; у запроса `refetchOnMount: 'always'`, поэтому после пересылки списка (`pack.w` меняется) подписи перезапрашиваются.
 - Для проблемного кома под названием показывается красная подпись (`text-xKO`) — переведённые заглавия разрешённых пользователю совпавших фильтров через `, `; лайк-метка у такого кома заменена одной кнопкой Redact (`Edit02`), ведущей на `/cm/edit/coms/$comw/<tab>` (таб — первого совпавшего фильтра). Чистый ком сохраняет обычную лайк-метку.
-- Пока данные подписей не получены, список выглядит как раньше (без `comDescription`). Проверка на сервере учитывает только права чтения по `tab` фильтра (общая карта таб → скоуп `cmEditorComTabScopes`) — см. `README.cm-smart-search.md`, раздел «Проверка комов события расписания».
+- Пока данные подписей не получены, список выглядит как раньше (без `comDescription`). Проверка на сервере учитывает только права чтения по `tab` фильтра (общая карта таб → скоуп `cmEditorComTabScopes`) — см. `README.cm-smart-search.md`, раздел «Проверка комов события расписания». На клиенте подписи запрашиваются только для пользователя с ролью TOP или с правом `cm`/`EVENT`/`R` (зеркалит серверный обход TOP в `throwIfNoUserScopeAccessRight`).
 
 ## Интерпретация кома события
 

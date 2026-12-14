@@ -12,7 +12,7 @@ import {
   cmComAudioPlayerHeaderStickyCss,
   cmComAudioPlayerPlaySrcAtom,
 } from '$cm/entities/com-audio-player';
-import { CmComFaceList } from '$cm/entities/com-face';
+import { CmComFaceBottomCaption, CmComFaceList } from '$cm/entities/com-face';
 import { CmComSetListLimitsExtracterContext } from '$cm/entities/index';
 import { CmComWithComListSearchFilterInput } from '$cm/ext';
 import { CmComRatingSortedComList } from '$cm/features/com';
@@ -103,9 +103,9 @@ export const CmCatPage = (props: Props) => {
                             isPutCcomFaceOff={!!term}
                             list={catNumberSearch.comws}
                             comDescription={com => (
-                              <div className="text-[.7em] absolute -bottom-[.5em] left-[64px] text-x7/50">
+                              <CmComFaceBottomCaption className="text-x7/50">
                                 {catNumberSearch.descriptions[com.w]}
-                              </div>
+                              </CmComFaceBottomCaption>
                             )}
                           />
                         )}

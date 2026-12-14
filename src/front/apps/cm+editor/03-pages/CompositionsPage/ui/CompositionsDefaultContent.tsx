@@ -1,7 +1,6 @@
-import { CmComFaceList } from '$cm/ext';
+import { CmComFaceBottomCaption, CmComFaceList } from '$cm/ext';
 import { useNavigate } from '@tanstack/react-router';
 import { CmComWid } from 'shared/api';
-import { cmEditorCompositionsComDescriptionClassName } from './const';
 
 type DefaultContentProps = {
   term: string;
@@ -19,9 +18,9 @@ export const CmEditorCompositionsDefaultContent = ({ term, searchedComs, catNumb
           isPutCcomFaceOff={!!term}
           list={catNumberSearch.comws}
           comDescription={com => (
-            <div className={`${cmEditorCompositionsComDescriptionClassName} text-x7/50`}>
+            <CmComFaceBottomCaption className="text-x7/50">
               {catNumberSearch.descriptions[com.w]}
-            </div>
+            </CmComFaceBottomCaption>
           )}
         />
       )}
