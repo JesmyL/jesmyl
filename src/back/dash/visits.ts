@@ -41,6 +41,7 @@ import { escapeHtmlLazy } from 'shared/utils/string.utils';
 import { makeDiffSectionHtml } from 'shared/utils/textDiff';
 import { takeUserAuthName } from 'shared/utils/user.utils';
 import { takeErrorPushSummary } from './errorPush';
+import { frontErrorPushBodyMaxLength } from './frontErrorReport.utils';
 import { onDashMessageStoredEvent, onVisitStoredEvent } from './events';
 import { makeDashMessageForViewer } from './messageLocalization';
 
@@ -98,26 +99,30 @@ const takeDashReads = async (login: UserLogin) => {
   return reads ?? ({} satisfies PRecord<DashMessageKind, number>);
 };
 
-const isLocalhostVisit = (visitInfo: SokiVisit | nil) => {
+export const isLocalhostVisit = (visitInfo: SokiVisit | nil) => {
   const url = visitInfo?.urls[0];
 
   return !url || url.includes('localhost') || url.split(localhostUrlReg, 2).length > 1;
 };
 
-const sendDashErrorPush = async (message: string, login: UserLogin | nil) => {
+const sendDashErrorPush = async (message: string, login: UserLogin | nil, pushBody: string | nil = null) => {
   const author = await takeUserInfo(login ?? null);
   const userIds = (await takeAllUsersTiny()).filter(user => user.r === 'TOP').map(user => user.id);
 
   if (userIds.length === 0) return;
 
-  await sendSchedulePush(userIds, langi => ({
-    title: login
-      ? `🚨 - ${takeUserAuthName(author) || login}`
-      : `❗ - ${translateBackTexts(langi, BackLocaleKey.DashErrorPushSystemAuthor)}`,
-    body: takeErrorPushSummary(message, langi),
-    url: errorPushUrl,
-    tag: 'dash-error',
-  }));
+  await sendSchedulePush(
+    userIds,
+    langi => ({
+      title: login
+        ? `🚨 - ${takeUserAuthName(author) || login}`
+        : `❗ - ${translateBackTexts(langi, BackLocaleKey.DashErrorPushSystemAuthor)}`,
+      body: pushBody === null ? takeErrorPushSummary(message, langi) : pushBody,
+      url: errorPushUrl,
+      tag: 'dash-error',
+    }),
+    pushBody === null ? undefined : frontErrorPushBodyMaxLength,
+  );
 };
 
 type VisitRow = { id: number; l: UserLogin | null; deviceId: DeviceId | null; createdAt: number; v: number };
@@ -446,6 +451,7 @@ export const insertDashMessage = (
   visitInfo: SokiVisit | nil,
   kind: DashMessageKind,
   login: UserLogin | nil,
+  pushBody: string | nil = null,
 ) => {
   // Drizzle builders execute on every `then`/`catch`, so the insert runs through a single promise chain.
   return db
@@ -479,7 +485,7 @@ export const insertDashMessage = (
     })
     .then(() =>
       (kind === DashMessageKind.Errors || kind === DashMessageKind.VisitError) && !isLocalhostVisit(visitInfo)
-        ? sendDashErrorPush(message, login)
+        ? sendDashErrorPush(message, login, pushBody)
         : undefined,
     )
     .catch(emptyFunc);

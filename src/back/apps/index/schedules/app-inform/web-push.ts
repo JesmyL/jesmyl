@@ -29,6 +29,7 @@ export const takeVapidPublicKey = () => takeVapidDetails().publicKey;
 export const sendSchedulePush = async (
   userIds: UserId[],
   payload: SchedulePushPayload | ((langi: Langi) => SchedulePushPayload),
+  maxBodyLength = pushBodyMaxLength,
 ) => {
   if (backConfig.isTest) return;
 
@@ -66,7 +67,7 @@ export const sendSchedulePush = async (
 
     const actualPayload = checkIsFunction<(langi: Langi) => SchedulePushPayload>(payload) ? payload(langi) : payload;
     const makeBody = (silent: boolean) =>
-      JSON.stringify({ ...actualPayload, silent, body: actualPayload.body.slice(0, pushBodyMaxLength) });
+      JSON.stringify({ ...actualPayload, silent, body: actualPayload.body.slice(0, maxBodyLength) });
 
     bodies = [makeBody(false), makeBody(true)];
     bodiesByLangi.set(langi, bodies);

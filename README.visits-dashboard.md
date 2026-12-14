@@ -16,6 +16,13 @@
 - Фронт вставляет результат в `innerHTML`, поэтому HTML-экранирование в `takeBackLocaleErrorTitleHtml`/`makeChangesMessageHtml` обязательно; готовый HTML диффа (`intr.j`, конверт Changes `d`) вставляется сырым намеренно.
 - Новый вид сообщений или смена формата payload идут через эти же точки: запись (`backLocalePayload`/`backLocaleError`), хранение (`insertDashMessage`), чтение (`makeDashMessageForViewer`), фронт-страховка (`makeDashboardMessageSectionHtml`).
 
+## Ошибки фронта в push
+
+- Ошибки обработчиков фронта уходят в `sendResp` вместе с прежним `errorMessage`, плюс структурированный `errorReport` (`FrontErrorReport`: `message`, `stack?`, `isDuplicate`) — он же используется новым tsjrpc-методом `reportFrontError` для необработанных ошибок (`window.onerror` / `unhandledrejection`).
+- Клиентский дебаунс — 10 минут в памяти: ключ `message + stack + location.href`; повторный идентичный отчёт подавляется. В пути ответа `sendResp` ответ отправляется всегда, повтор помечается `isDuplicate: true`; в пути необработанных ошибок повторный отчёт не отправляется вовсе. `isDuplicate: true` на сервере → без записи в дашборд и без push.
+- Сервер собирает текст явно из структуры: для дашборда — экранированные `message`, пустая строка, `stack` (если есть), пустая строка, URL из `visitInfo.urls[0]`; для push — plain-text те же строки с вырезанными HTML-тегами, сохранёнными переносами и усечением до 500 символов с `…`. URL берётся только с сервера.
+- Legacy-сообщения без `errorReport` (старые фронты, backend `Errors`) сохраняют прежний путь `takeErrorPushSummary` ≤ 100 символов; `sendSchedulePush` получает необязательный лимит (по умолчанию 200), для подробных ошибок — 500.
+
 ## Дебаг-блоки сообщений
 
 - Метки дебаг-блоков ЛОКАЛИЗУЮТСЯ как locale-payload, а структура и содержимое JSON остаются как есть: метка аргументов (`DashArguments`) идёт отдельным абзацем, JSON аргументов — после пустой строки; разница визита (`DashVisitDifference`) вынесена ИЗ блока `<code>` в собственный абзац; метка неизвестной личности (`SchUnknownRole`) — первый абзац сообщения.

@@ -21,6 +21,16 @@ export interface SokiVisit {
   prevLangi: Langi | nil;
 }
 
+/**
+ * Структурированный отчёт об ошибке фронта. `isDuplicate` — этот клиент уже отправлял идентичную ошибку
+ * (текст + стек + URL страницы) за последние 10 минут: сервер такой отчёт не сохраняет и не пушит.
+ */
+export interface FrontErrorReport {
+  message: string;
+  stack?: string;
+  isDuplicate: boolean;
+}
+
 export interface TelegramNativeAuthUserData extends OmitOwn<User, 'language_code' | 'is_bot'> {
   auth_date?: number;
   photo_url?: string | null;

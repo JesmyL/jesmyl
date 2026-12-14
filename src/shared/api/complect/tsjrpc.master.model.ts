@@ -1,4 +1,4 @@
-import { SokiError, SokiVisit } from './soki.model';
+import { FrontErrorReport, SokiError, SokiVisit } from './soki.model';
 
 export type SokiTsjrpcData = {
   scope: string;
@@ -21,6 +21,7 @@ export type TsjrpcFromClientEvent = TsjrpcBaseEvent & {
   token?: string | nil;
   visitInfo?: SokiVisit;
   stopAll?: boolean;
+  errorReport?: FrontErrorReport;
 };
 
 export type TsjrpcClientTool = { aborter?: { signal: AbortSignal }; timeout?: number };

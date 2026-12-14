@@ -1,6 +1,7 @@
 import { DeviceId, Langi } from 'shared/api/complect/enums';
 import { PushSubscriptionPayload } from 'shared/api/complect/push.model';
 import {
+  FrontErrorReport,
   LocalSokiAuth,
   SokiAuthLogin,
   TelegramNativeAuthUserData,
@@ -118,4 +119,6 @@ export type IndexTsjrpcModel = {
     base: LocaleBase<Langi>;
     mod: number;
   } | null;
+
+  reportFrontError: (report: FrontErrorReport) => void;
 };

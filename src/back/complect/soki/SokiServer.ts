@@ -1,6 +1,7 @@
 import { backLocaleError, localizeBackLocaleErrorPayload } from 'back/locales/back';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { insertDashMessage, insertVisit } from 'back/dash/visits';
+import { makeFrontErrorReportContent } from 'back/dash/frontErrorReport.utils';
 import { takeUserTiny } from 'back/apps/index/tinies/userTiny';
 import { saveUserLangi, takeUserLangi } from 'back/complect/userLangiFileStore';
 import { ServerTSJRPCTool, tsjrpcBaseServerNext } from 'back/tsjrpc.base.server';
@@ -248,13 +249,26 @@ export class SokiServer {
         const visitInfo = this.visits.get(client);
 
         if (checkIsNotUndefined(event.errorMessage)) {
-          if (auth?.login && !this.isLocalhost(visitInfo?.urls[0]) && this.checkErrorRate(client))
+          const { errorReport } = event;
+
+          if (
+            !errorReport?.isDuplicate &&
+            auth?.login &&
+            !this.isLocalhost(visitInfo?.urls[0]) &&
+            this.checkErrorRate(client)
+          ) {
+            const content = errorReport
+              ? makeFrontErrorReportContent(errorReport, visitInfo?.urls[0])
+              : { dashMessage: escapeHtmlLazy()(event.errorMessage), pushBody: null };
+
             insertDashMessage(
-              escapeHtmlLazy()(event.errorMessage),
+              content.dashMessage,
               visitInfo,
               DashMessageKind.VisitError,
-              auth?.login,
+              auth.login,
+              content.pushBody,
             ).catch(emptyFunc);
+          }
         }
 
         if (checkIsUndefined(event.invoke)) return;

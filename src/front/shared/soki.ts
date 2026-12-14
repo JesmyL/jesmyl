@@ -1,4 +1,5 @@
 import { currentLangiAtom } from '#basis/locale';
+import { makeFrontErrorReport } from '#basis/lib/frontErrorReport.utils';
 import { takeBaseLanguageAtom } from '#basis/state/locale';
 import { tsjrpcBaseClientNext } from '#basis/tsjrpc/TsjrpcBase.client';
 import { addEventListenerPipe } from '#shared/lib/hookEffectPipe';
@@ -170,7 +171,10 @@ export class SokiTrip {
 
   sendResp = ({ error, ...event }: TSJRPCEvent, tool?: TsjrpcClientTool | nil | void) => {
     if (error) {
-      this.send({ ...event, errorMessage: `${error}` }, tool);
+      const message = `${error}`;
+      const stack = error instanceof Error ? error.stack : undefined;
+
+      this.send({ ...event, errorMessage: message, errorReport: makeFrontErrorReport(message, stack) }, tool);
     } else this.send(event, tool);
   };
 

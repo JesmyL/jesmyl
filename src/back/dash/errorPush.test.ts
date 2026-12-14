@@ -4,6 +4,7 @@ import { Langi } from 'shared/api';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { dashMessageSectionSeparator } from 'shared/model/index/visitsDashboard';
 import { makeChangesMessage } from 'shared/utils/changesMessage';
+import { frontErrorPushBodyMaxLength, makeFrontErrorReportContent } from './frontErrorReport.utils';
 import { takeErrorPushSummary } from './errorPush';
 
 const payload = backLocaleError(BackLocaleKey.CmComOrderParentNotFound, { p: 'Parent-1' });
@@ -52,5 +53,42 @@ describe('takeErrorPushSummary', () => {
     expect(body).toContain('The specified parent block Parent-1 was not found');
     expect(body).not.toContain('Arguments');
     expect(body).not.toContain('{"title"');
+  });
+});
+
+const makeReport = (message: string, stack?: string) => ({ message, stack, isDuplicate: false });
+
+describe('makeFrontErrorReportContent', () => {
+  const url = 'https://example.com/page';
+
+  it('composes the dash message and push body from message, stack and url lines', () => {
+    const { dashMessage, pushBody } = makeFrontErrorReportContent(makeReport('Boom', 'at foo'), url);
+
+    expect(dashMessage).toBe(`Boom\n\nat foo\n\n${url}`);
+    expect(pushBody).toBe(`Boom\nat foo\n${url}`);
+  });
+
+  it('omits the stack line when the report has no stack', () => {
+    const { dashMessage, pushBody } = makeFrontErrorReportContent(makeReport('Boom'), url);
+
+    expect(dashMessage).toBe(`Boom\n\n${url}`);
+    expect(pushBody).toBe(`Boom\n${url}`);
+  });
+
+  it('escapes html for the dash but strips tags and keeps line breaks for the push', () => {
+    const { dashMessage, pushBody } = makeFrontErrorReportContent(makeReport('<b>Bad</b>', 'at <i>foo</i>'), url);
+
+    expect(dashMessage).toBe(`&lt;b&gt;Bad&lt;/b&gt;\n\nat &lt;i&gt;foo&lt;/i&gt;\n\n${url}`);
+    expect(pushBody).not.toContain('<b>');
+    expect(pushBody).not.toContain('<i>');
+    expect(pushBody).toContain('Bad');
+    expect(pushBody.split('\n')).toHaveLength(3);
+  });
+
+  it('truncates the push body to the max length with an ellipsis while keeping line breaks', () => {
+    const { pushBody } = makeFrontErrorReportContent(makeReport('x'.repeat(600), 'stack'), url);
+
+    expect(pushBody).toHaveLength(frontErrorPushBodyMaxLength);
+    expect(pushBody.endsWith('…')).toBe(true);
   });
 });

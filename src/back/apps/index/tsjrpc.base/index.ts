@@ -58,6 +58,7 @@ import { indexTSJRPCBaseRequestFreshLocales } from './lib/requestFreshLocales';
 import { indexTSJRPCBaseRequestFreshRemoteLocales } from './lib/requestFreshRemoteLocales';
 import { indexTSJRPCBaseRequestFreshes, throwIfNoEditorLocaleAccess } from './lib/requestFreshes';
 import { indexTSJRPCBaseUpdateUserAccessRight } from './lib/updateUserAccessRight';
+import { indexTSJRPCBaseReportFrontError } from './lib/reportFrontError.methods';
 
 const deviceIdPostfixSymbols = '!@#$%^&*;.,?/|\\+=-'.split('');
 
@@ -100,6 +101,7 @@ export const indexServerTsjrpcBase = new (class Index extends TsjrpcBaseServer<I
         ...indexTSJRPCBaseRequestFreshRemoteLocales,
         ...indexTSJRPCBaseGetIconExistsPacks,
         ...indexTSJRPCBaseOtherFooterIcons,
+        ...indexTSJRPCBaseReportFrontError,
 
         updateUserAccessRole: async ({ login, role }, { auth: userAuth }) => {
           const auth = takeLogginedAuthOrThrow(userAuth);
