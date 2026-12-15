@@ -326,15 +326,18 @@ export class CmComOrder extends CmComOrderWidClass<CmComOrder> {
     const origUpperLine =
       originalLine == null ? null : (setHolder[originalLine] ??= makeSymbolFreeUpperCaseSlavicText(originalLine));
 
-    if (ownSet.size) {
+    if (origUpperLine == null) setHolder[upperLine] ??= ownSet;
+    else if (ownSet.size) {
       setHolder[upperLine] ??= ownSet;
-      if (origUpperLine != null) setHolder[origUpperLine] ??= ownSet;
-    } else {
+      setHolder[origUpperLine] ??= ownSet;
+    }
+
+    if (!ownSet.size) {
       const replacedHoldSet = setHolder[upperLine];
       const origHoldSet = origUpperLine == null ? null : setHolder[origUpperLine];
 
-      if (replacedHoldSet?.size) currentSet = firstSet = replacedHoldSet;
-      else if (origHoldSet?.size) currentSet = firstSet = origHoldSet;
+      if (replacedHoldSet instanceof Set) currentSet = firstSet = replacedHoldSet;
+      else if (origHoldSet instanceof Set) currentSet = firstSet = origHoldSet;
       else currentSet = firstSet = new Set<CmComNewlinerWordi>();
     }
 

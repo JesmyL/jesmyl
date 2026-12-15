@@ -90,6 +90,18 @@ describe('CmComOrder.makeNewlinerSets with rp', () => {
     expect(slidesOf(slides, 2)[0].lines).toEqual(['Общая', 'строка текст']);
   });
 
+  it('keeps an unsplit first occurrence authoritative for later lines with the same clean key', () => {
+    const com = makeCom(['общая строка текст', 'общая строка текст', 'общая строка текст'], undefined, [{ 2: '-2' }]);
+
+    const slides = com.makeExpandSlides([0], true, undefined);
+
+    expect(slidesOf(slides, 1)).toHaveLength(1);
+    expect(slidesOf(slides, 1)[0].lines).toEqual(['Общая строка текст']);
+    expect(slidesOf(slides, 2).map(slide => slide.lines)).toEqual([['Общая'], ['строка текст']]);
+    expect(slidesOf(slides, 3)).toHaveLength(1);
+    expect(slidesOf(slides, 3)[0].lines).toEqual(['Общая строка текст']);
+  });
+
   it('shares the split as-is when rp changes the word count', () => {
     const com = makeCom(
       ['общая строка текст', 'общая строка текст'],
