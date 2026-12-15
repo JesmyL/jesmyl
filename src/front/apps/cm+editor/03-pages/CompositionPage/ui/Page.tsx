@@ -9,9 +9,10 @@ import { useEditableCcom } from '$cm+editor/shared/lib/useEditableCom';
 import { removedCompositionsAtom } from '$cm+editor/shared/state/com';
 import { PageCmEditorContainer } from '$cm+editor/shared/ui/PageCmEditorContainer';
 import { cmEditorComTabCompositionNavs } from '$cm+editor/widgets/com-tab';
+import { CmComNotFoundPage } from '$cm/entities/com';
 import { CmComAudioPlayerWithMarks, CmComNumber } from '$cm/ext';
 import styled from '@emotion/styled';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { useAtomValue } from 'atomaric';
 import { Suspense, useEffect, useState } from 'react';
 import { CmComWid } from 'shared/api';
@@ -32,8 +33,8 @@ export const CmEditorCompositionPage = ({
   const ccom = useEditableCcom(ccomw);
   const removedComs = useAtomValue(removedCompositionsAtom);
   const [isOpenPlayer, setIsOpenPlayer] = useState(false);
+  const [isNotFoundShown, setIsNotFoundShown] = useState(false);
   const connectionNode = useConnectionState('m-2');
-  const navigate = useNavigate();
   const checkAccess = useCheckUserAccessRightsInScope();
   const TabComponent =
     (tab && checkAccess('cm', cmEditorComTabScopes[tab]) && cmEditorComTabCompositionNavs[tab]?.Component) ||
@@ -45,14 +46,15 @@ export const CmEditorCompositionPage = ({
     return hookEffectPipe()
       .pipe(
         setTimeoutPipe(() => {
-          if (!ccom && (checkIsNaN(ccomw) || removedComs[ccomw] == null)) navigate({ to: '/cm/edit/coms' });
+          setIsNotFoundShown(!ccom && (checkIsNaN(ccomw) || removedComs[ccomw] == null));
         }, 2500),
       )
       .effect();
-  }, [ccom, ccomw, navigate, removedComs]);
+  }, [ccom, ccomw, removedComs]);
 
   if (!ccom) {
-    if (checkIsNaN(ccomw) || removedComs[ccomw] == null) return null;
+    if (checkIsNaN(ccomw) || removedComs[ccomw] == null)
+      return isNotFoundShown ? <CmComNotFoundPage backButtonPath="/cm/edit/coms/" /> : null;
 
     return (
       <PageCmEditorContainer
