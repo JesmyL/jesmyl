@@ -1,5 +1,6 @@
 import { OrderRepeats, SpecialOrderRepeats, SpecialOrderRepeatsKey } from 'shared/api';
 import { checkIsNaN, checkIsNumber } from '../checkIs';
+import { objectKeys } from '../object.utils';
 import { enLowerLettersSet } from '../ru-en-letters';
 
 export const makeCmComOrderRepeatOrSelf = (repeats: OrderRepeats | nil) =>
@@ -38,6 +39,9 @@ export const cmComOrderCheckRepeatKeyIsFlag = (key: string): key is SpecialOrder
 
 export const cmComOrderCheckRepeatKeyIsPortal = (key: string) =>
   cmComOrderCheckRepeatKeyIsPortalStart(key) || cmComOrderCheckRepeatKeyIsPortalEnd(key);
+
+export const cmComOrderCheckRepeatsHavePortalHalves = (repeats: OrderRepeats | nil) =>
+  objectKeys(repeats).some(cmComOrderCheckRepeatKeyIsPortal);
 
 export const cmComOrderMakeRepeatPortalKey = (
   linei: number | nil,

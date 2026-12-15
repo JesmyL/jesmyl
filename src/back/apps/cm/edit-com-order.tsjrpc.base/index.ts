@@ -10,9 +10,11 @@ import { checkIsNil, checkIsNotNil } from 'shared/utils/checkIs';
 import { objectLength } from 'shared/utils/object.utils';
 import { removeEmptyRightValues } from 'shared/utils/removeEmptyRightValues';
 import { updateCmComOrderModulationValue, updateCmComOrderTonTypeSwitcherValue } from '../utils';
+import { cmEditComOrderServerTsjrpcAnchor } from './anchor';
 import { cmEditComOrderServerTsjrpcOutside } from './outside';
 import { cmEditComOrderServerTsjrpcPositions } from './positions';
 import { cmEditComOrderServerTsjrpcRepeats } from './repeats';
+import { cmEditComOrderServerTsjrpcUnanchor } from './unanchor';
 import { modifyOrd, ModifyOrdParent } from './utils';
 
 export const cmEditComOrderServerTsjrpcBase =
@@ -23,6 +25,8 @@ export const cmEditComOrderServerTsjrpcBase =
         methods: {
           ...cmEditComOrderServerTsjrpcRepeats,
           ...cmEditComOrderServerTsjrpcOutside,
+          ...cmEditComOrderServerTsjrpcUnanchor,
+          ...cmEditComOrderServerTsjrpcAnchor,
           ...cmEditComOrderServerTsjrpcPositions,
 
           setKind: modifyOrd(ModifyOrdParent.Self, 'COM_ORD', (ord, getCmComOrd, { kind, newTypeTitle }) => {

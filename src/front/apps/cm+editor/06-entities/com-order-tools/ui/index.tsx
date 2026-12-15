@@ -8,8 +8,10 @@ import { CmEditorComOrderToolsChangeTonType } from './ChangeTonType';
 import { CmEditorComOrderToolsChordBind } from './ChordBind';
 import { CmEditorComOrderToolsEmptyHeader } from './EmptyHeader';
 import { CmEditorComOrderToolsHiddenOnMin } from './HiddenOnMin';
+import { CmEditorComOrderToolsMakeAnchor } from './MakeAnchor';
 import { CmEditorComOrderToolsModulation } from './Modulation';
 import { CmEditorComOrderToolsMoveBlock } from './MoveBlock';
+import { CmEditorComOrderToolsUnanchor } from './Unanchor';
 import { CmEditorComOrderToolsOrderVisibility } from './Visibility';
 
 export const CmEditorComOrderToolsRedactorOrderTools = (props: CmEditorComOrderToolsProps) => {
@@ -23,9 +25,12 @@ export const CmEditorComOrderToolsRedactorOrderTools = (props: CmEditorComOrderT
         <>
           {props.ord.texti == null || <CmEditorComOrderToolsChangeText {...props} />}
           {checkAccess('cm', 'COM_ORD', 'C') && (props.ord.me.isInherit || <CmEditorComOrderToolsAnchor {...props} />)}
+          {checkAccess('cm', 'COM_ORDL', 'U') &&
+            (props.ord.texti == null || props.ord.me.isAnchorInherit || <CmEditorComOrderToolsMakeAnchor {...props} />)}
         </>
       ) : (
         <>
+          {checkAccess('cm', 'COM_ORDL', 'U') && <CmEditorComOrderToolsUnanchor {...props} />}
           <CmEditorComOrderToolsHiddenOnMin {...props} />
         </>
       )}

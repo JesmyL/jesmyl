@@ -8,6 +8,10 @@ export type CmEditComOrderTsjrpcModel = {
 
   setKind: (args: { ordw: CmComOrderWid; comw: CmComWid; kind: CmComBlockKindKey; newTypeTitle: string }) => CmComWid;
 
+  unsetAnchor: (args: { ordw: CmComOrderWid; comw: CmComWid; kind: CmComBlockKindKey }) => CmComWid;
+
+  setAnchor: (args: { comw: CmComWid; ordw: CmComOrderWid; targetOrdw: CmComOrderWid }) => CmComWid;
+
   bindChordBlock: (args: { ordw: CmComOrderWid; comw: CmComWid; chordi: number }) => CmComWid;
 
   toggleVisibility: (args: { ordw: CmComOrderWid; comw: CmComWid }) => CmComWid;

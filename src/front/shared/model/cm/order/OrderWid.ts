@@ -20,7 +20,7 @@ export class CmComOrderWidClass<
   }
 
   get wid(): CmComOrderWid {
-    if (this.me.leadOrd != null && this.me.watchOrd != null)
+    if (this.me.isAnchorInherit && this.me.leadOrd != null && this.me.watchOrd != null)
       return incrementNumber(this.me.leadOrd.me.top.w, this.me.watchOrd.me.top.w / 100);
 
     return this.me.source?.top.w ?? this.top.w;

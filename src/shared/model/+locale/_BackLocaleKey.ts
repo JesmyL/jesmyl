@@ -531,4 +531,27 @@ export const enum BackLocaleKey {
 
   /** В расписании $s найдены ошибки умного поиска: $n */
   CmSchEvSmartSearchProblems = 493,
+  /** снята ссылка с блока $b */
+  CmComOrdRefUnset = 495,
+  /** установлена ссылка на блок $b */
+  CmComOrdRefSet = 496,
+  /** Нельзя сделать ссылку на собственный блок */
+  CmComOrderAnchorSelf = 497,
+  /** Ссылку можно сделать только из нессылочного блока */
+  CmComOrderAnchorSourceIsAnchor = 498,
+  /** Целевой блок уже является ссылкой */
+  CmComOrderAnchorTargetIsAnchor = 499,
+  /** Нельзя ссылаться на блок продолжения */
+  CmComOrderAnchorTargetIsContinuation = 500,
+  /** Сделать ссылкой можно только текстовый блок */
+  CmComOrderAnchorSourceNoText = 501,
+  /** Целевой блок должен относиться к тому же тексту */
+  CmComOrderAnchorTextMismatch = 502,
+  /** Нельзя снять ссылку с блока с межблочным повтором */
+  CmComOrderAnchorHasPortalRepeats = 503,
+
+  /** смена сущности */
+  AccessRightRuleCmComOrdL = 504,
+  /** Нельзя сделать ссылкой реплику якоря */
+  CmComOrderAnchorSourceIsReplica = 505,
 }

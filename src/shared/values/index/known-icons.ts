@@ -234,6 +234,7 @@ export const knownStameskaIconNames = {
   TwoFinger05: 0,
   Umbrella: 0,
   Unavailable: 0,
+  Unlink02: 0,
   User: 0,
   UserAdd01: 0,
   UserGroup: 0,

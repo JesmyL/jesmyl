@@ -242,6 +242,8 @@ export const localeEditorEn = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorPinMark]: 'Pin',
   [EditorLocaleKey.CmEditorMakePlaceholder]: 'Make placeholder',
   [EditorLocaleKey.CmEditorAddPlaceholderToSlide]: 'Add placeholder to this slide',
+  [EditorLocaleKey.CmEditorUnsetAnchor]: 'Unlink',
+  [EditorLocaleKey.CmEditorMakeAnchor]: 'Make a link',
   [EditorLocaleKey.CmEditorCreateOwnApplikatura]: 'Create your own appoggiatura?',
   [EditorLocaleKey.CmEditorRemoveOwnApplikatura]: 'Delete the own appoggiatura?',
   [EditorLocaleKey.CmEditorLinkNoOwnApplikatura]: 'The link has no own appoggiatura',

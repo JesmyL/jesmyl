@@ -444,6 +444,10 @@ export const enum EditorLocaleKey {
   CmEditorMakePlaceholder = 218,
   /** Добавить плейсхолдер к этому слайду */
   CmEditorAddPlaceholderToSlide = 219,
+  /** Не ссылка */
+  CmEditorUnsetAnchor = 220,
+  /** Сделать ссылкой */
+  CmEditorMakeAnchor = 221,
   /** Создать собственную аппликатуру? */
   CmEditorCreateOwnApplikatura = 223,
   /** Удалить собственную аппликатуру? */

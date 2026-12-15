@@ -233,9 +233,11 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CmEditorPinMark]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorMakePlaceholder]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorAddPlaceholderToSlide]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorUnsetAnchor]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorMakeAnchor]: LocaleSimpleString;
+  [EditorLocaleKey.CheckKey]: number;
   [EditorLocaleKey.CmEditorCreateOwnApplikatura]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorRemoveOwnApplikatura]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorLinkNoOwnApplikatura]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorOwnApplikaturaRepeatsOriginal]: LocaleSimpleString;
-  [EditorLocaleKey.CheckKey]: number;
 };

@@ -244,6 +244,8 @@ export const localeEditorKz = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorPinMark]: 'Бекіту',
   [EditorLocaleKey.CmEditorMakePlaceholder]: 'Плейсхолдер ету',
   [EditorLocaleKey.CmEditorAddPlaceholderToSlide]: 'Бұл слайдқа плейсхолдер қосу',
+  [EditorLocaleKey.CmEditorUnsetAnchor]: 'Сілтеме емес ету',
+  [EditorLocaleKey.CmEditorMakeAnchor]: 'Сілтеме ету',
   [EditorLocaleKey.CmEditorCreateOwnApplikatura]: 'Өз аппликатураңызды жасау керек пе?',
   [EditorLocaleKey.CmEditorRemoveOwnApplikatura]: 'Өз аппликатураңызды жою керек пе?',
   [EditorLocaleKey.CmEditorLinkNoOwnApplikatura]: 'Сілтеменің өз аппликатурасы жоқ',
