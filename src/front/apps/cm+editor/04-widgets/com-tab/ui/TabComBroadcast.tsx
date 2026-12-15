@@ -6,7 +6,9 @@ import { FullContent } from '#shared/ui/fullscreen-content/FullContent';
 import { WithAtom } from '#shared/ui/WithAtom';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { cmEditComClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
+import { useNlSmallWords } from '$cm+editor/shared/lib/useNlSmallWords';
 import { cmBroadcastCurrentNameSpaceiAtom, CmBroadcastShowNlNameSpaceSelector } from '$cm/ext';
+import { takeCmEditorComTabBroadcastNlSmallWordIndexes } from '../lib/takeCmEditorComTabBroadcastNlSmallWordIndexes.utils';
 import { makeCmEditorComTabBroadcastDiffLineWordSegmentsByTotalLinei } from '../sub-ui/BroadcastLineDiff.utils';
 import { CmEditorComTabBroadcastLineTrackCopies } from '../sub-ui/BroadcastLineTrackCopies';
 import { CmEditorComTabBroadcastRpText } from '../sub-ui/BroadcastRpText';
@@ -52,6 +54,9 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
   const { state } = useCmEditorComTabRpPreviewState();
 
   const targetHighlightMap = useState(() => new Map<Element, TimeOut>())[0];
+
+  const nlSmallWords = useNlSmallWords();
+  const nlSmallWordsSet = useMemo(() => new Set(nlSmallWords ?? []), [nlSmallWords]);
 
   const { warns, slides, groups, origLineByTotalLinei, diffWordsByTotalLinei } = useMemo(() => {
     const warns: PRecord<CmBroadcastMonolineSlideOrdStrId, [className: string, text: string]> = {};
@@ -312,6 +317,12 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
               const words = line.split(' ');
               if (words.length === 1) words.push('#');
 
+              const nlSmallWordIndexes = takeCmEditorComTabBroadcastNlSmallWordIndexes(
+                words,
+                currentSet,
+                nlSmallWordsSet,
+              );
+
               const lineEndChunks =
                 lineTrackCopies[makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, null)];
               let chunkCursor = 0;
@@ -347,6 +358,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                               'bg-x2! has-[>svg]:px-0! px-0!',
                               isHasSelfChanges ? 'text-x8!' : 'text-x7!',
                               isFirstLine && 'underline decoration-double',
+                              nlSmallWordIndexes.has(initWordi) && 'bg-xKO!',
                             )}
                             {...(isHasSelfChanges
                               ? {
@@ -404,7 +416,13 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                           <Button
                             size="sx"
                             icon={isHasAbsWordi ? 'SquareArrowMoveLeftUp' : 'SquareArrowMoveDownLeft'}
-                            className={`has-[>svg]:px-0! px-0! ${isHasAbsWordi ? `${isSameDigitsWithHolder ? 'bg-xKO! text-x6!' : 'bg-x7! text-x1!'}${isHasSelfChanges ? '' : ' opacity-50!'}` : ''}`}
+                            className={twMerge(
+                              'has-[>svg]:px-0! px-0!',
+                              isHasAbsWordi
+                                ? `${isSameDigitsWithHolder ? 'bg-xKO! text-x6!' : 'bg-x7! text-x1!'}${isHasSelfChanges ? '' : ' opacity-50!'}`
+                                : '',
+                              nlSmallWordIndexes.has(initWordi) && 'bg-xKO!',
+                            )}
                             onClick={() =>
                               cmEditComClientTsjrpcMethods.switchNLWord_v1({
                                 comw: com.wid,

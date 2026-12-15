@@ -6,6 +6,7 @@ export type CmSmartSearchFilterResult = {
   comws: CmComWid[];
   error?: PRecord<CmComWid, string>;
   dsc?: PRecord<CmComWid, string>;
+  query?: PRecord<CmComWid, string>;
 };
 
 export type CmSmartSearchFilterAction = (visitInfo: SokiVisit | nil) => Promise<CmSmartSearchFilterResult>;

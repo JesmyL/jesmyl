@@ -527,6 +527,7 @@ export const backLocalesEn: Record<BackLocaleKey, string> = {
 
   [BackLocaleKey.CmSmartSearchTextReplacements]: 'With text replacements',
   [BackLocaleKey.CmSmartSearchHiddenBlocks]: 'Songs with hidden blocks',
+  [BackLocaleKey.CmSmartSearchAwkwardLineBreaks]: 'Awkward line breaks',
   [BackLocaleKey.DashArguments]: 'Arguments:',
   [BackLocaleKey.DashVisitDifference]: 'Difference: $t ms',
   [BackLocaleKey.CmSchEvSmartSearchProblems]: 'Smart search errors found in schedule $s: $n',

@@ -30,7 +30,9 @@ export type CmEditorTsjrpcModel = {
     comws: CmComWid[];
     error?: PRecord<CmComWid, string>;
     dsc?: PRecord<CmComWid, string>;
+    query?: PRecord<CmComWid, string>;
   };
+  getNlSmallWords: () => string[];
 
   watchComBusies: (args: { comw: CmComWid }) => void;
   unwatchComBusies: () => void;

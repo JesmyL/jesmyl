@@ -531,6 +531,8 @@ export const enum BackLocaleKey {
 
   /** В расписании $s найдены ошибки умного поиска: $n */
   CmSchEvSmartSearchProblems = 493,
+  /** Неуклюжие переносы строк */
+  CmSmartSearchAwkwardLineBreaks = 494,
   /** снята ссылка с блока $b */
   CmComOrdRefUnset = 495,
   /** установлена ссылка на блок $b */

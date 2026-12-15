@@ -537,6 +537,7 @@ export const backLocalesUa: Record<BackLocaleKey, string> = {
 
   [BackLocaleKey.CmSmartSearchTextReplacements]: 'З текст-замінами',
   [BackLocaleKey.CmSmartSearchHiddenBlocks]: 'Пісні з прихованими блоками',
+  [BackLocaleKey.CmSmartSearchAwkwardLineBreaks]: 'Незручні перенесення рядків',
   [BackLocaleKey.DashArguments]: 'Аргументи:',
   [BackLocaleKey.DashVisitDifference]: 'Різниця: $t мс',
   [BackLocaleKey.CmSchEvSmartSearchProblems]: 'У розкладі $s знайдено помилки розумного пошуку: $n',

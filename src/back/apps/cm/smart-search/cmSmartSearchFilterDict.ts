@@ -3,6 +3,7 @@ import { CmEditorComTab } from 'shared/model/cm/cm-editor-com-tab.enum';
 import { CmSmartSearchFilterDict } from './cmSmartSearchFilter.model';
 import { makeCmSmartSearchFilterAction } from './makeCmSmartSearchFilterAction.utils';
 import { takeAnchorsAndAnchorPlusComws } from './takeAnchorsAndAnchorPlusComws';
+import { takeAwkwardLineBreaksComws } from './takeAwkwardLineBreaksComws';
 import { takeChordsMismatchComws } from './takeChordsMismatchComws';
 import { takeHiddenBlocksComws } from './takeHiddenBlocksComws';
 import { takeImpreciseMarkTimesComws } from './takeImpreciseMarkTimesComws';
@@ -73,5 +74,10 @@ export const cmSmartSearchFilterDict: CmSmartSearchFilterDict = {
   [BackLocaleKey.CmSmartSearchHiddenBlocks]: {
     action: makeCmSmartSearchFilterAction(takeHiddenBlocksComws),
     tab: CmEditorComTab.Ord,
+  },
+
+  [BackLocaleKey.CmSmartSearchAwkwardLineBreaks]: {
+    action: takeAwkwardLineBreaksComws,
+    tab: CmEditorComTab.Tr,
   },
 };

@@ -15,6 +15,7 @@ import {
   cmSmartSearchFilterDict,
   cmSmartSearchFilterOrder,
   invalidateEeWordsCache,
+  nlSmallWords,
   prepareEeWordsList,
   takeCmSmartSearchFilterScope,
   takeEeWordsPage,
@@ -147,6 +148,11 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
           if (!(await checkAuthUserScopeAccessRight(auth, 'cm', takeCmSmartSearchFilterScope(entry), 'R'))) throw '';
 
           return { value: await entry.action(visitInfo) };
+        },
+        getNlSmallWords: async (_, { auth }) => {
+          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EDIT', 'R')) throw '';
+
+          return { value: nlSmallWords };
         },
         addMp3Rule: async ({ rule }, { auth }) => {
           if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'MP3', 'U')) throw '';

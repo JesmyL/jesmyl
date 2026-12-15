@@ -29,6 +29,7 @@
 | `outerBoundSlideIds` в `useCmComAudioMarkSlides` (`src/front/apps/cm/07-shared/lib/useCmComAudioMarkSlides.ts`)                      | `[nli]` по каждому nl | нет               |
 | `nameSpaceSlides` таба `TabComAudioMarks` (`[0, 1].map(nli => …)`)                                                                  | `[nli]`               | нет               |
 | Серверные сканы умного поиска — `takeTooFewSlidesBothResult`, `takeTooFewSlidesOneResult`, `takeNoTrackTimemarksComws`              | `[nli]`               | нет               |
+| Серверные сканы умного поиска — `hasAwkwardLineBreaks` («Неуклюжие переносы строк»)                                                 | `[effectiveNamespacei]` (1 при наличии `nl[1]`, иначе 0) | нет (эффективный namespace выбирается вручную) |
 
 - Текущий выбор дисплея всегда передаёт первым СВОЙ namespace, а вторым — `0`: при выбранном «Макс. две» это `[1, 0]`, поэтому ком без `nl[1]` показывает `nl[0]`.
 - Сканы «другой разбивки» (метки чужих разбивок, `outerBoundSlideIds`, `nameSpaceSlides`, обратные проверки умного поиска) передают одноэлементный `[nli]` намеренно: скан несуществующей разбивки не должен молча выдавать себя за `nl[0]`, иначе чужие слайды и границы посчитались бы по чужому конфигу.
@@ -49,5 +50,5 @@
 - [ ] Ком без `nl[0]` и без `nl[1]` показывает блоки как есть, без разбиения.
 - [ ] Блок без своего `wid` внутри существующего `nl[1]` показан неразбитым и не берёт конфиг из `nl[0]`.
 - [ ] Слайды трансляции получают `[nameSpacei, 0]`, текстовые слайды плеера — `[1, 0]`, дефолт `useCmComMarkTextValuesMaker` — `[nameSpacei, 0]`.
-- [ ] Чужие разбивки в табе меток (`takeCmEditorTabComAudioMarksOtherNameSpaceiIndex`, `outerBoundSlideIds`, `nameSpaceSlides`) и серверные сканы передают одноэлементный `[nli]` и в `nl[0]` не проваливаются.
+- [ ] Чужие разбивки в табе меток (`takeCmEditorTabComAudioMarksOtherNameSpaceiIndex`, `outerBoundSlideIds`, `nameSpaceSlides`) и серверные сканы чужой разбивки (`takeTooFewSlidesBothResult`, `takeTooFewSlidesOneResult`, `takeNoTrackTimemarksComws`) передают одноэлементный `[nli]` и в `nl[0]` не проваливаются; скан `hasAwkwardLineBreaks` выбирает эффективный namespace (1 при наличии `nl[1]`, иначе 0) и передаёт одноэлементный `[effectiveNamespacei]`.
 - [ ] Два подряд разбора одного кома (`[0]`, затем `[1]`) дают тот же результат, что разбор `[1]` на свежем коме; `newlinerSetHolder` после вызова восстановлен.

@@ -1,4 +1,5 @@
 export { cmScheduleEventProblemFilterKeys } from './cmScheduleEventProblemFilterKeys';
+export { nlSmallWords } from './nlSmallWords';
 export { cmSmartSearchFilterDict } from './cmSmartSearchFilterDict';
 export { cmSmartSearchFilterOrder } from './cmSmartSearchFilterOrder';
 export { takeCmScheduleEventProblemFilterDict } from './takeCmScheduleEventProblemFilterDict';

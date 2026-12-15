@@ -5,19 +5,19 @@ import { StyledLoadingSpinner } from '#shared/ui/the-icon/IconLoading';
 import { useCmEditorSmartSearchComws } from '$cm+editor/shared/lib/useCmEditorSmartSearchComws';
 import { useCmEditorSmartSearchFilters } from '$cm+editor/shared/lib/useCmEditorSmartSearchFilters';
 import { CmComFaceList } from '$cm/ext';
-import { useNavigate } from '@tanstack/react-router';
 import { useAtomValue } from 'atomaric';
 import { useEffect } from 'react';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { CmEditorComTab } from 'shared/model/cm/cm-editor-com-tab.enum';
 import { toast } from 'sonner';
+import { useCmEditorCompositionsSmartSearchComNavigate } from '../lib/useCmEditorCompositionsSmartSearchComNavigate';
 import { cmEditorCompositionsComDescriptionClassName } from './const';
 
 export const CmEditorCompositionsSmartSearchContent = ({ term }: { term: string }) => {
   const filterId = useAtomValue(smartSearchFilterIdAtom);
   const comTab = useCmEditorSmartSearchFilters()?.find(filter => filter.id === filterId)?.tab ?? CmEditorComTab.Watch;
   const { data, error: queryError, isError, isPending } = useCmEditorSmartSearchComws();
-  const navigate = useNavigate();
+  const navigateToCom = useCmEditorCompositionsSmartSearchComNavigate(data?.query, comTab);
 
   useEffect(() => {
     if (isError) toast('' + queryError, makeToastKOMoodConfig());
@@ -40,9 +40,7 @@ export const CmEditorCompositionsSmartSearchContent = ({ term }: { term: string 
         const dsc = data.dsc?.[com.w];
         return dsc && <div className={`${cmEditorCompositionsComDescriptionClassName} text-x7/50`}>{dsc}</div>;
       }}
-      importantOnClick={({ com }) =>
-        navigate({ to: '/cm/edit/coms/$comw/$tab', params: { comw: `${com.w}`, tab: comTab } })
-      }
+      importantOnClick={({ com }) => navigateToCom(com.w)}
     />
   );
 };

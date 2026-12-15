@@ -13,4 +13,5 @@ export const cmSmartSearchFilterOrder: BackLocaleKey[] = [
   BackLocaleKey.CmSmartSearchIncorrectYoYe,
   BackLocaleKey.CmSmartSearchTextReplacements,
   BackLocaleKey.CmSmartSearchHiddenBlocks,
+  BackLocaleKey.CmSmartSearchAwkwardLineBreaks,
 ];
