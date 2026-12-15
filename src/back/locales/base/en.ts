@@ -147,7 +147,7 @@ export const localeBaseEn = convertObjectToArray<LocaleBase<Langi.En>>({
   [BaseLocaleKey.CmAudioUncachedNoQuota]: 'Removed "$n": $d MB. Occupied: $t MB.',
   [BaseLocaleKey.CmAllCategoryName]: 'All songs',
   [BaseLocaleKey.CmSmartSearch]: 'Smart search',
-  [BaseLocaleKey.CmComListEmpty]: 'No records',
+  [BaseLocaleKey.CmComListEmpty]: 'No such songs',
 
   [BaseLocaleKey.QuestionerAnswer]: 'Answer',
   [BaseLocaleKey.QuestionerEditor]: 'Editor',

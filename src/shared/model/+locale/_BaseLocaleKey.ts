@@ -859,7 +859,7 @@ export const enum BaseLocaleKey {
   VisitDetailsVersion = 804,
   /** Страницы */
   VisitDetailsPages = 805,
-  /** Записей нет */
+  /** Таких песен нет */
   CmComListEmpty = 806,
 
   /** Данные от $d */
