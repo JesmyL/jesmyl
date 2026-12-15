@@ -1,10 +1,8 @@
 import { backLocaleError } from 'back/locales/back';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { ServerTsjrpcSatisfy } from 'back/complect/model/tsjrpc.satisfy';
-import {
-  checkWhatOfUserScopeOperationAccessRight,
-  throwIfNoUserScopeAccessRight,
-} from 'back/complect/throwIfNoUserScopeAccessRight';
+import { checkWhatOfUserScopeOperationAccessRight } from 'back/complect/checkWhatOfUserScopeOperationAccessRight';
+import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
 import { IExportableOrder } from 'shared/api';
 import { CmEditComOrderTsjrpcModel } from 'shared/api/tsjrpc/cm/edit-com-order.tsjrpc.model';
 import { checkIsNil } from 'shared/utils/checkIs';

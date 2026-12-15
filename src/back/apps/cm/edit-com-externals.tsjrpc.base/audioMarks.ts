@@ -19,6 +19,7 @@ import { makeRegExp } from 'regexpert';
 import { extractNumber, itNumSort } from 'shared/utils';
 import { CRUDOperation } from 'shared/utils/index/utils';
 import { takeFlatCmComAudioMarkPack } from 'shared/utils/cm/com/takeFlatCmComAudioMarkPack.utils';
+import { takeMarkTimeScalar } from './takeMarkTimeScalar.utils';
 import { checkIsArray, checkIsNil, checkIsNotNil, checkIsString } from 'shared/utils/checkIs';
 import { forEachObjectEntries, objectEntries, objectKeys, objectLength } from 'shared/utils/object.utils';
 
@@ -47,7 +48,7 @@ export const cmEditComExternalsTsjrpcAudioMarks = {
           continue;
         }
 
-        const existingSelector = existingMarks?.[takeMarkTimeScalar(time) as CmComAudioMarkPackTime];
+        const existingSelector = existingMarks?.[takeMarkTimeScalar(time)];
 
         requiredOperations.add(checkIsNotNil(existingSelector) && existingSelector !== '' ? 'U' : 'C');
       }
@@ -99,7 +100,7 @@ export const cmEditComExternalsTsjrpcAudioMarks = {
           return;
         }
 
-        srcPackMarks[takeMarkTimeScalar(time) as CmComAudioMarkPackTime] = selector;
+        srcPackMarks[takeMarkTimeScalar(time)] = selector;
       });
 
       const sortedMarksPack: CmComAudioMarkPack[CmAudioTail] = (retPack[src] = {});
@@ -152,12 +153,6 @@ const updateComPack = async (comw: CmComWid, sortedMarksPack: CmComAudioMarkPack
 
   await dbUpdate(comDB, { am, amMod: Date.now() }, eq(comDB.w, comw));
   return am;
-};
-
-const takeMarkTimeScalar = (time: SKey<CmComAudioMarkPackTime>) => {
-  const scalar = +time === 0.11 ? 0 : +time;
-
-  return +scalar.toFixed(2);
 };
 
 const isAudioMarkSelectorOnFirstSlide = (selector: CmComAudioMarkSelector | nil, ordw: CmComOrderWid) => {

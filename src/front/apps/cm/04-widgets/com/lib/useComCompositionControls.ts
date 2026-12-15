@@ -8,6 +8,7 @@ import {
 import { cmTsjrpcClient } from '$cm/shared/tsjrpc';
 import { useEffect, useRef } from 'react';
 import { CmCom } from 'shared/const/cm/Com';
+import { howMillisecondsInMin } from 'shared/const/ms';
 
 export const useCmComCompositionControls = (ccom: CmCom | nil) => {
   const { addLaterComw, laterComws } = useCmComLaterList();
@@ -20,7 +21,7 @@ export const useCmComCompositionControls = (ccom: CmCom | nil) => {
     return hookEffectPipe()
       .pipe(
         setTimeoutPipe(() => addLaterComw(ccom.wid), 3000),
-        setTimeoutPipe(() => cmTsjrpcClient.printComwVisit({ comw: ccom.wid }), 77_777),
+        setTimeoutPipe(() => cmTsjrpcClient.printComwVisit({ comw: ccom.wid }), howMillisecondsInMin * 2),
       )
       .effect();
   }, [addLaterComw, ccom?.wid]);
