@@ -7,7 +7,8 @@ import { emptyFunc } from 'shared/utils';
 
 export const indexTSJRPCBaseReportFrontError = {
   reportFrontError: (report: FrontErrorReport, { auth, visitInfo }: ServerTSJRPCTool) => {
-    if (!auth?.login || report.isDuplicate || isLocalhostVisit(visitInfo)) return;
+    // '#closed' — отклонение soki-запросов при обрыве соединения; старые клиенты ещё шлют такие репорты — отбрасываем их полностью (решение разработчика).
+    if (!auth?.login || report.isDuplicate || isLocalhostVisit(visitInfo) || report.message.includes('#closed')) return;
 
     const content = makeFrontErrorReportContent(report, visitInfo?.urls[0]);
 

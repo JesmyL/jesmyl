@@ -22,7 +22,10 @@ const attachUncaughtErrorReporters = () => {
 
   window.addEventListener('unhandledrejection', event => {
     const errorReason = event.reason;
-    reportFrontError(`${errorReason}`, errorReason instanceof Error ? errorReason.stack : undefined);
+    const reasonText = `${errorReason}`;
+    // '#closed' — отклонение soki-запросов при обрыве соединения; такие ошибки полностью игнорируются (решение разработчика).
+    if (reasonText.includes('#closed')) return;
+    reportFrontError(reasonText, errorReason instanceof Error ? errorReason.stack : undefined);
 
     appendErrorLine?.(
       `[Async Error]\n${errorReason?.stack || errorReason?.message || errorReason}\n\nURL: ${window.location.href}`,
