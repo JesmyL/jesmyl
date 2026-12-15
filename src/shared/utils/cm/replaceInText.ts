@@ -8,7 +8,7 @@ const removed = `${removedCharsStr}*`;
 const dashRun = `-+(?:${removedCharsStr}+-+)*`;
 
 const replaceInTextReg = makeRegExp(
-  `/(\\(${removed} ${removed}[${artifactQuotesStr}]${removed}\\)|\\(${removed}[${artifactQuotesStr}]${removed} ${removed}\\))|((?:^|\\n)${removed}${dashRun}${removed} ?)|(${removed} ?${dashRun}${removed}\\n)|((?=\\S)${dashRun}${removed}\\s)|(${removedCharsStr}+)|("+(?:${removedCharsStr}+"+)*)/gim`,
+  `/(\\(${removed} ${removed}[${artifactQuotesStr}]${removed}\\)|\\(${removed}[${artifactQuotesStr}]${removed} ${removed}\\))|((?:^|\\n)${removed}${dashRun}${removed} ?)|(${removed} ?${dashRun}${removed}(?:\\n|$))|((?=\\S)${dashRun}${removed}\\s)|(${removedCharsStr}+)|("+(?:${removedCharsStr}+"+)*)/gim`,
 );
 
 export const replaceInText = (levelHolder: CmComBracketLevelHolder, text: string) =>
@@ -25,7 +25,7 @@ export const replaceInText = (levelHolder: CmComBracketLevelHolder, text: string
 
       if (quotes) return advanceQuotes(levelHolder, fullText, index, all);
       if (invalid) return '';
-      if (dashEndLine) return `${comNbsp}—\n`;
+      if (dashEndLine) return dashEndLine.endsWith('\n') ? `${comNbsp}—\n` : `${comNbsp}—`;
 
       const cleanedStart = dashStart?.replace(removedCharsReg, '');
 

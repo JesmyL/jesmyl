@@ -22,6 +22,7 @@ import { takeCorrectMetronomeBpm } from 'shared/utils/cm';
 import { cmComLanguages } from 'shared/utils/cm/com/const';
 import { textLinesLengthIncorrects } from 'shared/utils/cm/com/textLinesLengthIncorrects';
 import { transformToClearText } from 'shared/utils/cm/com/transformToClearText';
+import { textToNormalizedNewlines } from 'shared/utils/string.utils';
 import { cmShareServerTsjrpcMethods } from '../tsjrpc.shares';
 import { modifyCom } from './lib/modifiers';
 import { cmEditComServerTsjrpcNewlines } from './newlines';
@@ -128,7 +129,8 @@ export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBase
         newCom: async ({ value: newCom }, { auth }) => {
           if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'COM', 'C')) throw '';
 
-          const incorrects = newCom.t
+          const texts = newCom.t?.map(textToNormalizedNewlines);
+          const incorrects = texts
             ?.map(text =>
               textLinesLengthIncorrects(text, constantsConfigFileStore.getValue().maxAvailableComLineLength),
             )
@@ -143,7 +145,7 @@ export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBase
             n: newCom.n.replace(makeRegExp('/( -+) /g'), ' — '),
             w,
             m: w,
-            t: newCom.t?.map(text => transformToClearText(text)),
+            t: texts?.map(text => transformToClearText(text)),
             l: newCom.l || Langi.Ru,
             al: await Promise.all((newCom.al ?? []).map(link => takeCmAudioKeyFromLink(link, newCom.n))),
           };

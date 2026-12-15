@@ -12,12 +12,14 @@ import { takeTextBlockIncorrects } from 'shared/utils/cm/com/takeTextBlockIncorr
 import { textLinesLengthIncorrects } from 'shared/utils/cm/com/textLinesLengthIncorrects';
 import { transformToClearText } from 'shared/utils/cm/com/transformToClearText';
 import { CRUDOperation } from 'shared/utils/index/utils';
+import { textToNormalizedNewlines } from 'shared/utils/string.utils';
 import { eePackFileStore } from '../file-stores';
 import { modifyCom } from './lib/modifiers';
 
 export const cmEditComServerTsjrpcTextableBlocks = {
   changeChordBlock: modifyCom('COM_CH', (com, { texti, value, isHard }) => {
-    const { incorrectChords, complexChords } = takeChordsBlockIncorrects(value, isHard);
+    const normalizedValue = textToNormalizedNewlines(value);
+    const { incorrectChords, complexChords } = takeChordsBlockIncorrects(normalizedValue, isHard);
 
     if (incorrectChords.length)
       throw backLocaleError(BackLocaleKey.CmChordBlockIncorrectChords, {
@@ -31,7 +33,7 @@ export const cmEditComServerTsjrpcTextableBlocks = {
       });
 
     let prev;
-    const next = trimChordBlock(value);
+    const next = trimChordBlock(normalizedValue);
     com.c ??= [];
     com.c1 = fillHardChords(com);
 
@@ -49,13 +51,17 @@ export const cmEditComServerTsjrpcTextableBlocks = {
     return { description: backLocaleError(BackLocaleKey.CmChordBlockChanged), was: prev, new: next };
   }),
   changeTextBlock: modifyCom('COM_TXT', (com, { texti, value }) => {
-    const incorrects = textLinesLengthIncorrects(value, constantsConfigFileStore.getValue().maxAvailableComLineLength);
+    const normalizedValue = textToNormalizedNewlines(value);
+    const incorrects = textLinesLengthIncorrects(
+      normalizedValue,
+      constantsConfigFileStore.getValue().maxAvailableComLineLength,
+    );
 
     if (incorrects?.errors?.length) throw incorrects.errors[0].message;
 
     com.t ??= [];
     const prev = com.t[texti];
-    const clearValue = transformToClearText(value);
+    const clearValue = transformToClearText(normalizedValue);
 
     com.t[texti] = clearValue;
 
@@ -66,19 +72,23 @@ export const cmEditComServerTsjrpcTextableBlocks = {
     const langi = tool.visitInfo?.langi;
 
     texts.forEach((newText, newTexti) => {
+      const normalizedText = textToNormalizedNewlines(newText);
       const lenIncorrects = textLinesLengthIncorrects(
-        newText,
+        normalizedText,
         constantsConfigFileStore.getValue().maxAvailableComLineLength,
       );
 
       if (lenIncorrects?.errors?.length) throw lenIncorrects.errors[0].message;
 
-      const textIncorrects = takeTextBlockIncorrects(newText, eePackFileStore.getValue(), '', (key, interpolation) =>
-        translateBaseTexts(langi, key, interpolation),
+      const textIncorrects = takeTextBlockIncorrects(
+        normalizedText,
+        eePackFileStore.getValue(),
+        '',
+        (key, interpolation) => translateBaseTexts(langi, key, interpolation),
       );
       if (textIncorrects?.errors?.length) throw textIncorrects.errors[0].message;
 
-      newTexts[newTexti] = transformToClearText(newText);
+      newTexts[newTexti] = transformToClearText(normalizedText);
     });
 
     com.t = newTexts;

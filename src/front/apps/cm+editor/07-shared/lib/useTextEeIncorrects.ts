@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { IIncorrects } from 'shared/model/cm/Incorrects';
+import { textToNormalizedNewlines } from 'shared/utils/string.utils';
 import { useDebounceCallback } from 'shared/utils/useDebounceCallback';
 import { cmEditorClientTsjrpcMethods } from './cm-editor.tsjrpc.methods';
 
@@ -22,7 +23,7 @@ export const useTextsEeIncorrects = (texts: string[]) => {
 
     debounce(() => {
       cmEditorClientTsjrpcMethods
-        .checkTextEe({ texts: list })
+        .checkTextEe({ texts: list.map(textToNormalizedNewlines) })
         .then(result => isActual && setCorrects(result))
         .catch(() => isActual && setCorrects([]));
     });

@@ -8,6 +8,7 @@ export const takeFileExtension = (fileName: string) => fileName.slice(fileName.l
 
 export const textToUpperCase = <Str extends string>(text: Str | nil) => (text?.toUpperCase() ?? '') as Uppercase<Str>;
 export const textToLowerCase = <Str extends string>(text: Str | nil) => (text?.toLowerCase() ?? '') as Lowercase<Str>;
+export const textToNormalizedNewlines = (text: string) => text.replace(makeRegExp('/\\r\\n?/g'), '\n');
 export const textToCapitalizeCase = <Str extends string>(text: Str) =>
   (textToUpperCase(text[0]) + text.slice(1)) as Capitalize<Str>;
 

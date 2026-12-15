@@ -4,8 +4,9 @@ import { CmComWid } from 'shared/api';
 import { CmEditCatTsjrpcModel } from 'shared/api/tsjrpc/cm/edit-cat.tsjrpc.model';
 import { CmEditComExternalsTsjrpcModel } from 'shared/api/tsjrpc/cm/edit-com-externals.tsjrpc.model';
 import { CmEditComOrderTsjrpcModel } from 'shared/api/tsjrpc/cm/edit-com-order.tsjrpc.model';
-import { CmEditComTsjrpcModel } from 'shared/api/tsjrpc/cm/edit-com.tsjrpc.model';
+import { CmComCreatePayload, CmEditComTsjrpcModel } from 'shared/api/tsjrpc/cm/edit-com.tsjrpc.model';
 import { CmEditorTsjrpcModel } from 'shared/api/tsjrpc/cm/editor.tsjrpc.model';
+import { textToNormalizedNewlines } from 'shared/utils/string.utils';
 import { cmEditorComChordEditsHistoryAtom, cmEditorComTextsEditsHistoryAtom } from '../state/atoms';
 import { cmComEditorAudioMarksEditPacksAtom, comEditorBusiesAtom } from '../state/com';
 import { pushComChordBlockToBuffer, pushComTextBlockToBuffer } from './comBlockEditsBuffer';
@@ -19,12 +20,22 @@ export const cmEditCatClientTsjrpcMethods = new (class CmEditCat extends TsjrpcC
 })();
 
 const makeOnChangeBlock = (col: 'c' | 't') => {
-  return async ({ comw, texti }: { texti: number; comw: CmComWid }) => {
-    const text = (await cmIDB.tb.coms.get(comw))?.[col]?.[texti];
+  return async (args: { texti: number; comw: CmComWid; value: string }) => {
+    args.value = textToNormalizedNewlines(args.value);
+    const text = (await cmIDB.tb.coms.get(args.comw))?.[col]?.[args.texti];
 
-    if (col === 't') pushComTextBlockToBuffer(comw, texti, text);
-    else pushComChordBlockToBuffer(comw, texti, text);
+    if (col === 't') pushComTextBlockToBuffer(args.comw, args.texti, text);
+    else pushComChordBlockToBuffer(args.comw, args.texti, text);
   };
+};
+
+const normalizeTexts = (texts: string[]) => texts.map(textToNormalizedNewlines);
+
+const normalizeNewComPayload = (args: { value: CmComCreatePayload }) => {
+  args.value.n = textToNormalizedNewlines(args.value.n);
+  args.value.t = normalizeTexts(args.value.t);
+  args.value.c = normalizeTexts(args.value.c);
+  if (args.value.c1) args.value.c1 = normalizeTexts(args.value.c1);
 };
 
 const makeCleaner = (atom: typeof cmEditorComTextsEditsHistoryAtom) => {
@@ -45,6 +56,13 @@ export const cmEditComClientTsjrpcMethods = new (class CmEditCom extends TsjrpcC
         changeChordBlock: { beforeSend: makeOnChangeBlock('c') },
         insertChordBlock: { beforeSend: makeCleaner(cmEditorComChordEditsHistoryAtom) },
         removeChordBlock: { beforeSend: makeCleaner(cmEditorComChordEditsHistoryAtom) },
+
+        textCaps: {
+          beforeSend: args => {
+            args.texts = normalizeTexts(args.texts);
+          },
+        },
+        newCom: { beforeSend: normalizeNewComPayload },
       },
     });
   }
