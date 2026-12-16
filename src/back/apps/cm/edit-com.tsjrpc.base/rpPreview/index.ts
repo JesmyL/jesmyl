@@ -1,4 +1,6 @@
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import { ServerTsjrpcSatisfy } from 'back/complect/model/tsjrpc.satisfy';
 import { selectPgCheckedExportableCom } from 'back/drizzle/ex/com.selectors';
 import { backLocaleError } from 'back/locales/back';
@@ -11,7 +13,7 @@ import { takeRpOptionsStatuses } from './takeOptionsStatuses';
 
 export const cmEditComServerTsjrpcRpPreview = {
   previewRp: async (args, tool) => {
-    if (await throwIfNoUserScopeAccessRight(tool.auth, 'cm', 'COM', 'U')) throw '';
+    if (await throwIfNoUserAccessRight(tool.auth, AccessRightRule.CmCom, CRUDOperation.U)) throw '';
 
     const com = await selectPgCheckedExportableCom(args.comw, {});
 
@@ -21,7 +23,7 @@ export const cmEditComServerTsjrpcRpPreview = {
   },
 
   takeRpOptionsStatuses: async (args, tool) => {
-    if (await throwIfNoUserScopeAccessRight(tool.auth, 'cm', 'COM', 'U')) throw '';
+    if (await throwIfNoUserAccessRight(tool.auth, AccessRightRule.CmCom, CRUDOperation.U)) throw '';
 
     const com = await selectPgCheckedExportableCom(args.comw, {});
 

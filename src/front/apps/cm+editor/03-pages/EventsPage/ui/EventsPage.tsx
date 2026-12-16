@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateBase } from '#basis/locale';
 import { Dropdown } from '#shared/ui/dropdown/Dropdown';
 import { ExpandableContent } from '#shared/ui/expand/ExpandableContent';
@@ -30,8 +32,8 @@ const makeEventTitle = (schedule: IScheduleWidget, event: IScheduleWidgetDayEven
 };
 
 export const CmEditorEventsPage = () => {
-  const checkAccess = useCheckUserAccessRightsInScope();
-  const isCanUpdate = checkAccess('cm', 'EVENT', 'U');
+  const checkAccess = useCheckUserAccessRights();
+  const isCanUpdate = checkAccess(AccessRightRule.CmEvents, CRUDOperation.U);
   const schedules = useIndexSchedules();
   const [schw, setSchw] = useState<ScheduleWidgetWid | nil>(null);
   const schedule = schedules?.find(sch => sch.w === schw) ?? schedules?.at(0);

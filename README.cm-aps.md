@@ -24,7 +24,7 @@
 
 ## Кнопка у заголовка блока-ссылки
 
-- Кнопка рисуется в админском виде таба `/aps` (право `cm/COM_APPS/U`; без него таб показывает обычный `TheCmCom` без правок) у КАЖДОГО текстового блока-ссылки — у якоря и у каждого продолжения своя; у обычных блоков и блоков-оригиналов кнопки нет.
+- Кнопка рисуется в админском виде таба `/aps` (право `AccessRightRule.CmComApplicatura` / `U`; без него таб показывает обычный `TheCmCom` без правок) у КАЖДОГО текстового блока-ссылки — у якоря и у каждого продолжения своя; у обычных блоков и блоков-оригиналов кнопки нет.
 - Аккордный блок (орд без текста, `ord.texti == null`) кнопку Unlink НЕ получает никогда — флоу разрыва ссылки для него недоступен; cancel-кнопка у него возможна только защитно, если собственная аппликатура вдруг уже есть в данных.
 - Два состояния (`src/front/apps/cm+editor/05-features/com-order-applikatura/lib/takeOrderApplikaturaState.ts`):
   - собственной аппликатуры нет → кнопка Unlink (`Unlink02`) → подтверждение **«Создать собственную аппликатуру?»** → RPC `copyOwnApplikatura({ comw, ordw })`;
@@ -66,7 +66,7 @@
 
 - `setPositionsLine` (`src/back/apps/cm/edit-com-order.tsjrpc.base/index.ts`) больше НЕ переадресует якорь на цель: якорю и обычному орду пишет в собственный `p[linei]`, якорь-наследованию(+) — в `leadOrd._p[anchorInheritIndex][linei]` (массивы создаются по необходимости), строка сортируется и дедуплицируется.
 - `trimOverPositions` подрезает ту же «свою» ёмкость (якорь и обычный орд — свой `p`, продолжение — `leadOrd._p[inhi]`); если своей ёмкости нет — no-op, а не ошибка.
-- `copyOwnApplikatura` / `removeOwnApplikatura` объявлены в `src/shared/api/tsjrpc/cm/edit-com-order.tsjrpc.model.ts` без версионного постфикса (методы новые) и идут через `modifyOrd(ModifyOrdParent.Self, 'COM_APPS', …)`, как `setPositionsLine`/`trimOverPositions`; новых прав не вводят.
+- `copyOwnApplikatura` / `removeOwnApplikatura` объявлены в `src/shared/api/tsjrpc/cm/edit-com-order.tsjrpc.model.ts` без версионного постфикса (методы новые) и идут через `modifyOrd(ModifyOrdParent.Self, AccessRightRule.CmComApplicatura, …)`, как `setPositionsLine`/`trimOverPositions`; новых прав не вводят.
 - _Ошибка «продолжение не найдено» (`BackLocaleKey.CmComOrderContinuationNotFound`) бросается, если у продолжения нет `anchorInheritIndex` или лида._
 
 ## Проверка

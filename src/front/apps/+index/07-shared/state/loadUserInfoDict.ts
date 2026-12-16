@@ -1,12 +1,13 @@
-import { UserInfoUnsecure, UserLogin } from 'shared/api';
+import { UserLogin } from 'shared/api';
+import { UserInfoDictRow } from 'shared/model/index/user.model';
 import { indexTsjrpcClientMethods } from '../tsjrpc/tsjrpc.methods';
 import { indexAppUserInfoDictAtom } from './atoms';
 
-let userInfoDictRequest: Promise<PRecord<UserLogin, UserInfoUnsecure>> | null = null;
+let userInfoDictRequest: Promise<PRecord<UserLogin, UserInfoDictRow>> | null = null;
 
 export const loadUserInfoDict = () =>
   (userInfoDictRequest ??= indexTsjrpcClientMethods
-    .getUserInfoDict()
+    .getUserInfoDict_1()
     .then(dict => {
       indexAppUserInfoDictAtom.set(dict);
       return dict;

@@ -441,37 +441,67 @@ export const enum BackLocaleKey {
   PushCheckSentToDevices = 434,
   PushCheckMuted = 435,
 
+  /** Главный доступ */
   AccessRightScopeGeneralTitle = 436,
+  /** Песни возрождённых */
   AccessRightScopeCmTitle = 437,
+  /** Расписания */
   AccessRightScopeSchTitle = 438,
+  /** Опросник */
   AccessRightScopeQTitle = 439,
+  /** Склад */
   AccessRightScopeStoragesTitle = 440,
   /** Dawbord */
   AccessRightScopeDashTitle = 441,
+  /** Ко всему */
   AccessRightRuleAll = 442,
+  /** редактор */
   AccessRightRuleCmEdit = 443,
+  /** категория */
   AccessRightRuleCmCat = 444,
+  /** песня */
   AccessRightRuleCmCom = 445,
+  /** песня: база */
   AccessRightRuleCmComMain = 446,
+  /** песня: аппликатура */
   AccessRightRuleCmComApps = 447,
+  /** песня: порядок */
   AccessRightRuleCmComOrd = 448,
+  /** песня: тексты */
   AccessRightRuleCmComTxt = 449,
+  /** песня: аккорды */
   AccessRightRuleCmComCh = 450,
+  /** песня: аудио */
   AccessRightRuleCmComAudio = 451,
+  /** песня: +категории */
   AccessRightRuleCmComCat = 452,
+  /** песня: повторения */
   AccessRightRuleCmComRep = 453,
+  /** песня: аудио точки */
   AccessRightRuleCmComAmark = 454,
+  /** песня: трансляция */
   AccessRightRuleCmComTr = 455,
+  /** песня: ссылки */
   AccessRightRuleCmComRef = 456,
+  /** песня: интерпретационное */
   AccessRightRuleCmComIntp = 457,
+  /** аккорды */
   AccessRightRuleCmChord = 458,
+  /** события */
   AccessRightRuleCmEvent = 459,
+  /** MP3 правила */
   AccessRightRuleCmMp3 = 460,
+  /** Ё-Е правила */
   AccessRightRuleCmEe = 461,
+  /** константы */
   AccessRightRuleCmConst = 462,
+  /** расписание */
   AccessRightRuleSchSch = 463,
+  /** редактор */
   AccessRightRuleQEdit = 464,
+  /** список */
   AccessRightRuleStoragesList = 465,
+  /** дашборд визитов */
   AccessRightRuleDashDash = 466,
 
   TextTransferFileTooLarge = 467,

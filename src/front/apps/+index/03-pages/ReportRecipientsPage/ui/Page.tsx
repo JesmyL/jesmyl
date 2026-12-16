@@ -1,4 +1,5 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateEditorBase } from '#basis/locale';
 import { PageContainerConfigurer } from '#shared/ui/phase-container/PageContainerConfigurer';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
@@ -13,9 +14,9 @@ const ReportRecipientsBody = () => (
 );
 
 export const IndexReportRecipientsPage = () => {
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
 
-  if (!checkAccess('dash', 'DASH')) return null;
+  if (!checkAccess(AccessRightRule.DashVisitsDashboard)) return null;
 
   return <ReportRecipientsBody />;
 };

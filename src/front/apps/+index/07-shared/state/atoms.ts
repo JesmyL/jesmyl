@@ -1,17 +1,9 @@
-import { cmSecureAtomLevel } from '#shared/const/values';
 import { atom } from 'atomaric';
 import { useLiveQuery } from 'dexie-react-hooks';
-import {
-  DeviceId,
-  SokiAppName,
-  SokiAuthLogin,
-  TextTransferFile,
-  TextTransferWindow,
-  UserInfoUnsecure,
-  UserLogin,
-} from 'shared/api';
-import { IndexAccessScopeRules, UserAccessRole, UserAccessRoleInfo } from 'shared/model/index/access-rights';
+import { DeviceId, SokiAppName, SokiAuthLogin, TextTransferFile, TextTransferWindow, UserLogin } from 'shared/api';
+import { UserAccessRole, UserAccessRoleInfo } from 'shared/model/index/access-rights';
 import { IndexSchWBroadcastLiveDataValue } from 'shared/model/index/Index.model';
+import { UserInfoDictRow } from 'shared/model/index/user.model';
 import { authIDB } from './auth-idb';
 import { indexIDB } from './index-idb';
 
@@ -47,17 +39,9 @@ export const indexIsShowPlayerInFooterAtom = atom(true, 'index:isShowPlayerInFoo
 export const darkMediaQuery = '(prefers-color-scheme: dark)';
 export const indexIsDarkModeAtom = atom(window.matchMedia(darkMediaQuery).matches, 'index:isThemeInverse');
 
-export const indexAppUserInfoDictAtom = atom<PRecord<UserLogin, UserInfoUnsecure> | null>(null);
+export const indexAppUserInfoDictAtom = atom<PRecord<UserLogin, UserInfoDictRow> | null>(null);
 export const indexAppUserRoleInfoDictAtom = atom<PRecord<UserAccessRole, UserAccessRoleInfo> | null>(null);
 
-export const indexUserAccessRightsAtom = atom<IndexAccessScopeRules>(
-  {},
-  {
-    storageKey: 'index:myAccessRights',
-    securifyKeyLevel: cmSecureAtomLevel,
-    securifyValueLevel: cmSecureAtomLevel,
-  },
-);
 export const indexOpenAccessRoleRedactorAtom = atom<UserAccessRole | null>(null);
 export const indexIsBindEmailOpenAtom = atom(false);
 export const indexVisitsOnlineAtom = atom<number | null>(null);

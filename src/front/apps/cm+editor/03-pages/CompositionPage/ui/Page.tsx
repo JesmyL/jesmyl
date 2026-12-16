@@ -1,4 +1,4 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { useConnectionState } from '#basis/lib/useConnectionState';
 import { translateEditorBase } from '#basis/locale';
 import { Skeleton } from '#shared/components';
@@ -35,9 +35,9 @@ export const CmEditorCompositionPage = ({
   const [isOpenPlayer, setIsOpenPlayer] = useState(false);
   const [isNotFoundShown, setIsNotFoundShown] = useState(false);
   const connectionNode = useConnectionState('m-2');
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
   const TabComponent =
-    (tab && checkAccess('cm', cmEditorComTabScopes[tab]) && cmEditorComTabCompositionNavs[tab]?.Component) ||
+    (tab && checkAccess(cmEditorComTabScopes[tab]) && cmEditorComTabCompositionNavs[tab]?.Component) ||
     cmEditorComTabCompositionNavs.watch.Component;
 
   useCmEditorCompositionTrySendAudioMarks();
@@ -105,7 +105,7 @@ export const CmEditorCompositionPage = ({
           <div className="flex justify-around gap-x-2 px-2 sticky -top-[8px] bg-x1 overflow-auto no-scrollbar">
             {objectEntries(cmEditorComTabCompositionNavs).map(
               ([tab, { icon }]) =>
-                checkAccess('cm', cmEditorComTabScopes[tab]) && (
+                checkAccess(cmEditorComTabScopes[tab]) && (
                   <Link
                     key={tab}
                     to="/cm/edit/coms/$comw/$tab"

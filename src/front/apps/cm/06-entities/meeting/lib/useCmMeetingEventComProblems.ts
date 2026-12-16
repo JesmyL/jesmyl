@@ -1,6 +1,7 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { QueryKey } from '#basis/model/QueryKey.model';
-import { useIsTopUser } from '$index/shared/state';
 import { skipToken, useQuery } from '@tanstack/react-query';
 import { ScheduleWidgetDayEventMi, ScheduleWidgetDayi, ScheduleWidgetWid } from 'shared/api';
 import { checkIsNotNil } from 'shared/utils/checkIs';
@@ -14,9 +15,8 @@ interface Props {
 }
 
 export const useCmMeetingEventComProblems = ({ schw, dayi, eventMi, w }: Props) => {
-  const checkAccess = useCheckUserAccessRightsInScope();
-  const isTopUser = useIsTopUser();
-  const isCanRead = isTopUser || checkAccess('cm', 'EVENT', 'R');
+  const checkAccess = useCheckUserAccessRights();
+  const isCanRead = checkAccess(AccessRightRule.GeneralAll) || checkAccess(AccessRightRule.CmEvents, CRUDOperation.R);
   const queryArgs =
     isCanRead && checkIsNotNil(schw) && checkIsNotNil(dayi) && checkIsNotNil(eventMi) ? { schw, dayi, eventMi } : null;
 

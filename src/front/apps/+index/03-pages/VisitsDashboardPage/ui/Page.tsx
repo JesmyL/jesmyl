@@ -1,4 +1,5 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { languageSystemCode, translateBase, translateEditorBase } from '#basis/locale';
 import { makeChangesMessageHtml, makeDashboardMessageSectionHtml } from '#basis/locale/backLocaleError';
 import { QueryKey } from '#basis/model/QueryKey.model';
@@ -1072,9 +1073,9 @@ const DashboardBody = () => {
 };
 
 export const IndexVisitsDashboardPage = () => {
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
 
-  if (!checkAccess('dash', 'DASH')) return null;
+  if (!checkAccess(AccessRightRule.DashVisitsDashboard)) return null;
 
   return <DashboardBody />;
 };

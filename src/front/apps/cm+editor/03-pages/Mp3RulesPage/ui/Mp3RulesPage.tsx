@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateEditorBase } from '#basis/locale';
 import { LazyIcon } from '#shared/ui/the-icon/LazyIcon';
 import { cmEditorClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
@@ -13,8 +15,8 @@ export const CmEditorMp3RulesPage = () => {
   const [newRules, updateNewRules] = useState<CmMp3Rule[]>([]);
   const { data: mp3Rules } = useCmMp3Rules();
   const [isOpenNewRule, setIsOpenNewRule] = useState(false);
-  const checkAccess = useCheckUserAccessRightsInScope();
-  const isCanUpdate = checkAccess('cm', 'MP3', 'U');
+  const checkAccess = useCheckUserAccessRights();
+  const isCanUpdate = checkAccess(AccessRightRule.CmMp3Rules, CRUDOperation.U);
 
   return (
     <PageCmEditorContainer
@@ -33,7 +35,7 @@ export const CmEditorMp3RulesPage = () => {
             );
           })}
 
-          {checkAccess('cm', 'MP3', 'C') && (
+          {checkAccess(AccessRightRule.CmMp3Rules, CRUDOperation.C) && (
             <>
               {newRules.map(({ w, ...rule }) => {
                 return (

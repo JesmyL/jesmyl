@@ -1,7 +1,9 @@
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { backLocaleError } from 'back/locales/back';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { questionerBlanksStore } from 'back/apps/q/db-stores';
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import {
   QuestionerCheckTemplate,
   QuestionerCommentTemplate,
@@ -20,7 +22,7 @@ export const questionerTSJRPCAddBlankTemplate: typeof questionerAdminServerTsjrp
   { blankw, type },
   { auth, client },
 ) => {
-  if (await throwIfNoUserScopeAccessRight(auth, 'q', 'EDIT', 'R')) throw '';
+  if (await throwIfNoUserAccessRight(auth, AccessRightRule.QEditor, CRUDOperation.R)) throw '';
 
   const blank = await questionerBlanksStore.getItem(blankw);
   if (blank == null) throw backLocaleError(BackLocaleKey.QBlankNotFound);

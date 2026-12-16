@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { translateBase, translateEditorBase } from '#basis/locale';
@@ -32,7 +34,7 @@ export const CmEditorChordPage = () => {
 
   const { newChordName = '' } = useSearch({ from: '/cm/edit/chord' });
   const navigate = useNavigate();
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
 
   const chords = cmIDB.useValue.chordPack();
   const [currentChordName, setCurrentChord] = useState(newChordName);
@@ -93,7 +95,8 @@ export const CmEditorChordPage = () => {
       contentClass={`chord-redactor-content p-2 ${isNewChord ? 'chord-addition' : ''}`}
       headTitle={translateEditorBase(EditorLocaleKey.CmChords)}
       head={
-        (checkAccess('cm', 'CHORD', 'U') || checkAccess('cm', 'CHORD', 'C')) && (
+        (checkAccess(AccessRightRule.CmChords, CRUDOperation.U) ||
+          checkAccess(AccessRightRule.CmChords, CRUDOperation.C)) && (
           <div className="flex gap-2">
             <CmEditorChordSearchUnknownChordsModalTrigger />
 
@@ -125,7 +128,7 @@ export const CmEditorChordPage = () => {
               setCurrentChord={setCurrentChord}
             />
 
-            {checkAccess('cm', 'CHORD', 'C') && (
+            {checkAccess(AccessRightRule.CmChords, CRUDOperation.C) && (
               <div className="add-chord-button flex center">
                 <LazyIcon
                   icon="PlusSignCircle"
@@ -161,7 +164,7 @@ export const CmEditorChordPage = () => {
               <div>{translateEditorBase(EditorLocaleKey.CmSelectChordEdit)}</div>
             )}
           </div>
-          {checkAccess('cm', 'CHORD', 'U') && (
+          {checkAccess(AccessRightRule.CmChords, CRUDOperation.U) && (
             <div className="flex gap-2 column center new-chord">
               {currentChordName || isNewChord ? (
                 <>

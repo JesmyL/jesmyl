@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { translateBase, translateEditorBase } from '#basis/locale';
@@ -32,8 +34,8 @@ const takeRemovedCatsQueryKey = [QueryKey.TakeRemovedCats];
 
 export const CmEditorCategoriesPage = () => {
   const cats = useEditableCats();
-  const checkAccess = useCheckUserAccessRightsInScope();
-  const isCanUpdate = checkAccess('cm', 'CAT', 'U');
+  const checkAccess = useCheckUserAccessRights();
+  const isCanUpdate = checkAccess(AccessRightRule.CmCategory, CRUDOperation.U);
 
   return (
     <WithAtom init={false}>

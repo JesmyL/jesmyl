@@ -1,3 +1,5 @@
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { constantsConfigFileStore } from 'back/apps/index/schedules/file-stores';
 import { ServerTsjrpcSatisfy } from 'back/complect/model/tsjrpc.satisfy';
 import { backLocaleError } from 'back/locales/back';
@@ -6,18 +8,17 @@ import { ServerTSJRPCTool } from 'back/tsjrpc.base.server';
 import { CmComWid, IExportableCom } from 'shared/api';
 import { CmEditComTsjrpcModel } from 'shared/api/tsjrpc/cm/edit-com.tsjrpc.model';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
-import { IndexAppAccessRightTitles } from 'shared/model/index/access-rights';
 import { takeChordsBlockIncorrects } from 'shared/utils/cm/com/chordsBlockIncorrectMessage';
 import { takeTextBlockIncorrects } from 'shared/utils/cm/com/takeTextBlockIncorrects';
 import { textLinesLengthIncorrects } from 'shared/utils/cm/com/textLinesLengthIncorrects';
 import { transformToClearText } from 'shared/utils/cm/com/transformToClearText';
-import { CRUDOperation } from 'shared/utils/index/utils';
 import { textToNormalizedNewlines } from 'shared/utils/string.utils';
 import { eePackFileStore } from '../file-stores';
 import { modifyCom } from './lib/modifiers';
+import { AccessRightRuleCheck } from './rightsCheck.model';
 
 export const cmEditComServerTsjrpcTextableBlocks = {
-  changeChordBlock: modifyCom('COM_CH', (com, { texti, value, isHard }) => {
+  changeChordBlock: modifyCom(AccessRightRule.CmComChords, (com, { texti, value, isHard }) => {
     const normalizedValue = textToNormalizedNewlines(value);
     const { incorrectChords, complexChords } = takeChordsBlockIncorrects(normalizedValue, isHard);
 
@@ -50,7 +51,7 @@ export const cmEditComServerTsjrpcTextableBlocks = {
 
     return { description: backLocaleError(BackLocaleKey.CmChordBlockChanged), was: prev, new: next };
   }),
-  changeTextBlock: modifyCom('COM_TXT', (com, { texti, value }) => {
+  changeTextBlock: modifyCom(AccessRightRule.CmComTexts, (com, { texti, value }) => {
     const normalizedValue = textToNormalizedNewlines(value);
     const incorrects = textLinesLengthIncorrects(
       normalizedValue,
@@ -67,7 +68,7 @@ export const cmEditComServerTsjrpcTextableBlocks = {
 
     return { description: backLocaleError(BackLocaleKey.CmTextBlockChanged), was: prev, new: clearValue };
   }),
-  textCaps: modifyCom('COM_TXT', (com, { texts }, tool) => {
+  textCaps: modifyCom(AccessRightRule.CmComTexts, (com, { texts }, tool) => {
     const newTexts: string[] = [];
     const langi = tool.visitInfo?.langi;
 
@@ -96,26 +97,24 @@ export const cmEditComServerTsjrpcTextableBlocks = {
     return backLocaleError(BackLocaleKey.CmTextBlocksChanged);
   }),
 
-  insertChordBlock: insertInTextableBlock('c', ['COM_CH', 'C'], ({ value }) => {
+  insertChordBlock: insertInTextableBlock('c', [AccessRightRule.CmComChords, CRUDOperation.C], ({ value }) => {
     return backLocaleError(BackLocaleKey.CmChordBlockInserted, { v: value ? `:\n\n${value}` : '' });
   }),
-  insertTextBlock: insertInTextableBlock('t', ['COM_TXT', 'C'], ({ value }) => {
+  insertTextBlock: insertInTextableBlock('t', [AccessRightRule.CmComTexts, CRUDOperation.C], ({ value }) => {
     return backLocaleError(BackLocaleKey.CmTextBlockInserted, { v: value ? `:\n\n${value}` : '' });
   }),
 
-  removeChordBlock: removeTextableBlock('c', ['COM_CH', 'D'], ({ value }) => {
+  removeChordBlock: removeTextableBlock('c', [AccessRightRule.CmComChords, CRUDOperation.D], ({ value }) => {
     return backLocaleError(BackLocaleKey.CmChordBlockRemoved, { v: value ? `:\n\n${value}` : '' });
   }),
-  removeTextBlock: removeTextableBlock('t', ['COM_TXT', 'D'], ({ value }) => {
+  removeTextBlock: removeTextableBlock('t', [AccessRightRule.CmComTexts, CRUDOperation.D], ({ value }) => {
     return backLocaleError(BackLocaleKey.CmTextBlockRemoved, { v: value ? `:\n\n${value}` : '' });
   }),
 } satisfies ServerTsjrpcSatisfy<CmEditComTsjrpcModel>;
 
 function insertInTextableBlock<Props extends { value: string; comw: CmComWid; insertToi: number; isHard?: Bool }>(
   coln: 'c' | 't',
-  rightsCheck:
-    | keyof OmitOwn<IndexAppAccessRightTitles['cm'], 'info'>
-    | [keyof OmitOwn<IndexAppAccessRightTitles['cm'], 'info'>, CRUDOperation],
+  rightsCheck: AccessRightRuleCheck,
   dsc: (props: Props, tool: ServerTSJRPCTool) => string,
 ) {
   return modifyCom<Props>(rightsCheck, (com, props, tool) => {
@@ -139,9 +138,7 @@ function insertInTextableBlock<Props extends { value: string; comw: CmComWid; in
 
 function removeTextableBlock<Props extends { comw: CmComWid; removei: number }>(
   coln: 'c' | 't',
-  rightsCheck:
-    | keyof OmitOwn<IndexAppAccessRightTitles['cm'], 'info'>
-    | [keyof OmitOwn<IndexAppAccessRightTitles['cm'], 'info'>, CRUDOperation],
+  rightsCheck: AccessRightRuleCheck,
   dsc: (props: Props, tool: ServerTSJRPCTool) => string,
 ) {
   return modifyCom<Props>(rightsCheck, (com, props, tool) => {

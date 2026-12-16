@@ -1,8 +1,10 @@
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { backLocaleError } from 'back/locales/back';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { takeScheduleWidgetTiny } from 'back/apps/index/schedules/schedule.tiny';
 import { ServerTsjrpcSatisfy } from 'back/complect/model/tsjrpc.satisfy';
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import { sch2ComDB } from 'back/drizzle.schema';
 import { db, dbUpdate } from 'back/drizzle/drizzle.db';
 import { PgCheckFieldMode } from 'back/drizzle/ex';
@@ -89,7 +91,7 @@ const updateInterptetation =
     update: (com: IExportableCom, intp: IExportableComInterpretation, props: Props) => void,
   ) =>
   async (props: Props, { auth }: ServerTSJRPCTool) => {
-    if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EVENT', 'U')) throw '';
+    if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmEvents, CRUDOperation.U)) throw '';
 
     const com = await selectPgCheckedExportableCom(props.comw, { id: PgCheckFieldMode.RemoveIfNull });
 

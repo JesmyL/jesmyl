@@ -1,5 +1,5 @@
 import { ServerTsjrpcSatisfy } from 'back/complect/model/tsjrpc.satisfy';
-import { throwIfNotTopUser } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { throwIfNoGeneralAllAccess } from 'back/complect/throwIfNoUserAccessRight';
 import {
   langLocaleDynamicFileStoragesLazy,
   langLocaleEditorFileStoragesLazy,
@@ -70,7 +70,7 @@ export const indexTSJRPCBaseRequestFreshLocales = {
       try {
         const login = auth?.login;
         if (!login) return;
-        await throwIfNotTopUser(login);
+        await throwIfNoGeneralAllAccess(login);
 
         const topFileStorage = langLocaleTopFileStoragesLazy()[langi];
         const topMod = topFileStorage.fileModifiedAt();

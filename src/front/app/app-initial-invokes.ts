@@ -20,11 +20,9 @@ import { resubscribePushIfGranted } from '$index/shared/lib/push-resubscribe.uti
 import { sshPageCacheMessageType } from '$index/shared/lib/sshPageCache';
 import {
   authIDB,
-  indexAppUserInfoDictAtom,
   indexDeviceEmojiAtom,
   indexDeviceIdAtom,
   indexIDB,
-  indexUserAccessRightsAtom,
   lastUpdatedIconsMd5HashAtom,
   loadUserInfoDict,
 } from '$index/shared/state';
@@ -37,20 +35,26 @@ import {
 import { questionerAdminTsjrpcClientBase } from '$q/shared/tsjrpc/admin.tsjrpc';
 import { qBlankCacheMessageType } from '$q/shared/lib/qBlankCache';
 import { storagesStoresSharesTsjrpcBaseClient } from '$storages/shared/tsjrpc/tsjrpc.base';
-import { DeviceId, UserInfoUnsecure, UserLogin } from 'shared/api';
+import { DeviceId } from 'shared/api';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
-import { IndexAccessScopeRules } from 'shared/model/index/access-rights';
-import { checkUserScopeAccessRight } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { UserAccessRightRules } from 'shared/model/index/access-rights.model';
+import { checkUserAccessRight, CRUDOperation } from 'shared/utils/index/utils';
 import { jversion } from 'shared/values';
+import { liveQuery } from 'dexie';
 import { toast } from 'sonner';
 import { preloadUngatedLazyModules } from './lazy-preloads';
 import { appInitEvent } from './store/triggers';
 
-const hasCmEditRight = (rights: IndexAccessScopeRules) => checkUserScopeAccessRight(null, rights, 'cm', 'EDIT');
-const hasGeneralAllRight = (rights: IndexAccessScopeRules) => checkUserScopeAccessRight(null, rights, 'general', 'ALL');
-const hasDashDashRight = (rights: IndexAccessScopeRules) => checkUserScopeAccessRight(null, rights, 'dash', 'DASH');
-const hasQEditURight = (rights: IndexAccessScopeRules) => checkUserScopeAccessRight(null, rights, 'q', 'EDIT', 'U');
-const hasCmChordRight = (rights: IndexAccessScopeRules) => checkUserScopeAccessRight(null, rights, 'cm', 'CHORD', 'R');
+const hasCmEditRight = (rights: UserAccessRightRules) => checkUserAccessRight(null, rights, AccessRightRule.CmEditor);
+const hasGeneralAllRight = (rights: UserAccessRightRules) =>
+  checkUserAccessRight(null, rights, AccessRightRule.GeneralAll);
+const hasDashDashRight = (rights: UserAccessRightRules) =>
+  checkUserAccessRight(null, rights, AccessRightRule.DashVisitsDashboard);
+const hasQEditURight = (rights: UserAccessRightRules) =>
+  checkUserAccessRight(null, rights, AccessRightRule.QEditor, CRUDOperation.U);
+const hasCmChordRight = (rights: UserAccessRightRules) =>
+  checkUserAccessRight(null, rights, AccessRightRule.CmChords, CRUDOperation.R);
 
 let isCmEditorInvokesRun = false;
 let isCmEditorCachePurgeScheduled = false;
@@ -85,7 +89,7 @@ const runCmEditorInvokes = () => {
   });
 };
 
-const syncCmEditorAccess = (rights: IndexAccessScopeRules) => {
+const syncCmEditorAccess = (rights: UserAccessRightRules) => {
   if (hasCmEditRight(rights)) {
     isCmEditorCachePurgeScheduled = false;
     cacheCmEditorChunksInServiceWorker();
@@ -98,7 +102,7 @@ const syncCmEditorAccess = (rights: IndexAccessScopeRules) => {
   if (isCmEditorCachePurgeScheduled) return;
 
   isCmEditorCachePurgeScheduled = true;
-  // A failed pass disarms the flag, so the next rights push retries the purge instead of silently skipping it.
+  // Неудачная попытка сбрасывает флаг, чтобы следующий пуш прав повторил очистку, а не пропустил её молча.
   void purgeCmEditorCache().catch(() => (isCmEditorCachePurgeScheduled = false));
 };
 
@@ -119,15 +123,12 @@ const runSshPageInvokes = () => {
   void import('$index/pages/SshPage').catch(() => null);
 };
 
-const syncSshAccess = (userInfoDict: PRecord<UserLogin, UserInfoUnsecure> | null) => {
+const syncSshAccess = (rights: UserAccessRightRules) => {
   void authIDB.get.auth().then(auth => {
     if (!auth.login) return;
 
-    const userInfo = userInfoDict?.[auth.login];
-
-    // Словарь ещё не загружен (старт офлайн или push в пути): решение откладывается до его появления.
-    if (!userInfo) return;
-    if (userInfo.r !== 'TOP') return;
+    // Права могут ещё не прийти (старт офлайн или push в пути): решение откладывается до их появления.
+    if (!hasGeneralAllRight(rights)) return;
 
     // Кэш и сохранённые подключения не удаляются при выходе или отзыве доступа — решение пользователя.
     cacheSshPageChunksInServiceWorker();
@@ -154,7 +155,7 @@ const runDashPageInvokes = () => {
   );
 };
 
-const syncDashPageAccess = (rights: IndexAccessScopeRules) => {
+const syncDashPageAccess = (rights: UserAccessRightRules) => {
   if (!hasDashDashRight(rights)) return;
 
   cacheGatedChunksInServiceWorker(dashPageCacheMessageType);
@@ -172,7 +173,7 @@ const runIndexAdminInvokes = () => {
   ]).catch(() => null);
 };
 
-const syncIndexAdminAccess = (rights: IndexAccessScopeRules) => {
+const syncIndexAdminAccess = (rights: UserAccessRightRules) => {
   if (!hasGeneralAllRight(rights)) return;
 
   cacheGatedChunksInServiceWorker(indexAdminPageCacheMessageType);
@@ -186,7 +187,7 @@ const runQBlankInvokes = () => {
   void import('$q/pages/BlankListPage/ui/Page').catch(() => null);
 };
 
-const syncQBlankAccess = (rights: IndexAccessScopeRules) => {
+const syncQBlankAccess = (rights: UserAccessRightRules) => {
   if (!hasQEditURight(rights)) return;
 
   cacheGatedChunksInServiceWorker(qBlankCacheMessageType);
@@ -200,7 +201,7 @@ const runChordPageInvokes = () => {
   void import('$cm+editor/pages/ChordPage').catch(() => null);
 };
 
-const syncChordAccess = (rights: IndexAccessScopeRules) => {
+const syncChordAccess = (rights: UserAccessRightRules) => {
   if (hasCmChordRight(rights)) runChordPageInvokes();
 };
 
@@ -230,8 +231,6 @@ const checkFreshAppVersion = async () => {
 };
 
 export const appInitialInvokes = () => {
-  const rights = indexUserAccessRightsAtom.get();
-
   registerRemoteBroadcastClientBase();
   registerRemoteBroadcastRelay();
 
@@ -250,23 +249,20 @@ export const appInitialInvokes = () => {
 
   preloadUngatedLazyModules();
 
-  syncCmEditorAccess(rights);
-  syncSshAccess(indexAppUserInfoDictAtom.get());
-  syncDashPageAccess(rights);
-  syncIndexAdminAccess(rights);
-  syncQBlankAccess(rights);
-  syncChordAccess(rights);
   loadUserInfoDictForAuthorizedUser();
-  // Rights may arrive after bootstrap (fresh login or server push `refreshAccessRights`),
-  // so both the gated slice load and the cache purge follow the atom instead of a one-shot snapshot.
-  indexUserAccessRightsAtom.subscribe(syncCmEditorAccess);
-  indexUserAccessRightsAtom.subscribe(syncDashPageAccess);
-  indexUserAccessRightsAtom.subscribe(syncIndexAdminAccess);
-  indexUserAccessRightsAtom.subscribe(syncQBlankAccess);
-  indexUserAccessRightsAtom.subscribe(syncChordAccess);
-  indexAppUserInfoDictAtom.subscribe(syncSshAccess);
-  soki.onAuthorizeEvent.listen(() => syncSshAccess(indexAppUserInfoDictAtom.get()));
+  // Права могут прийти позже старта (свежий вход или push `refreshAccessRights_1`),
+  // поэтому загрузка гейт-слайсов и очистка кэша следят за Dexie-значением прав.
+  void liveQuery(() => indexIDB.get.myAccessRightRules()).subscribe(rights => {
+    syncCmEditorAccess(rights);
+    syncSshAccess(rights);
+    syncDashPageAccess(rights);
+    syncIndexAdminAccess(rights);
+    syncQBlankAccess(rights);
+    syncChordAccess(rights);
+  });
+
   soki.onAuthorizeEvent.listen(async () => {
+    syncSshAccess(await indexIDB.get.myAccessRightRules());
     await flushPendingLogoutEvent();
     await resubscribePushIfGranted().catch(() => null);
   });
@@ -305,6 +301,7 @@ export const appInitialInvokes = () => {
     });
 
     void indexTsjrpcClientMethods.requestFreshLocales({ mods: localeGroupsModifiedAtAtom.get() });
+    void indexTsjrpcClientMethods.requestMyAccessRights();
     void requestRemoteLocalesIfStale();
   };
 
@@ -322,6 +319,6 @@ export const appInitialInvokes = () => {
     await authIDB.remove.auth();
     await authIDB.remove.token();
     await unsubscribeLocalPush();
-    syncSshAccess(indexAppUserInfoDictAtom.get());
+    syncSshAccess(await indexIDB.get.myAccessRightRules());
   });
 };

@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import React, { useReducer } from 'react';
 import { cmEditorComTabRpEmptyRules } from './rp/lib/rules';
@@ -12,7 +14,7 @@ import { CmEditorComTabTextBlocksToolbar } from '../sub-ui/TextBlocksToolbar';
 import { CmEditorComTabTextBlocksTrackSelector } from '../sub-ui/TextBlocksTrackSelector';
 
 export const CmEditorComTabTextBlocks = ({ ccom }: { ccom: EditableCom }) => {
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
   const [capsUpdateNum, setCapsUpdateNum] = useReducer(it => it + 1, 0);
   const rules = ccom.top.rp ?? cmEditorComTabRpEmptyRules;
   const { statuses } = useCmEditorComTabRpOptionsStatuses({ ccom, rules });
@@ -20,7 +22,7 @@ export const CmEditorComTabTextBlocks = ({ ccom }: { ccom: EditableCom }) => {
   const tail = option?.tail ?? null;
   const { blocks } = useCmEditorComTabRpPreview({ ccom, rules, isTrack: tail !== null, tail });
   const { state } = useCmEditorComTabRpPreviewState();
-  const isDisabled = !checkAccess('cm', 'COM_TXT', 'U');
+  const isDisabled = !checkAccess(AccessRightRule.CmComTexts, CRUDOperation.U);
 
   return (
     <React.Fragment key={capsUpdateNum}>

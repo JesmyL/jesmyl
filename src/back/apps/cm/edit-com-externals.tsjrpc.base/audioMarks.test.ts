@@ -5,8 +5,8 @@ import { cmEditComExternalsTsjrpcAudioMarks } from './audioMarks';
 
 const { state } = vi.hoisted(() => ({ state: { storedPack: null as unknown } }));
 
-vi.mock('back/complect/throwIfNoUserScopeAccessRight', () => ({
-  throwIfNoUserScopeAccessRight: async () => false,
+vi.mock('back/complect/throwIfNoUserAccessRight', () => ({
+  throwIfNoUserAccessRight: async () => false,
 }));
 
 vi.mock('back/drizzle/drizzle.db', () => ({

@@ -1,6 +1,6 @@
 import { JsonSecureString } from 'back/json-secure';
 import { User } from 'node-telegram-bot-api';
-import { IndexAccessScopeRules, UserAccessRole } from 'shared/model/index/access-rights';
+import { UserAccessRightRules } from 'shared/model/index/access-rights.model';
 import { DeviceId, Langi } from './enums';
 
 export const sokiAppNames = ['index', 'cm', 'tuner', 'q', 'bible', 'storages', 'gamer', 'presentations'] as const;
@@ -63,7 +63,5 @@ export type UserInfo = NullifyOptionals<{
   l: UserLogin;
   /** logins */
   ls?: UserLogin[];
-  rights?: IndexAccessScopeRules;
-  /** role */
-  r?: UserAccessRole;
+  rights?: UserAccessRightRules;
 }>;

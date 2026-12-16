@@ -1,5 +1,7 @@
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
-import { checkAuthUserScopeAccessRight } from 'back/complect/userScopeAccessRights.utils';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
+import { checkAuthUserAccessRight } from 'back/complect/userAccessRights.utils';
 import { backLocaleError, translateBackTexts } from 'back/locales/back';
 import { TsjrpcBaseServer } from 'back/tsjrpc.base.server';
 import { EeStorePack } from 'shared/api';
@@ -30,7 +32,7 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
         ...cmEditComBusyTsjrpcMethods,
 
         setChords: async ({ chords }, { auth }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'CHORD', 'U')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmChords, CRUDOperation.U)) throw '';
 
           chordPackFileStore.setValue({ ...chordPackFileStore.getValue(), ...chords });
           const modifiedAt = chordPackFileStore.fileModifiedAt();
@@ -43,7 +45,7 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
         },
 
         setEEWords: async ({ words }, { auth }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EE', 'U')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmYoYeRules, CRUDOperation.U)) throw '';
 
           eePackFileStore.setValue({ ...eePackFileStore.getValue(), ...words });
           invalidateEeWordsCache();
@@ -55,7 +57,7 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
             },
             (_, auth) => {
               try {
-                throwIfNoUserScopeAccessRight(auth, 'cm', 'EDIT', 'R');
+                throwIfNoUserAccessRight(auth, AccessRightRule.CmEditor, CRUDOperation.R);
               } catch (_) {
                 return false;
               }
@@ -85,12 +87,12 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
           return { value: words };
         },
         prepareEeWordsList: async ({ isCheckBible, pageSize }, { auth }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EE', 'R')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmYoYeRules, CRUDOperation.R)) throw '';
 
           return { value: await prepareEeWordsList({ isCheckBible, pageSize }) };
         },
         takeEeWordsPage: async ({ page, pageSize, isCheckBible }, { auth }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EE', 'R')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmYoYeRules, CRUDOperation.R)) throw '';
 
           return { value: await takeEeWordsPage({ page, pageSize, isCheckBible }) };
         },
@@ -120,13 +122,14 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
         getResourceHTMLString: cmGetResourceHTMLString,
         getMp3RulesList: async () => ({ value: mp3ResourcesFileStorage.getValue() }),
         getSmartSearchFilters: async (_, { auth, visitInfo }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EDIT', 'R')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmEditor, CRUDOperation.R)) throw '';
 
           const filters = (
             await Promise.all(
               mapObjectEntries(cmSmartSearchFilterDict, async (key, entry) => {
                 if (!entry) throw 'Smart search filter entry is missing';
-                if (!(await checkAuthUserScopeAccessRight(auth, 'cm', takeCmSmartSearchFilterScope(entry), 'R')))
+
+                if (!(await checkAuthUserAccessRight(auth, takeCmSmartSearchFilterScope(entry), CRUDOperation.R)))
                   return null;
 
                 const id = +key as BackLocaleKey;
@@ -140,29 +143,29 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
           return { value: { filters } };
         },
         getSmartSearchComws_2: async ({ filterId }, { auth, visitInfo }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EDIT', 'R')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmEditor, CRUDOperation.R)) throw '';
 
           const entry = cmSmartSearchFilterDict[filterId];
           if (!entry) throw backLocaleError(BackLocaleKey.CmSmartSearchUnknownFilter);
 
-          if (!(await checkAuthUserScopeAccessRight(auth, 'cm', takeCmSmartSearchFilterScope(entry), 'R'))) throw '';
+          if (!(await checkAuthUserAccessRight(auth, takeCmSmartSearchFilterScope(entry), CRUDOperation.R))) throw '';
 
           return { value: await entry.action(visitInfo) };
         },
         getNlSmallWords: async (_, { auth }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EDIT', 'R')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmEditor, CRUDOperation.R)) throw '';
 
           return { value: nlSmallWords };
         },
         addMp3Rule: async ({ rule }, { auth }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'MP3', 'U')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmMp3Rules, CRUDOperation.U)) throw '';
 
           mp3ResourcesFileStorage.modifyValueWithAutoSave(srcs => srcs.push(rule));
 
           return { description: backLocaleError(BackLocaleKey.CmEditorMp3RuleAdded) };
         },
         setMp3Rule: async ({ rule }, { auth }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'MP3', 'U')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmMp3Rules, CRUDOperation.U)) throw '';
 
           mp3ResourcesFileStorage.modifyValueWithAutoSave(list => {
             const index = list.findIndex(r => r.w === rule.w);
@@ -175,7 +178,7 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
 
         requestFreshes: async (_, { auth }) => {
           try {
-            if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EDIT', 'R')) throw '';
+            if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmEditor, CRUDOperation.R)) throw '';
           } catch (_) {
             return;
           }

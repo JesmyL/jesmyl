@@ -27,8 +27,8 @@ vi.hoisted(() => {
 
 const { setRepeats } = vi.hoisted(() => ({ setRepeats: vi.fn(async () => 1) }));
 
-vi.mock('#basis/lib/useCheckUserAccessRightsInScope', () => ({
-  useCheckUserAccessRightsInScope: () => () => true,
+vi.mock('#basis/lib/useCheckUserAccessRights', () => ({
+  useCheckUserAccessRights: () => () => true,
 }));
 
 vi.mock('#basis/locale', () => ({

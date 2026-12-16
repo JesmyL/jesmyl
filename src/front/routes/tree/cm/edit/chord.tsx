@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { createFileRoute } from '@tanstack/react-router';
 import { Suspense, lazy } from 'react';
 import { checkIsString } from 'shared/utils/checkIs';
@@ -17,8 +19,8 @@ export const Route = createFileRoute('/cm/edit/chord')({
 });
 
 function RouteComponent() {
-  const checkAccess = useCheckUserAccessRightsInScope();
-  if (checkAccess('cm', 'CHORD', 'R'))
+  const checkAccess = useCheckUserAccessRights();
+  if (checkAccess(AccessRightRule.CmChords, CRUDOperation.R))
     return (
       <Suspense fallback={null}>
         <LazyChordPage />

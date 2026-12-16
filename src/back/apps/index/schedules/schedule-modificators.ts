@@ -1,6 +1,8 @@
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { backLocaleError } from 'back/locales/back';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import { scheduleDB } from 'back/drizzle.schema';
 import { dbUpdate } from 'back/drizzle/drizzle.db';
 import { ServerTSJRPCTool } from 'back/tsjrpc.base.server';
@@ -135,7 +137,7 @@ export const throwIfNoScheduleComsListRedact = async (
   }
 
   try {
-    await throwIfNoUserScopeAccessRight(loggedAuth, 'cm', 'EVENT', 'U');
+    await throwIfNoUserAccessRight(loggedAuth, AccessRightRule.CmEvents, CRUDOperation.U);
   } catch (error) {
     if (typeof error !== 'string') throw error;
     throw backLocaleError(BackLocaleKey.NoRightsChangeEventComs);

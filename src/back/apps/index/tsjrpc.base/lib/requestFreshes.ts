@@ -1,5 +1,7 @@
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { ServerTsjrpcSatisfy } from 'back/complect/model/tsjrpc.satisfy';
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import { scheduleDB } from 'back/drizzle.schema';
 import { db } from 'back/drizzle/drizzle.db';
 import { and, eq, gt } from 'drizzle-orm';
@@ -37,9 +39,9 @@ import { rotateOtherFooterIcon } from './otherFooterIcons';
 
 export const throwIfNoEditorLocaleAccess = async (auth: LocalSokiAuth | nil) => {
   try {
-    await throwIfNoUserScopeAccessRight(auth, 'cm', 'EDIT', 'R');
+    await throwIfNoUserAccessRight(auth, AccessRightRule.CmEditor, CRUDOperation.R);
   } catch {
-    await throwIfNoUserScopeAccessRight(auth, 'dash', 'DASH', 'R');
+    await throwIfNoUserAccessRight(auth, AccessRightRule.DashVisitsDashboard, CRUDOperation.R);
   }
 };
 
@@ -197,4 +199,4 @@ const extractAllScheduleIcons = (sch: IScheduleWidget) => {
 };
 
 const refreshUserAccessRights = async (login: SokiAuthLogin, client: WebSocket, mod: number) =>
-  indexServerTsjrpcShareMethods.refreshAccessRights({ rights: await makeUserAccessRights(login), mod }, client);
+  indexServerTsjrpcShareMethods.refreshAccessRights_1({ rights: await makeUserAccessRights(login), mod }, client);

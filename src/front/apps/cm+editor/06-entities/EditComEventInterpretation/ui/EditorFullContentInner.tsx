@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateEditorBase } from '#basis/locale';
 import { Button } from '#shared/components';
 import { ChordVisibleVariant } from '#shared/model/cm/Cm.model';
@@ -34,8 +36,8 @@ export const CmEditorEditComEventInterpretationFullContentInner = ({
 }) => {
   const com = useCmCom(comw ?? CmComWidDef, schw);
   const schedule = useLiveQuery(() => indexIDB.db.schs.get(schw), [schw]);
-  const checkAccess = useCheckUserAccessRightsInScope();
-  const canFixIntp = checkAccess('cm', 'COM_INTP', 'U');
+  const checkAccess = useCheckUserAccessRights();
+  const canFixIntp = checkAccess(AccessRightRule.CmComInterpretation, CRUDOperation.U);
   const [editOrdw, setEditOrdw] = useState<CmComOrderWid | nil>(null);
   const onEditClose = () => setEditOrdw(null);
   const ordOnEditi = (editOrdw && com?.orders?.findIndex(o => o.wid === editOrdw)) ?? -1;

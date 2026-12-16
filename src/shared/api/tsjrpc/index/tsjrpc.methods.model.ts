@@ -6,14 +6,14 @@ import { LocaleDynamic } from 'shared/model/+locale/dynamic';
 import { LocaleCmEditor } from 'shared/model/+locale/editor';
 import { LocaleTop } from 'shared/model/+locale/top';
 import { ConstantsConfig } from 'shared/model/constantsConfig';
-import { IndexAccessScopeRules } from 'shared/model/index/access-rights';
+import { UserAccessRightRules } from 'shared/model/index/access-rights.model';
 import { DashMessage, DashVisit } from 'shared/model/index/visitsDashboard';
 import { toast } from 'sonner';
 import { StameskaIconName } from 'stameska-icon/pack';
 import { StameskaIconKind, StameskaIconPack } from 'stameska-icon/utils';
 
 export type IndexTsjrpcSharesModel = {
-  refreshAccessRights: (args: { rights: IndexAccessScopeRules; mod: number }) => unknown;
+  refreshAccessRights_1: (args: { rights: UserAccessRightRules; mod: number }) => unknown;
   updateKnownIconPacks: (args: {
     actualIconPacks: PRecord<StameskaIconName, StameskaIconPack | null>;
     iconsMd5Hash: string;

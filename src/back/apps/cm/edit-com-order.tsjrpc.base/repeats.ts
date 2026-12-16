@@ -1,3 +1,4 @@
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { backLocaleError } from 'back/locales/back';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { ServerTsjrpcSatisfy } from 'back/complect/model/tsjrpc.satisfy';
@@ -17,73 +18,77 @@ import { modifyCom } from '../edit-com.tsjrpc.base';
 import { clearNullableOrderInheritValues, modifyOrd, ModifyOrdParent } from './utils';
 
 export const cmEditComOrderServerTsjrpcRepeats = {
-  clearOwnRepeats: modifyOrd(ModifyOrdParent.LeadOrSelf, 'COM_REP', (ord, getCmComOrd, _, __, com) => {
-    const removeAllJoinRepeats = (ordRepeats: OrderRepeats | nil) => {
-      if (checkIsNotObject(ordRepeats)) return;
+  clearOwnRepeats: modifyOrd(
+    ModifyOrdParent.LeadOrSelf,
+    AccessRightRule.CmComRepeats,
+    (ord, getCmComOrd, _, __, com) => {
+      const removeAllJoinRepeats = (ordRepeats: OrderRepeats | nil) => {
+        if (checkIsNotObject(ordRepeats)) return;
 
-      objectKeys(ordRepeats).forEach(repeatKey => {
-        const letter = takeCmComOrderRepeatPortalKeyLetter(repeatKey);
+        objectKeys(ordRepeats).forEach(repeatKey => {
+          const letter = takeCmComOrderRepeatPortalKeyLetter(repeatKey);
 
-        if (!letter) return;
+          if (!letter) return;
 
-        const deleteKeysWithLetter = (reps: SpecialOrderRepeats | nil) => {
-          if (checkIsNotObject(reps)) return;
+          const deleteKeysWithLetter = (reps: SpecialOrderRepeats | nil) => {
+            if (checkIsNotObject(reps)) return;
 
-          objectKeys(reps).forEach(key => {
-            if (takeCmComOrderRepeatPortalKeyLetter(key) === letter) delete reps[key];
-          });
-        };
-
-        com.o?.forEach(ord => {
-          if (checkIsObject(ord.r)) {
-            deleteKeysWithLetter(ord.r);
-
-            if (!objectLength(ord.r)) delete ord.r;
-          }
-
-          if (ord._r) {
-            const inheritRepeats = ord._r;
-            ord._r.forEach((inheritReps, inheritRepsi) => {
-              if (checkIsNotObject(inheritReps)) return;
-
-              deleteKeysWithLetter(inheritReps);
-
-              if (!objectLength(inheritReps)) {
-                delete inheritRepeats[inheritRepsi];
-              }
+            objectKeys(reps).forEach(key => {
+              if (takeCmComOrderRepeatPortalKeyLetter(key) === letter) delete reps[key];
             });
+          };
 
-            while (objectLength(ord._r) && ord._r[objectLength(ord._r) - 1] == null) {
-              ord._r.pop();
+          com.o?.forEach(ord => {
+            if (checkIsObject(ord.r)) {
+              deleteKeysWithLetter(ord.r);
+
+              if (!objectLength(ord.r)) delete ord.r;
             }
 
-            if (!objectLength(ord._r)) delete ord._r;
-          }
+            if (ord._r) {
+              const inheritRepeats = ord._r;
+              ord._r.forEach((inheritReps, inheritRepsi) => {
+                if (checkIsNotObject(inheritReps)) return;
+
+                deleteKeysWithLetter(inheritReps);
+
+                if (!objectLength(inheritReps)) {
+                  delete inheritRepeats[inheritRepsi];
+                }
+              });
+
+              while (objectLength(ord._r) && ord._r[objectLength(ord._r) - 1] == null) {
+                ord._r.pop();
+              }
+
+              if (!objectLength(ord._r)) delete ord._r;
+            }
+          });
         });
-      });
-    };
+      };
 
-    const inhi = getCmComOrd().me.anchorInheritIndex;
+      const inhi = getCmComOrd().me.anchorInheritIndex;
 
-    if (checkIsNil(inhi)) {
-      removeAllJoinRepeats(ord.r);
-      clearNullableOrderInheritValues(ord, '_r');
-
-      delete ord.r;
-    } else if (checkIsNotNil(ord._r?.[inhi])) {
-      removeAllJoinRepeats(ord._r[inhi]);
-
-      if (ord._r) {
-        delete ord._r[inhi];
-
+      if (checkIsNil(inhi)) {
+        removeAllJoinRepeats(ord.r);
         clearNullableOrderInheritValues(ord, '_r');
+
+        delete ord.r;
+      } else if (checkIsNotNil(ord._r?.[inhi])) {
+        removeAllJoinRepeats(ord._r[inhi]);
+
+        if (ord._r) {
+          delete ord._r[inhi];
+
+          clearNullableOrderInheritValues(ord, '_r');
+        }
       }
-    }
 
-    return backLocaleError(BackLocaleKey.CmComOrdRepeatsReset, { b: getCmComOrd().me.header() });
-  }),
+      return backLocaleError(BackLocaleKey.CmComOrdRepeatsReset, { b: getCmComOrd().me.header() });
+    },
+  ),
 
-  setRepeats_v1: modifyCom('COM_REP', (icom, { upd }) => {
+  setRepeats_v1: modifyCom(AccessRightRule.CmComRepeats, (icom, { upd }) => {
     const com = new CmCom(icom, null, null, Bool.False);
     const ords = com.setOrders();
     const titles: string[] = [];
@@ -159,7 +164,7 @@ export const cmEditComOrderServerTsjrpcRepeats = {
     };
   }),
 
-  removeRepeats: modifyOrd(ModifyOrdParent.Self, 'COM_REP', (ord, getCmComOrd) => {
+  removeRepeats: modifyOrd(ModifyOrdParent.Self, AccessRightRule.CmComRepeats, (ord, getCmComOrd) => {
     const comOrd = getCmComOrd();
     const inhi = comOrd.me.anchorInheritIndex;
 

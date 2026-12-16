@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { useConnectionState } from '#basis/lib/useConnectionState';
 import { applicationLangi, translateBase } from '#basis/locale';
 import { useAppNameContext } from '#basis/state/contexts';
@@ -14,7 +16,7 @@ import { makeScheduleTimeLeftLabel } from '../makeScheduleTimeLeftLabel';
 import { ScheduleCreateWidgetButton } from './CreateButton';
 
 export const ScheduleWidgetListPage = () => {
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
 
   const schedules = useIndexSchedules();
   const connectionNode = useConnectionState();
@@ -91,7 +93,7 @@ export const ScheduleWidgetListPage = () => {
               {makeScheduleNodes(pastSchedules)}
             </>
           )}
-          {checkAccess('sch', 'SCH', 'C') && <ScheduleCreateWidgetButton />}
+          {checkAccess(AccessRightRule.SchSchedule, CRUDOperation.C) && <ScheduleCreateWidgetButton />}
           {!pausedSchedules?.length || (
             <>
               <hr />

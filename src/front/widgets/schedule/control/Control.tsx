@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { languageSystemCode, translateBase } from '#basis/locale';
 import { StrongEditableField } from '#basis/ui/strong-control/field/StrongEditableField';
 import { DatePicker } from '#shared/components/DatePicker';
@@ -65,7 +67,7 @@ const takeNearestWeekdayTime = (weekday: number, timeFrom: Date) => {
 export const ScheduleWidgetControlContent = () => {
   const rights = useScheduleWidgetRightsContext();
   const scheduleScopeProps = useScheduleScopePropsContext();
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
 
   const schedule = rights.schedule;
   const startDate = useMemo(() => new Date(schedule.start || Date.now()), [schedule.start]);
@@ -349,7 +351,7 @@ export const ScheduleWidgetControlContent = () => {
         )}
       </div>
 
-      {checkAccess('sch', 'SCH', 'D') && (
+      {checkAccess(AccessRightRule.SchSchedule, CRUDOperation.D) && (
         <TheIconSendButton
           className="text-xKO"
           icon="Delete02"

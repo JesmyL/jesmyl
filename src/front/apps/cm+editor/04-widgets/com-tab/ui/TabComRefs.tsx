@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateEditorBase } from '#basis/locale';
 import { Button } from '#shared/components';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '#shared/ui/modal';
@@ -18,7 +20,7 @@ export const CmEditorComTabComRefs = ({ ccom }: { ccom: EditableCom }) => {
   searchAtom ??= atom('');
   otherRefGroupAtom ??= atom<CmComWid | nil>(null);
 
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
 
   return (
     <>
@@ -57,7 +59,7 @@ export const CmEditorComTabComRefs = ({ ccom }: { ccom: EditableCom }) => {
           </div>
         }
         children={(comRefList, allRefs) =>
-          checkAccess('cm', 'COM_REF', 'C') && (
+          checkAccess(AccessRightRule.CmComLinks, CRUDOperation.C) && (
             <>
               <CmComWithComListSearchFilterInput
                 termAtom={searchAtom}
@@ -106,7 +108,7 @@ export const CmEditorComTabComRefs = ({ ccom }: { ccom: EditableCom }) => {
           )
         }
         comDescription={
-          checkAccess('cm', 'COM_REF', 'D')
+          checkAccess(AccessRightRule.CmComLinks, CRUDOperation.D)
             ? withCom => {
                 return (
                   <>

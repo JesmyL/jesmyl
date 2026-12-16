@@ -1,4 +1,5 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { createFileRoute } from '@tanstack/react-router';
 import { Suspense, lazy } from 'react';
 
@@ -12,8 +13,8 @@ export const Route = createFileRoute('/!other/$appName/actions/users')({
 
 // Страница прав доступа в разделе «Взаимодействие»: пускаем только при полном доступе general.ALL.
 function RouteComponent() {
-  const checkAccess = useCheckUserAccessRightsInScope();
-  if (checkAccess('general', 'ALL'))
+  const checkAccess = useCheckUserAccessRights();
+  if (checkAccess(AccessRightRule.GeneralAll))
     return (
       <Suspense fallback={null}>
         <LazyUserListPage />

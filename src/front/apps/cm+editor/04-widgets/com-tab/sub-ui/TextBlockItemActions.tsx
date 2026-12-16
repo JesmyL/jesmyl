@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateEditorBase } from '#basis/locale';
 import { Button } from '#shared/components';
 import { TheIconButton } from '#shared/ui/the-icon/TheIconButton';
@@ -19,7 +21,7 @@ export const CmEditorComTabTextBlockItemActions = ({
   text: string;
   texti: number;
 }) => {
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
 
   return (
     <div className="flex gap-2">
@@ -31,14 +33,14 @@ export const CmEditorComTabTextBlockItemActions = ({
           }}
         />
       )}
-      {checkAccess('cm', 'COM_TXT', 'U') && (
+      {checkAccess(AccessRightRule.CmComTexts, CRUDOperation.U) && (
         <CmEditorComTabTextBlockPrevValueButton
           historyAtom={cmEditorComTextsEditsHistoryAtom}
           comw={ccom.wid}
           texti={texti}
         />
       )}
-      {checkAccess('cm', 'COM_TXT', 'D') && (
+      {checkAccess(AccessRightRule.CmComTexts, CRUDOperation.D) && (
         <TheIconButton
           icon="Cancel01"
           confirm={translateEditorBase(EditorLocaleKey.CmEditIsRemoveTextBlock, { t: text })}

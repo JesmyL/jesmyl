@@ -1,10 +1,12 @@
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { backLocaleError, translateBackTexts } from 'back/locales/back';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { scheduleDB } from 'back/drizzle.schema';
 import { db } from 'back/drizzle/drizzle.db';
 import { TsjrpcBaseServer } from 'back/tsjrpc.base.server';
 import { takeLogginedAuthOrThrow } from 'back/utils';
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import {
   IScheduleWidget,
   IScheduleWidgetComsRights,
@@ -402,7 +404,7 @@ export const schGeneralTsjrpcBaseServer = new (class SchGeneral extends TsjrpcBa
               const comsRights = parseComsRights(value);
 
               try {
-                await throwIfNoUserScopeAccessRight(auth, 'cm', 'EVENT', 'U');
+                await throwIfNoUserAccessRight(auth, AccessRightRule.CmEvents, CRUDOperation.U);
               } catch (_error) {
                 await throwIfNoScheduleTotalRedact(sch, auth);
               }

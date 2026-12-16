@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { isMobileDevice } from '#shared/lib/device-differences';
 import { BottomPopup } from '#shared/ui/popup/bottom-popup/BottomPopup';
 import { TheIconButton } from '#shared/ui/the-icon/TheIconButton';
@@ -33,13 +35,13 @@ export const CmMeetingControls = ({
 }) => {
   const auth = useAuth();
   const { byLogin } = useUserInfoDict();
-  const checkAccess = useCheckUserAccessRightsInScope();
-  const isCanReadHistory = checkAccess('cm', 'EVENT', 'R');
+  const checkAccess = useCheckUserAccessRights();
+  const isCanReadHistory = checkAccess(AccessRightRule.CmEvents, CRUDOperation.R);
   const myUserId = auth.login ? byLogin.get(auth.login)?.id : null;
   const isCanRedactComsList =
-    (auth.login ? byLogin.get(auth.login)?.r === 'TOP' : false) ||
+    checkAccess(AccessRightRule.GeneralAll) ||
     (myUserId != null && checkIsCanRedactScheduleComsList(sch, myUserId, dayi, eventMi));
-  const isCanRedactEventComs = checkAccess('cm', 'EVENT', 'U') || isCanRedactComsList;
+  const isCanRedactEventComs = checkAccess(AccessRightRule.CmEvents, CRUDOperation.U) || isCanRedactComsList;
   const [isToolsOpen, setIsToolsOpen] = useState(false);
 
   return (

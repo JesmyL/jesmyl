@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateEditorBase } from '#basis/locale';
 import { FullContent } from '#shared/ui/fullscreen-content/FullContent';
 import { Modal } from '#shared/ui/modal';
@@ -15,13 +17,13 @@ export const CmEditorComListEditMore = ({ onClose }: { onClose(is: boolean): voi
   isRemovedComsOpenAtom ??= atom(false);
   isComCreatorOpenAtom ??= atom(false);
 
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
 
   useEffect(() => isComCreatorOpenAtom.subscribe(onClose), [onClose]);
 
   return (
     <>
-      {checkAccess('cm', 'COM', 'C') && (
+      {checkAccess(AccessRightRule.CmCom, CRUDOperation.C) && (
         <>
           <BottomPopupItem
             id="create-com-button"
@@ -34,7 +36,7 @@ export const CmEditorComListEditMore = ({ onClose }: { onClose(is: boolean): voi
           </FullContent>
         </>
       )}
-      {checkAccess('cm', 'COM', 'D') && (
+      {checkAccess(AccessRightRule.CmCom, CRUDOperation.D) && (
         <>
           <BottomPopupItem
             id="create-com-button"

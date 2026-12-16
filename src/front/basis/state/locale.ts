@@ -1,5 +1,5 @@
 import { appInitEvent, localeForceUpdateAtom, localeIsBlurringAtom, localeIsLoadingAtom } from '$app/store/triggers';
-import { indexUserAccessRightsAtom } from '$index/shared/state/atoms';
+import { indexIDB } from '$index/shared/state/index-idb';
 import { indexTsjrpcClientMethods } from '$index/shared/tsjrpc/tsjrpc.methods';
 import { Atom, atom } from 'atomaric';
 import { Langi } from 'shared/api';
@@ -9,7 +9,8 @@ import { LocaleGroupsModifiedAt } from 'shared/model/+locale/locConf.model';
 import { LocaleDynamic } from 'shared/model/+locale/dynamic';
 import { LocaleCmEditor } from 'shared/model/+locale/editor';
 import { LocaleTop } from 'shared/model/+locale/top';
-import { checkUserScopeAccessRight } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { checkUserAccessRight } from 'shared/utils/index/utils';
 import { lazyInit } from 'shared/utils/lazyInit';
 import { objectLength } from 'shared/utils/object.utils';
 import { loadLocaleCache, saveLocaleCache } from './locale.storage';
@@ -69,12 +70,12 @@ const checkValue = (value: LocaleBase<Langi> | LocaleDynamic<Langi>, onRequest: 
 const hydrateLocaleAtom = <Value extends object>(
   key: string,
   confAtom: Atom<Value>,
-  applyValue: (value: Value) => void,
+  applyValue: (value: Value) => PromiseOr<void>,
 ) => {
   pendingLocaleCacheLoads++;
 
   void loadLocaleCache(key)
-    .then(cached => {
+    .then(async cached => {
       const current = confAtom.get();
 
       if (isLocaleDict<Value>(cached) && objectLength(cached) && !objectLength(current)) {
@@ -84,8 +85,8 @@ const hydrateLocaleAtom = <Value extends object>(
         void saveLocaleCache(key, current);
       }
 
-      applyValue(confAtom.get());
       confAtom.subscribe(value => void saveLocaleCache(key, value));
+      await applyValue(confAtom.get());
     })
     .catch(() => {})
     .finally(releaseLocaleCacheLoad);
@@ -111,13 +112,13 @@ export const takeEditorLanguageAtom = lazyInit(() => {
     if (objectLength(editor)) localeForceUpdateAtom.do.increment();
   });
 
-  hydrateLocaleAtom('E', confAtom, cachedEditorLocale => {
+  hydrateLocaleAtom('E', confAtom, async cachedEditorLocale => {
     // Полный доступ `general.ALL` открывает страницу пользователей, которой тоже нужен словарь редактора.
-    const rights = indexUserAccessRightsAtom.get();
+    const rights = await indexIDB.get.myAccessRightRules();
     const hasEditorAccess =
-      checkUserScopeAccessRight(null, rights, 'cm', 'EDIT') ||
-      checkUserScopeAccessRight(null, rights, 'dash', 'DASH') ||
-      checkUserScopeAccessRight(null, rights, 'general', 'ALL');
+      checkUserAccessRight(null, rights, AccessRightRule.CmEditor) ||
+      checkUserAccessRight(null, rights, AccessRightRule.DashVisitsDashboard) ||
+      checkUserAccessRight(null, rights, AccessRightRule.GeneralAll);
 
     // Отметка свежести переживает потерю кэша: без словаря её разница скроет словарь от сервера.
     if (hasEditorAccess && !objectLength(cachedEditorLocale)) runOnAppInit(requestFullLocales);
@@ -133,9 +134,9 @@ export const takeTopLanguageAtom = lazyInit(() => {
     if (objectLength(top)) localeForceUpdateAtom.do.increment();
   });
 
-  hydrateLocaleAtom('T', confAtom, cachedTopLocale => {
-    const rights = indexUserAccessRightsAtom.get();
-    const hasFullAccess = checkUserScopeAccessRight(null, rights, 'general', 'ALL');
+  hydrateLocaleAtom('T', confAtom, async cachedTopLocale => {
+    const rights = await indexIDB.get.myAccessRightRules();
+    const hasFullAccess = checkUserAccessRight(null, rights, AccessRightRule.GeneralAll);
 
     if (hasFullAccess && !objectLength(cachedTopLocale)) runOnAppInit(requestFullLocales);
   });

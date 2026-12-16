@@ -1,6 +1,8 @@
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { backLocaleError } from 'back/locales/back';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import { ServerTsjrpcSatisfy } from 'back/complect/model/tsjrpc.satisfy';
 import { CmEditComOrderTsjrpcModel } from 'shared/api/tsjrpc/cm/edit-com-order.tsjrpc.model';
 import { checkIsNil, checkIsNotNil } from 'shared/utils/checkIs';
@@ -12,9 +14,9 @@ import { modifyOrd, ModifyOrdParent } from './utils';
 export const cmEditComOrderServerTsjrpcAnchor = {
   setAnchor: modifyOrd(
     ModifyOrdParent.Self,
-    'COM_ORD',
+    AccessRightRule.CmComOrder,
     async (ord, _, { targetOrdw }, { auth }, com, ___, getCmComOrds) => {
-      await throwIfNoUserScopeAccessRight(auth, 'cm', 'COM_ORDL', 'U');
+      await throwIfNoUserAccessRight(auth, AccessRightRule.CmComOrderEssence, CRUDOperation.U);
 
       const ords = com.o ?? [];
       const target = ords.find(targetOrd => targetOrd.w === targetOrdw);

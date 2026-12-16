@@ -1,10 +1,12 @@
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { backLocaleError, backLocalePayload, translateBackTexts } from 'back/locales/back';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { takeScheduleWidgetTiny } from 'back/apps/index/schedules/schedule.tiny';
 import { throwIfNoScheduleComsListRedact } from 'back/apps/index/schedules/schedule-modificators';
 import { takeUserTiny } from 'back/apps/index/tinies/userTiny';
 import { takeUserLangi } from 'back/complect/userLangiFileStore';
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import { db, dbDelete, dbUpdate } from 'back/drizzle/drizzle.db';
 import { schComHistoryDB } from 'back/drizzle/schema/schComHistory';
 import { TsjrpcBaseServer } from 'back/tsjrpc.base.server';
@@ -121,7 +123,7 @@ export const cmEditComExternalsTsjrpcBaseServer =
           },
 
           getSchEvHistory: async ({ schw, dayi }, { auth }) => {
-            if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EVENT', 'R')) throw '';
+            if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmEvents, CRUDOperation.R)) throw '';
 
             const sch = await takeScheduleWidgetTiny({ w: schw });
 
@@ -150,14 +152,14 @@ export const cmEditComExternalsTsjrpcBaseServer =
             return { value: packs };
           },
           getSchEvComProblems: async ({ schw, dayi, eventMi }, { auth, visitInfo }) => {
-            if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EVENT', 'R')) throw '';
+            if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmEvents, CRUDOperation.R)) throw '';
 
             const sch = await takeScheduleWidgetTiny({ w: schw });
 
             return { value: await takeCmSchEvComProblems(sch.id, dayi, eventMi, auth, visitInfo?.langi) };
           },
           getSchEvHistoryStatistic: async ({ schw, dayi }, { auth }) => {
-            if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'EVENT', 'R')) throw '';
+            if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmEvents, CRUDOperation.R)) throw '';
 
             const comwCount: Record<CmComWid, number> = {};
             let totalCount = 0;

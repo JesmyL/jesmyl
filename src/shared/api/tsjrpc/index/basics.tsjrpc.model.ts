@@ -12,7 +12,9 @@ import { Bool } from 'shared/enums';
 import { ConstantsConfig } from 'shared/model/constantsConfig';
 import { LocaleBase } from 'shared/model/+locale/base';
 import { LocaleGroupsModifiedAt } from 'shared/model/+locale/locConf.model';
-import { IndexAppAccessRightTitles, UserAccessRole, UserAccessRoleInfo } from 'shared/model/index/access-rights';
+import { AccessRightTitleGroup, UserAccessRole, UserAccessRoleInfo } from 'shared/model/index/access-rights';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { UserInfoDictRow } from 'shared/model/index/user.model';
 import { IndexValues } from 'shared/model/index/other';
 import { PushLogoutEvent } from 'shared/model/index/push.model';
 import { CRUDOperation } from 'shared/utils/index/utils';
@@ -61,36 +63,29 @@ export type IndexTsjrpcModel = {
   updateOtherFooterIcons: (args: { iconNames: StameskaIconName[] }) => { iconNames: StameskaIconName[] };
   updateOtherFooterIcon: (args: object) => { icon: StameskaIconName };
 
-  getAccessRightTitles: () => IndexAppAccessRightTitles;
-  getUserInfoDict: () => PRecord<UserLogin, UserInfoUnsecure>;
-  getRoleUnfoDict: () => PRecord<UserAccessRole, UserAccessRoleInfo>;
+  getAccessRightTitles_1: () => AccessRightTitleGroup[];
+  getUserInfoDict_1: () => PRecord<UserLogin, UserInfoDictRow>;
+  requestMyAccessRights: () => void;
+  getRoleUnfoDict_1: () => PRecord<UserAccessRole, UserAccessRoleInfo>;
 
-  updateUserAccessRight: <
-    Scope extends keyof IndexAppAccessRightTitles,
-    Rule extends keyof IndexAppAccessRightTitles[Scope],
-  >(args: {
+  updateUserAccessRight_1: (args: {
     login: SokiAuthLogin;
-    scope: Scope;
-    rule: Rule;
+    rule: AccessRightRule;
     operation: CRUDOperation;
   }) => PRecord<UserLogin, UserInfoUnsecure>;
 
-  updateRoleAccessRight: <
-    Scope extends keyof IndexAppAccessRightTitles,
-    Rule extends keyof IndexAppAccessRightTitles[Scope],
-  >(args: {
+  updateRoleAccessRight_1: (args: {
     role: UserAccessRole;
-    scope: Scope;
-    rule: Rule;
+    rule: AccessRightRule;
     operation: CRUDOperation;
   }) => PRecord<UserAccessRole, UserAccessRoleInfo> | null;
 
-  updateUserAccessRole: (args: {
+  updateUserAccessRole_1: (args: {
     login: SokiAuthLogin;
     role: UserAccessRole | nil;
   }) => PRecord<UserLogin, UserInfoUnsecure> | null;
 
-  addNewAccessRole: (args: { role: UserAccessRole }) => PRecord<UserAccessRole, UserAccessRoleInfo> | null;
+  addNewAccessRole_1: (args: { role: UserAccessRole }) => PRecord<UserAccessRole, UserAccessRoleInfo> | null;
 
   getIconExistsPacks: (args: { page: number; pageSize: number; searchTerm: string }) => {
     packs: StameskaIconPack[];

@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateBase, translateEditorBase } from '#basis/locale';
 import { BrutalItem } from '#shared/ui/brutal-item/BrutalItem';
 import { LazyIcon } from '#shared/ui/the-icon/LazyIcon';
@@ -8,7 +10,7 @@ import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 
 export const CmEditorPage = () => {
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
 
   return (
     <PageCmEditorContainer
@@ -17,7 +19,7 @@ export const CmEditorPage = () => {
       headTitle={translateBase(BaseLocaleKey.CmListsAdmin)}
       content={
         <>
-          {checkAccess('cm', 'COM') && (
+          {checkAccess(AccessRightRule.CmCom) && (
             <Link to="/cm/edit/coms">
               <BrutalItem
                 iconNode={
@@ -31,7 +33,7 @@ export const CmEditorPage = () => {
               />
             </Link>
           )}
-          {checkAccess('cm', 'EVENT', 'R') && (
+          {checkAccess(AccessRightRule.CmEvents, CRUDOperation.R) && (
             <Link to="/cm/edit/events">
               <BrutalItem
                 iconNode={
@@ -45,7 +47,7 @@ export const CmEditorPage = () => {
               />
             </Link>
           )}
-          {checkAccess('cm', 'CAT', 'R') && (
+          {checkAccess(AccessRightRule.CmCategory, CRUDOperation.R) && (
             <Link to="/cm/edit/categories">
               <BrutalItem
                 iconNode={
@@ -59,7 +61,7 @@ export const CmEditorPage = () => {
               />
             </Link>
           )}
-          {checkAccess('cm', 'CHORD', 'R') && (
+          {checkAccess(AccessRightRule.CmChords, CRUDOperation.R) && (
             <Link
               to="/cm/edit/chord"
               search={{ newChordName: '' }}
@@ -76,7 +78,7 @@ export const CmEditorPage = () => {
               />
             </Link>
           )}
-          {checkAccess('cm', 'MP3', 'R') && (
+          {checkAccess(AccessRightRule.CmMp3Rules, CRUDOperation.R) && (
             <Link to="/cm/edit/mp3Rules">
               <BrutalItem
                 iconNode={
@@ -90,7 +92,7 @@ export const CmEditorPage = () => {
               />
             </Link>
           )}
-          {checkAccess('cm', 'EE', 'R') && (
+          {checkAccess(AccessRightRule.CmYoYeRules, CRUDOperation.R) && (
             <Link to="/cm/edit/e-e">
               <BrutalItem
                 iconNode={

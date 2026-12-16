@@ -1,4 +1,5 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateBase } from '#basis/locale';
 import { ContextMenu } from '#shared/components/ui/context-menu';
 import { useConfirm } from '#shared/ui/modal';
@@ -17,13 +18,13 @@ interface Props {
 
 export const CmComFaceContextMenu = ({ onClick, comWid }: Props) => {
   const navigate = useNavigate();
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
   const { isFavourite, toggleFavourite } = useCmComFavouriteList();
   const isComMarked = isFavourite(comWid);
   const selectedComws = useAtomValue(cmComSelectedComwsAtom);
   const confirm = useConfirm();
   const comNum = selectedComws.indexOf(comWid) + 1;
-  const isCanEdit = checkAccess('cm', 'EDIT');
+  const isCanEdit = checkAccess(AccessRightRule.CmEditor);
 
   return (
     <>

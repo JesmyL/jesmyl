@@ -1,56 +1,40 @@
+import { UserAccessRole } from 'shared/model/index/access-rights';
+import { objectKeys } from 'shared/utils/object.utils';
 import { SokiAuthLogin } from 'shared/api';
-import { IndexAccessScopeRules } from 'shared/model/index/access-rights';
-import { takeAccessRightTitles } from '../../file-stores';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { UserAccessRightRules } from 'shared/model/index/access-rights.model';
+import { accessRightRuleLocaleKeys } from '../../accessRightTitles/accessRightRuleLocaleKeys';
 import { takeUserRoleTiny } from '../../tinies/userRoleTiny';
 import { takeUserTiny } from '../../tinies/userTiny';
 
-export const makeUserAccessRights = async (login: SokiAuthLogin | nil) => {
-  if (!login) return {};
+const takeAllAccessRightRules = (): AccessRightRule[] => objectKeys(accessRightRuleLocaleKeys).map(key => Number(key));
 
-  const { rights: userRights, r: userRole } = (await takeUserTiny({ l: login }, false)) ?? {};
-
+export const makeUserAccessRightsByRole = async (
+  userRole: UserAccessRole | nil,
+  userRights: UserAccessRightRules | nil,
+): Promise<UserAccessRightRules> => {
+  if (userRole === 'TOP') return { [AccessRightRule.GeneralAll]: 15 };
   if (!userRights) return {};
+  if (!userRole) return userRights;
 
-  let userRightsResult: IndexAccessScopeRules = {};
+  const { r: roleRules } = (await takeUserRoleTiny({ n: userRole })) ?? {};
+  const result: UserAccessRightRules = { ...roleRules };
 
-  if (userRole) {
-    // Здесь нужны только ключи структуры прав, поэтому язык не важен и остаётся по умолчанию.
-    const titles = takeAccessRightTitles();
+  for (const rule of takeAllAccessRightRules()) {
+    if (rule === AccessRightRule.GeneralAll) continue;
 
-    if (userRole === 'TOP') {
-      for (const scopeName in titles) {
-        if (!(scopeName in titles)) continue;
-
-        userRightsResult[scopeName as 'general'] = {};
-
-        for (const ruleName in titles[scopeName as 'general']) {
-          if (ruleName !== 'info') userRightsResult[scopeName as 'general']![ruleName as 'ALL'] = 15;
-        }
-      }
-    } else {
-      const { r: roleRules } = (await takeUserRoleTiny({ n: userRole })) ?? {};
-
-      if (roleRules) {
-        for (const scopeName in roleRules) {
-          if (!(scopeName in roleRules)) continue;
-
-          const rules = roleRules[scopeName as 'general'] ?? {};
-          userRightsResult[scopeName as 'general'] = rules;
-        }
-      }
-    }
-
-    for (const scopeName in titles) {
-      if (!(scopeName in titles) || userRights[scopeName as 'general'] == null || scopeName === 'general') continue;
-
-      userRightsResult[scopeName as 'general'] = {
-        ...userRightsResult[scopeName as 'general'],
-        ...userRights[scopeName as 'general'],
-      };
-    }
-  } else {
-    userRightsResult = userRights;
+    const mask = userRights[rule];
+    if (mask != null) result[rule] = mask;
   }
 
-  return userRightsResult;
+  return result;
+};
+
+export const makeUserAccessRights = async (login: SokiAuthLogin | nil): Promise<UserAccessRightRules> => {
+  if (!login) return {};
+
+  const userInfo = await takeUserTiny({ l: login }, false);
+  if (!userInfo) return {};
+
+  return makeUserAccessRightsByRole(userInfo.r, userInfo.rights);
 };

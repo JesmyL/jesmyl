@@ -1,4 +1,6 @@
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import { TsjrpcBaseServer } from 'back/tsjrpc.base.server';
 import { QuestionerUserTsjrpcModel } from 'shared/api/tsjrpc/q/user.tsjrpc.model';
 import { QuestionerTemplate, QuestionerTemplateId, QuestionerType } from 'shared/model/q';
@@ -51,7 +53,7 @@ export const questionerUserServerTsjrpcBase =
           },
 
           getUserAnswers: async ({ blankw }, { auth }) => {
-            if (await throwIfNoUserScopeAccessRight(auth, 'q', 'EDIT', 'R')) throw '';
+            if (await throwIfNoUserAccessRight(auth, AccessRightRule.QEditor, CRUDOperation.R)) throw '';
             return { value: await questionerUserAnswersStore.getAnswers(blankw) };
           },
 

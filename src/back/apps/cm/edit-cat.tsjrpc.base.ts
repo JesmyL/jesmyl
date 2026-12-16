@@ -1,6 +1,8 @@
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { backLocaleError, translateBackTexts } from 'back/locales/back';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import { catDB } from 'back/drizzle.schema';
 import { db, dbUpdate } from 'back/drizzle/drizzle.db';
 import { TsjrpcBaseServer } from 'back/tsjrpc.base.server';
@@ -20,7 +22,7 @@ export const cmEditCatServerTsjrpcBase = new (class CmEditCat extends TsjrpcBase
       scope: 'CmEditCat',
       methods: {
         toggleComExistence: modifyCat(async (cat, { comw }, { auth }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'CAT', 'U')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmCategory, CRUDOperation.U)) throw '';
           if (cat.k !== CmCatKind.list) throw backLocaleError(BackLocaleKey.CmCatNotList);
 
           const stackSet = new Set(cat.s);
@@ -37,7 +39,7 @@ export const cmEditCatServerTsjrpcBase = new (class CmEditCat extends TsjrpcBase
         }),
 
         removeNativeComNum: modifyCat(async (cat, { comw }, { auth }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'CAT', 'U')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmCategory, CRUDOperation.U)) throw '';
 
           if (checkIsNil(cat.d)) return null;
           delete cat.d[comw];
@@ -51,7 +53,7 @@ export const cmEditCatServerTsjrpcBase = new (class CmEditCat extends TsjrpcBase
         }),
 
         setNativeComNum: modifyCat(async (cat, { comw, value }, { auth }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'CAT', 'U')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmCategory, CRUDOperation.U)) throw '';
 
           if (cat.k !== CmCatKind.dict) throw backLocaleError(BackLocaleKey.CmCatNotDict);
 
@@ -65,7 +67,7 @@ export const cmEditCatServerTsjrpcBase = new (class CmEditCat extends TsjrpcBase
         }),
 
         create: async ({ n, k }, { auth }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'CAT', 'U')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmCategory, CRUDOperation.U)) throw '';
 
           const now = Date.now();
           const cat = { w: now as CmCatWid, m: now, n: parseCatName(n), k };
@@ -77,7 +79,7 @@ export const cmEditCatServerTsjrpcBase = new (class CmEditCat extends TsjrpcBase
         },
 
         rename: async ({ catw, n }, { auth }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'CAT', 'U')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmCategory, CRUDOperation.U)) throw '';
 
           const cat = await takeCatOrThrow(catw);
 
@@ -91,7 +93,7 @@ export const cmEditCatServerTsjrpcBase = new (class CmEditCat extends TsjrpcBase
         },
 
         remove: async ({ catw }, { auth }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'CAT', 'U')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmCategory, CRUDOperation.U)) throw '';
 
           const cat = await takeCatOrThrow(catw);
           cat.isRemoved = Bool.True;
@@ -104,7 +106,7 @@ export const cmEditCatServerTsjrpcBase = new (class CmEditCat extends TsjrpcBase
         },
 
         restore: async ({ catw }, { auth }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'CAT', 'U')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmCategory, CRUDOperation.U)) throw '';
 
           const cat = await takeCatOrThrow(catw);
 
@@ -120,7 +122,7 @@ export const cmEditCatServerTsjrpcBase = new (class CmEditCat extends TsjrpcBase
         },
 
         takeRemovedCats: async (_, { auth }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'CAT', 'U')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmCategory, CRUDOperation.U)) throw '';
 
           return {
             value: (await db.select().from(catDB).where(eq(catDB.isRemoved, Bool.True))).map(exportableCatFromRow),
@@ -128,7 +130,7 @@ export const cmEditCatServerTsjrpcBase = new (class CmEditCat extends TsjrpcBase
         },
 
         setKind: async ({ catw, k }, { auth }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'CAT', 'U')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmCategory, CRUDOperation.U)) throw '';
 
           const cat = await takeCatOrThrow(catw);
 

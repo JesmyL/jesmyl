@@ -1,4 +1,5 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { useConnectionState } from '#basis/lib/useConnectionState';
 import { translateBase } from '#basis/locale';
 import { useAppNameContext } from '#basis/state/contexts';
@@ -38,10 +39,10 @@ export function IndexSettingsPage() {
   const appName = useAppNameContext();
   const [fontFamilyFileId, setFontFamilyFileId] = indexIDB.use.appFontFamilyId();
   const connectionNode = useConnectionState('m-2');
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
 
   const settingsList = [
-    checkAccess('general', 'ALL') && [
+    checkAccess(AccessRightRule.GeneralAll) && [
       <Link
         key="consol.e"
         to="/!other/$appName/settings/console"

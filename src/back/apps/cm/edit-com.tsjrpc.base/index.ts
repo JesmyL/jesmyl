@@ -1,6 +1,8 @@
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { constantsConfigFileStore } from 'back/apps/index/schedules/file-stores';
 import { takeCmAudioKeyFromLink } from 'back/audio/lib/md5LinkRedirectDict';
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import { comDB } from 'back/drizzle.schema';
 import { db, dbDelete } from 'back/drizzle/drizzle.db';
 import { makePgCheckedSelectExportableComSqlRaw } from 'back/drizzle/ex/com.selectors';
@@ -40,20 +42,20 @@ export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBase
         ...cmEditComServerTsjrpcTextReplacements,
         ...cmEditComServerTsjrpcRpPreview,
 
-        rename: modifyCom('COM_MAIN', (com, { value }) => {
+        rename: modifyCom(AccessRightRule.CmComMain, (com, { value }) => {
           const n = value.replace(makeRegExp('/( -+) /g'), ' — ');
 
           return simpleUpdateReverse(backLocaleError(BackLocaleKey.CmComRenamed, { v: n }), (com.n = n));
         }),
 
-        setBpM: modifyCom('COM_MAIN', (com, { value }) => {
+        setBpM: modifyCom(AccessRightRule.CmComMain, (com, { value }) => {
           const prev = com.bpm;
           const next = (com.bpm = checkIsNil(value) ? null : takeCorrectMetronomeBpm(value));
 
           return simpleUpdateReverse(backLocaleError(BackLocaleKey.CmComBpmSet), next, { was: prev, new: next });
         }),
 
-        setMeterSize: modifyCom('COM_MAIN', (com, { value }) => {
+        setMeterSize: modifyCom(AccessRightRule.CmComMain, (com, { value }) => {
           const was = cmComMetricNumTitles[com.s ?? 4];
           const next = (com.s = value);
 
@@ -63,7 +65,7 @@ export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBase
           });
         }),
 
-        changeLanguage: modifyCom('COM_MAIN', (com, { value }) => {
+        changeLanguage: modifyCom(AccessRightRule.CmComMain, (com, { value }) => {
           const was = com.l == null ? null : cmComLanguages[com.l];
           const next = (com.l = value);
 
@@ -73,7 +75,7 @@ export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBase
           });
         }),
 
-        changeDrive: modifyCom('COM_MAIN', (com, { value }, { visitInfo }) => {
+        changeDrive: modifyCom(AccessRightRule.CmComMain, (com, { value }, { visitInfo }) => {
           if (!visitInfo) throw '';
 
           const was = takeDriveTitle(com.d ?? CmComIntensityLevel.Medium, visitInfo.langi);
@@ -85,21 +87,21 @@ export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBase
           });
         }),
 
-        changeTon: modifyCom('COM_MAIN', (com, { value }) => {
+        changeTon: modifyCom(AccessRightRule.CmComMain, (com, { value }) => {
           const was = com.p;
           const next = (com.p = value);
 
           return simpleUpdateReverse(backLocaleError(BackLocaleKey.CmComTonSet), next, { was, new: next });
         }),
 
-        makeBemoled: modifyCom('COM_MAIN', (com, { value }) =>
+        makeBemoled: modifyCom(AccessRightRule.CmComMain, (com, { value }) =>
           simpleUpdate(
             (com.b = value),
             backLocaleError(value ? BackLocaleKey.CmComMadeFlat : BackLocaleKey.CmComMadeSharp),
           ),
         ),
 
-        toggleAudioLink: modifyCom('COM_AUDIO', async (com, { link }) => {
+        toggleAudioLink: modifyCom(AccessRightRule.CmComAudio, async (com, { link }) => {
           const prev = com.al ?? [];
 
           if (prev.some(pLink => pLink === link)) {
@@ -127,7 +129,7 @@ export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBase
         }),
 
         newCom: async ({ value: newCom }, { auth }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'COM', 'C')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmCom, CRUDOperation.C)) throw '';
 
           const texts = newCom.t?.map(textToNormalizedNewlines);
           const incorrects = texts
@@ -157,16 +159,16 @@ export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBase
           return { value: com.w, description: backLocaleError(BackLocaleKey.CmComCreated, { v: com.n }) };
         },
 
-        remove: modifyCom(['COM', 'D'], com =>
+        remove: modifyCom([AccessRightRule.CmCom, CRUDOperation.D], com =>
           simpleUpdate((com.isRemoved = Bool.True), backLocaleError(BackLocaleKey.CmComDeleted)),
         ),
 
-        bringBackToLife: modifyCom(['COM', 'C'], com =>
+        bringBackToLife: modifyCom([AccessRightRule.CmCom, CRUDOperation.C], com =>
           simpleUpdate((com.isRemoved = Bool.False), backLocaleError(BackLocaleKey.CmComRestored)),
         ),
 
         takeRemovedComs: async (_, { auth }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'COM', 'C')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmCom, CRUDOperation.C)) throw '';
 
           return {
             value: (
@@ -178,10 +180,10 @@ export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBase
           };
         },
         destroy: async ({ comw }, { auth }) => {
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'COM', 'C')) throw '';
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'COM', 'R')) throw '';
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'COM', 'U')) throw '';
-          if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'COM', 'D')) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmCom, CRUDOperation.C)) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmCom, CRUDOperation.R)) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmCom, CRUDOperation.U)) throw '';
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmCom, CRUDOperation.D)) throw '';
 
           const whereComw = eq(comDB.w, comw);
 

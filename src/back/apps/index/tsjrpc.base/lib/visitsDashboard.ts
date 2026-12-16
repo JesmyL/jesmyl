@@ -1,3 +1,4 @@
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import fs from 'fs';
 import path from 'path';
 import { hostRootDir } from 'back/envJson';
@@ -5,7 +6,7 @@ import { backLocaleError, translateBackTexts } from 'back/locales/back';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { ServerTsjrpcSatisfy } from 'back/complect/model/tsjrpc.satisfy';
 import { sokiServer } from 'back/complect/soki/SokiServer';
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import {
   markDashMessagesRead,
   sendCurrentDashReport,
@@ -59,14 +60,14 @@ const isLangi = (value: unknown): value is Langi => langis.some(langi => langi =
  * если не подошёл ни один вариант, вторая проверка бросает locale-ошибку доступа.
  */
 const throwIfNoPushTestAccess = async (auth: SokiAuthLogin | LocalSokiAuth | WebSocket | nil) => {
-  const hasDashAccess = await throwIfNoUserScopeAccessRight(auth, 'dash', 'DASH').then(
+  const hasDashAccess = await throwIfNoUserAccessRight(auth, AccessRightRule.DashVisitsDashboard).then(
     () => true,
     () => false,
   );
 
   if (hasDashAccess) return;
 
-  await throwIfNoUserScopeAccessRight(auth, 'general', 'ALL');
+  await throwIfNoUserAccessRight(auth, AccessRightRule.GeneralAll);
 };
 
 sokiServer.onOnlineCountChangeEvent.listen(({ count, login, isEnter }) => {
@@ -105,7 +106,7 @@ onVisitStoredEvent.listen(visit => {
  */
 export const indexTSJRPCBaseVisitsDashboard = {
   getVisitsDashboard_v2: async (_, { auth, client }) => {
-    await throwIfNoUserScopeAccessRight(auth, 'dash', 'DASH');
+    await throwIfNoUserAccessRight(auth, AccessRightRule.DashVisitsDashboard);
 
     if (!auth?.login) throw backLocaleError(BackLocaleKey.NoAccess);
     if (client) dashWatchers.add(client);
@@ -116,13 +117,13 @@ export const indexTSJRPCBaseVisitsDashboard = {
   },
 
   getDashMessages: async ({ kind, beforeId }, { auth, visitInfo }) => {
-    await throwIfNoUserScopeAccessRight(auth, 'dash', 'DASH');
+    await throwIfNoUserAccessRight(auth, AccessRightRule.DashVisitsDashboard);
 
     return { value: await takeDashMessages({ kind, beforeId }, visitInfo?.langi) };
   },
 
   getDashCounters: async (_, { auth }) => {
-    await throwIfNoUserScopeAccessRight(auth, 'dash', 'DASH');
+    await throwIfNoUserAccessRight(auth, AccessRightRule.DashVisitsDashboard);
 
     if (!auth?.login) throw backLocaleError(BackLocaleKey.NoAccess);
 
@@ -130,7 +131,7 @@ export const indexTSJRPCBaseVisitsDashboard = {
   },
 
   markDashMessagesRead_v1: async ({ kind }, { auth }) => {
-    await throwIfNoUserScopeAccessRight(auth, 'dash', 'DASH');
+    await throwIfNoUserAccessRight(auth, AccessRightRule.DashVisitsDashboard);
 
     if (!auth?.login) throw backLocaleError(BackLocaleKey.NoAccess);
 
@@ -138,7 +139,7 @@ export const indexTSJRPCBaseVisitsDashboard = {
   },
 
   sendDashEmailReport_v2: async (_, { auth }) => {
-    await throwIfNoUserScopeAccessRight(auth, 'dash', 'DASH');
+    await throwIfNoUserAccessRight(auth, AccessRightRule.DashVisitsDashboard);
 
     if (!auth?.login) throw backLocaleError(BackLocaleKey.NoAccess);
 
@@ -146,7 +147,7 @@ export const indexTSJRPCBaseVisitsDashboard = {
   },
 
   removeAllDownFiles: async (_, { auth }) => {
-    await throwIfNoUserScopeAccessRight(auth, 'dash', 'DASH');
+    await throwIfNoUserAccessRight(auth, AccessRightRule.DashVisitsDashboard);
 
     const downDir = `${hostRootDir}/down`;
 
@@ -156,13 +157,13 @@ export const indexTSJRPCBaseVisitsDashboard = {
   },
 
   getDashReportRecipients_v1: async (_, { auth }) => {
-    await throwIfNoUserScopeAccessRight(auth, 'dash', 'DASH');
+    await throwIfNoUserAccessRight(auth, AccessRightRule.DashVisitsDashboard);
 
     return { value: takeDashReportRecipients() };
   },
 
   setDashReportRecipients_v1: async ({ recipients }, { auth }) => {
-    await throwIfNoUserScopeAccessRight(auth, 'dash', 'DASH');
+    await throwIfNoUserAccessRight(auth, AccessRightRule.DashVisitsDashboard);
 
     if (checkIsNotObject(recipients)) throw 'Invalid recipients';
 
@@ -193,7 +194,7 @@ export const indexTSJRPCBaseVisitsDashboard = {
 
   /** Список пользователей с e-mail для добавления в получателей отчёта: имя берётся по правилу fio → nick → email → login. */
   getDashReportSelectableUsers: async (_, { auth }) => {
-    await throwIfNoUserScopeAccessRight(auth, 'dash', 'DASH');
+    await throwIfNoUserAccessRight(auth, AccessRightRule.DashVisitsDashboard);
 
     return {
       value: (await takeAllUsersTiny())

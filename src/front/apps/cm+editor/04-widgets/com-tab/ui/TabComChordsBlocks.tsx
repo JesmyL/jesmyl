@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { translateEditorBase } from '#basis/locale';
 import { LazyIcon } from '#shared/ui/the-icon/LazyIcon';
@@ -20,8 +22,8 @@ import {
 } from '../sub-ui/TextBlockPrevValueHistory';
 
 export const CmEditorComTabChordsBlocks = ({ ccom }: { ccom: EditableCom }) => {
-  const checkAccess = useCheckUserAccessRightsInScope();
-  const isDisabled = !checkAccess('cm', 'COM_CH', 'U');
+  const checkAccess = useCheckUserAccessRights();
+  const isDisabled = !checkAccess(AccessRightRule.CmComChords, CRUDOperation.U);
   const isHardChords = useAtomValue(cmComIsChordHardLevelAtom);
   const textList = isHardChords ? ccom.transposedHardChords() : ccom.transposedSimpleChords();
 
@@ -50,7 +52,7 @@ export const CmEditorComTabChordsBlocks = ({ ccom }: { ccom: EditableCom }) => {
         key={isHardChords}
         className="flex justify-between mt-2"
       >
-        {checkAccess('cm', 'COM_CH', 'C') && (
+        {checkAccess(AccessRightRule.CmComChords, CRUDOperation.C) && (
           <TheIconButton
             icon="PlusSignCircle"
             confirm={translateEditorBase(EditorLocaleKey.CmEditInsertBlockX, { x: 'b' })}
@@ -79,7 +81,7 @@ export const CmEditorComTabChordsBlocks = ({ ccom }: { ccom: EditableCom }) => {
               />
 
               <span className="flex gap-2">
-                {checkAccess('cm', 'COM_CH', 'U') && (
+                {checkAccess(AccessRightRule.CmComChords, CRUDOperation.U) && (
                   <CmEditorComTabTextBlockPrevValueButton
                     historyAtom={cmEditorComChordEditsHistoryAtom}
                     comw={ccom.wid}
@@ -93,7 +95,7 @@ export const CmEditorComTabChordsBlocks = ({ ccom }: { ccom: EditableCom }) => {
                     onClick={() => ccom.replaceBemoles(texti)}
                   />
                 )}
-                {checkAccess('cm', 'COM_CH', 'D') && (
+                {checkAccess(AccessRightRule.CmComChords, CRUDOperation.D) && (
                   <TheIconButton
                     icon="Cancel01"
                     confirm={translateEditorBase(EditorLocaleKey.DeleteX, { x: `\n\n${text}` })}
@@ -115,7 +117,7 @@ export const CmEditorComTabChordsBlocks = ({ ccom }: { ccom: EditableCom }) => {
               isDisabled={isDisabled}
               notEqLenInLine={notEqLenInLineList[texti]}
             />
-            {checkAccess('cm', 'COM_CH', 'C') && (
+            {checkAccess(AccessRightRule.CmComChords, CRUDOperation.C) && (
               <TheIconButton
                 icon="PlusSignCircle"
                 confirm={translateEditorBase(EditorLocaleKey.CmEditInsertBlockX, { x: 'h' })}

@@ -1,3 +1,4 @@
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { backLocaleError } from 'back/locales/back';
 import { ServerTsjrpcSatisfy } from 'back/complect/model/tsjrpc.satisfy';
 import { CmEditComOrderTsjrpcModel } from 'shared/api/tsjrpc/cm/edit-com-order.tsjrpc.model';
@@ -7,7 +8,7 @@ import { clearEmptyPositionsPack, copyPositions } from './positions.utils';
 import { modifyOrd, ModifyOrdParent } from './utils';
 
 export const cmEditComOrderServerTsjrpcPositions = {
-  copyOwnApplikatura: modifyOrd(ModifyOrdParent.Self, 'COM_APPS', (_, getCmComOrd) => {
+  copyOwnApplikatura: modifyOrd(ModifyOrdParent.Self, AccessRightRule.CmComApplicatura, (_, getCmComOrd) => {
     const cmOrd = getCmComOrd();
     const inhi = cmOrd.me.anchorInheritIndex;
     if (cmOrd.me.isAnchor) {
@@ -27,7 +28,7 @@ export const cmEditComOrderServerTsjrpcPositions = {
     return null;
   }),
 
-  removeOwnApplikatura: modifyOrd(ModifyOrdParent.Self, 'COM_APPS', (_, getCmComOrd) => {
+  removeOwnApplikatura: modifyOrd(ModifyOrdParent.Self, AccessRightRule.CmComApplicatura, (_, getCmComOrd) => {
     const cmOrd = getCmComOrd();
     const inhi = cmOrd.me.anchorInheritIndex;
     if (cmOrd.me.isAnchor) {

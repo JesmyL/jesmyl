@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateEditorBase } from '#basis/locale';
 import { ChordVisibleVariant } from '#shared/model/cm/Cm.model';
 import { BottomPopup } from '#shared/ui/popup/bottom-popup/BottomPopup';
@@ -21,9 +23,9 @@ export const CmEditorComTabComOrders = ({ ccom }: { ccom: EditableCom }) => {
   const [newBlockAdderPopupCom, setNewBlockAdderPopupCom] = useState<EditableCom | false>(false);
   const [toolProps, setToolProps] = useState<CmEditorComOrderToolsProps | false>(false);
   const [clickBetweenData, setClickBetweenOrds] = useState<CmComOrderOnClickBetweenData | null>(null);
-  const checkAccess = useCheckUserAccessRightsInScope();
-  const isCanCreate = checkAccess('cm', 'COM_ORD', 'C');
-  const isCanUpdate = checkAccess('cm', 'COM_ORD', 'U');
+  const checkAccess = useCheckUserAccessRights();
+  const isCanCreate = checkAccess(AccessRightRule.CmComOrder, CRUDOperation.C);
+  const isCanUpdate = checkAccess(AccessRightRule.CmComOrder, CRUDOperation.U);
   const { fontSize, ref } = useCmComPinchFontSize();
 
   const zeroProps = {

@@ -4,11 +4,11 @@ import { db } from 'back/drizzle/drizzle.db';
 import { tinyMakerGenerator } from 'back/drizzle/ex/tinyMaker';
 import { UserId } from 'back/drizzle/schema/user';
 import { jsonParseSecure } from 'back/json-secure';
-import { UserInfoUnsecure } from 'shared/api';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
+import { UserInfoUnsecureWithRole } from 'back/complect/model/user.model';
 
 export const [takeUserTiny, resetUserTiny] = tinyMakerGenerator(
-  0 as never as UserInfoUnsecure & { m: number; id: UserId },
+  0 as never as UserInfoUnsecureWithRole & { m: number },
   'l',
   backLocaleError(BackLocaleKey.UserNotFound),
   async mkSimpleWhere => (await db.select().from(userDB).where(mkSimpleWhere(userDB)).limit(1)).at(0),

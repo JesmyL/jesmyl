@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateEditorBase } from '#basis/locale';
 import { TheIconButton } from '#shared/ui/the-icon/TheIconButton';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
@@ -8,11 +10,11 @@ import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { CmEditorComTabTextBlocksLetterLowererButton } from './TextBlocksLetterLowererButton';
 
 export const CmEditorComTabTextBlocksToolbar = ({ ccom, onUpdate }: { ccom: EditableCom; onUpdate: () => void }) => {
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
 
   return (
     <>
-      {checkAccess('cm', 'COM', 'D') && (
+      {checkAccess(AccessRightRule.CmCom, CRUDOperation.D) && (
         <div className="flex gap-3">
           <CmEditorComTabTextBlocksLetterLowererButton
             com={ccom}
@@ -20,7 +22,7 @@ export const CmEditorComTabTextBlocksToolbar = ({ ccom, onUpdate }: { ccom: Edit
           />
         </div>
       )}
-      {checkAccess('cm', 'COM_TXT', 'C') && (
+      {checkAccess(AccessRightRule.CmComTexts, CRUDOperation.C) && (
         <TheIconButton
           icon="PlusSignCircle"
           confirm={translateEditorBase(EditorLocaleKey.CmEditorInsertNewBlock, { v: Bool.True })}

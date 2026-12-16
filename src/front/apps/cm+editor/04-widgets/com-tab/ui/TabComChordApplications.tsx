@@ -1,5 +1,7 @@
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { translateEditorBase } from '#basis/locale';
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { cmComChordsErrorDict } from 'shared/model/cm/chords';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { ChordVisibleVariant } from '#shared/model/cm/Cm.model';
@@ -27,9 +29,9 @@ const toastedChordsErrorComwSet = new Set<CmComWid>();
 
 export const CmEditorComTabChordApplications = ({ ccom }: { ccom: EditableCom }) => {
   const { updateLinePositions, linesOnUpdateSet, ordLinePositionsOnSend } = useCmEditorComTabUpdateLinePositions();
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
   const { fontSize, ref } = useCmComPinchFontSize();
-  const isAdmin = checkAccess('cm', 'COM_APPS', 'U');
+  const isAdmin = checkAccess(AccessRightRule.CmComApplicatura, CRUDOperation.U);
 
   useEffect(() => {
     if (!isAdmin) return;

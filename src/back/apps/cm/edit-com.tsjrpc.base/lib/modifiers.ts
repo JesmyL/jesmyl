@@ -1,4 +1,6 @@
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import { comDB } from 'back/drizzle.schema';
 import { dbUpdate } from 'back/drizzle/drizzle.db';
 import { selectPgCheckedExportableCom } from 'back/drizzle/ex/com.selectors';
@@ -15,29 +17,26 @@ import { eq } from 'drizzle-orm';
 import { CmComWid, IExportableCom, Langi } from 'shared/api';
 import { checkIsNowInCurrentDay } from 'shared/const/ms';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
-import { IndexAppAccessRightTitles } from 'shared/model/index/access-rights';
 import { checkIsString } from 'shared/utils/checkIs';
 import { checkIsEq } from 'shared/utils/checkIsEq';
 import { deepClone } from 'shared/utils/clone';
-import { CRUDOperation } from 'shared/utils/index/utils';
 import { forEachObjectEntries } from 'shared/utils/object.utils';
 import { resetComwTiny, takeComwTiny } from '../../com.tiny';
+import { AccessRightRuleCheck } from '../rightsCheck.model';
 import { cmShareServerTsjrpcMethods } from '../../tsjrpc.shares';
 
 type ComModifyResult = nil | string | TSJRPCFeedbackEntry;
 
 export const modifyCom =
   <Props extends { comw: CmComWid }>(
-    rightsCheck:
-      | keyof OmitOwn<IndexAppAccessRightTitles['cm'], 'info'>
-      | [keyof OmitOwn<IndexAppAccessRightTitles['cm'], 'info'>, CRUDOperation],
+    rightsCheck: AccessRightRuleCheck,
     mapper: (partialCom: IExportableCom, props: Props, tool: ServerTSJRPCTool) => PromiseOr<ComModifyResult>,
   ) =>
   async (props: Props, tool: ServerTSJRPCTool) => {
-    if (await throwIfNoUserScopeAccessRight(tool.auth?.login, 'cm', 'COM', 'U')) throw '';
+    if (await throwIfNoUserAccessRight(tool.auth?.login, AccessRightRule.CmCom, CRUDOperation.U)) throw '';
 
-    const [scope, operator] = checkIsString(rightsCheck) ? [rightsCheck] : rightsCheck;
-    if (await throwIfNoUserScopeAccessRight(tool.auth?.login, 'cm', scope, operator)) throw '';
+    const [rule, operator] = Array.isArray(rightsCheck) ? rightsCheck : [rightsCheck];
+    if (await throwIfNoUserAccessRight(tool.auth?.login, rule, operator)) throw '';
 
     const com = await selectPgCheckedExportableCom(props.comw, { amp: PgCheckFieldMode.RemoveIfNull });
 

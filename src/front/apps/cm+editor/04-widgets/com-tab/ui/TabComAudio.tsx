@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateEditorBase } from '#basis/locale';
 import { LazyIcon } from '#shared/ui/the-icon/LazyIcon';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
@@ -18,7 +20,7 @@ export const CmEditorComTabAudio = ({ ccom }: { ccom: EditableCom }) => {
   const [hrefs, setHrefs] = useState<HttpNumLeadLink[]>([]);
   const [removedHrefs, setRemovedHrefs] = useState<CmAudioSrc[]>([]);
   const [openAddBlock, setOpenAddBlock] = useState(false);
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
 
   useCmExtractHrefsFromHTML(innerHTML, mp3Rule, setHrefs, ccom?.audio);
 
@@ -34,7 +36,7 @@ export const CmEditorComTabAudio = ({ ccom }: { ccom: EditableCom }) => {
         <CmEditorComAudioControlledList
           srcs={ccom.audio}
           icon="CancelCircle"
-          isCanDelete={ccom.isDayFromCreate() || checkAccess('cm', 'COM_AUDIO', 'D')}
+          isCanDelete={ccom.isDayFromCreate() || checkAccess(AccessRightRule.CmComAudio, CRUDOperation.D)}
           onToggle={async src => {
             await toggleLinkExistance(src);
             setRemovedHrefs(removedHrefs.concat(src));
@@ -56,7 +58,7 @@ export const CmEditorComTabAudio = ({ ccom }: { ccom: EditableCom }) => {
           />
         </>
       )}
-      {checkAccess('cm', 'COM_AUDIO', 'C') &&
+      {checkAccess(AccessRightRule.CmComAudio, CRUDOperation.C) &&
         (openAddBlock ? (
           <>
             <h2>{translateEditorBase(EditorLocaleKey.CmEditAddAudio)}</h2>

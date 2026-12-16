@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { Button, DropdownMenu } from '#shared/components';
 import { checkIsArray } from 'shared/utils/checkIs';
 import { CmEditorComAudioTimeConfiguratorModalState } from '../model/TimeConfiguratorModal.model';
@@ -12,9 +14,9 @@ interface Props {
 }
 
 export const CmEditorComAudioTimeConfiguratorModalMenu = ({ state }: Props) => {
-  const checkAccess = useCheckUserAccessRightsInScope();
-  const isCanUpdate = checkAccess('cm', 'COM_AMARK', 'U');
-  const isCanDelete = checkAccess('cm', 'COM_AMARK', 'D');
+  const checkAccess = useCheckUserAccessRights();
+  const isCanUpdate = checkAccess(AccessRightRule.CmComAudioMarks, CRUDOperation.U);
+  const isCanDelete = checkAccess(AccessRightRule.CmComAudioMarks, CRUDOperation.D);
 
   if (!isCanUpdate && !isCanDelete) return null;
 

@@ -1,0 +1,32 @@
+import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+
+export const accessRightRuleLocaleKeys: Record<AccessRightRule, BackLocaleKey> = {
+  [AccessRightRule.GeneralAll]: BackLocaleKey.AccessRightRuleAll,
+  [AccessRightRule.CmEditor]: BackLocaleKey.AccessRightRuleCmEdit,
+  [AccessRightRule.CmCategory]: BackLocaleKey.AccessRightRuleCmCat,
+  [AccessRightRule.CmCom]: BackLocaleKey.AccessRightRuleCmCom,
+  [AccessRightRule.CmComMain]: BackLocaleKey.AccessRightRuleCmComMain,
+  [AccessRightRule.CmComApplicatura]: BackLocaleKey.AccessRightRuleCmComApps,
+  [AccessRightRule.CmComOrder]: BackLocaleKey.AccessRightRuleCmComOrd,
+  [AccessRightRule.CmComOrderEssence]: BackLocaleKey.AccessRightRuleCmComOrdL,
+  [AccessRightRule.CmComTexts]: BackLocaleKey.AccessRightRuleCmComTxt,
+  [AccessRightRule.CmComTextReplacements]: BackLocaleKey.AccessRightRuleCmComRp,
+  [AccessRightRule.CmComChords]: BackLocaleKey.AccessRightRuleCmComCh,
+  [AccessRightRule.CmComAudio]: BackLocaleKey.AccessRightRuleCmComAudio,
+  [AccessRightRule.CmComCategories]: BackLocaleKey.AccessRightRuleCmComCat,
+  [AccessRightRule.CmComRepeats]: BackLocaleKey.AccessRightRuleCmComRep,
+  [AccessRightRule.CmComAudioMarks]: BackLocaleKey.AccessRightRuleCmComAmark,
+  [AccessRightRule.CmComBroadcast]: BackLocaleKey.AccessRightRuleCmComTr,
+  [AccessRightRule.CmComLinks]: BackLocaleKey.AccessRightRuleCmComRef,
+  [AccessRightRule.CmComInterpretation]: BackLocaleKey.AccessRightRuleCmComIntp,
+  [AccessRightRule.CmChords]: BackLocaleKey.AccessRightRuleCmChord,
+  [AccessRightRule.CmEvents]: BackLocaleKey.AccessRightRuleCmEvent,
+  [AccessRightRule.CmMp3Rules]: BackLocaleKey.AccessRightRuleCmMp3,
+  [AccessRightRule.CmYoYeRules]: BackLocaleKey.AccessRightRuleCmEe,
+  [AccessRightRule.CmConstants]: BackLocaleKey.AccessRightRuleCmConst,
+  [AccessRightRule.SchSchedule]: BackLocaleKey.AccessRightRuleSchSch,
+  [AccessRightRule.QEditor]: BackLocaleKey.AccessRightRuleQEdit,
+  [AccessRightRule.StoragesList]: BackLocaleKey.AccessRightRuleStoragesList,
+  [AccessRightRule.DashVisitsDashboard]: BackLocaleKey.AccessRightRuleDashDash,
+};

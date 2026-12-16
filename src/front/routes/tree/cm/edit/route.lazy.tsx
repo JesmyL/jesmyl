@@ -1,4 +1,5 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateBase } from '#basis/locale';
 import { cmEditorInitialInvokes } from '$cm+editor/ext';
 import { cmEditorComTabChunksPreload } from '$cm+editor/widgets/com-tab';
@@ -19,8 +20,8 @@ export const Route = createLazyFileRoute('/cm/edit')({
 });
 
 function RouteComponent() {
-  const checkAccess = useCheckUserAccessRightsInScope();
-  if (!checkAccess('cm', 'EDIT')) return translateBase(BaseLocaleKey.NoAccess);
+  const checkAccess = useCheckUserAccessRights();
+  if (!checkAccess(AccessRightRule.CmEditor)) return translateBase(BaseLocaleKey.NoAccess);
 
   preloadCmEditorTabChunks();
 

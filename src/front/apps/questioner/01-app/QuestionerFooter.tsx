@@ -1,11 +1,13 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateBase } from '#basis/locale';
 import { AppFooter } from '$app/AppFooter';
 import { AppFooterItem } from '$app/AppFooterItem';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 
 export const QuestionerFooter = () => {
-  const checkAccessRights = useCheckUserAccessRightsInScope();
+  const checkAccessRights = useCheckUserAccessRights();
 
   return (
     <AppFooter appName="q">
@@ -17,7 +19,7 @@ export const QuestionerFooter = () => {
           title={translateBase(BaseLocaleKey.QuestionerAnswer)}
           icon="BubbleChat"
         />,
-        checkAccessRights('q', 'EDIT', 'U') && (
+        checkAccessRights(AccessRightRule.QEditor, CRUDOperation.U) && (
           <AppFooterItem
             key="redactor"
             idPostfix="redactor"
@@ -26,7 +28,7 @@ export const QuestionerFooter = () => {
             icon="MessageEdit01"
           />
         ),
-        checkAccessRights('q', 'EDIT') && (
+        checkAccessRights(AccessRightRule.QEditor) && (
           <AppFooterItem
             key="answers"
             idPostfix="answers"

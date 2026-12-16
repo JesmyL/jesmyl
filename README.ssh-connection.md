@@ -7,14 +7,14 @@ SSH-терминал для TOP-пользователей: страница `/a
 ## Точка входа
 
 Раздел «Взаимодействие» (`ActionsPage`, маршрут `/!other/$appName/actions`) содержит блок «SSH подключение» — `TopKey.SshConnection`, иконка `ComputerTerminal01`.
-Блок виден ТОЛЬКО пользователям с ролью TOP (`useIsTopUser`); остальным он не рендерится вовсе.
+Блок виден ТОЛЬКО пользователям с правом `AccessRightRule.GeneralAll` (`useCheckUserAccessRights`); остальным он не рендерится вовсе.
 
 ## Страница `/actions/ssh` и гейт роли
 
 Страница собрана как ленивый чанк: `React.lazy` живёт внутри крошечной обёртки маршрута `src/front/routes/tree/!other.$appName/actions/ssh.tsx`.
-Проверка роли стоит ДО ленивой загрузки: чанк страницы скачивается только для TOP-пользователей, прочие получают `null` и не грузят код терминала вообще.
+Проверка права `AccessRightRule.GeneralAll` (`checkAccess(AccessRightRule.GeneralAll)`) стоит ДО ленивой загрузки: чанк страницы скачивается только для обладателей этого права, прочие получают `null` и не грузят код терминала вообще.
 Бэкенд-путь SSH удалён: tsjrpc-серверов SSH и серверной папки SSH-сессий больше нет, фронт говорит с мостом напрямую по WebSocket.
-`throwIfNotTopUser` остался только для доступа к top-словарю (`requestFreshLocales`), не для SSH.
+`throwIfNoGeneralAllAccess` остался только для доступа к top-словарю (`requestFreshLocales`), не для SSH.
 
 ## Кэширование чанка страницы
 
@@ -125,7 +125,7 @@ Firewall/хостинг: порт **8443** должен быть доступе�
 | Учётные записи          | `.../SshPage/lib/accounts.ts` + `accountSession.ts`, `indexIDB.sshAccounts`                                          |
 | Хранилище подключений   | `indexIDB`, таблицы `sshAccounts` и `sshOpenTabs` (`src/front/apps/+index/07-shared/state/index-idb.ts`)             |
 | Блок в «Взаимодействии» | `src/front/apps/+index/03-pages/ActionsPage/ui/ActionsPage.tsx`                                                      |
-| Гейт роли TOP           | `src/back/complect/throwIfNoUserScopeAccessRight.ts` — `throwIfNotTopUser` (только для top-локалей)                  |
+| Гейт доступа GeneralAll   | `src/back/complect/throwIfNoUserAccessRight.ts` — `throwIfNoGeneralAllAccess` (только для top-локалей)                                        |
 
 ## Production specifics (продакшен-особенности)
 

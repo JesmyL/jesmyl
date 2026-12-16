@@ -1,4 +1,5 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateBase, translateEditorBase, translateTop } from '#basis/locale';
 import { useAppNameContext } from '#basis/state/contexts';
 import { parseScannedRemoteControlScreen } from '#features/broadcast/remote/control-link';
@@ -9,7 +10,6 @@ import { makeToastOKMoodConfig } from '#shared/ui/modal';
 import { PageContainerConfigurer } from '#shared/ui/phase-container/PageContainerConfigurer';
 import { QrReader } from '#shared/ui/qr-code/QrReader';
 import { LazyIcon } from '#shared/ui/the-icon/LazyIcon';
-import { useIsTopUser } from '$index/shared/state';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { Atom, atom } from 'atomaric';
 import { hostConfig } from 'shared/api';
@@ -27,8 +27,7 @@ export function IndexActionsPage() {
   const onHrefData = LinkAppActionFabric.useOnHrefData();
   const navigate = useNavigate();
   const appName = useAppNameContext();
-  const checkAccess = useCheckUserAccessRightsInScope();
-  const isTopUser = useIsTopUser();
+  const checkAccess = useCheckUserAccessRights();
 
   return (
     <PageContainerConfigurer
@@ -76,7 +75,7 @@ export function IndexActionsPage() {
             />
           </Link>
 
-          {!checkAccess('dash', 'DASH') || (
+          {!checkAccess(AccessRightRule.DashVisitsDashboard) || (
             <Link
               to="/!other/$appName/actions/dash"
               params={{ appName }}
@@ -90,7 +89,7 @@ export function IndexActionsPage() {
             </Link>
           )}
 
-          {!checkAccess('general', 'ALL') || (
+          {!checkAccess(AccessRightRule.GeneralAll) || (
             <Link
               to="/!other/$appName/actions/users"
               params={{ appName }}
@@ -104,7 +103,7 @@ export function IndexActionsPage() {
             </Link>
           )}
 
-          {!isTopUser || (
+          {!checkAccess(AccessRightRule.GeneralAll) || (
             <Link
               to="/!other/$appName/actions/ssh"
               params={{ appName }}

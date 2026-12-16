@@ -1,5 +1,6 @@
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { ServerTsjrpcSatisfy } from 'back/complect/model/tsjrpc.satisfy';
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import { comDB } from 'back/drizzle.schema';
 import { db } from 'back/drizzle/drizzle.db';
 import { eq } from 'drizzle-orm';
@@ -18,7 +19,7 @@ const selectAmp = async (comw: CmComWid) =>
 
 export const cmEditComExternalsTsjrpcAudioMarkPlaceholders = {
   takeFreshComAudioMarkPlaceholders: async ({ comw }, { auth, visitInfo }) => {
-    if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'COM_AMARK', 'R')) throw '';
+    if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmComAudioMarks, CRUDOperation.R)) throw '';
 
     return {
       value: {
@@ -30,12 +31,12 @@ export const cmEditComExternalsTsjrpcAudioMarkPlaceholders = {
 
   updateAudioMarkPlaceholders: async ({ comw, src, add, remove }, { auth }) => {
     const requiredOperations = new Set<CRUDOperation>();
-    if (checkIsNotNil(add)) requiredOperations.add('C');
-    if (checkIsNotNil(remove)) requiredOperations.add('D');
+    if (checkIsNotNil(add)) requiredOperations.add(CRUDOperation.C);
+    if (checkIsNotNil(remove)) requiredOperations.add(CRUDOperation.D);
 
     if (
       requiredOperations.size &&
-      (await throwIfNoUserScopeAccessRight(auth, 'cm', 'COM_AMARK', [...requiredOperations]))
+      (await throwIfNoUserAccessRight(auth, AccessRightRule.CmComAudioMarks, [...requiredOperations]))
     )
       throw '';
 

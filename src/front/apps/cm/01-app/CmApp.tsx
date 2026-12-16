@@ -1,4 +1,5 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { useCurrentAppSetter } from '#basis/lib/useCurrentAppSetter';
 import { translateBase } from '#basis/locale';
 import { constantsConfigAtom } from '#basis/state/constantsAtom';
@@ -27,7 +28,7 @@ export const CmApp = () => {
 
   useCurrentAppSetter('cm');
   const { maxSelectedComsCount } = useAtomValue(constantsConfigAtom);
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
 
   const selectedComws = useAtomValue(cmComSelectedComwsAtom);
 
@@ -60,7 +61,7 @@ export const CmApp = () => {
 
       <Global styles={blockCmGlobalCss} />
 
-      {checkAccess('cm', 'EDIT') && <RenderEditorOnce />}
+      {checkAccess(AccessRightRule.CmEditor) && <RenderEditorOnce />}
 
       <CmComSharedListActionInterpretator comListOnActionAtom={comListOnActionAtom} />
 

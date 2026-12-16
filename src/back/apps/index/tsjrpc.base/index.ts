@@ -4,10 +4,7 @@ import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { cmShareServerTsjrpcMethods } from 'back/apps/cm/tsjrpc.shares';
 import { makeTwiceKnownName } from 'back/complect/makeTwiceKnownName';
-import { userDB, userRoleDB } from 'back/drizzle.schema';
-import { db, dbUpdate } from 'back/drizzle/drizzle.db';
 import { hostRootDir } from 'back/envJson';
-import { jsonParseSecure } from 'back/json-secure';
 import {
   langLocaleBaseFileStoragesLazy,
   langLocaleDynamicFileStoragesLazy,
@@ -16,21 +13,16 @@ import {
 import { PostJRPCMessageScope } from 'back/dash/model';
 import { supportTelegramAuthorizations } from 'back/sides/telegram-bot/prod/authorize';
 import { TsjrpcBaseServer } from 'back/tsjrpc.base.server';
-import { takeLogginedAuthOrThrow } from 'back/utils';
 import { exec } from 'child_process';
-import { eq } from 'drizzle-orm';
 import { escapeRegExpSymbols, makeRegExp } from 'regexpert';
-import { Langi, UserInfoUnsecure, UserLogin } from 'shared/api';
+import { Langi } from 'shared/api';
 import { IndexTsjrpcModel } from 'shared/api/tsjrpc/index/basics.tsjrpc.model';
 import { constantsConfigurator } from 'shared/const/cm/constants.def';
 import { LocaleGroupKey } from 'shared/model/+locale/_LocaleGroupKey';
 import { emojiList } from 'shared/const/emojiList';
 import { howMillisecondsInHour } from 'shared/const/ms';
-import { UserAccessRole, UserAccessRoleInfo } from 'shared/model/index/access-rights';
 import { randomItem } from 'shared/randoms';
-import { iife } from 'shared/utils';
-import { switchCRUDAccesRightValue } from 'shared/utils/index/utils';
-import { forEachObjectEntries, objectKeys, objectLength } from 'shared/utils/object.utils';
+import { forEachObjectEntries, objectKeys } from 'shared/utils/object.utils';
 import { textToUpperCase } from 'shared/utils/string.utils';
 import {
   appVersionFileStore,
@@ -38,26 +30,28 @@ import {
   indexStameskaIconsFileStore,
   nounsFileStorage,
   pronounsFileStorage,
-  takeAccessRightTitles,
   valuesFileStore,
 } from '../file-stores';
 import { schGeneralTsjrpcBaseServer } from '../schedules/base-tsjrpc/general.tsjrpc.base';
 import { constantsConfigFileStore } from '../schedules/file-stores';
-import { resetUserRoleTiny, takeUserRoleTiny } from '../tinies/userRoleTiny';
-import { resetUserTiny, takeUserTiny } from '../tinies/userTiny';
 import { textTransferTsjrpcServer } from '../text-transfer.tsjrpc';
 import { indexServerTsjrpcShareMethods } from '../tsjrpc.methods';
+import { accessRightsMinVersion } from './lib/access-rights-version-blockers';
+import { indexTSJRPCBaseAddNewAccessRole } from './lib/addNewAccessRole';
+import { indexTSJRPCBaseAccessRightDicts } from './lib/getAccessRightDicts';
 import { indexTSJRPCBaseGetIconExistsPacks } from './lib/getIconExistsPacks';
 import { localeGroupMinVersions } from './lib/locale-version-blockers';
 import { indexAuthByTgUser } from './lib/makeAuthFromUser';
-import { makeUserAccessRights } from './lib/makeUserAccessRights';
 import { indexTSJRPCBaseOtherFooterIcons } from './lib/otherFooterIcons';
 import { otpTSJRPCMethods } from './lib/otp.methods';
 import { indexPushMethods } from './lib/push.methods';
 import { indexTSJRPCBaseRequestFreshLocales } from './lib/requestFreshLocales';
 import { indexTSJRPCBaseRequestFreshRemoteLocales } from './lib/requestFreshRemoteLocales';
 import { indexTSJRPCBaseRequestFreshes, throwIfNoEditorLocaleAccess } from './lib/requestFreshes';
+import { indexTSJRPCBaseRequestMyAccessRights } from './lib/requestMyAccessRights';
+import { indexTSJRPCBaseUpdateRoleAccessRight } from './lib/updateRoleAccessRight';
 import { indexTSJRPCBaseUpdateUserAccessRight } from './lib/updateUserAccessRight';
+import { indexTSJRPCBaseUpdateUserAccessRole } from './lib/updateUserAccessRole';
 import { indexTSJRPCBaseReportFrontError } from './lib/reportFrontError.methods';
 
 const deviceIdPostfixSymbols = '!@#$%^&*;.,?/|\\+=-'.split('');
@@ -91,100 +85,30 @@ export const indexServerTsjrpcBase = new (class Index extends TsjrpcBaseServer<I
         getFreshAppVersion: { minVersion: 0 },
         getFreshAppVersion_1: { minVersion: 0 },
         getDeviceId: { minVersion: 0 },
+        updateUserAccessRight_1: { minVersion: accessRightsMinVersion },
+        updateRoleAccessRight_1: { minVersion: accessRightsMinVersion },
+        updateUserAccessRole_1: { minVersion: accessRightsMinVersion },
+        addNewAccessRole_1: { minVersion: accessRightsMinVersion },
+        getAccessRightTitles_1: { minVersion: accessRightsMinVersion },
+        getUserInfoDict_1: { minVersion: accessRightsMinVersion },
+        getRoleUnfoDict_1: { minVersion: accessRightsMinVersion },
+        requestMyAccessRights: { minVersion: accessRightsMinVersion },
       },
       methods: {
         ...otpTSJRPCMethods,
         ...indexPushMethods,
         ...indexTSJRPCBaseUpdateUserAccessRight,
+        ...indexTSJRPCBaseUpdateRoleAccessRight,
+        ...indexTSJRPCBaseUpdateUserAccessRole,
+        ...indexTSJRPCBaseAddNewAccessRole,
+        ...indexTSJRPCBaseAccessRightDicts,
         ...indexTSJRPCBaseRequestFreshes,
         ...indexTSJRPCBaseRequestFreshLocales,
         ...indexTSJRPCBaseRequestFreshRemoteLocales,
+        ...indexTSJRPCBaseRequestMyAccessRights,
         ...indexTSJRPCBaseGetIconExistsPacks,
         ...indexTSJRPCBaseOtherFooterIcons,
         ...indexTSJRPCBaseReportFrontError,
-
-        updateUserAccessRole: async ({ login, role }, { auth: userAuth }) => {
-          const auth = takeLogginedAuthOrThrow(userAuth);
-
-          if (auth.login === login) throw backLocaleError(BackLocaleKey.RoleSelfChangeForbidden);
-
-          const yourUser = await takeUserTiny({ l: auth.login });
-
-          if (yourUser?.r !== 'TOP') throw backLocaleError(BackLocaleKey.NoAccessWithNumber, { n: 55412304234670 });
-
-          const mod = Date.now();
-          const where = eq(userDB.l, login);
-
-          if (role) {
-            const roleInfo = await takeUserRoleTiny({ n: role });
-            if (!roleInfo) throw backLocaleError(BackLocaleKey.RoleNotFound);
-            await dbUpdate(userDB, { r: role, m: mod }, where);
-          } else await dbUpdate(userDB, { r: null, m: mod }, where);
-
-          resetUserTiny({ l: login });
-
-          indexServerTsjrpcShareMethods.refreshAccessRights(
-            { rights: await makeUserAccessRights(login), mod },
-            { login },
-          );
-
-          return { value: { [login]: await takeUserTiny({ l: login }) } };
-        },
-
-        addNewAccessRole: async ({ role }) => {
-          const [existing] = await db
-            .select({ id: userRoleDB.id })
-            .from(userRoleDB)
-            .where(eq(userRoleDB.n, role))
-            .limit(1);
-          if (existing) throw backLocaleError(BackLocaleKey.RoleAlreadyExists);
-
-          await db.insert(userRoleDB).values({ n: role });
-
-          return { value: { [role]: await takeUserRoleTiny({ n: role }) } };
-        },
-
-        updateRoleAccessRight: async ({ operation, rule, scope, role }, { auth: userAuth }) => {
-          const auth = takeLogginedAuthOrThrow(userAuth);
-          const yourUser = await takeUserTiny({ l: auth.login });
-
-          if (yourUser?.r !== 'TOP') throw backLocaleError(BackLocaleKey.NoAccessWithNumber, { n: '068234765' });
-
-          const roleRights = await takeUserRoleTiny({ n: role });
-
-          if (!roleRights) throw backLocaleError(BackLocaleKey.RoleNotFound);
-
-          roleRights.r ??= {};
-          roleRights.r[scope] ??= {};
-          const mod = Date.now();
-
-          roleRights.r[scope][rule] = switchCRUDAccesRightValue(roleRights.r[scope][rule] ?? 0, operation);
-
-          if (!roleRights.r[scope][rule]) delete roleRights.r[scope][rule];
-          if (!objectLength(roleRights.r[scope])) delete roleRights.r[scope];
-
-          const usersWithRoleSet = new Set(
-            (await db.select({ l: userDB.l }).from(userDB).where(eq(userDB.r, role))).map(it => it.l),
-          );
-
-          indexServerTsjrpcShareMethods.refreshAccessRights({ rights: {}, mod: 0 }, (_, auth, client) => {
-            if (auth?.login && usersWithRoleSet.has(auth.login)) {
-              iife(async () => {
-                indexServerTsjrpcShareMethods.refreshAccessRights(
-                  { rights: await makeUserAccessRights(auth.login), mod },
-                  client,
-                );
-              });
-            }
-
-            return false;
-          });
-
-          await dbUpdate(userRoleDB, { r: roleRights.r ?? null }, eq(userRoleDB.n, role));
-          resetUserRoleTiny({ n: role });
-
-          return { value: { [role]: await takeUserRoleTiny({ n: role }) } };
-        },
 
         getDeviceId: async () => {
           const deviceId =
@@ -234,23 +158,6 @@ export const indexServerTsjrpcBase = new (class Index extends TsjrpcBaseServer<I
         },
         getIndexValues: async () => ({ value: valuesFileStore.getValue() }),
 
-        getAccessRightTitles: async (_, { visitInfo }) => ({ value: takeAccessRightTitles(visitInfo?.langi) }),
-        getUserInfoDict: async () => {
-          const userInfoDict: PRecord<UserLogin, UserInfoUnsecure> = {};
-
-          (await db.select().from(userDB)).forEach(
-            it => (userInfoDict[it.l] = { ...it, uauth: jsonParseSecure(it.auth) }),
-          );
-
-          return { value: userInfoDict };
-        },
-        getRoleUnfoDict: async () => {
-          const roleInfoDict: PRecord<UserAccessRole, UserAccessRoleInfo> = {};
-
-          (await db.select().from(userRoleDB)).forEach(it => (roleInfoDict[it.n] = it));
-
-          return { value: roleInfoDict };
-        },
         getIconPack: async ({ icon }) => ({ value: { pack: indexStameskaIconsFileStore.getValue()[icon] } }),
 
         getNounPron: args => {

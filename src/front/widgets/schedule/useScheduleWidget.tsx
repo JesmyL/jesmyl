@@ -1,4 +1,5 @@
 import { contextCreator } from '#shared/lib/contextCreator';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { useAuth, useUserInfoDict } from '$index/shared/state';
 import { useMemo } from 'react';
 import {
@@ -15,6 +16,7 @@ import {
   UserLogin,
 } from 'shared/api';
 import { takeDefaultScheduleWidget } from 'shared/const/schedule-widget/const';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { takeUserAuthName } from 'shared/utils/user.utils';
 import { ScheduleWidgetAppAtts, ScheduleWidgetAttRefs } from './ScheduleWidget.model';
 
@@ -52,11 +54,12 @@ export const defScheduleWidgetUserRights: ScheduleWidgetUserRights = {
 export const useScheduleWidgetRights = (schedule: IScheduleWidget | nil, rights?: ScheduleWidgetRights) => {
   const auth = useAuth();
   const userInfo = useUserInfoDict();
+  const checkAccess = useCheckUserAccessRights();
 
   return useMemo((): ScheduleWidgetRights => {
     if (rights !== undefined) return rights;
 
-    const isTopUser = auth.login ? userInfo.byLogin.get(auth.login)?.r === 'TOP' : false;
+    const isTopUser = checkAccess(AccessRightRule.GeneralAll);
 
     if (schedule == null)
       return {
@@ -162,7 +165,7 @@ export const useScheduleWidgetRights = (schedule: IScheduleWidget | nil, rights?
       userInfoById: userInfo.byId,
       userInfoByLogin: userInfo.byLogin,
     };
-  }, [auth, schedule, rights, userInfo]);
+  }, [auth, schedule, rights, userInfo, checkAccess]);
 };
 
 export const extractScheduleWidgetRole = (schedule: IScheduleWidget, roleMi: number) => {

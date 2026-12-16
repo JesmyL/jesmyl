@@ -1,4 +1,5 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { useConnectionState } from '#basis/lib/useConnectionState';
 import { translateBase } from '#basis/locale';
 import { appNames } from '#basis/model/App.model';
@@ -29,7 +30,7 @@ export const IndexOtherPage = () => {
 
   const currentAppName = useAppNameContext();
   const linkParams = { appName: currentAppName };
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
   const favouriteApps = takeKnownAppNames(useAtomValue(indexFavouriteAppsAtom));
 
   const auth = useAuth();
@@ -81,7 +82,7 @@ export const IndexOtherPage = () => {
       contentClass="flex column p-2"
       content={
         <>
-          <ScheduleWidgetAlarm isForceShow={checkAccess('cm', 'EDIT')} />
+          <ScheduleWidgetAlarm isForceShow={checkAccess(AccessRightRule.CmEditor)} />
           {!auth.nick && <IndexAuthorizeTelegramInlineAuthButton />}
           <Link
             to="/!other/$appName/settings"

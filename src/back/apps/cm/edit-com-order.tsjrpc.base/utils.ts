@@ -6,11 +6,10 @@ import { CmComOrderWid, CmComOrderWidDef, CmComWid, IExportableCom, IExportableO
 import { CmCom } from 'shared/const/cm/Com';
 import { CmComOrder } from 'shared/const/cm/order/Order';
 import { Bool } from 'shared/enums';
-import { IndexAppAccessRightTitles } from 'shared/model/index/access-rights';
 import { checkIsNil } from 'shared/utils/checkIs';
-import { CRUDOperation } from 'shared/utils/index/utils';
 import { objectLength } from 'shared/utils/object.utils';
 import { modifyCom } from '../edit-com.tsjrpc.base';
+import { AccessRightRuleCheck } from '../edit-com.tsjrpc.base/rightsCheck.model';
 
 export const enum ModifyOrdParent {
   Self,
@@ -25,9 +24,7 @@ export const enum ModifyOrdParent {
 
 export const modifyOrd = <Props extends { ordw: CmComOrderWid; comw: CmComWid }>(
   parent: ModifyOrdParent,
-  rightsCheck:
-    | keyof OmitOwn<IndexAppAccessRightTitles['cm'], 'info'>
-    | [keyof OmitOwn<IndexAppAccessRightTitles['cm'], 'info'>, CRUDOperation],
+  rightsCheck: AccessRightRuleCheck,
   modifier: (
     ord: IExportableOrder,
     getCmComOrd: () => CmComOrder,

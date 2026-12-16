@@ -1,6 +1,8 @@
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { backLocaleError } from 'back/locales/back';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import { takeUserLoginsByIds, takeUserTiny } from 'back/apps/index/tinies/userTiny';
 import { ServerTSJRPCTool, TsjrpcBaseServer } from 'back/tsjrpc.base.server';
 import type { TSJRPCFeedbackDiff } from 'back/tsjrpc.model';
@@ -56,7 +58,7 @@ export const storagesServerTsjrpcBase = new (class Storages extends TsjrpcBaseSe
 
           const auth = takeLogginedAuthOrThrow(tool.auth);
           try {
-            if (await throwIfNoUserScopeAccessRight(auth?.login, 'storages', 'LIST')) throw '';
+            if (await throwIfNoUserAccessRight(auth?.login, AccessRightRule.StoragesList)) throw '';
           } catch (_e) {
             return;
           }
@@ -99,7 +101,7 @@ export const storagesServerTsjrpcBase = new (class Storages extends TsjrpcBaseSe
         },
         createRack: async ({ title }, tool) => {
           const auth = takeLogginedAuthOrThrow(tool.auth);
-          if (await throwIfNoUserScopeAccessRight(auth?.login, 'storages', 'LIST', 'C')) throw '';
+          if (await throwIfNoUserAccessRight(auth?.login, AccessRightRule.StoragesList, CRUDOperation.C)) throw '';
           const authUser = await takeUserTiny({ l: auth.login });
 
           const { item, mod } = await storagesDirStorage.createItem(store => ({
@@ -512,7 +514,7 @@ function updateRack<Props extends StoragesTsjrpcRackSelector, RetValue, Ret exte
 ) {
   return async (props: Props, tool: ServerTSJRPCTool): Promise<Ret> => {
     const auth = takeLogginedAuthOrThrow(tool.auth);
-    if (await throwIfNoUserScopeAccessRight(auth.login, 'storages', 'LIST', 'U')) throw '';
+    if (await throwIfNoUserAccessRight(auth.login, AccessRightRule.StoragesList, CRUDOperation.U)) throw '';
     const authUser = await takeUserTiny({ l: auth.login });
     const authUserId = authUser.id;
     let ret: Ret = undefined!;

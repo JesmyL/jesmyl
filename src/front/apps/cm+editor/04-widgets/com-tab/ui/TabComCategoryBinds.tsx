@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { translateBase, translateEditorBase } from '#basis/locale';
@@ -19,7 +21,7 @@ import { checkIsNil } from 'shared/utils/checkIs';
 export const CmEditorComTabCategoryBinds = ({ ccom }: { ccom: EditableCom }) => {
   const icats = useLiveQuery(() => cmIDB.db.cats.toArray());
   const cats = useMemo(() => icats?.map(icat => new CmEditorCat(icat)), [icats]);
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
 
   if (!cats) return;
 
@@ -35,7 +37,7 @@ export const CmEditorComTabCategoryBinds = ({ ccom }: { ccom: EditableCom }) => 
                 label={cat.name}
                 type="tel"
                 inputClassName="bg-x1!"
-                disabled={!checkAccess('cm', 'COM_CAT', 'U')}
+                disabled={!checkAccess(AccessRightRule.CmComCategories, CRUDOperation.U)}
                 defaultValue={`${cat.dict[ccom.wid] || ''}`}
                 strongDefaultValue
                 onChanged={value => {
@@ -58,7 +60,7 @@ export const CmEditorComTabCategoryBinds = ({ ccom }: { ccom: EditableCom }) => 
                   postfix={translateBase(BaseLocaleKey.Delete)}
                   confirm={translateEditorBase(EditorLocaleKey.CmEditClearCollectionNumber, { n: cat.name })}
                   className="pointer text-xKO ml-5 mb-2"
-                  disabled={!checkAccess('cm', 'COM_CAT', 'U')}
+                  disabled={!checkAccess(AccessRightRule.CmComCategories, CRUDOperation.U)}
                   disabledReason={translateEditorBase(EditorLocaleKey.Denied)}
                   onClick={() =>
                     cmEditCatClientTsjrpcMethods.removeNativeComNum({
@@ -88,7 +90,7 @@ export const CmEditorComTabCategoryBinds = ({ ccom }: { ccom: EditableCom }) => 
                   </>
                 }
                 checked={cat.stackSet.has(ccom.wid)}
-                disabled={!checkAccess('cm', 'COM_CAT', 'U')}
+                disabled={!checkAccess(AccessRightRule.CmComCategories, CRUDOperation.U)}
                 onClick={() =>
                   cmEditCatClientTsjrpcMethods.toggleComExistence({
                     comw: ccom.wid,

@@ -29,13 +29,7 @@ import { DashCounters, DashMessageKind, DashMessagesPage } from 'shared/model/in
 import { checkLocaleDictIntegrity } from 'shared/utils/locale/checkLocaleDict.utils';
 import { forEachObjectEntries } from 'shared/utils/object.utils';
 import { toast } from 'sonner';
-import {
-  indexDashMessageVersionAtom,
-  indexIDB,
-  indexUserAccessRightsAtom,
-  indexVisitsOnlineAtom,
-  lastUpdatedIconsMd5HashAtom,
-} from '../state';
+import { indexDashMessageVersionAtom, indexIDB, indexVisitsOnlineAtom, lastUpdatedIconsMd5HashAtom } from '../state';
 
 const applyLocaleGroupDict = (args: {
   value: LocConfArgs['value'];
@@ -62,8 +56,8 @@ type IndexTsjrpcHandlerMap = {
 };
 
 const indexTsjrpcMethods = {
-  refreshAccessRights: async ({ rights, mod: lastModifiedAt }) => {
-    indexUserAccessRightsAtom.set(rights);
+  refreshAccessRights_1: async ({ rights, mod: lastModifiedAt }) => {
+    await indexIDB.set.myAccessRightRules(rights);
     indexIDB.updateLastModifiedAt(lastModifiedAt);
   },
   updateKnownIconPacks: async ({ actualIconPacks, iconsMd5Hash }) => {

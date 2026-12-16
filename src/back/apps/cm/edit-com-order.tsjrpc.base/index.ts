@@ -1,6 +1,8 @@
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { backLocaleError } from 'back/locales/back';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import { TsjrpcBaseServer } from 'back/tsjrpc.base.server';
 import { makeRegExp } from 'regexpert';
 import { CmEditComOrderTsjrpcModel } from 'shared/api/tsjrpc/cm/edit-com-order.tsjrpc.model';
@@ -29,45 +31,57 @@ export const cmEditComOrderServerTsjrpcBase =
           ...cmEditComOrderServerTsjrpcAnchor,
           ...cmEditComOrderServerTsjrpcPositions,
 
-          setKind: modifyOrd(ModifyOrdParent.Self, 'COM_ORD', (ord, getCmComOrd, { kind, newTypeTitle }) => {
-            if (kind == null) throw backLocaleError(BackLocaleKey.CmComOrderUnknownKind);
+          setKind: modifyOrd(
+            ModifyOrdParent.Self,
+            AccessRightRule.CmComOrder,
+            (ord, getCmComOrd, { kind, newTypeTitle }) => {
+              if (kind == null) throw backLocaleError(BackLocaleKey.CmComOrderUnknownKind);
 
-            ord.k = kind;
+              ord.k = kind;
 
-            return backLocaleError(BackLocaleKey.CmComOrdKindSet, {
-              b: makeOrdTitle(getCmComOrd),
-              v: newTypeTitle,
-            });
-          }),
+              return backLocaleError(BackLocaleKey.CmComOrdKindSet, {
+                b: makeOrdTitle(getCmComOrd),
+                v: newTypeTitle,
+              });
+            },
+          ),
 
-          bindChordBlock: modifyOrd(ModifyOrdParent.Self, 'COM_ORD', (ord, getCmComOrd, { chordi }) => {
-            ord.c = chordi;
+          bindChordBlock: modifyOrd(
+            ModifyOrdParent.Self,
+            AccessRightRule.CmComOrder,
+            (ord, getCmComOrd, { chordi }) => {
+              ord.c = chordi;
 
-            return backLocaleError(
-              getCmComOrd().isAnchor ? BackLocaleKey.CmComOrdRefChordAttached : BackLocaleKey.CmComOrdChordAttached,
-              { b: makeOrdTitle(getCmComOrd), i: chordi + 1 },
-            );
-          }),
+              return backLocaleError(
+                getCmComOrd().isAnchor ? BackLocaleKey.CmComOrdRefChordAttached : BackLocaleKey.CmComOrdChordAttached,
+                { b: makeOrdTitle(getCmComOrd), i: chordi + 1 },
+              );
+            },
+          ),
 
-          toggleVisibility: modifyOrd(ModifyOrdParent.Self, ['COM_ORD', 'D'], (ord, getCmComOrd) => {
-            const isVisible = getCmComOrd().isVisible;
-            const targetOrd = getCmComOrd().me.targetOrd;
+          toggleVisibility: modifyOrd(
+            ModifyOrdParent.Self,
+            [AccessRightRule.CmComOrder, CRUDOperation.D],
+            (ord, getCmComOrd) => {
+              const isVisible = getCmComOrd().isVisible;
+              const targetOrd = getCmComOrd().me.targetOrd;
 
-            if (!targetOrd) ord.v = undefined;
+              if (!targetOrd) ord.v = undefined;
 
-            if (isVisible === getCmComOrd().isVisible) {
-              if (targetOrd) ord.v = targetOrd.isVisible ? (isVisible ? 0 : undefined) : isVisible ? undefined : 1;
-              else ord.v = +!isVisible;
-            }
+              if (isVisible === getCmComOrd().isVisible) {
+                if (targetOrd) ord.v = targetOrd.isVisible ? (isVisible ? 0 : undefined) : isVisible ? undefined : 1;
+                else ord.v = +!isVisible;
+              }
 
-            if (checkIsNil(ord.v)) delete ord.v;
+              if (checkIsNil(ord.v)) delete ord.v;
 
-            return backLocaleError(ord.v ? BackLocaleKey.CmComOrdMadeVisible : BackLocaleKey.CmComOrdMadeInvisible, {
-              b: makeOrdTitle(getCmComOrd),
-            });
-          }),
+              return backLocaleError(ord.v ? BackLocaleKey.CmComOrdMadeVisible : BackLocaleKey.CmComOrdMadeInvisible, {
+                b: makeOrdTitle(getCmComOrd),
+              });
+            },
+          ),
 
-          toggleAnchorInhVis: modifyOrd(ModifyOrdParent.Lead, 'COM_ORD', (leadOrd, getCmComOrd) => {
+          toggleAnchorInhVis: modifyOrd(ModifyOrdParent.Lead, AccessRightRule.CmComOrder, (leadOrd, getCmComOrd) => {
             const cmOrd = getCmComOrd();
             const inhi = cmOrd.me.anchorInheritIndex;
 
@@ -93,25 +107,29 @@ export const cmEditComOrderServerTsjrpcBase =
             );
           }),
 
-          remove: modifyOrd(ModifyOrdParent.Self, 'COM_ORD', async (ord, getCmComOrd, { ordw }, { auth }, com) => {
-            if (
-              !checkIsNowInCurrentDay(ord.cre ?? com.w) &&
-              (await throwIfNoUserScopeAccessRight(auth, 'cm', 'COM_ORD', 'D'))
-            )
-              throw '';
+          remove: modifyOrd(
+            ModifyOrdParent.Self,
+            AccessRightRule.CmComOrder,
+            async (ord, getCmComOrd, { ordw }, { auth }, com) => {
+              if (
+                !checkIsNowInCurrentDay(ord.cre ?? com.w) &&
+                (await throwIfNoUserAccessRight(auth, AccessRightRule.CmComOrder, CRUDOperation.D))
+              )
+                throw '';
 
-            const description = backLocaleError(
-              getCmComOrd().isAnchor ? BackLocaleKey.CmComOrdRefRemoved : BackLocaleKey.CmComOrdRemoved,
-              { b: makeOrdTitle(getCmComOrd) },
-            );
+              const description = backLocaleError(
+                getCmComOrd().isAnchor ? BackLocaleKey.CmComOrdRefRemoved : BackLocaleKey.CmComOrdRemoved,
+                { b: makeOrdTitle(getCmComOrd) },
+              );
 
-            com.o ??= [];
-            com.o = com.o.filter(ord => ord.w !== ordw && ord.a !== ordw);
+              com.o ??= [];
+              com.o = com.o.filter(ord => ord.w !== ordw && ord.a !== ordw);
 
-            return description;
-          }),
+              return description;
+            },
+          ),
 
-          setTexti: modifyOrd(ModifyOrdParent.Self, 'COM_ORD', (ord, getCmComOrd, { texti }) => {
+          setTexti: modifyOrd(ModifyOrdParent.Self, AccessRightRule.CmComOrder, (ord, getCmComOrd, { texti }) => {
             ord.t = texti;
 
             return backLocaleError(BackLocaleKey.CmComOrdTextAttached, {
@@ -120,16 +138,20 @@ export const cmEditComOrderServerTsjrpcBase =
             });
           }),
 
-          toggleVisibilityInMiniMode: modifyOrd(ModifyOrdParent.Self, 'COM_ORD', (ord, getCmComOrd) => {
-            ord.o = ord.o ? undefined : 1;
+          toggleVisibilityInMiniMode: modifyOrd(
+            ModifyOrdParent.Self,
+            AccessRightRule.CmComOrder,
+            (ord, getCmComOrd) => {
+              ord.o = ord.o ? undefined : 1;
 
-            return backLocaleError(BackLocaleKey.CmComOrdMiniLinkVisible, {
-              b: makeOrdTitle(getCmComOrd),
-              v: !!ord.o,
-            });
-          }),
+              return backLocaleError(BackLocaleKey.CmComOrdMiniLinkVisible, {
+                b: makeOrdTitle(getCmComOrd),
+                v: !!ord.o,
+              });
+            },
+          ),
 
-          toggleTitleVisibility: modifyOrd(ModifyOrdParent.Self, 'COM_ORD', (ord, getCmComOrd) => {
+          toggleTitleVisibility: modifyOrd(ModifyOrdParent.Self, AccessRightRule.CmComOrder, (ord, getCmComOrd) => {
             ord.e = ord.e ? undefined : 1;
 
             return backLocaleError(BackLocaleKey.CmComOrdTitleVisible, {
@@ -140,7 +162,7 @@ export const cmEditComOrderServerTsjrpcBase =
 
           setPositionsLine: modifyOrd(
             ModifyOrdParent.WatchOrSelf,
-            'COM_APPS',
+            AccessRightRule.CmComApplicatura,
             (ord, getCmComOrd, { linei, line, lineChangesText }) => {
               const inhi = getCmComOrd().me.anchorInheritIndex;
               const sortedLine = Array.from(new Set(line)).sort((a, b) => a - b);
@@ -165,33 +187,41 @@ export const cmEditComOrderServerTsjrpcBase =
             },
           ),
 
-          trimOverPositions: modifyOrd(ModifyOrdParent.Self, 'COM_APPS', (ord, getCmComOrd, _, __, com) => {
-            if (checkIsNil(com.t)) throw backLocaleError(BackLocaleKey.CmComNoTexts);
+          trimOverPositions: modifyOrd(
+            ModifyOrdParent.Self,
+            AccessRightRule.CmComApplicatura,
+            (ord, getCmComOrd, _, __, com) => {
+              if (checkIsNil(com.t)) throw backLocaleError(BackLocaleKey.CmComNoTexts);
 
-            const inhi = getCmComOrd().me.anchorInheritIndex;
-            const positions = checkIsNotNil(inhi) ? getCmComOrd().me.leadOrd?.me.source?.top._p?.[inhi] : ord.p;
+              const inhi = getCmComOrd().me.anchorInheritIndex;
+              const positions = checkIsNotNil(inhi) ? getCmComOrd().me.leadOrd?.me.source?.top._p?.[inhi] : ord.p;
 
-            if (checkIsNil(ord.t) || !com.t[ord.t]) throw backLocaleError(BackLocaleKey.CmComTextMissing);
-            if (checkIsNil(positions)) return null;
+              if (checkIsNil(ord.t) || !com.t[ord.t]) throw backLocaleError(BackLocaleKey.CmComTextMissing);
+              if (checkIsNil(positions)) return null;
 
-            const textLinesCount = objectLength(com.t[ord.t].split(makeRegExp('/\n/')));
-            if (textLinesCount < objectLength(positions)) positions.length = textLinesCount;
+              const textLinesCount = objectLength(com.t[ord.t].split(makeRegExp('/\n/')));
+              if (textLinesCount < objectLength(positions)) positions.length = textLinesCount;
 
-            return backLocaleError(BackLocaleKey.CmComOrdApplikaturaTrimmed, {
-              b: makeOrdTitle(getCmComOrd),
-            });
-          }),
+              return backLocaleError(BackLocaleKey.CmComOrdApplikaturaTrimmed, {
+                b: makeOrdTitle(getCmComOrd),
+              });
+            },
+          ),
 
-          setModulationValue: modifyOrd(ModifyOrdParent.Self, 'COM_ORD', (ord, getCmComOrd, { value }) => {
-            updateCmComOrderModulationValue(ord, value);
+          setModulationValue: modifyOrd(
+            ModifyOrdParent.Self,
+            AccessRightRule.CmComOrder,
+            (ord, getCmComOrd, { value }) => {
+              updateCmComOrderModulationValue(ord, value);
 
-            return backLocaleError(BackLocaleKey.CmComOrdModulationSet, {
-              b: makeOrdTitle(getCmComOrd),
-              v: value,
-            });
-          }),
+              return backLocaleError(BackLocaleKey.CmComOrdModulationSet, {
+                b: makeOrdTitle(getCmComOrd),
+                v: value,
+              });
+            },
+          ),
 
-          isBmSwitch: modifyOrd(ModifyOrdParent.Self, 'COM_ORD', (ord, getCmComOrd) => {
+          isBmSwitch: modifyOrd(ModifyOrdParent.Self, AccessRightRule.CmComOrder, (ord, getCmComOrd) => {
             const isAdd = updateCmComOrderTonTypeSwitcherValue(ord);
 
             return backLocaleError(isAdd ? BackLocaleKey.CmComOrdTonSet : BackLocaleKey.CmComOrdTonRemoved, {

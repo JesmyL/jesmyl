@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { QuestionerBlankListPage } from '$q/pages/BlankListPage/ui/Page';
 import { createLazyFileRoute } from '@tanstack/react-router';
 
@@ -7,9 +9,9 @@ export const Route = createLazyFileRoute('/q/r/')({
 });
 
 export function RouteComponent() {
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
 
-  if (!checkAccess('q', 'EDIT', 'U')) return;
+  if (!checkAccess(AccessRightRule.QEditor, CRUDOperation.U)) return;
 
   return <QuestionerBlankListPage />;
 }

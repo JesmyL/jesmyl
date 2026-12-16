@@ -1,5 +1,6 @@
 import { DexieDB } from '#shared/lib/DexieDB';
 import { DeviceId, IScheduleWidget, ScheduleWidgetPhotoKey } from 'shared/api';
+import { UserAccessRightRules } from 'shared/model/index/access-rights.model';
 import { StameskaIconName } from 'stameska-icon/pack';
 import { StameskaIconPack } from 'stameska-icon/utils';
 import { MyFileId } from 'x/my-files';
@@ -28,6 +29,7 @@ interface Storage {
   appColorGamutIndex: number | null;
   deviceId: DeviceId | null;
   sshVaultSalt: Uint8Array | null;
+  myAccessRightRules: UserAccessRightRules;
 
   schs: IScheduleWidget[];
   schedulePhotos: { key: ScheduleWidgetPhotoKey; src: string }[];
@@ -47,6 +49,7 @@ class IndexIDB extends DexieDB<Storage> {
         appColorGamutIndex: [null],
         deviceId: [null],
         sshVaultSalt: [null],
+        myAccessRightRules: [{}],
 
         schs: {
           w: '++',

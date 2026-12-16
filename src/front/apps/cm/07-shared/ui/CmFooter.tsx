@@ -1,4 +1,5 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateBase } from '#basis/locale';
 import { AppFooter } from '$app/AppFooter';
 import { AppFooterItem } from '$app/AppFooterItem';
@@ -8,7 +9,7 @@ import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 
 export const CmFooter = () => {
   const isShowPlayer = useAtomValue(indexIsShowPlayerInFooterAtom);
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
 
   return (
     <AppFooter appName="cm">
@@ -39,7 +40,7 @@ export const CmFooter = () => {
           />
         ),
 
-        checkAccess('cm', 'EDIT') && (
+        checkAccess(AccessRightRule.CmEditor) && (
           <AppFooterItem
             key="edit"
             idPostfix="cm-edit"

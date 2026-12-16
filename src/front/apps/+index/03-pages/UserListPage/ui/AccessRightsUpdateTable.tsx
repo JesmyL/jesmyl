@@ -1,85 +1,37 @@
-import { translateBase } from '#basis/locale';
 import { QueryKey } from '#basis/model/QueryKey.model';
-import { IconCheckbox } from '#shared/ui/the-icon/IconCheckbox';
 import { indexTsjrpcClientMethods } from '$index/shared/tsjrpc';
 import { useQuery } from '@tanstack/react-query';
-import { IndexTsjrpcModel } from 'shared/api/tsjrpc/index/basics.tsjrpc.model';
-import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
-import { accessRightsCRUDOperations, CRUDOperation } from 'shared/utils/index/utils';
-import { mapObjectEntries } from 'shared/utils/object.utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { IndexUserListAccessRightsUpdateTableGroup } from './AccessRightsUpdateTableGroup';
 
 export function IndexUserListAccessRightsUpdateTable({
   onChange,
   takeRuleClassName,
   takeIsChecked,
 }: {
-  onChange: (args: Parameters<IndexTsjrpcModel['updateRoleAccessRight']>[0]) => Promise<unknown>;
-  takeRuleClassName?: (scope: string, rule: string) => string | und;
-  takeIsChecked: (scope: string, rule: string, operation: CRUDOperation) => boolean;
+  onChange: (args: { rule: AccessRightRule; operation: CRUDOperation }) => Promise<unknown>;
+  takeRuleClassName?: (rule: AccessRightRule) => string | und;
+  takeIsChecked: (rule: AccessRightRule, operation: CRUDOperation) => boolean;
 }) {
-  const { data: rightTitles } = useQuery({
+  const { data: rightTitleGroups } = useQuery({
     queryKey: [QueryKey.AccessRightTitles],
-    queryFn: () => indexTsjrpcClientMethods.getAccessRightTitles(),
+    queryFn: () => indexTsjrpcClientMethods.getAccessRightTitles_1(),
   });
 
-  if (rightTitles == null) return;
+  if (rightTitleGroups == null) return;
 
   return (
     <>
-      {mapObjectEntries(rightTitles, (scope, { info, ...rightTitles }) => {
-        if (!info) return;
-
-        return (
-          <div
-            key={scope}
-            className={scope === 'general' ? 'disabled' : undefined}
-          >
-            <h2>
-              {info.title} ({scope})
-            </h2>
-
-            <table className="ml-2">
-              {crudTableTHeader}
-              <tbody>
-                {mapObjectEntries(rightTitles, (rule, title) => {
-                  return (
-                    <tr
-                      key={rule}
-                      className={takeRuleClassName?.(scope, rule)}
-                    >
-                      {accessRightsCRUDOperations.map(operation => {
-                        return (
-                          <td key={operation}>
-                            <IconCheckbox
-                              className="ml-1"
-                              checked={takeIsChecked(scope, rule, operation)}
-                              onClick={() => onChange({ operation, rule, scope, role: '-' } as never)}
-                            />
-                          </td>
-                        );
-                      })}
-                      <td>
-                        <span className="mx-2">{title}</span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        );
-      })}
+      {rightTitleGroups.map(group => (
+        <IndexUserListAccessRightsUpdateTableGroup
+          key={group.title}
+          group={group}
+          onChange={onChange}
+          takeRuleClassName={takeRuleClassName}
+          takeIsChecked={takeIsChecked}
+        />
+      ))}
     </>
   );
 }
-
-const crudTableTHeader = (
-  <thead>
-    <tr>
-      {accessRightsCRUDOperations.map(operation => (
-        <th key={operation}>{operation}</th>
-      ))}
-      <th>{translateBase(BaseLocaleKey.Name)}</th>
-    </tr>
-  </thead>
-);

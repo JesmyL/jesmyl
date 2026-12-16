@@ -1,4 +1,5 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateBase } from '#basis/locale';
 import { cmComOpenedFromEventSchwAtom, useCmComLastOpenComw } from '$cm/entities/com';
 import { useAtomValue } from 'atomaric';
@@ -12,11 +13,11 @@ const CmEditorEditComTool = lazy(() =>
 );
 
 export default function CmComToolRedact() {
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
   const comw = useCmComLastOpenComw();
   const schw = useAtomValue(cmComOpenedFromEventSchwAtom);
 
-  if (!checkAccess('cm', 'EDIT')) return;
+  if (!checkAccess(AccessRightRule.CmEditor)) return;
 
   return (
     <Suspense>

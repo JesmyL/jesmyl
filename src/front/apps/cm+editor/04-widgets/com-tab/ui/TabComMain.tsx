@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateBase, translateEditorBase } from '#basis/locale';
 import { InputWithLoadingIcon } from '#basis/ui/InputWithLoadingIcon';
 import { Button } from '#shared/components';
@@ -31,7 +33,7 @@ import { mapObjectEntries } from 'shared/utils/object.utils';
 
 export const CmEditorComTabMain = ({ ccom }: { ccom: EditableCom }) => {
   const [name, setName] = useState('');
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
   const nameEeCorrects = useTextEeIncorrects(name);
   // Валидация имени кома: дополнительно разрешаем « — », запрещённое в текстовых блоках
   const nameCorrects = takeTextBlockLocalIncorrects(name, comNameExtraSymbolsStr) ?? nameEeCorrects;
@@ -44,8 +46,8 @@ export const CmEditorComTabMain = ({ ccom }: { ccom: EditableCom }) => {
     />
   );
 
-  if (!checkAccess('cm', 'COM_MAIN', 'U')) return comNode;
-  const canFixIntp = checkAccess('cm', 'COM_INTP', 'C', ccom.wid);
+  if (!checkAccess(AccessRightRule.CmComMain, CRUDOperation.U)) return comNode;
+  const canFixIntp = checkAccess(AccessRightRule.CmComInterpretation, CRUDOperation.C, ccom.wid);
 
   return (
     <>
@@ -121,7 +123,7 @@ export const CmEditorComTabMain = ({ ccom }: { ccom: EditableCom }) => {
           />
         </>
       )}
-      {checkAccess('cm', 'COM', 'D') && (
+      {checkAccess(AccessRightRule.CmCom, CRUDOperation.D) && (
         <>
           <TheIconButton
             icon="Delete01"

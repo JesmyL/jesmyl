@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateBase } from '#basis/locale';
 import { FaceItem } from '#basis/ui/FaceItem';
 import { PageContainerConfigurer } from '#shared/ui/phase-container/PageContainerConfigurer';
@@ -14,7 +16,7 @@ import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { useQuestionerBlankListCreateBlankMutation } from '../api/useQuestionerCreateBlankMutation';
 
 export const QuestionerBlankListPage = () => {
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
   const [isOpenTools, setIsOpenTools] = useState(false);
   const navigate = useNavigate();
   const createBlankMutation = useQuestionerBlankListCreateBlankMutation();
@@ -48,7 +50,7 @@ export const QuestionerBlankListPage = () => {
             open={isOpenTools}
             onClose={setIsOpenTools}
           >
-            {checkAccess('q', 'EDIT', 'C') && (
+            {checkAccess(AccessRightRule.QEditor, CRUDOperation.C) && (
               <BottomPopupItem
                 icon="PlusSign"
                 iconNode={createBlankMutation.isPending && <TheIconLoading />}

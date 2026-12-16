@@ -1,7 +1,8 @@
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { backLocaleError } from 'back/locales/back';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { ServerTsjrpcSatisfy } from 'back/complect/model/tsjrpc.satisfy';
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import { comDB } from 'back/drizzle.schema';
 import { db, dbUpdate } from 'back/drizzle/drizzle.db';
 import { eq } from 'drizzle-orm';
@@ -44,19 +45,21 @@ export const cmEditComExternalsTsjrpcAudioMarks = {
 
       for (const [time, selector] of objectEntries(newPack)) {
         if (checkIsNil(selector)) {
-          requiredOperations.add('D');
+          requiredOperations.add(CRUDOperation.D);
           continue;
         }
 
         const existingSelector = existingMarks?.[takeMarkTimeScalar(time)];
 
-        requiredOperations.add(checkIsNotNil(existingSelector) && existingSelector !== '' ? 'U' : 'C');
+        requiredOperations.add(
+          checkIsNotNil(existingSelector) && existingSelector !== '' ? CRUDOperation.U : CRUDOperation.C,
+        );
       }
     }
 
     if (
       requiredOperations.size &&
-      (await throwIfNoUserScopeAccessRight(auth, 'cm', 'COM_AMARK', [...requiredOperations]))
+      (await throwIfNoUserAccessRight(auth, AccessRightRule.CmComAudioMarks, [...requiredOperations]))
     )
       throw '';
 
@@ -117,7 +120,7 @@ export const cmEditComExternalsTsjrpcAudioMarks = {
   },
 
   changeAudioMarkTime_v1: async ({ newTime, src, time, comw }, { auth }) => {
-    if (await throwIfNoUserScopeAccessRight(auth, 'cm', 'COM_AMARK', 'U')) throw '';
+    if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmComAudioMarks, CRUDOperation.U)) throw '';
 
     const comMarks =
       takeFlatCmComAudioMarkPack(

@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateEditorBase } from '#basis/locale';
 import { propagationStopper } from '#shared/lib/event-funcs';
 import { ChordVisibleVariant } from '#shared/model/cm/Cm.model';
@@ -23,8 +25,8 @@ import { CmEditorTabComRepeatsCountButtonPanel } from './CountButtonPanel';
 export const CmEditorTabComRepeats = ({ ccom }: { ccom: EditableCom }) => {
   const [isReadySetChordBlock, setIsReadySetChordBlock] = useState(false);
   const confirm = useConfirm();
-  const checkAccess = useCheckUserAccessRightsInScope();
-  const isCantRedact = !checkAccess('cm', 'COM_REP', 'U');
+  const checkAccess = useCheckUserAccessRights();
+  const isCantRedact = !checkAccess(AccessRightRule.CmComRepeats, CRUDOperation.U);
   const { fontSize, ref } = useCmComPinchFontSize();
 
   const ordwsOnLoadSet = useAtomValue(cmEditorTabComRepeatsOnLoadAtom);

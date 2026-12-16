@@ -39,10 +39,10 @@ export const indexTsjrpcClientMethods = new (class Index extends TsjrpcClient<In
         authMeByTelegramMiniButton: { onResponse: tgAuthorize },
         authMeByTelegramInScheduleDay: { onResponse: tgAuthorize },
 
-        updateUserAccessRight: userUpdaters,
-        updateUserAccessRole: userUpdaters,
-        addNewAccessRole: roleUpdaters,
-        updateRoleAccessRight: roleUpdaters,
+        updateUserAccessRight_1: userUpdaters,
+        updateUserAccessRole_1: userUpdaters,
+        addNewAccessRole_1: roleUpdaters,
+        updateRoleAccessRight_1: roleUpdaters,
 
         getIconPack: {
           onResponse: ({ pack }) => {

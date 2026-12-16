@@ -1,6 +1,8 @@
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { backLocaleError } from 'back/locales/back';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import { takeUserLoginsByIds, takeUserTiny } from 'back/apps/index/tinies/userTiny';
 import { ServerTSJRPCTool, TsjrpcBaseServer } from 'back/tsjrpc.base.server';
 import { takeLogginedAuthOrThrow } from 'back/utils';
@@ -48,7 +50,7 @@ export const questionerAdminServerTsjrpcBase =
           },
 
           getAdminBlank: async ({ blankw }, { auth }) => {
-            if (await throwIfNoUserScopeAccessRight(auth, 'q', 'EDIT', 'U')) throw '';
+            if (await throwIfNoUserAccessRight(auth, AccessRightRule.QEditor, CRUDOperation.U)) throw '';
             const blank = await questionerBlanksStore.getItem(blankw);
 
             return { value: blank ? { ...blank, w: blankw } : null };
@@ -273,7 +275,7 @@ function updateBlank<Args extends QuestionerBlankSelector>(
 ): (args: Args, tool: ServerTSJRPCTool) => void {
   return async (args, tool) => {
     const auth = takeLogginedAuthOrThrow(tool.auth);
-    if (await throwIfNoUserScopeAccessRight(auth.login, 'q', 'EDIT', 'U')) throw '';
+    if (await throwIfNoUserAccessRight(auth.login, AccessRightRule.QEditor, CRUDOperation.U)) throw '';
 
     const authUser = await takeUserTiny({ l: auth.login });
     const blank = await questionerBlanksStore.getItem(args.blankw);

@@ -1,5 +1,7 @@
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { translateBase, translateEditorBase } from '#basis/locale';
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { Button } from '#shared/components/ui/button';
 import { ButtonGroup } from '#shared/components/ui/button-group';
 import { scrollIntoViewOfContainer } from '#shared/lib/utils';
@@ -74,9 +76,9 @@ const playbackRateAtom = lazyInit(() => atom(1));
 export const CmEditorTabComAudioMarks = iife(() => {
   const Child = ({ ccom }: { ccom: EditableCom }) => {
     const navigate = useNavigate();
-    const checkAccess = useCheckUserAccessRightsInScope();
-    const isCanCreate = checkAccess('cm', 'COM_AMARK', 'C');
-    const isCanUpdate = checkAccess('cm', 'COM_AMARK', 'U');
+    const checkAccess = useCheckUserAccessRights();
+    const isCanCreate = checkAccess(AccessRightRule.CmComAudioMarks, CRUDOperation.C);
+    const isCanUpdate = checkAccess(AccessRightRule.CmComAudioMarks, CRUDOperation.U);
     const { src: editSrc } = useSearch({ from: '/cm/edit/coms/$comw/$tab/' });
     const { slideIdTimeSetDict, markTimes } = useCmComMarkTextValuesMaker(
       ccom,
@@ -368,9 +370,9 @@ export const CmEditorTabComAudioMarks = iife(() => {
 
   return ({ ccom }: { ccom: EditableCom }) => {
     const nameSpacei = useAtomValue(cmBroadcastCurrentNameSpaceiAtom);
-    const checkAccess = useCheckUserAccessRightsInScope();
-    const isCanUpdate = checkAccess('cm', 'COM_AMARK', 'U');
-    const isCanDelete = checkAccess('cm', 'COM_AMARK', 'D');
+    const checkAccess = useCheckUserAccessRights();
+    const isCanUpdate = checkAccess(AccessRightRule.CmComAudioMarks, CRUDOperation.U);
+    const isCanDelete = checkAccess(AccessRightRule.CmComAudioMarks, CRUDOperation.D);
     const com = useMemo(() => new EditableCom(ccom.top, null, null, Bool.False), [ccom.top]);
     const nameSpaceTitleList = [
       translateBase(BaseLocaleKey.CmBroadcastFive),

@@ -1,6 +1,7 @@
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { translateBaseTexts } from 'back/locales/base';
 import { ServerTsjrpcSatisfy } from 'back/complect/model/tsjrpc.satisfy';
-import { throwIfNoUserScopeAccessRight } from 'back/complect/throwIfNoUserScopeAccessRight';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { IndexTsjrpcModel } from 'shared/api/tsjrpc/index/basics.tsjrpc.model';
 import { objectKeys } from 'shared/utils/object.utils';
@@ -25,7 +26,7 @@ export const rotateOtherFooterIcon = () => {
 
 export const indexTSJRPCBaseOtherFooterIcons = {
   getOtherFooterIcons: async (_, { auth }) => {
-    await throwIfNoUserScopeAccessRight(auth, 'dash', 'DASH');
+    await throwIfNoUserAccessRight(auth, AccessRightRule.DashVisitsDashboard);
 
     const store = otherFooterIconFileStore.getValue();
     const existingIconNames = takeExistingIconNamesSet();
@@ -40,7 +41,7 @@ export const indexTSJRPCBaseOtherFooterIcons = {
   },
 
   updateOtherFooterIcons: async ({ iconNames }, { auth, visitInfo }) => {
-    await throwIfNoUserScopeAccessRight(auth, 'dash', 'DASH');
+    await throwIfNoUserAccessRight(auth, AccessRightRule.DashVisitsDashboard);
 
     const existingIconNames = takeExistingIconNamesSet();
     const unknownIconName = iconNames.find(iconName => !existingIconNames.has(iconName));
@@ -55,7 +56,7 @@ export const indexTSJRPCBaseOtherFooterIcons = {
   },
 
   updateOtherFooterIcon: async (_, { auth, visitInfo }) => {
-    await throwIfNoUserScopeAccessRight(auth, 'dash', 'DASH');
+    await throwIfNoUserAccessRight(auth, AccessRightRule.DashVisitsDashboard);
 
     const icon = rotateOtherFooterIcon();
     if (icon === null) throw translateBaseTexts(visitInfo?.langi, BaseLocaleKey.OtherFooterIconListEmpty);

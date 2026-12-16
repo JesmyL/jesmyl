@@ -1,3 +1,4 @@
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { ServerTsjrpcSatisfy } from 'back/complect/model/tsjrpc.satisfy';
 import { backLocaleError } from 'back/locales/back';
 import {
@@ -72,7 +73,7 @@ export const cmEditComServerTsjrpcNewlines = () =>
       set.clear();
     }),
 
-    copyNL: modifyCom('COM_TR', (com, { fromSpacei, toSpacei }) => {
+    copyNL: modifyCom(AccessRightRule.CmComBroadcast, (com, { fromSpacei, toSpacei }) => {
       const fromSpace = com.nl?.[fromSpacei];
       if (!fromSpace) return null;
 
@@ -175,7 +176,7 @@ const updateNewlinerLineSet = <
     getSets: () => Sets | nil,
   ) => void,
 ) =>
-  modifyCom<Props>('COM_TR', (com, props) => {
+  modifyCom<Props>(AccessRightRule.CmComBroadcast, (com, props) => {
     const { linei, ordw, repeati } = props;
 
     com.nl ??= [];

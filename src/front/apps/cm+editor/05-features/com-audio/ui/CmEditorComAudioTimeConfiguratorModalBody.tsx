@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { Button } from '#shared/components/ui/button';
 import { ModalBody } from '#shared/ui/modal';
 import {
@@ -18,8 +20,8 @@ interface Props {
 }
 
 export const CmEditorComAudioTimeConfiguratorModalBody = ({ currentTime, isPause, addMaker, text }: Props) => {
-  const checkAccess = useCheckUserAccessRightsInScope();
-  const isCanUpdate = checkAccess('cm', 'COM_AMARK', 'U');
+  const checkAccess = useCheckUserAccessRights();
+  const isCanUpdate = checkAccess(AccessRightRule.CmComAudioMarks, CRUDOperation.U);
 
   return (
     <ModalBody>

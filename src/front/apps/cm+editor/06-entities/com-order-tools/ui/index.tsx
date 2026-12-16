@@ -1,4 +1,6 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { CmEditorComOrderToolsProps } from '../model';
 import { CmEditorComOrderToolsAnchor } from './Anchor';
 import { CmEditorComOrderToolsAnchorDelete } from './AnchorDelete';
@@ -15,7 +17,7 @@ import { CmEditorComOrderToolsUnanchor } from './Unanchor';
 import { CmEditorComOrderToolsOrderVisibility } from './Visibility';
 
 export const CmEditorComOrderToolsRedactorOrderTools = (props: CmEditorComOrderToolsProps) => {
-  const checkAccess = useCheckUserAccessRightsInScope();
+  const checkAccess = useCheckUserAccessRights();
 
   return (
     <>
@@ -24,25 +26,32 @@ export const CmEditorComOrderToolsRedactorOrderTools = (props: CmEditorComOrderT
       {!props.ord.isAnchor ? (
         <>
           {props.ord.texti == null || <CmEditorComOrderToolsChangeText {...props} />}
-          {checkAccess('cm', 'COM_ORD', 'C') && (props.ord.me.isInherit || <CmEditorComOrderToolsAnchor {...props} />)}
-          {checkAccess('cm', 'COM_ORDL', 'U') &&
+          {checkAccess(AccessRightRule.CmComOrder, CRUDOperation.C) &&
+            (props.ord.me.isInherit || <CmEditorComOrderToolsAnchor {...props} />)}
+          {checkAccess(AccessRightRule.CmComOrderEssence, CRUDOperation.U) &&
             (props.ord.texti == null || props.ord.me.isAnchorInherit || <CmEditorComOrderToolsMakeAnchor {...props} />)}
         </>
       ) : (
         <>
-          {checkAccess('cm', 'COM_ORDL', 'U') && <CmEditorComOrderToolsUnanchor {...props} />}
+          {checkAccess(AccessRightRule.CmComOrderEssence, CRUDOperation.U) && (
+            <CmEditorComOrderToolsUnanchor {...props} />
+          )}
           <CmEditorComOrderToolsHiddenOnMin {...props} />
         </>
       )}
-      {(checkAccess('cm', 'COM_INTP', 'U') || checkAccess('cm', 'COM_INTP', 'C', props.com.wid)) && (
+      {(checkAccess(AccessRightRule.CmComInterpretation, CRUDOperation.U) ||
+        checkAccess(AccessRightRule.CmComInterpretation, CRUDOperation.C, props.com.wid)) && (
         <CmEditorComOrderToolsOrderVisibility {...props} />
       )}
       <CmEditorComOrderToolsModulation {...props} />
-      {checkAccess('cm', 'COM_INTP', 'C') && <CmEditorComOrderToolsChangeTonType {...props} />}
+      {checkAccess(AccessRightRule.CmComInterpretation, CRUDOperation.C) && (
+        <CmEditorComOrderToolsChangeTonType {...props} />
+      )}
 
       <CmEditorComOrderToolsEmptyHeader {...props} />
       <CmEditorComOrderToolsMoveBlock {...props} />
-      {(checkAccess('cm', 'COM_ORD', 'D') || (checkAccess('cm', 'COM_ORD', 'U') && props.ord.isDayFromCreate())) && (
+      {(checkAccess(AccessRightRule.CmComOrder, CRUDOperation.D) ||
+        (checkAccess(AccessRightRule.CmComOrder, CRUDOperation.U) && props.ord.isDayFromCreate())) && (
         <CmEditorComOrderToolsAnchorDelete {...props} />
       )}
     </>

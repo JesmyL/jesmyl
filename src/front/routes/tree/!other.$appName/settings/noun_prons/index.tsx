@@ -1,4 +1,5 @@
-import { useCheckUserAccessRightsInScope } from '#basis/lib/useCheckUserAccessRightsInScope';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { createFileRoute } from '@tanstack/react-router';
 import { Suspense, lazy } from 'react';
 
@@ -11,8 +12,8 @@ export const Route = createFileRoute('/!other/$appName/settings/noun_prons/')({
 });
 
 function RouteComponent() {
-  const checkAccess = useCheckUserAccessRightsInScope();
-  if (checkAccess('general', 'ALL'))
+  const checkAccess = useCheckUserAccessRights();
+  if (checkAccess(AccessRightRule.GeneralAll))
     return (
       <Suspense fallback={null}>
         <LazyNounPronsRedactorPage />
