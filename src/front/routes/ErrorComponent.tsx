@@ -37,7 +37,7 @@ export const ErrorComponent = ({ error }: { error: unknown }) => {
           {takeErrorText(error)}
         </pre>
       )}
-      <div className="flex gap-3 h-10">
+      <div className="flex gap-3 h-10 w-full justify-center">
         <IndexAppVersionLabel />
       </div>
     </div>
