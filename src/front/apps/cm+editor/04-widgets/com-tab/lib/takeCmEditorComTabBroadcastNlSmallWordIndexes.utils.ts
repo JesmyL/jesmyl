@@ -5,4 +5,9 @@ export const takeCmEditorComTabBroadcastNlSmallWordIndexes = (
   words: string[],
   currentSet: ReadonlySet<CmComNewlinerWordi>,
   smallWords: ReadonlySet<string>,
-) => takeAwkwardLineBreakIndexes(words.filter(word => word !== '#'), currentSet, smallWords);
+) =>
+  takeAwkwardLineBreakIndexes(
+    words.filter(word => word !== '#'),
+    currentSet,
+    smallWords,
+  );

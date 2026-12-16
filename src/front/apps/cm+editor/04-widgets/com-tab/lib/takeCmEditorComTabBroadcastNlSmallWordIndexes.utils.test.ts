@@ -49,11 +49,7 @@ describe('takeCmEditorComTabBroadcastNlSmallWordIndexes', () => {
   });
 
   it('includes a small word when its piece has more than one word', () => {
-    const indexes = takeCmEditorComTabBroadcastNlSmallWordIndexes(
-      ['и', 'если', 'б', 'дом'],
-      wordis(4),
-      words('б'),
-    );
+    const indexes = takeCmEditorComTabBroadcastNlSmallWordIndexes(['и', 'если', 'б', 'дом'], wordis(4), words('б'));
 
     expect([...indexes]).toEqual([2]);
   });
@@ -65,11 +61,7 @@ describe('takeCmEditorComTabBroadcastNlSmallWordIndexes', () => {
   });
 
   it('includes a small word when its piece has at least two non-empty words despite a stray space', () => {
-    const indexes = takeCmEditorComTabBroadcastNlSmallWordIndexes(
-      ['', 'и', 'если', 'б', 'дом'],
-      wordis(5),
-      words('б'),
-    );
+    const indexes = takeCmEditorComTabBroadcastNlSmallWordIndexes(['', 'и', 'если', 'б', 'дом'], wordis(5), words('б'));
 
     expect([...indexes]).toEqual([3]);
   });
