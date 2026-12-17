@@ -219,6 +219,34 @@ export const localeEditorEn = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmRpTracks]: 'Track',
   [EditorLocaleKey.CmRpRegExp]: 'Regular expression',
   [EditorLocaleKey.CmRpReplaceTo]: 'Replace with',
+  [EditorLocaleKey.CmRpRegExpFlagD]: 'Match indices',
+  [EditorLocaleKey.CmRpRegExpFlagG]: 'Global replacement',
+  [EditorLocaleKey.CmRpRegExpFlagI]: 'Ignore letter case',
+  [EditorLocaleKey.CmRpRegExpFlagM]: 'Multiline (^ and $ on each line)',
+  [EditorLocaleKey.CmRpRegExpFlagS]: 'Dot matches line breaks',
+  [EditorLocaleKey.CmRpRegExpFlagU]: 'Unicode mode',
+  [EditorLocaleKey.CmRpRegExpFlagV]: 'Unicode sets',
+  [EditorLocaleKey.CmRpRegExpFlagY]: 'Match only from the current position',
+  [EditorLocaleKey.CmRpRegExpFlagsPlaceholder]: 'Flags',
+  [EditorLocaleKey.CmRpRegExpFlagDDescription]:
+    'Match results include indices: start and end positions for the whole match and for each group.',
+  [EditorLocaleKey.CmRpRegExpFlagGDescription]:
+    'Global replacement: all matches in the text are processed, not just the first one. Without it, only the first occurrence of the pattern is replaced.',
+  [EditorLocaleKey.CmRpRegExpFlagIDescription]:
+    'Ignore case: "abc" matches both "ABC" and "Abc" — letter case is not taken into account.',
+  [EditorLocaleKey.CmRpRegExpFlagMDescription]:
+    'Multiline: the ^ and $ anchors match at the start and end of each line of text, not only of the whole text.',
+  [EditorLocaleKey.CmRpRegExpFlagSDescription]:
+    'Dot matches line breaks (dotAll): the pattern a.b matches even if "a" and "b" are separated by a line break.',
+  [EditorLocaleKey.CmRpRegExpFlagUDescription]:
+    'Unicode mode: the regular expression is processed according to Unicode rules — code points like \\u{1F600} and surrogate pairs work correctly.',
+  [EditorLocaleKey.CmRpRegExpFlagVDescription]:
+    'Unicode sets: extended character classes with intersections and set subtraction. Incompatible with the u flag — they cannot be selected together.',
+  [EditorLocaleKey.CmRpRegExpFlagYDescription]:
+    'Sticky search: a match is searched strictly from the current position (lastIndex), without scanning further through the text.',
+  [EditorLocaleKey.CmRpRegExpFlagsUVConflict]:
+    'Flags u and v cannot be selected at the same time — JavaScript does not allow them together',
+  [EditorLocaleKey.CmRpRegExpFlagUnavailable]: 'Flag unavailable',
   [EditorLocaleKey.CmRpInvalidOption]: 'Invalid text replacement option: $v',
   [EditorLocaleKey.CmRpRulesSaved]: 'Text replacement rules saved',
   [EditorLocaleKey.CmRpPreviewError]: 'Failed to load the preview',
@@ -249,5 +277,6 @@ export const localeEditorEn = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorLinkNoOwnApplikatura]: 'The link has no own appoggiatura',
   [EditorLocaleKey.CmEditorOwnApplikaturaRepeatsOriginal]:
     'The appoggiatura fully repeats the original one. The own one can be deleted',
+  [EditorLocaleKey.CmRpLastIndex]: 'Index',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

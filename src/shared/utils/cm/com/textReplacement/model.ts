@@ -4,13 +4,13 @@ export type CmComTextReplacementOptions = {
   disabled: boolean;
   hasSimple: boolean;
   tails: CmAudioTail[];
-  orderWids: Set<CmComOrderWid>;
+  orderWids: Map<CmComOrderWid, number>;
 };
 
 export type CmComTextReplacementParsedRule = {
   reg: RegExp;
   replaceTo: string;
-  orderWids: Set<CmComOrderWid>;
+  orderWids: Map<CmComOrderWid, number>;
 };
 
 export type CmComTextReplacementRuleLine = {
@@ -22,4 +22,9 @@ export type CmComTextReplacementCheckOrder = {
   wid: CmComOrderWid;
   isVisible: boolean;
   text: string | nil;
+};
+
+export type CmComTextReplacementRegExpParts = {
+  pattern: string;
+  flags: string;
 };

@@ -1,4 +1,4 @@
-import { makeCmEditorComTabRpSegmentsLines } from '../lib/splitSegmentsByLine';
+import { makeCmEditorComTabRpPreviewSegmentLines } from '../lib/splitSegmentsByLine';
 import { ICmEditorComTabRpPreviewBlockProps } from './RpPreviewBlock.model';
 import { CmEditorComTabRpPreviewBlockError } from './RpPreviewBlockError';
 import { CmEditorComTabRpPreviewLine } from './RpPreviewLine';
@@ -11,6 +11,8 @@ export const CmEditorComTabRpPreviewBlockContent = ({
   hasNoChanges,
   state,
   underlineChanges,
+  highlightLastIndex,
+  isLastIndexFocused,
 }: ICmEditorComTabRpPreviewBlockProps) => (
   <>
     {block.header ? (
@@ -18,7 +20,7 @@ export const CmEditorComTabRpPreviewBlockContent = ({
     ) : (
       !ord.me.kind?.isHeaderNoneForce && <div className="styled-header empty" />
     )}
-    {makeCmEditorComTabRpSegmentsLines(block.segments).map((line, linei) => (
+    {makeCmEditorComTabRpPreviewSegmentLines(block.segments).map(({ segments: line, baseOffset }, linei) => (
       <CmEditorComTabRpPreviewLine
         key={linei}
         line={line}
@@ -28,6 +30,9 @@ export const CmEditorComTabRpPreviewBlockContent = ({
         showChords={showChords}
         state={state}
         underlineChanges={underlineChanges}
+        baseOffset={baseOffset}
+        highlightLastIndex={highlightLastIndex}
+        isLastIndexFocused={isLastIndexFocused}
       />
     ))}
     <CmEditorComTabRpPreviewBlockError

@@ -223,6 +223,34 @@ export const localeEditorRu = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmRpTracks]: 'Трек',
   [EditorLocaleKey.CmRpRegExp]: 'Регулярное выражение',
   [EditorLocaleKey.CmRpReplaceTo]: 'Заменить на',
+  [EditorLocaleKey.CmRpRegExpFlagD]: 'Индексы совпадений',
+  [EditorLocaleKey.CmRpRegExpFlagG]: 'Глобальная замена',
+  [EditorLocaleKey.CmRpRegExpFlagI]: 'Игнор высоты букв',
+  [EditorLocaleKey.CmRpRegExpFlagM]: 'Многострочность (^ и $ на каждой строке)',
+  [EditorLocaleKey.CmRpRegExpFlagS]: 'Точка захватывает переводы строк',
+  [EditorLocaleKey.CmRpRegExpFlagU]: 'Юникод-режим',
+  [EditorLocaleKey.CmRpRegExpFlagV]: 'Юникод-наборы',
+  [EditorLocaleKey.CmRpRegExpFlagY]: 'Совпадение только с текущей позиции',
+  [EditorLocaleKey.CmRpRegExpFlagsPlaceholder]: 'Флаги',
+  [EditorLocaleKey.CmRpRegExpFlagDDescription]:
+    'В результатах совпадения доступны индексы: позиции начала и конца для всего совпадения и для каждой группы.',
+  [EditorLocaleKey.CmRpRegExpFlagGDescription]:
+    'Глобальная замена: обрабатываются все совпадения в тексте, а не только первое. Без него заменится только первое вхождение шаблона.',
+  [EditorLocaleKey.CmRpRegExpFlagIDescription]:
+    'Игнор регистра: "abc" совпадёт и с "ABC", и с "Abc" — высота букв не учитывается.',
+  [EditorLocaleKey.CmRpRegExpFlagMDescription]:
+    'Многострочность: якоря ^ и $ срабатывают в начале и конце каждой строки текста, а не только всего текста целиком.',
+  [EditorLocaleKey.CmRpRegExpFlagSDescription]:
+    'Точка захватывает переводы строк (dotAll): шаблон a.b совпадёт, даже если "a" и "b" разделены переводом строки.',
+  [EditorLocaleKey.CmRpRegExpFlagUDescription]:
+    'Юникод-режим: регулярка обрабатывается по правилам юникода — корректно работают кодовые точки вида \\u{1F600} и суррогатные пары.',
+  [EditorLocaleKey.CmRpRegExpFlagVDescription]:
+    'Юникод-наборы: расширенные классы символов с пересечениями и вычитанием множеств. Несовместим с флагом u — вместе их выбрать нельзя.',
+  [EditorLocaleKey.CmRpRegExpFlagYDescription]:
+    'Позиционный поиск: совпадение ищется строго с текущей позиции (lastIndex), без сканирования дальше по тексту.',
+  [EditorLocaleKey.CmRpRegExpFlagsUVConflict]:
+    'Флаги u и v нельзя выбрать одновременно — JavaScript не допускает их вместе',
+  [EditorLocaleKey.CmRpRegExpFlagUnavailable]: 'Флаг недоступен',
   [EditorLocaleKey.CmRpInvalidOption]: 'Некорректная опция замены текста: $v',
   [EditorLocaleKey.CmRpRulesSaved]: 'Правила замены текста сохранены',
   [EditorLocaleKey.CmRpPreviewError]: 'Не удалось загрузить предпросмотр',
@@ -253,5 +281,6 @@ export const localeEditorRu = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorLinkNoOwnApplikatura]: 'У ссылки нет собственной аппликатуры',
   [EditorLocaleKey.CmEditorOwnApplikaturaRepeatsOriginal]:
     'Аппликатура полностью повторяет оригинальную. Собственную можно удалить',
+  [EditorLocaleKey.CmRpLastIndex]: 'Индекс',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

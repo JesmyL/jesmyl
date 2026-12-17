@@ -8,18 +8,23 @@ export const makeCmComCopyTextReplacedText = (
   ordw: CmComOrderWid,
   rp: CmComOrderTextReplacementRenderValue | nil,
 ): string => {
+  let offset = 0;
   const text = rp
     ? rawText
         .split('\n')
-        .map(line =>
-          applyCmComTextReplacements(line, rp.rules, {
+        .map(line => {
+          const replaced = applyCmComTextReplacements(line, rp.rules, {
             comw: rp.comw,
             m: rp.m,
             scope: rp.scope,
             tail: null,
             ordw,
-          }),
-        )
+            offset,
+          });
+          offset += line.length + 1;
+
+          return replaced;
+        })
         .join('\n')
     : rawText;
 

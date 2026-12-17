@@ -1,7 +1,6 @@
-import { makeRegExp } from 'regexpert';
 import { CmComTextReplacementOptionKey } from 'shared/api';
 
-const cmSimpleFlagReg = makeRegExp('/^[123]$/');
+const cmSimpleFlagReg = /^[123]$/;
 
 const parseCmComTextReplacementSimpleFlag = (value: string): boolean => {
   if (!cmSimpleFlagReg.test(value)) throw value;

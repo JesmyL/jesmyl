@@ -40,10 +40,10 @@ describe('rp preview helpers', () => {
     expect(chunks.map(({ text, chord }) => `${chord ?? ''}${text}`)).toEqual(['xx', 'A', 'ab']);
   });
 
-  it('toggles block wids as an inclusion set', () => {
-    const first = makeCmEditorComTabRpToggledOrderWids(new Set(), 2 as CmComOrderWid);
+  it('toggles block wids as an inclusion map', () => {
+    const first = makeCmEditorComTabRpToggledOrderWids(new Map(), 2 as CmComOrderWid);
 
-    expect([...first]).toEqual([2]);
+    expect([...first]).toEqual([[2, 0]]);
     expect(makeCmEditorComTabRpToggledOrderWids(first, 2 as CmComOrderWid).size).toBe(0);
   });
 });

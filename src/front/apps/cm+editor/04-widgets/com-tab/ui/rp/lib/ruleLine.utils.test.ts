@@ -9,7 +9,7 @@ const options = (hasSimple: boolean, tails: string[]): CmComTextReplacementOptio
   disabled: false,
   hasSimple,
   tails: tails.map(tail),
-  orderWids: new Set(),
+  orderWids: new Map(),
 });
 
 const lineOf = (opts: CmComTextReplacementOptions | nil, selectedTail: string | nil = null) =>

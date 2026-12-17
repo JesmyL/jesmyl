@@ -13,6 +13,12 @@ export interface ICmEditorComTabRpPreviewBlockProps {
   hasNoChanges?: boolean;
   culpritRuleis?: number[];
   onClick?: () => void;
+  lastIndex?: number;
+  showLastIndexInput?: boolean;
+  hasOrphanLastIndex?: boolean;
+  onLastIndexChange?: (lastIndex: number) => void;
+  highlightLastIndex?: number | nil;
+  isLastIndexFocused?: boolean;
 }
 
 export interface ICmEditorComTabRpPreviewLineProps {
@@ -23,4 +29,7 @@ export interface ICmEditorComTabRpPreviewLineProps {
   showChords: boolean;
   state: CmEditorComTabRpPreviewState;
   underlineChanges?: boolean;
+  baseOffset?: number;
+  highlightLastIndex?: number | nil;
+  isLastIndexFocused?: boolean;
 }

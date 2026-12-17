@@ -9,4 +9,5 @@ export type CmComTextReplacementApplyContext = CmComTextReplacementSurfaceContex
   comw: CmComWid;
   m: number;
   ordw: CmComOrderWid;
+  offset?: number;
 };

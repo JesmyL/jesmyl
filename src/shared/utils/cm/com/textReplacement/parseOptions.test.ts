@@ -25,11 +25,21 @@ describe('parseCmComTextReplacementOptions', () => {
   });
 
   it('decodes order wids into a set', () => {
-    expect(parseCmComTextReplacementOptions('o=2;10').orderWids).toEqual(new Set([2, 10]));
+    expect(parseCmComTextReplacementOptions('o=2;10').orderWids).toEqual(
+      new Map([
+        [2, 0],
+        [10, 0],
+      ]),
+    );
   });
 
   it('decodes derived repeated-block wids into a set', () => {
-    expect(parseCmComTextReplacementOptions('o=2;12.05').orderWids).toEqual(new Set([2, 12.05]));
+    expect(parseCmComTextReplacementOptions('o=2;12.05').orderWids).toEqual(
+      new Map([
+        [2, 0],
+        [12.05, 0],
+      ]),
+    );
   });
 
   it('decodes the valueless flags', () => {
@@ -38,15 +48,30 @@ describe('parseCmComTextReplacementOptions', () => {
     expect(parseCmComTextReplacementOptions('o=1&D&t=aaa')).toEqual({
       disabled: true,
       hasSimple: false,
-      orderWids: new Set([1]),
+      orderWids: new Map([[1, 0]]),
       tails: ['aaa'],
     });
   });
 
-  it.each(['x=1', 's=4', 's=0', 's=', 's=1=2', 's=1&s=2', 's&s', 's=01', 's= 1', 't=zzz', 't=', 'o=x', 'o='])(
-    'rejects %s with a plain string',
-    expectPlainStringThrow,
-  );
+  it.each([
+    'x=1',
+    's=4',
+    's=0',
+    's=',
+    's=1=2',
+    's=1&s=2',
+    's&s',
+    's=01',
+    's= 1',
+    't=zzz',
+    't=',
+    'o=x',
+    'o=',
+    'o=1:-2',
+    'o=1:1.5',
+    'o=1:abc',
+    'o=1:',
+  ])('rejects %s with a plain string', expectPlainStringThrow);
 
   it.each(['D&D', 'D=1', 'D=', 'D=1=2', 'x', 'd', 'o=1&d'])(
     'rejects disabled-flag malformed %s',

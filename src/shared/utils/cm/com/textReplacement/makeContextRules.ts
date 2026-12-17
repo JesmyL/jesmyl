@@ -1,6 +1,5 @@
-import { makeRegExp } from 'regexpert';
 import { CmAudioTail, CmComTextReplacementRule, CmComTextReplacementScope } from 'shared/api';
-import { parseCmComTextReplacementRegExp } from './checkRegExp';
+import { takeCmComTextReplacementRegExp } from './cachedRegExp';
 import { CmComTextReplacementParsedRule } from './model';
 import { parseCmComTextReplacementOptions } from './parseOptions';
 import { hasCmComTextReplacementRuleNoLines } from './ruleConditions';
@@ -15,10 +14,9 @@ export const makeCmComTextReplacementContextRules = (
   rules.flatMap(rule => {
     try {
       const options = parseCmComTextReplacementOptions(rule[2]);
-      const regExp = parseCmComTextReplacementRegExp(rule[0]);
+      const reg = takeCmComTextReplacementRegExp(rule[0]);
 
       if (options.disabled && !includeDisabled) return [];
-      if (!regExp) return [];
 
       const isLineless = hasCmComTextReplacementRuleNoLines(options);
       const hasTrackLine = options.tails.length > 0 && (tail == null || options.tails.includes(tail));
@@ -28,7 +26,7 @@ export const makeCmComTextReplacementContextRules = (
 
       if (!matchesScope && !(includeLineless && isLineless)) return [];
 
-      return [{ reg: makeRegExp(regExp), replaceTo: rule[1], orderWids: options.orderWids }];
+      return [{ reg, replaceTo: rule[1], orderWids: options.orderWids }];
     } catch {
       return [];
     }

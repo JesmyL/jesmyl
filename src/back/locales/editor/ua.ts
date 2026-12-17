@@ -220,6 +220,34 @@ export const localeEditorUa = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmRpTracks]: 'Трек',
   [EditorLocaleKey.CmRpRegExp]: 'Регулярний вираз',
   [EditorLocaleKey.CmRpReplaceTo]: 'Замінити на',
+  [EditorLocaleKey.CmRpRegExpFlagD]: 'Індекси збігів',
+  [EditorLocaleKey.CmRpRegExpFlagG]: 'Глобальна заміна',
+  [EditorLocaleKey.CmRpRegExpFlagI]: 'Ігнор регістру літер',
+  [EditorLocaleKey.CmRpRegExpFlagM]: 'Багаторядковість (^ і $ на кожному рядку)',
+  [EditorLocaleKey.CmRpRegExpFlagS]: 'Крапка захоплює переноси рядків',
+  [EditorLocaleKey.CmRpRegExpFlagU]: 'Юнікод-режим',
+  [EditorLocaleKey.CmRpRegExpFlagV]: 'Юнікод-набори',
+  [EditorLocaleKey.CmRpRegExpFlagY]: 'Збіг лише з поточної позиції',
+  [EditorLocaleKey.CmRpRegExpFlagsPlaceholder]: 'Прапорці',
+  [EditorLocaleKey.CmRpRegExpFlagDDescription]:
+    'У результатах збігу доступні індекси: позиції початку й кінця для всього збігу та для кожної групи.',
+  [EditorLocaleKey.CmRpRegExpFlagGDescription]:
+    'Глобальна заміна: обробляються всі збіги в тексті, а не лише перший. Без неї заміниться лише перше входження шаблону.',
+  [EditorLocaleKey.CmRpRegExpFlagIDescription]:
+    'Ігнор регістру: "abc" збігається і з "ABC", і з "Abc" — регістр літер не враховується.',
+  [EditorLocaleKey.CmRpRegExpFlagMDescription]:
+    'Багаторядковість: якорі ^ і $ спрацьовують на початку й у кінці кожного рядка тексту, а не лише всього тексту загалом.',
+  [EditorLocaleKey.CmRpRegExpFlagSDescription]:
+    'Крапка захоплює переноси рядків (dotAll): шаблон a.b збігається, навіть якщо "a" і "b" розділені переносом рядка.',
+  [EditorLocaleKey.CmRpRegExpFlagUDescription]:
+    'Юнікод-режим: регулярка обробляється за правилами юнікоду — коректно працюють кодові точки виду \\u{1F600} та сурогатні пари.',
+  [EditorLocaleKey.CmRpRegExpFlagVDescription]:
+    'Юнікод-набори: розширені класи символів із перетинами та відніманням множин. Несумісний із прапорцем u — разом їх вибрати не можна.',
+  [EditorLocaleKey.CmRpRegExpFlagYDescription]:
+    'Позиційний пошук: збіг шукається строго з поточної позиції (lastIndex), без сканування далі текстом.',
+  [EditorLocaleKey.CmRpRegExpFlagsUVConflict]:
+    'Прапорці u і v не можна вибрати одночасно — JavaScript не допускає їх разом',
+  [EditorLocaleKey.CmRpRegExpFlagUnavailable]: 'Прапорець недоступний',
   [EditorLocaleKey.CmRpInvalidOption]: 'Некоректна опція заміни тексту: $v',
   [EditorLocaleKey.CmRpRulesSaved]: 'Правила заміни тексту збережено',
   [EditorLocaleKey.CmRpPreviewError]: 'Не вдалося завантажити попередній перегляд',
@@ -250,5 +278,6 @@ export const localeEditorUa = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorLinkNoOwnApplikatura]: 'У посилання немає власної аплікатури',
   [EditorLocaleKey.CmEditorOwnApplikaturaRepeatsOriginal]:
     'Аплікатура повністю повторює оригінальну. Власну можна видалити',
+  [EditorLocaleKey.CmRpLastIndex]: 'Індекс',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

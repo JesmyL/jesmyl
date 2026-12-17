@@ -17,9 +17,9 @@ export const applyCmComTextReplacements = (
   rules: CmComTextReplacementRule[] | nil,
   context: CmComTextReplacementApplyContext,
 ): string => {
-  if (!text || !rules?.length) return text;
+  if (text == null || !rules?.length) return text;
 
-  const key = makeCmComTextReplacementCacheKey(text, context);
+  const key = makeCmComTextReplacementCacheKey(text, rules, context);
   const cached = readCmComTextReplacementCache(key);
 
   if (cached !== undefined) return cached;
@@ -30,6 +30,7 @@ export const applyCmComTextReplacements = (
     text,
     context.ordw,
     makeCmComTextReplacementContextRules(rules, context.scope, context.tail),
+    context.offset ?? 0,
   );
 
   writeCmComTextReplacementCache(key, replaced);

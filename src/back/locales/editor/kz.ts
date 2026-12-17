@@ -221,6 +221,34 @@ export const localeEditorKz = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmRpTracks]: 'Трек',
   [EditorLocaleKey.CmRpRegExp]: 'Тұрақты өрнек',
   [EditorLocaleKey.CmRpReplaceTo]: 'Ауыстыру',
+  [EditorLocaleKey.CmRpRegExpFlagD]: 'Сәйкестік индекстері',
+  [EditorLocaleKey.CmRpRegExpFlagG]: 'Жаһандық ауыстыру',
+  [EditorLocaleKey.CmRpRegExpFlagI]: 'Әріп регістрін елемеу',
+  [EditorLocaleKey.CmRpRegExpFlagM]: 'Көпжолдылық (^ және $ әр жолда)',
+  [EditorLocaleKey.CmRpRegExpFlagS]: 'Нүкте жол ауыстыруларын қамтиды',
+  [EditorLocaleKey.CmRpRegExpFlagU]: 'Юникод режимі',
+  [EditorLocaleKey.CmRpRegExpFlagV]: 'Юникод жиындары',
+  [EditorLocaleKey.CmRpRegExpFlagY]: 'Тек ағымдағы позициядан сәйкестік',
+  [EditorLocaleKey.CmRpRegExpFlagsPlaceholder]: 'Жалаушалар',
+  [EditorLocaleKey.CmRpRegExpFlagDDescription]:
+    'Сәйкестік нәтижелерінде индекстер қолжетімді: бүкіл сәйкестік және әр топ үшін басталуы мен аяқталуы позициялары.',
+  [EditorLocaleKey.CmRpRegExpFlagGDescription]:
+    'Жаһандық ауыстыру: мәтіндегі барлық сәйкестіктер өңделеді, тек біріншісі ғана емес. Онсыз үлгінің тек бірінші кездесуі ауыстырылады.',
+  [EditorLocaleKey.CmRpRegExpFlagIDescription]:
+    'Регістрді елемеу: "abc" "ABC" және "Abc" қоса сәйкес келеді — әріптердің биіктігі ескерілмейді.',
+  [EditorLocaleKey.CmRpRegExpFlagMDescription]:
+    'Көпжолдылық: ^ және $ якорьлері бүкіл мәтінде ғана емес, мәтіннің әр жолының басында және соңында іске қосылады.',
+  [EditorLocaleKey.CmRpRegExpFlagSDescription]:
+    'Нүкте жол ауыстыруларын қамтиды (dotAll): a.b үлгісі "a" мен "b" жол ауыстырумен бөлінген болса да сәйкес келеді.',
+  [EditorLocaleKey.CmRpRegExpFlagUDescription]:
+    'Юникод режимі: тұрақты өрнек юникод ережелері бойынша өңделеді — \\u{1F600} сияқты код нүктелері мен суррогат жұптар дұрыс жұмыс істейді.',
+  [EditorLocaleKey.CmRpRegExpFlagVDescription]:
+    'Юникод жиындары: қиылысулар мен жиындарды азайту арқылы кеңейтілген символ кластары. u жалаушасымен үйлеспейді — оларды бірге таңдауға болмайды.',
+  [EditorLocaleKey.CmRpRegExpFlagYDescription]:
+    'Позициялық іздеу: сәйкестік ағымдағы позициядан (lastIndex) қатаң ізделеді, мәтін бойынша әрі қарай сканерленбейді.',
+  [EditorLocaleKey.CmRpRegExpFlagsUVConflict]:
+    'u және v жалаушаларын бірге таңдауға болмайды — JavaScript оларды бірге жібермейді',
+  [EditorLocaleKey.CmRpRegExpFlagUnavailable]: 'Жалауша қолжетімсіз',
   [EditorLocaleKey.CmRpInvalidOption]: 'Мәтін ауыстыру опциясы қате: $v',
   [EditorLocaleKey.CmRpRulesSaved]: 'Мәтін ауыстыру ережелері сақталды',
   [EditorLocaleKey.CmRpPreviewError]: 'Алдын ала қарауды жүктеу мүмкін болмады',
@@ -251,5 +279,6 @@ export const localeEditorKz = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorLinkNoOwnApplikatura]: 'Сілтеменің өз аппликатурасы жоқ',
   [EditorLocaleKey.CmEditorOwnApplikaturaRepeatsOriginal]:
     'Аппликатура түпнұсқаны толық қайталайды. Өзіндікін жоюға болады',
+  [EditorLocaleKey.CmRpLastIndex]: 'Индекс',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

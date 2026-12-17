@@ -3,6 +3,7 @@ export * from './applyContext.model';
 export * from './applyRules';
 export * from './applyRulesToLines';
 export * from './cache';
+export * from './cachedRegExp';
 export * from './checkRegExp';
 export * from './hasRuleChanges';
 export * from './hasRuleNoChangeBlocks';

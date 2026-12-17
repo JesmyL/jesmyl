@@ -2,6 +2,7 @@ import { translateEditorBase } from '#basis/locale';
 import { CmComOrderWid } from 'shared/api';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { makeCmEditorComTabRpBlockCulpritRuleis } from '../lib/culpritRuleis';
+import { checkCmEditorComTabRpRuleIsSticky } from '../lib/lastIndex.utils';
 import { makeCmEditorComTabRpRuleWithOptions, makeCmEditorComTabRpToggledOrderWids } from '../lib/rules';
 import { CmEditorComTabRpPreviewBlockList } from './RpPreviewBlockList';
 import { ICmEditorComTabRpRuleDiffPreviewProps } from './RpRuleDiffPreview.model';
@@ -18,6 +19,7 @@ export const CmEditorComTabRpRuleDiffPreview = ({
   onChange,
 }: ICmEditorComTabRpRuleDiffPreviewProps) => {
   const { orderWids } = options;
+  const isSticky = checkCmEditorComTabRpRuleIsSticky(rule);
 
   return (
     <div className="border-t border-x3 pt-2">
@@ -28,6 +30,7 @@ export const CmEditorComTabRpRuleDiffPreview = ({
         showChords={showChords}
         state={state}
         orderWids={orderWids}
+        isSticky={isSticky}
         culpritRuleisByOrdw={makeCmEditorComTabRpBlockCulpritRuleis(previewBlocks, rulei)}
         onToggleOrd={(wid: CmComOrderWid) =>
           onChange(
@@ -36,6 +39,11 @@ export const CmEditorComTabRpRuleDiffPreview = ({
             }),
           )
         }
+        onLastIndexChange={(wid: CmComOrderWid, lastIndex: number) => {
+          const nextOrderWids = new Map(orderWids);
+          nextOrderWids.set(wid, lastIndex);
+          onChange(makeCmEditorComTabRpRuleWithOptions(rule, { orderWids: nextOrderWids }));
+        }}
       />
     </div>
   );

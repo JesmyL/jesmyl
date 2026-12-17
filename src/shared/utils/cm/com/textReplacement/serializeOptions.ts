@@ -11,7 +11,12 @@ export const serializeCmComTextReplacementOptions = ({
   const parts: string[] = [];
 
   if (disabled) parts.push(CmComTextReplacementOptionKey.Disabled);
-  if (orderWids.size) parts.push(`o=${[...orderWids].sort((a, b) => a - b).join(';')}`);
+  const orderWidEntries = [...orderWids].sort(([a], [b]) => a - b);
+  if (orderWidEntries.length) {
+    parts.push(
+      `o=${orderWidEntries.map(([wid, lastIndex]) => (lastIndex > 0 ? `${wid}:${lastIndex}` : `${wid}`)).join(';')}`,
+    );
+  }
   if (hasSimple) parts.push(CmComTextReplacementOptionKey.Scope);
   if (tails.length) parts.push(`t=${[...tails].sort().join(';')}`);
 

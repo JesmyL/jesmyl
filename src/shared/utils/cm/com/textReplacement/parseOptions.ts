@@ -9,7 +9,7 @@ export const parseCmComTextReplacementOptions = (options: string): CmComTextRepl
     disabled: false,
     hasSimple: false,
     tails: [],
-    orderWids: new Set(),
+    orderWids: new Map(),
   };
 
   if (!options) return result;

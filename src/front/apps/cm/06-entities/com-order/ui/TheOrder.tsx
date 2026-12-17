@@ -133,6 +133,7 @@ export function TheCmComOrder(props: Props) {
   const lines = (props.isHideRepeats ? ord.text : ord.repeatedText(CmComTextSquareBracketsMode.AsIs) || '').split(
     makeRegExp('/\\n/'),
   );
+  let lineOffset = 0;
 
   return (
     <div
@@ -151,6 +152,8 @@ export function TheCmComOrder(props: Props) {
     >
       {header}
       {lines.map((rawTextLine, textLinei, textLinea) => {
+        const currentLineOffset = lineOffset;
+        lineOffset += rawTextLine.length + 1;
         // замена текста в песне должна делаться до вычисления позиций аккордов
         const textLine =
           rp && rawTextLine
@@ -160,6 +163,7 @@ export function TheCmComOrder(props: Props) {
                 scope: rp.scope,
                 tail: rp.tail,
                 ordw: ord.wid,
+                offset: currentLineOffset,
               })
             : rawTextLine;
         const words = textLine?.split(makeRegExp('/ +/'));

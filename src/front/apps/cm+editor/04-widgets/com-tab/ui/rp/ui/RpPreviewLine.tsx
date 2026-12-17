@@ -1,4 +1,8 @@
-import { makeCmEditorComTabRpPreviewLineChunks } from '../lib/lineChunks';
+import {
+  makeCmEditorComTabRpPreviewLineChunks,
+  makeCmEditorComTabRpPreviewSegmentBaseOffsets,
+} from '../lib/lineChunks';
+import { takeCmEditorComTabRpLineEndMarker } from '../lib/lineEndMarker.utils';
 import { makeCmEditorComTabRpLineChords } from '../lib/makeLineChords';
 import { CmEditorComTabRpPreviewState } from '../lib/previewState.enum';
 import {
@@ -6,17 +10,10 @@ import {
   takeCmEditorComTabRpPreviewTextSegments,
 } from '../lib/previewState.utils';
 import { ICmEditorComTabRpPreviewLineProps } from './RpPreviewBlock.model';
-import { CmEditorComTabRpPreviewChunk } from './RpPreviewChunk';
+import { CmEditorComTabRpPreviewChunks } from './RpPreviewChunks';
 
-export const CmEditorComTabRpPreviewLine = ({
-  line,
-  ord,
-  ordi,
-  linei,
-  showChords,
-  state,
-  underlineChanges,
-}: ICmEditorComTabRpPreviewLineProps) => {
+export const CmEditorComTabRpPreviewLine = (props: ICmEditorComTabRpPreviewLineProps) => {
+  const { line, ord, ordi, linei, showChords, state } = props;
   const visibleLine = takeCmEditorComTabRpPreviewSegments(line, state);
   const text = takeCmEditorComTabRpPreviewTextSegments(line, state)
     .map(segment => segment.text)
@@ -33,18 +30,20 @@ export const CmEditorComTabRpPreviewLine = ({
     visibleLine,
     chords,
     state === CmEditorComTabRpPreviewState.Original,
+    makeCmEditorComTabRpPreviewSegmentBaseOffsets(line),
   );
+  const lineEndMarker = props.isLastIndexFocused
+    ? takeCmEditorComTabRpLineEndMarker(line, props.baseOffset ?? 0)
+    : null;
 
   return (
-    <div className="leading-[1.55em] whitespace-pre-wrap">
-      {chunks.map((chunk, chunki) => (
-        <CmEditorComTabRpPreviewChunk
-          key={chunki}
-          chunk={chunk}
-          isDiff={state === CmEditorComTabRpPreviewState.Diff}
-          underlineChanges={underlineChanges}
-        />
-      ))}
-    </div>
+    <CmEditorComTabRpPreviewChunks
+      chunks={chunks}
+      state={state}
+      underlineChanges={props.underlineChanges}
+      baseOffset={props.baseOffset}
+      highlightLastIndex={props.highlightLastIndex}
+      lineEndMarker={lineEndMarker}
+    />
   );
 };
