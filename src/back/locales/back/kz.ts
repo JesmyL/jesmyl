@@ -200,7 +200,7 @@ export const backLocalesKz: Record<BackLocaleKey, string> = {
   [BackLocaleKey.ScheduleReminderIntervalInvalid]: 'Рұқсат етілмеген еске салу аралығы: $v',
   [BackLocaleKey.SchedulePushComsActionTitle]: 'Композициялар тізімі',
   [BackLocaleKey.SchedulePushGoToComsTitle]: 'Композициялар тізіміне өту',
-  [BackLocaleKey.SchedulePushReminderPrefix]: '$n минут бұрын еске салу —',
+  [BackLocaleKey.SchedulePushReminderSuffix]: '$n минут кейін',
   [BackLocaleKey.DayEventNotFound]: 'Күн оқиғасы табылмады',
   [BackLocaleKey.AttachmentTypeIsAnchor]: 'Тіркеме түрі сілтеме болып табылады',
   [BackLocaleKey.AttachmentAnchorInvalid]: 'Тіркеме сілтемесі жарамсыз',

@@ -198,7 +198,7 @@ export const backLocalesUa: Record<BackLocaleKey, string> = {
   [BackLocaleKey.ScheduleReminderIntervalInvalid]: 'Неприпустимий інтервал нагадування: $v',
   [BackLocaleKey.SchedulePushComsActionTitle]: 'Список композицій',
   [BackLocaleKey.SchedulePushGoToComsTitle]: 'Перейти до списку композицій',
-  [BackLocaleKey.SchedulePushReminderPrefix]: `Нагадування за $n хвилин${FUNCTION('dec')('$n', 'у', 'и', '')} —`,
+  [BackLocaleKey.SchedulePushReminderSuffix]: `через $n хвилин${FUNCTION('dec')('$n', 'у', 'и', '')}`,
   [BackLocaleKey.DayEventNotFound]: 'Подію дня не знайдено',
   [BackLocaleKey.AttachmentTypeIsAnchor]: 'Тип вкладення є посиланням',
   [BackLocaleKey.AttachmentAnchorInvalid]: 'Посилання вкладення недійсне',

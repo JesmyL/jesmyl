@@ -163,7 +163,8 @@ export const enum BackLocaleKey {
   VisitVisitCount = 158,
   SchedulePushComsActionTitle = 159,
   SchedulePushGoToComsTitle = 160,
-  SchedulePushReminderPrefix = 161,
+  /** через $n минут */
+  SchedulePushReminderSuffix = 161,
   OgAppDescription = 162,
   OgAudioTrack = 163,
   TgCommandStart = 164,

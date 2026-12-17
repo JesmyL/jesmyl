@@ -199,7 +199,7 @@ export const backLocalesRu: Record<BackLocaleKey, string> = {
   [BackLocaleKey.ScheduleReminderIntervalInvalid]: 'Недопустимый интервал напоминания: $v',
   [BackLocaleKey.SchedulePushComsActionTitle]: 'Список композиций',
   [BackLocaleKey.SchedulePushGoToComsTitle]: 'Перейти к списку композиций',
-  [BackLocaleKey.SchedulePushReminderPrefix]: `Напоминание за $n минут${FUNCTION('dec')('$n', 'у', 'ы', '')} —`,
+  [BackLocaleKey.SchedulePushReminderSuffix]: `через $n минут${FUNCTION('dec')('$n', 'у', 'ы', '')}`,
   [BackLocaleKey.DayEventNotFound]: 'Событие дня не найдено',
   [BackLocaleKey.AttachmentTypeIsAnchor]: 'Тип вложения является ссылкой',
   [BackLocaleKey.AttachmentAnchorInvalid]: 'Ссылка вложения недействительна',

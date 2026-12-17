@@ -143,6 +143,7 @@ Project-specific instructions for the jesmyl repo — read together with the uni
 - Сдвиг члена `CheckKey` (его числового индекса — например, при добавлении нового ключа в конец enum) совершенно безопасен и НЕ требует вопроса разработчику: просто поднимай индекс CheckKey (и переноси сентинел `[X.CheckKey]: 3.16` во всех словарях) молча; спрашивать о подъёме `localeGroupMinVersions` из-за сдвига именно CheckKey не нужно. (Пояснение разработчика, 2026-12-11: «поднятие ключа CheckKey совершенно безопасно, и спрашивать про поднятие его индекса не надо — просто поднимай».)
 - Contract words in `FUNCTION('dec')`/plural and `IF` constructions when the shared part is ~50% or more of the words; below that keep full words (e.g. `видим`/`невидим`, `song`/`songs` → `song${...'', 's'}` are contractible; do not contract pairs with less than half shared).
 - Locale entries must NEVER be given an empty string value `''` (e.g. `[BaseLocaleKey.CmComReplaceConfirm]: '',` is forbidden): for any locale key whose text is no longer needed (unused/unreferenced), instead mark the entry as `@deprecated #version`, where `#version` is the current `num` value read from `src/shared/values/+version.json` (e.g. `@deprecated 12`).
+- Когда разработчик инструктирует внести изменения в перевод (пишет, что нужно поменять в русском переводе), ассистент понимает это как изменение для ВСЕХ существующих переводов: правка вносится во все словари локалей (ru/ua/kz/en и другие существующие), а не только в русский. (подтверждено разработчиком 2026-12-17)
 
 #### TopKey (TOP-only dictionary)
 

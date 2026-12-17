@@ -158,6 +158,20 @@ class SchedulePushInformer {
         const eventTitle = eventTypeTitle + (event.topic ? `: ${event.topic}` : '');
 
         await sendSchedulePush(userIds, langi => {
+          if (isLead) {
+            return {
+              title: schedule.title || eventTypeTitle,
+              body: [
+                eventTypeTitle,
+                translateBackTexts(langi, BackLocaleKey.SchedulePushReminderSuffix, { n: appInform }),
+              ]
+                .filter(Boolean)
+                .join(' '),
+              url: `/!other/cm/schs?schw=${schedule.w}`,
+              tag: `sch-${schedule.w}-${dayi}-${event.mi}`,
+            };
+          }
+
           const body = [
             comsUrl
               ? `${eventTitle} ● ${translateBackTexts(langi, BackLocaleKey.SchedulePushGoToComsTitle)}`
@@ -169,9 +183,7 @@ class SchedulePushInformer {
 
           return {
             title: schedule.title || eventTypeTitle,
-            body: isLead
-              ? `${translateBackTexts(langi, BackLocaleKey.SchedulePushReminderPrefix, { n: appInform })} ${body}`
-              : body,
+            body,
             url: comsUrl ?? `/!other/cm/schs?schw=${schedule.w}`,
             tag: `sch-${schedule.w}-${dayi}-${event.mi}`,
             actions: comsUrl

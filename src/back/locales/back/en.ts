@@ -196,7 +196,7 @@ export const backLocalesEn: Record<BackLocaleKey, string> = {
   [BackLocaleKey.ScheduleReminderIntervalInvalid]: 'Invalid reminder interval: $v',
   [BackLocaleKey.SchedulePushComsActionTitle]: 'Composition list',
   [BackLocaleKey.SchedulePushGoToComsTitle]: 'Go to the composition list',
-  [BackLocaleKey.SchedulePushReminderPrefix]: `Reminder in $n minute${FUNCTION('dec')('$n', '', 's')} —`,
+  [BackLocaleKey.SchedulePushReminderSuffix]: `in $n minute${FUNCTION('dec')('$n', '', 's')}`,
   [BackLocaleKey.DayEventNotFound]: 'Day event not found',
   [BackLocaleKey.AttachmentTypeIsAnchor]: 'The attachment type is an anchor',
   [BackLocaleKey.AttachmentAnchorInvalid]: 'The attachment anchor is invalid',
