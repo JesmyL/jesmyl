@@ -19,7 +19,6 @@ export const takeRemoteBroadcastOs = (): RemoteBroadcastOs => {
 
 const storedValueKeyPrefix = 'atom\\';
 const storedDeviceIdKey = 'index:deviceId';
-const storedJwtKeyPrefix = 'remote-bro:jwt:';
 
 const takeStoredAtomValue = (key: string): string | nil => {
   try {
@@ -52,20 +51,4 @@ export const takeRemoteBroadcastDeviceId = () => {
   }
 
   return deviceId;
-};
-
-export const takeRemoteBroadcastJwt = (host = location.host) => {
-  try {
-    return localStorage.getItem(storedJwtKeyPrefix + host);
-  } catch {
-    return null;
-  }
-};
-
-export const saveRemoteBroadcastJwt = (token: string, host = location.host) => {
-  try {
-    localStorage.setItem(storedJwtKeyPrefix + host, token);
-  } catch {
-    //
-  }
 };

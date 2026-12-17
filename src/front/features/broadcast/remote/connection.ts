@@ -18,12 +18,8 @@ import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { lazyInit } from 'shared/utils/lazyInit';
 import { jversion } from 'shared/values';
 import { isSameRemoteControlHost } from './control-link';
-import {
-  saveRemoteBroadcastJwt,
-  takeRemoteBroadcastDeviceId,
-  takeRemoteBroadcastJwt,
-  takeRemoteBroadcastSessionId,
-} from './device';
+import { takeRemoteBroadcastDeviceId, takeRemoteBroadcastSessionId } from './device';
+import { saveRemoteBroadcastJwt, takeRemoteBroadcastJwt } from './jwt-idb';
 import { remoteDeviceNameAtom, remoteGamutIndexAtom } from './model';
 import { parseRemoteBroadcastServerMessage } from './protocol';
 import { applyRemoteLocaleMessage, remoteLocaleAtom } from './remote-locale';
@@ -393,7 +389,7 @@ class RemoteBroadcastConnection {
     if (socket?.readyState !== WebSocket.OPEN) return;
 
     const deviceId = takeRemoteBroadcastDeviceId();
-    const jwt = takeRemoteBroadcastJwt(this.host);
+    const jwt = await takeRemoteBroadcastJwt(this.host);
     const { token: jesmylToken, user } = await takeJesmylAuthIdentity();
     const name = (this.nameOverride != null ? this.nameOverride : remoteDeviceNameAtom.get()).trim();
 
