@@ -44,9 +44,10 @@ const takeUserSearchText = (userInfo: UserInfoDictRow) =>
     .join(' ')
     .toLowerCase();
 
-const takeUserSortWeight = (userInfo: UserInfoDictRow | nil) => (indexUserListTakeHasRules(userInfo) ? 0 : 1);
+const takeUserSortWeight = (userInfo: UserInfoDictRow | nil) =>
+  userInfo?.r ? 0 : indexUserListTakeHasRules(userInfo) ? 1 : 2;
 
-// Сортирует пользователей: сначала пользователи с правами доступа, затем остальные; внутри группы — по имени.
+// Сортирует пользователей: сначала пользователи с ролью, затем пользователи с собственными правами, затем остальные; внутри группы — по имени.
 const compareUsersByRightsThenName = (
   [loginA, infoA]: [string, UserInfoDictRow | nil],
   [loginB, infoB]: [string, UserInfoDictRow | nil],
