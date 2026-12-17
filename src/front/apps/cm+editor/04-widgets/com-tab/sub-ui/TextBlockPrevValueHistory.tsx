@@ -34,6 +34,8 @@ export const CmEditorComTabTextBlockPrevValueButton = (props: Props & { texti: n
 export const CmEditorComTabTextBlockPrevValueUpdateModal = (
   props: Props & { onPaste: (text: string, texti: number) => Promise<unknown>; texts: string[] | nil },
 ) => {
+  openHistoryAtom ??= atom<null | number>(null);
+
   const history = useAtomValue(props.historyAtom)?.[props.comw];
   const texti = useAtomValue(openHistoryAtom);
 
