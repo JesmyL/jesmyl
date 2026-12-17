@@ -4,6 +4,7 @@
 
 - When working with code in this repository, orient by the project-specific instruction files named `README.*.md` (e.g. `README.jesmyl.md`): always read ALL `README.*.md` files applicable to the project you are working in and adhere to what is described in them — they extend these universal rules.
 - New instructions must always be persisted into the appropriate `README.*.md` file: project-specific instructions go into the project-specific file (e.g. `README.jesmyl.md`), universal ones into `AGENTS.md`.
+- README files (`README*.md`, including every `README.*.md` instruction file such as `README.jesmyl.md`) must contain ONLY Russian text: write all README prose in Russian and translate any existing non-Russian prose into Russian; code blocks, shell commands, file paths, URLs and code identifiers are not prose and stay as-is.
 
 ## Code writing rules
 

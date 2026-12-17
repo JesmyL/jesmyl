@@ -1,203 +1,203 @@
 # README.com-corrects.md
 
-Rules for correcting song-text data files in `src/back/apps/cm/coms/+case/`.
-Read this file before editing any of those JSON files.
+Правила исправления файлов данных текстов песен в `src/back/apps/cm/coms/+case/`.
+Прочитай этот файл перед редактированием любого из этих JSON-файлов.
 
-## Progress
+## Прогресс
 
-- Correction passes are incremental, processed in batches of 20 songs sorted by the `w` field ascending.
-- DONE: songs ranked 1–547 by `w` (all songs) are fully corrected (punctuation + case rules applied, edge-whitespace trimmed). Last batches: 461-480, 481-500, 501-520, 521-540, 541-547.
-- NEXT: corpus fully corrected; re-check passes only if requested.
+- Проходы исправлений инкрементальны, обрабатываются пачками по 20 песен, отсортированных по полю `w` по возрастанию.
+- СДЕЛАНО: песни с рангами 1–547 по `w` (все песни) полностью исправлены (применены правила пунктуации + регистра, обрезаны крайние пробелы). Последние пачки: 461-480, 481-500, 501-520, 521-540, 541-547.
+- ДАЛЕЕ: корпус полностью исправлен; повторные проверочные проходы — только по запросу.
 
-> **USER DECISIONS ARE FINAL:** once the user settles an ambiguous case (via a question answer), later correction passes must NEVER revert or re-litigate it. Re-check passes may fix things against the written rules, but never against a recorded user decision. All such decisions are recorded in §9 "Settled decisions" and override every rule above.
+> **РЕШЕНИЯ ПОЛЬЗОВАТЕЛЯ ОКОНЧАТЕЛЬНЫ:** как только пользователь решил неоднозначный случай (через ответ на вопрос), последующие проходы исправлений НИКОГДА не должны откатывать его или пересматривать. Повторные проверочные проходы могут исправлять вещи по записанным правилам, но никогда — против записанного решения пользователя. Все такие решения записаны в §9 «Установленные решения» и переопределяют любое правило выше.
 
-## 1. Scope
+## 1. Область действия
 
-- Edit only files in `src/back/apps/cm/coms/+case/`.
-- In each file only the `n` (name) and `t` (lyric phrases) fields may change.
-- Never touch `w`, `bpm`, `nl`, `al`, `c`, `o`, `am`, `d`, or any other field.
-- Never rename, create, or delete files.
-- Never `git add` / stage anything. Never commit.
+- Редактируй только файлы в `src/back/apps/cm/coms/+case/`.
+- В каждом файле могут меняться только поля `n` (название) и `t` (строки текста песни).
+- Никогда не трогай `w`, `bpm`, `nl`, `al`, `c`, `o`, `am`, `d` или любое другое поле.
+- Никогда не переименовывай, не создавай и не удаляй файлы.
+- Никогда не делай `git add` / не стейджи ничего. Никогда не коммить.
 
-## 2. Batch order
+## 2. Порядок пачек
 
-- [ ] Process files in batches ordered by the `w` field **ascending** — not by filename.
-- [ ] The filename usually equals `w` (e.g. `1610363410236.json` ↔ `"w": 1610363410236`), but always sort by the field itself.
+- [ ] Обрабатывай файлы пачками, упорядоченными по полю `w` **по возрастанию** — не по имени файла.
+- [ ] Имя файла обычно равно `w` (например, `1610363410236.json` ↔ `"w": 1610363410236`), но всегда сортируй по самому полю.
 
-## 3. Invariants (must hold for every file)
+## 3. Инварианты (должны выполняться для каждого файла)
 
-- [ ] Never move, add, or remove a word, space, or line break.
-- [ ] Every word, space, and `\n` stays exactly where it was.
-- [ ] Never change the form of any word — no spelling corrections at all, even if a word looks like a typo. Letter sequence and vowel count stay identical.
-- [ ] Only punctuation and letter case may change.
-- [ ] Exceptions, both in `n` only (§7): surrounding spaces are stripped, and a spaced dash `слово - слово` becomes `слово — слово`.
-- [ ] Exception (§3.1): edge whitespace is trimmed from `n` and from every `\n`-line of every `t` string.
-- [ ] Do not reformat the JSON: keep the file's existing indentation, key order, and compact/expanded layout.
+- [ ] Никогда не перемещай, не добавляй и не удаляй слово, пробел или перенос строки.
+- [ ] Каждое слово, пробел и `\n` остаются ровно на своих местах.
+- [ ] Никогда не меняй форму слова — никаких исправлений орфографии, даже если слово выглядит как опечатка. Последовательность букв и количество гласных остаются идентичными.
+- [ ] Меняться могут только пунктуация и регистр букв.
+- [ ] Исключения, оба только в `n` (§7): окружающие пробелы обрезаются, а дефис с пробелами `слово - слово` становится тире `слово — слово`.
+- [ ] Исключение (§3.1): крайние пробелы обрезаются из `n` и из каждой `\n`-строки каждой строки `t`.
+- [ ] Не переформатируй JSON: сохраняй существующие отступы файла, порядок ключей и компактную/развёрнутую разметку.
 
-### 3.1 Edge whitespace trimming
+### 3.1 Обрезка крайних пробелов
 
-Apply in every correction pass, on every file:
+Применяй в каждом проходе исправления, к каждому файлу:
 
-- [ ] `n` must be `trim()`'d — no leading or trailing whitespace.
-- [ ] Every line inside each `t` string (each `\n`-separated line) must be `trim()`'d — no leading or trailing spaces on any line.
-- [ ] Only whitespace at the edges of `n` and of each lyric line changes. Words, inner spacing between words, punctuation, and case stay untouched, and the `\n` structure stays exactly as it was.
-- [ ] If a value has nothing to trim, do not rewrite the file for it.
+- [ ] `n` должен быть обработан `trim()` — никаких ведущих или завершающих пробелов.
+- [ ] Каждая строка внутри каждой строки `t` (каждая строка, разделённая `\n`) должна быть обработана `trim()` — никаких ведущих или завершающих пробелов ни в одной строке.
+- [ ] Меняются только пробелы по краям `n` и каждой строки текста песни. Слова, внутренние промежутки между словами, пунктуация и регистр остаются нетронутыми, а структура `\n` остаётся точно такой, как была.
+- [ ] Если у значения нечего обрезать, не перезаписывай файл из-за этого.
 
-## 4. Language routing
+## 4. Маршрутизация по языкам
 
-| `l`           | Language        | Action                                            |
-| ------------- | --------------- | ------------------------------------------------- |
-| absent or `0` | Russian         | Apply Russian rules                               |
-| `1`           | Ukrainian       | Apply Ukrainian rules (the `укр.` variants below) |
-| `2`, `3`      | Kazakh, English | Skip the file                                     |
+| `l`                 | Язык                  | Действие                                            |
+| ------------------- | --------------------- | --------------------------------------------------- |
+| отсутствует или `0` | Русский               | Применять русские правила                           |
+| `1`                 | Украинский            | Применять украинские правила (варианты `укр.` ниже) |
+| `2`, `3`            | Казахский, английский | Пропустить файл                                     |
 
-- [ ] Also skip a file whose text is in Latin script, regardless of `l`.
+- [ ] Также пропускай файл, текст которого написан латиницей, независимо от `l`.
 
-## 5. Punctuation
+## 5. Пунктуация
 
-- [ ] **Punctuation is fully editable: add, remove, or rearrange marks freely per grammar — misplaced commas may be relocated, ungrammatical ones removed. Only words, spaces and line breaks must stay in place.**
-- [ ] Add or fix `.` `;` `,` `!` `?` where the grammar requires it.
-- [ ] Attach each punctuation mark to the preceding word — no space before it.
-- [ ] Leave existing dashes exactly as they are, including spacing: `слово- слово` stays `слово- слово`.
-- [ ] Add a dash only where the grammar clearly requires one, and match the file's own dash style.
-- [ ] Compound hyphens (`слово-слово`) stay untouched.
-- [ ] Exception: in the name field `n` a spaced dash `слово - слово` becomes the em-dash `слово — слово` (§7); lyrics keep their dashes as-is.
+- [ ] **Пунктуация полностью редактируема: добавляй, удаляй или переставляй знаки свободно по грамматике — неправильно стоящие запятые можно перенести, неграмматичные — удалить. На местах должны оставаться только слова, пробелы и переносы строк.**
+- [ ] Добавляй или исправляй `.` `;` `,` `!` `?` там, где этого требует грамматика.
+- [ ] Прикрепляй каждый знак пунктуации к предыдущему слову — без пробела перед ним.
+- [ ] Оставляй существующие тире/дефисы точно как есть, включая пробелы: `слово- слово` остаётся `слово- слово`.
+- [ ] Добавляй тире только там, где грамматика явно его требует, и соблюдай собственный стиль тире в файле.
+- [ ] Составные дефисы (`слово-слово`) остаются нетронутыми.
+- [ ] Исключение: в поле названия `n` дефис с пробелами `слово - слово` становится длинным тире (em-dash) `слово — слово` (§7); в тексте песни дефисы остаются как есть.
 
-## 6. Quotes
+## 6. Кавычки
 
-Canonical example for the whole convention: `src/back/apps/cm/coms/+case/1652432279310.json`.
+Канонический пример для всей конвенции: `src/back/apps/cm/coms/+case/1652432279310.json`.
 
-- [ ] Default quote character in lyrics (`t`) is straight double `"`.
-- [ ] Replace `„` `“` `«` `»` `‘` `’` `'` with `"` where they actually function as quotes — in `t` only, subject to §6.2.
-- [ ] Never add new quotes where none existed, except the cross-block markers of §6.2.
-- [ ] Word-internal apostrophes (e.g. укр. `м'ята`, `п'ять`) are not quotes — they are part of the word and stay as-is.
+- [ ] Кавычка по умолчанию в тексте песни (`t`) — прямая двойная `"`.
+- [ ] Заменяй `„` `“` `«` `»` `‘` `’` `'` на `"` там, где они действительно выполняют функцию кавычек — только в `t`, с учётом §6.2.
+- [ ] Никогда не добавляй новые кавычки там, где их не было, кроме межблочных маркеров §6.2.
+- [ ] Апострофы внутри слова (например, укр. `м'ята`, `п'ять`) — не кавычки, они часть слова и остаются как есть.
 
-### 6.1 Exception — guillemets « » in names (`n`)
+### 6.1 Исключение — кавычки-ёлочки « » в названиях (`n`)
 
-- [ ] Song names (`n`) MUST KEEP `«` `»` quotes exactly as authored. Do NOT replace them with straight `"` in `n`.
-- [ ] Straight `"` is required only in lyrics (`t`). The guillemet style in `n` is the author's style and is never normalised.
-- [ ] Example: `"n": "Ты говоришь: «Люблю!»"` — the `« … »` pair stays, a quote pass must never turn it into `"Люблю!"`.
+- [ ] Названия песен (`n`) ДОЛЖНЫ СОХРАНЯТЬ кавычки `«` `»` точно как в авторском тексте. НЕ заменяй их прямой `"` в `n`.
+- [ ] Прямая `"` требуется только в тексте песни (`t`). Стиль кавычек-ёлочек в `n` — авторский стиль и никогда не нормализуется.
+- [ ] Пример: `"n": "Ты говоришь: «Люблю!»"` — пара `« … »` остаётся, проход по кавычкам никогда не должен превращать её в `"Люблю!"`.
 
-### 6.2 Exception — cross-block quote markers
+### 6.2 Исключение — межблочные маркеры кавычек
 
-- [ ] When a quotation opens in one `t` block and closes in a different `t` block, the author's marker convention is used and must be preserved, and inserted where the convention calls for it: the marker `(" )` goes in the block where the quotation BEGINS, and the marker `( ")` goes in the block where it ENDS.
-- [ ] Canonical example, `1652432279310.json`: `t[0]` contains `…призываю: "о,(" ) Властитель души.` and `t[2]` contains `…будь до конца.( ")"`.
-- [ ] These markers are INTENTIONAL. NEVER remove them as artifacts, never treat them as broken punctuation, and never "repair" them into a single plain `"` pair.
+- [ ] Когда цитата открывается в одном блоке `t`, а закрывается в другом блоке `t`, используется авторская конвенция маркеров, которую нужно сохранять и вставлять там, где этого требует конвенция: маркер `(" )` ставится в блоке, где цитата НАЧИНАЕТСЯ, а маркер `( ")` — в блоке, где она ЗАКАНЧИВАЕТСЯ.
+- [ ] Канонический пример, `1652432279310.json`: `t[0]` содержит `…призываю: "о,(" ) Властитель души.`, а `t[2]` содержит `…будь до конца.( ")"`.
+- [ ] Эти маркеры НАМЕРЕННЫ. НИКОГДА не удаляй их как артефакты, никогда не считай их сломанной пунктуацией и никогда не «чини» их в одну обычную пару `"`.
 
-## 7. Case — names (`n`)
+## 7. Регистр — названия (`n`)
 
-- [ ] The name must start with a capital letter.
-- [ ] Every other existing capitalization in the name stays exactly as authored — never lowercase it.
-- [ ] Strip leading and trailing spaces: `" Имя Господа - крепкая башня"` → `"Имя Господа — крепкая башня"`.
-- [ ] A dash with spaces on both sides (`слово - слово`) must be the em-dash with spaces: `"Имя Господа — крепкая башня"`.
-- [ ] A hyphen glued to a word (`слово- слово`, `слово-слово`) stays untouched — the existing-dash rule of §5 still applies.
+- [ ] Название должно начинаться с заглавной буквы.
+- [ ] Каждое другое существующее написание с заглавной в названии остаётся точно как в авторском тексте — никогда не переводи его в нижний регистр.
+- [ ] Обрезай ведущие и завершающие пробелы: `" Имя Господа - крепкая башня"` → `"Имя Господа — крепкая башня"`.
+- [ ] Дефис с пробелами с обеих сторон (`слово - слово`) должен быть длинным тире (em-dash) с пробелами: `"Имя Господа — крепкая башня"`.
+- [ ] Дефис, слитый со словом (`слово- слово`, `слово-слово`), остаётся нетронутым — правило существующих тире/дефисов из §5 по-прежнему действует.
 
-## 8. Case — lyrics (`t`)
+## 8. Регистр — текст песни (`t`)
 
-Everything is lowercase — including sentence-initial words and words after `.` `!` `?` — except for the Synodal-tradition capitals below.
+Всё пишется в нижнем регистре — включая первые слова предложений и слова после `.` `!` `?` — кроме заглавных по синодальной традиции ниже.
 
-### 8.1 Uppercase — God / Christ names and titles
+### 8.1 Заглавные — имена и титулы Бога / Христа
 
-**General principle:** ANY noun used as a title of God or Christ is uppercase — even when it is not in the lists below (e.g. `Лев`, `Ходатай`, `Первосвященник`, `Судья` / `Судьёй`, `Искупитель`, `Мессия`, `Сторож`, `Советник`). The lists are examples, not a closed set. A word that only _describes_ God in a predicate stays lowercase — see `Всемогущий` in §8.2. Exception: `трон` / `престол` are never titles — always lowercase, see §8.5.
+**Общий принцип:** ЛЮБОЕ существительное, используемое как титул Бога или Христа, пишется с заглавной — даже если его нет в списках ниже (например, `Лев`, `Ходатай`, `Первосвященник`, `Судья` / `Судьёй`, `Искупитель`, `Мессия`, `Сторож`, `Советник`). Списки — это примеры, а не закрытый набор. Слово, которое лишь _описывает_ Бога в сказуемом, остаётся в нижнем регистре — см. `Всемогущий` в §8.2. Исключение: `трон` / `престол` никогда не являются титулами — всегда в нижнем регистре, см. §8.5.
 
 - [ ] `Бог`, `Господь`, `Господин`, `Господ`, `Иисус` / `Ісус`, `Христос`, `Спаситель`, `Агнец`, `Отец`, `Отче`, `Творец`, `Вседержитель`, `Сын`.
-- [ ] `Мессия`, `Искупитель`, `Ходатай`, `Первосвященник`, `Судья` / `Судьёй`, `Лев` (of Christ — `Лев иудейский` keeps `иудейский` lowercase).
-- [ ] `Сторож`, `Советник` as titles of Christ (`Сторож души и Советник`).
-- [ ] `Царь` when it refers to Christ (`Царь иудейский` — `иудейский` stays lowercase).
-- [ ] `Пастырь` / `Пастир`, `Друг` (of Christ), `Утешитель` / `Втішитель`, `Вождь` (of Christ), `Наставник`, `Путеводитель` (Christ vocatives).
-- [ ] `Церковь` / `Церква` — only for the universal body of Christ; a building or local congregation stays lowercase.
-- [ ] `Святый` as a standing name; the predicate `свят` stays lowercase.
-- [ ] `Дитя`, `Младенец`, `Мальчик` — titles of the infant Christ.
+- [ ] `Мессия`, `Искупитель`, `Ходатай`, `Первосвященник`, `Судья` / `Судьёй`, `Лев` (о Христе — `Лев иудейский` сохраняет `иудейский` в нижнем регистре).
+- [ ] `Сторож`, `Советник` как титулы Христа (`Сторож души и Советник`).
+- [ ] `Царь`, когда относится ко Христу (`Царь иудейский` — `иудейский` остаётся в нижнем регистре).
+- [ ] `Пастырь` / `Пастир`, `Друг` (о Христе), `Утешитель` / `Втішитель`, `Вождь` (о Христе), `Наставник`, `Путеводитель` (звания Христа).
+- [ ] `Церковь` / `Церква` — только для вселенского тела Христа; здание или местная община остаются в нижнем регистре.
+- [ ] `Святый` как постоянное имя; сказуемое `свят` остаётся в нижнем регистре.
+- [ ] `Дитя`, `Младенец`, `Мальчик` — титулы младенца Христа.
 
-### 8.2 Uppercase — adjectives and special words about God
+### 8.2 Заглавные — прилагательные и особые слова о Боге
 
-Adjectives describing God or Christ stay **lowercase** unless they are listed here (e.g. `вечный` in `вечный Отец`). This holds **even when the adjective sits inside a title phrase whose noun is uppercase**: the noun is capitalized, the adjective is not — e.g. `Лоза святая`, `Царь иудейский`. Adjectives derived from a listed title-noun (`Божий`) and the set phrases below are the only exceptions.
+Прилагательные, описывающие Бога или Христа, остаются в **нижнем регистре**, если не перечислены здесь (например, `вечный` в `вечный Отец`). Это действует **даже когда прилагательное находится внутри фразы-титула, существительное в которой пишется с заглавной**: существительное капитализируется, прилагательное — нет — например, `Лоза святая`, `Царь иудейский`. Единственные исключения — прилагательные, производные от перечисленного существительного-титула (`Божий`), и устойчивые выражения ниже.
 
 - [ ] `Божий` / `Божия` / `Божие`.
-- [ ] `Небесный` in `Отец Небесный` and `Царство Небесное`.
-- [ ] `Небо` / `Неба` / `Небу` / `Небом` / `Небе` / `Небеса` / `Небес` / `Небесах` — God's dwelling, ALWAYS uppercase (`граждане Неба`, `ключи от Неба`, `на Небеса`, `в Небесах`); the ordinary sky / atmosphere stays lowercase.
-- [ ] `Святилище` / `Святилища` / `Святилищу` / `Святилищем` / `Святилище` — God's dwelling, uppercase (`во Святилище Твоё`), same rule as `Небо`; an ordinary pagan or figurative sanctuary stays lowercase unless it denotes God's own dwelling.
-- [ ] `Всемогущий` — uppercase ONLY as a standalone title naming God by itself. As a predicate or attribution to `Бог` it is lowercase: `наш Бог великий и всемогущий`, `Бог всемогущий`.
-- [ ] `Вселенная` / `Вселенной` — God's creation together with the Creator.
-- [ ] `Имя` / `Имени` — God's own name (`Имя Твоё`, `Имени Твоему`); a name given to people stays lowercase.
-- [ ] `Кровь` / `Кров` — of Christ.
-- [ ] `Слово` — Logos; an ordinary `слово` stays lowercase.
-- [ ] `Любовь` — personified as God Himself (`к нам Любовь с небес пришла`); abstract `любовь` as an attribute stays lowercase.
+- [ ] `Небесный` в `Отец Небесный` и `Царство Небесное`.
+- [ ] `Небо` / `Неба` / `Небу` / `Небом` / `Небе` / `Небеса` / `Небес` / `Небесах` — жилище Бога, ВСЕГДА с заглавной (`граждане Неба`, `ключи от Неба`, `на Небеса`, `в Небесах`); обычное небо / атмосфера остаются в нижнем регистре.
+- [ ] `Святилище` / `Святилища` / `Святилищу` / `Святилищем` / `Святилище` — жилище Бога, с заглавной (`во Святилище Твоё`), то же правило, что для `Небо`; обычное языческое или образное святилище остаётся в нижнем регистре, если только оно не обозначает собственное жилище Бога.
+- [ ] `Всемогущий` — с заглавной ТОЛЬКО как отдельный титул, называющий Бога сам по себе. Как сказуемое или определение к `Бог` — в нижнем регистре: `наш Бог великий и всемогущий`, `Бог всемогущий`.
+- [ ] `Вселенная` / `Вселенной` — творение Бога вместе с Творцом.
+- [ ] `Имя` / `Имени` — собственное имя Бога (`Имя Твоё`, `Имени Твоему`); имя, данное людям, остаётся в нижнем регистре.
+- [ ] `Кровь` / `Кров` — о Христе.
+- [ ] `Слово` — Логос; обычное `слово` остаётся в нижнем регистре.
+- [ ] `Любовь` — олицетворённая как Сам Бог (`к нам Любовь с небес пришла`); абстрактная `любовь` как свойство остаётся в нижнем регистре.
 
-### 8.3 Holy Spirit
+### 8.3 Святой Дух
 
-- [ ] `Дух` about the Holy Spirit is ALWAYS uppercase: `Святой Дух`, `Дух Святой`, укр. `Дух` / `Святий Дух`.
-- [ ] `дух` about a human spirit stays lowercase (`дух оживи во мне`).
+- [ ] `Дух` о Святом Духе ВСЕГДА с заглавной: `Святой Дух`, `Дух Святой`, укр. `Дух` / `Святий Дух`.
+- [ ] `дух` о духе человека остаётся в нижнем регистре (`дух оживи во мне`).
 
-### 8.4 Uppercase — pronouns about God / Christ
+### 8.4 Заглавные — местоимения о Боге / Христе
 
-- [ ] Russian: `Он`, `Его`, `Ему`, `Им`, `Ним`, `Него`, `Ты`, `Тебя`, `Тебе`, `Тобой`, `Твой` / `Твоя` / `Твоё` / `Твои` / `Твоих` / `Твою`, `Свой` / `Своей` / `Своё`, `Собой`, `Себя`.
-- [ ] `Сам` about God or Christ.
-- [ ] Relative `Кто` / `Который` / `Которого` about God or Christ.
-- [ ] `Тот` / `Того` / `Тому` / `Тем` / `Том` (`Тому`, `Кого` — e.g. `Ты- Тот, Кого прославляем`) and `Кого` / `Кому` / `Кем` when they point at God or Christ.
-- [ ] Ukrainian: `Він`, `Його`, `Йому`, `Нім`, `Ти`, `Тебе`, `Тобі`, `Тобою`, `Твій` / `Твоя` / `Твоє` / `Твої`, `Його`.
+- [ ] Русский: `Он`, `Его`, `Ему`, `Им`, `Ним`, `Него`, `Ты`, `Тебя`, `Тебе`, `Тобой`, `Твой` / `Твоя` / `Твоё` / `Твои` / `Твоих` / `Твою`, `Свой` / `Своей` / `Своё`, `Собой`, `Себя`.
+- [ ] `Сам` о Боге или Христе.
+- [ ] Относительные `Кто` / `Который` / `Которого` о Боге или Христе.
+- [ ] `Тот` / `Того` / `Тому` / `Тем` / `Том` (`Тому`, `Кого` — например, `Ты- Тот, Кого прославляем`) и `Кого` / `Кому` / `Кем`, когда они указывают на Бога или Христа.
+- [ ] Украинский: `Він`, `Його`, `Йому`, `Нім`, `Ти`, `Тебе`, `Тобі`, `Тобою`, `Твій` / `Твоя` / `Твоє` / `Твої`, `Його`.
 
-### 8.5 Always lowercase
+### 8.5 Всегда в нижнем регистре
 
-- [ ] `благодать` / grace — **and all pronouns pointing at it**, even the capitalized shapes: `Тобой` / `твой` when addressing grace, `Она`, `Её`, `Ей`; укр. `Вона`, `Її`, `Їй`, `Твої` to grace.
-- [ ] Pronouns about human listeners: укр. `ти` / `твої` / `твій`.
-- [ ] Metaphorical `свет`.
-- [ ] `аллилуйя`, `нет`, `врата`, `земля` (soil / ground / homeland), `родина`, `батьківщину`, `ангелы`, `храм` / `храмі`.
-- [ ] `трон` / `престол` — always lowercase in lyrics, in every inflection, Russian and Ukrainian (`Трон`, `Трона`, `Трону`, `Троном`, `Троне`, `Троні`, `Престол`, `Престола`, `Престолу`, `Престолом`, укр. `Престол` / `Трон` etc.) — God's throne is never a title.
-- [ ] `Земля` as the planet — astronomical proper name, uppercase (`в космосе Земля`); the soil / ground / homeland senses keep `земля` lowercase.
-- [ ] `один` — unlike `Сам`.
-- [ ] Words inside similes, e.g. `пастух` in `как пастух`.
+- [ ] `благодать` — **и все местоимения, указывающие на неё**, даже в написанных с заглавной формах: `Тобой` / `твой` при обращении к благодати, `Она`, `Её`, `Ей`; укр. `Вона`, `Її`, `Їй`, `Твої` к благодати.
+- [ ] Местоимения о слушателях-людях: укр. `ти` / `твої` / `твій`.
+- [ ] Метафорическое `свет`.
+- [ ] `аллилуйя`, `нет`, `врата`, `земля` (почва / поверхность / родина), `родина`, `батьківщину`, `ангелы`, `храм` / `храмі`.
+- [ ] `трон` / `престол` — всегда в нижнем регистре в тексте песни, во всех словоформах, русских и украинских (`Трон`, `Трона`, `Трону`, `Троном`, `Троне`, `Троні`, `Престол`, `Престола`, `Престолу`, `Престолом`, укр. `Престол` / `Трон` и т. п.) — престол Бога никогда не является титулом.
+- [ ] `Земля` как планета — астрономическое собственное имя, с заглавной (`в космосе Земля`); значения почвы / земли / родины сохраняют `земля` в нижнем регистре.
+- [ ] `один` — в отличие от `Сам`.
+- [ ] Слова внутри сравнений, например `пастух` в `как пастух`.
 
-> Referent, not spelling, decides case: the same `Твой` is uppercase about God and lowercase about grace or a human listener.
+> Регистр определяет референт, а не написание: одно и то же `Твой` пишется с заглавной о Боге и в нижнем регистре о благодати или слушателе-человеке.
 
-## 9. Ambiguous personification
+## 9. Неоднозначная персонификация
 
-- [ ] If a personified metaphor might or might not be God, leave it as-is and ask the user.
-- [ ] List each such case with the quoted phrase plus a recommendation.
-- [ ] Never guess on these.
+- [ ] Если олицетворённая метафора может быть Богом, а может и не быть, оставь как есть и спроси пользователя.
+- [ ] Перечисли каждый такой случай с цитируемой фразой и рекомендацией.
+- [ ] Никогда не угадывай в таких случаях.
 
-### Settled decisions (apply directly, do not re-ask)
+### Установленные решения (применяй напрямую, не переспрашивай)
 
-| Phrase                                                                        | Decision                                                                                                                                                                                            |
-| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `благодать` (+ its pronouns)                                                  | lowercase                                                                                                                                                                                           |
-| `один дух` where the referent is the Holy Spirit                              | `Дух` uppercase                                                                                                                                                                                     |
-| `Церковь` as the universal body                                               | uppercase                                                                                                                                                                                           |
-| `имя Своё` given to people                                                    | lowercase                                                                                                                                                                                           |
-| heavenly / metaphorical `свет`                                                | lowercase                                                                                                                                                                                           |
-| `сторож души и советник` (titles of Christ)                                   | `Сторож`, `Советник` uppercase                                                                                                                                                                      |
-| `Небо` / `Небеса` as God's dwelling                                           | uppercase (`граждане Неба`, `ключи от Неба`)                                                                                                                                                        |
-| `Святилище` as God's dwelling (`во Святилище Твоё`)                           | uppercase, same rule as `Небо`                                                                                                                                                                      |
-| adjectives about God / Christ inside a title phrase                           | lowercase — noun capitalized, adjective not (`Лоза святая`, `Царь иудейский`); only `Божий` and `Небесный` (`Отец Небесный`, `Царство Небесное`) are uppercase                                      |
-| `Земля` as the planet (astronomical proper name, `в космосе Земля`)           | uppercase; soil / ground / homeland stay `земля` lowercase                                                                                                                                          |
-| `Бог великий и всемогущий`                                                    | `всемогущий` lowercase as predicate; uppercase only as a standalone title                                                                                                                           |
-| spaced dash `слово - слово` inside a name (`n`)                               | em-dash `слово — слово`, surrounding spaces stripped                                                                                                                                                |
-| personified `Любовь` as God Himself (`к нам Любовь с небес пришла`)           | uppercase; abstract `любовь` as an attribute stays lowercase                                                                                                                                        |
-| `Дитя`, `Младенец`, `Мальчик` (titles of the infant Christ)                   | uppercase                                                                                                                                                                                           |
-| `в Небесах` (heavenly realm, Eph 1:3 sense)                                   | uppercase, same rule as `Небо` / `Небеса`                                                                                                                                                           |
-| `дух оживи во мне` (human spirit revived in me)                               | lowercase, human spirit                                                                                                                                                                             |
-| `небо — есть заветный край` (heaven as God's dwelling)                        | uppercase `Небо`                                                                                                                                                                                    |
-| `осанна`                                                                      | lowercase, like `аллилуйя` (liturgical exclamation, never capitalized)                                                                                                                              |
-| `трон` / `престол` (+ all inflections, укр. forms)                            | ALWAYS lowercase — God's throne is not a title (user decision)                                                                                                                                      |
-| `Кто-то` referring to God (knocking at the door imagery)                      | UPPERCASE; an indefinite pronoun about a person stays lowercase                                                                                                                                     |
-| `"Путь"` in quotes in the song context (`и ты не называй его "путь"`)         | lowercase — not every biblical word is a title; judge by usage, and here it functions as an ordinary noun, not a title of Christ                                                                    |
-| `Спасшему` (participle-title of Christ, `Спасшему нас там славу мы воздадим`) | uppercase, like other titles of Christ                                                                                                                                                              |
-| quoted `"я люблю тебя"` spoken by a human speaker                             | lowercase — judged by speaker, not by the quote's presence; a human addressee/speaker keeps the ordinary lowercase pronoun                                                                          |
-| ungrammatical comma (e.g. `как велика,\nлюбовь Отца ко мне`)                  | punctuation is fully editable — add, remove, or rearrange marks freely per grammar; misplaced commas may be relocated, ungrammatical ones removed; only words, spaces and line breaks stay in place |
-| `Распятая Любовь` / `Воскресшая Любовь` (Love = God Himself)                  | uppercase `Любовь`, both in `n` and in lyrics                                                                                                                                                       |
-| `Его верная Рука` (God's hand)                                                | `Рука` uppercase — kept as authored (user decision)                                                                                                                                                 |
-| `Царь славы`, `мира Князь`                                                    | title noun uppercase, genitive noun lowercase (`славы`, `мира` stay lowercase)                                                                                                                      |
-| `как я люблю тебя` (direct speech to God about loving Him)                    | lowercase (user decision)                                                                                                                                                                           |
-| `«Люблю!»` and any `«` `»` pair in a name (`n`)                               | guillemets KEPT exactly as authored — `n` never gets straight `"`; straight `"` is only for lyrics (`t`)                                                                                            |
-| cross-block quote markers `(" )` (quote begins) / `( ")` (quote ends) in `t`  | INTENTIONAL author convention — preserve and insert per §6.2, never remove as artifacts                                                                                                             |
-| any case already settled here                                                 | FINAL — re-check passes must never revert or re-litigate a recorded user decision; fix against the written rules only where no user decision exists                                                 |
+| Фраза                                                                                         | Решение                                                                                                                                                                                                                             |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `благодать` (+ её местоимения)                                                                | нижний регистр                                                                                                                                                                                                                      |
+| `один дух`, где референт — Святой Дух                                                         | `Дух` с заглавной                                                                                                                                                                                                                   |
+| `Церковь` как вселенское тело                                                                 | с заглавной                                                                                                                                                                                                                         |
+| `имя Своё`, данное людям                                                                      | нижний регистр                                                                                                                                                                                                                      |
+| небесное / метафорическое `свет`                                                              | нижний регистр                                                                                                                                                                                                                      |
+| `сторож души и советник` (титулы Христа)                                                      | `Сторож`, `Советник` с заглавной                                                                                                                                                                                                    |
+| `Небо` / `Небеса` как жилище Бога                                                             | с заглавной (`граждане Неба`, `ключи от Неба`)                                                                                                                                                                                      |
+| `Святилище` как жилище Бога (`во Святилище Твоё`)                                             | с заглавной, то же правило, что для `Небо`                                                                                                                                                                                          |
+| прилагательные о Боге / Христе внутри фразы-титула                                            | нижний регистр — существительное с заглавной, прилагательное нет (`Лоза святая`, `Царь иудейский`); только `Божий` и `Небесный` (`Отец Небесный`, `Царство Небесное`) с заглавной                                                   |
+| `Земля` как планета (астрономическое собственное имя, `в космосе Земля`)                      | с заглавной; почва / земля / родина остаются `земля` в нижнем регистре                                                                                                                                                              |
+| `Бог великий и всемогущий`                                                                    | `всемогущий` в нижнем регистре как сказуемое; с заглавной только как отдельный титул                                                                                                                                                |
+| дефис с пробелами `слово - слово` внутри названия (`n`)                                       | длинное тире (em-dash) `слово — слово`, окружающие пробелы обрезаны                                                                                                                                                                 |
+| олицетворённая `Любовь` как Сам Бог (`к нам Любовь с небес пришла`)                           | с заглавной; абстрактная `любовь` как свойство остаётся в нижнем регистре                                                                                                                                                           |
+| `Дитя`, `Младенец`, `Мальчик` (титулы младенца Христа)                                        | с заглавной                                                                                                                                                                                                                         |
+| `в Небесах` (небесное царство, в смысле Еф 1:3)                                               | с заглавной, то же правило, что для `Небо` / `Небеса`                                                                                                                                                                               |
+| `дух оживи во мне` (человеческий дух оживлён во мне)                                          | нижний регистр, человеческий дух                                                                                                                                                                                                    |
+| `небо — есть заветный край` (небо как жилище Бога)                                            | с заглавной `Небо`                                                                                                                                                                                                                  |
+| `осанна`                                                                                      | нижний регистр, как `аллилуйя` (литургическое восклицание, никогда не с заглавной)                                                                                                                                                  |
+| `трон` / `престол` (+ все словоформы, укр. формы)                                             | ВСЕГДА в нижнем регистре — престол Бога не титул (решение пользователя)                                                                                                                                                             |
+| `Кто-то`, указывающее на Бога (образ стука в дверь)                                           | С ЗАГЛАВНОЙ; неопределённое местоимение о человеке остаётся в нижнем регистре                                                                                                                                                       |
+| `"Путь"` в кавычках в контексте песни (`и ты не называй его "путь"`)                          | нижний регистр — не каждое библейское слово является титулом; суди по употреблению, и здесь оно работает как обычное существительное, а не титул Христа                                                                             |
+| `Спасшему` (причастие-титул Христа, `Спасшему нас там славу мы воздадим`)                     | с заглавной, как другие титулы Христа                                                                                                                                                                                               |
+| цитируемое `"я люблю тебя"`, произнесённое говорящим-человеком                                | нижний регистр — суди по говорящему, а не по наличию кавычек; адресат/говорящий-человек сохраняет обычное местоимение в нижнем регистре                                                                                             |
+| неграмматичная запятая (например, `как велика,\nлюбовь Отца ко мне`)                          | пунктуация полностью редактируема — добавляй, удаляй или переставляй знаки свободно по грамматике; неправильно стоящие запятые можно перенести, неграмматичные — удалить; на местах остаются только слова, пробелы и переносы строк |
+| `Распятая Любовь` / `Воскресшая Любовь` (Любовь = Сам Бог)                                    | с заглавной `Любовь`, и в `n`, и в тексте песни                                                                                                                                                                                     |
+| `Его верная Рука` (рука Бога)                                                                 | `Рука` с заглавной — сохраняется как в авторском тексте (решение пользователя)                                                                                                                                                      |
+| `Царь славы`, `мира Князь`                                                                    | существительное-титул с заглавной, существительное в родительном падеже в нижнем регистре (`славы`, `мира` остаются в нижнем регистре)                                                                                              |
+| `как я люблю тебя` (прямая речь к Богу о любви к Нему)                                        | нижний регистр (решение пользователя)                                                                                                                                                                                               |
+| `«Люблю!»` и любая пара `«` `»` в названии (`n`)                                              | кавычки-ёлочки СОХРАНЯЮТСЯ точно как в авторском тексте — `n` никогда не получает прямую `"`; прямая `"` только для текста песни (`t`)                                                                                              |
+| межблочные маркеры кавычек `(" )` (кавычка начинается) / `( ")` (кавычка заканчивается) в `t` | НАМЕРЕННАЯ авторская конвенция — сохраняй и вставляй по §6.2, никогда не удаляй как артефакты                                                                                                                                       |
+| любой случай, уже установленный здесь                                                         | ОКОНЧАТЕЛЬНО — повторные проверочные проходы никогда не должны откатывать или пересматривать записанное решение пользователя; исправляй по записанным правилам, только там, где решения пользователя нет                            |
 
-## 10. Per-file verification
+## 10. Проверка каждого файла
 
-- [ ] JSON still parses.
-- [ ] Diff touches only `n` and `t` string contents.
-- [ ] Word count, space count, and `\n` count are unchanged in every edited phrase — the only permitted exception is the §6.2 cross-block quote markers.
-- [ ] No word's letters changed — only punctuation and case.
-- [ ] Quotes follow §6: straight `"` in lyrics (`t`), authored `«` `»` kept in names (`n`), and the §6.2 cross-block markers `(" )` / `( ")` preserved wherever they occur.
-- [ ] `n` and every `\n`-line of every `t` string have no leading/trailing whitespace (§3.1).
-- [ ] Nothing staged, nothing committed.
+- [ ] JSON по-прежнему парсится.
+- [ ] Дифф затрагивает только содержимое строк `n` и `t`.
+- [ ] Количество слов, пробелов и `\n` не изменилось в каждой отредактированной фразе — единственное допустимое исключение — межблочные маркеры кавычек §6.2.
+- [ ] Ни в одном слове не изменились буквы — только пунктуация и регистр.
+- [ ] Кавычки соответствуют §6: прямая `"` в тексте песни (`t`), авторские `«` `»` сохраняются в названиях (`n`), а межблочные маркеры §6.2 `(" )` / `( ")` сохраняются везде, где встречаются.
+- [ ] `n` и каждая `\n`-строка каждой строки `t` не имеют ведущих/завершающих пробелов (§3.1).
+- [ ] Ничего не застейджено, ничего не закоммичено.
