@@ -19,21 +19,26 @@ export const deployTheCode = async (
       return;
     }
 
-    const [num, resetVersion] = await updateVersion(process.argv.includes('--IVU'));
+    const isIgnoreVersionUpdate = process.argv.includes('--IVU');
+    const [num, resetVersion, stampVersionAt] = await updateVersion(isIgnoreVersionUpdate);
+    const stopInterruptRestore = isIgnoreVersionUpdate ? () => {} : watchDeployInterrupts(resetVersion);
 
     try {
       console.info(`v${num} ${versionFilePath}`);
       await execAsync('npm run lint');
       await execAsync('npm run test');
+      stampVersionAt();
       await execAsync('npm run build');
 
       await deployFrontFiles(front, back);
       await sendFilesOnServer([`./${versionFilePath}`], back);
 
       await execAsync('rm -rf build');
+      stopInterruptRestore();
     } catch (error) {
       console.error(error);
       resetVersion();
+      stopInterruptRestore();
     }
   }
 
@@ -105,31 +110,41 @@ export const execAsync = (stringCommand: string) => {
   );
 };
 
-const updateVersion = (isIgnoreVersionUpdate: boolean) => {
-  const setVersion = (version: string, cb?: () => void) =>
-    file_system.writeFile(versionFilePath, version, () => cb?.());
+const updateVersion = (
+  isIgnoreVersionUpdate: boolean,
+): [number, () => void, () => void] => {
+  const prevContent = file_system.readFileSync(versionFilePath, 'utf8');
+  const { num } = JSON.parse(prevContent);
 
-  return new Promise<[number, () => void]>((resolveVersion, rejectVersion) => {
-    file_system.readFile(versionFilePath, 'utf8', (err, versionStr) => {
-      if (err) {
-        rejectVersion(err);
-        return;
-      }
+  if (isIgnoreVersionUpdate) return [num, () => {}, () => {}];
 
-      let { num } = JSON.parse(versionStr);
+  const newNum = num + 1;
+  const writeVersion = (num: number, at?: number) =>
+    file_system.writeFileSync(
+      versionFilePath,
+      JSON.stringify(at == null ? { num } : { num, at }, null, '  ') + '\n',
+    );
 
-      if (isIgnoreVersionUpdate) {
-        resolveVersion([num, () => {}]);
-        return;
-      }
+  writeVersion(newNum);
 
-      const prevNum = num;
-      num++;
-      const newNum = JSON.stringify({ num }, null, '  ') + '\n';
+  return [
+    newNum,
+    () => file_system.writeFileSync(versionFilePath, prevContent),
+    () => writeVersion(newNum, Date.now()),
+  ];
+};
 
-      setVersion(newNum, () =>
-        resolveVersion([num, async () => setVersion(JSON.stringify({ num: prevNum }, null, '  ') + '\n')]),
-      );
-    });
-  });
+const watchDeployInterrupts = (restorePrevVersion: () => void) => {
+  const onInterrupt = () => {
+    restorePrevVersion();
+    process.exit(1);
+  };
+
+  process.on('SIGINT', onInterrupt);
+  process.on('SIGTERM', onInterrupt);
+
+  return () => {
+    process.off('SIGINT', onInterrupt);
+    process.off('SIGTERM', onInterrupt);
+  };
 };
