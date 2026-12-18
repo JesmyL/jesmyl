@@ -40,7 +40,7 @@
     "G C/G G\nG C/G G\nG D/F# Am/E D/F#\nG C/G G",
     "Am G C Am-Em\nAm Am/G G H7-Em",
     "Em D/F# G G/E\nAm H7 C Am-Am6-Em\nAm G Am-Am6-Em\nAm G C Am-Am6-Em\nAm G Am-Am6-Em",
-    "Em C D A"
+    "Em C D A\nEm C D A"
   ],
   "c1": ["Em C D A\nEm C D A\nG D/F# G Hm-Hm/A Hm/G\nAm/F# H Em", "", "", "", "Am G C Am6-Em\nAm Am/G G H7-Em", "", ""],
   "o": [
@@ -59,7 +59,7 @@
     },
     { "c": 1, "k": 80, "r": 2, "w": 9 },
     { "a": 1, "r": { "2-3": 2 }, "w": 8 },
-    { "a": 9, "w": 11 },
+    { "a": 9, "r": 0, "w": 11 },
     {
       "c": 3,
       "k": 94,
@@ -95,7 +95,7 @@
       "t": 3,
       "w": 12
     },
-    { "c": 2, "k": 80, "w": 15, "cre": 1797009057582 },
+    { "c": 2, "k": 80, "w": 15 },
     {
       "c": 0,
       "k": 39,
@@ -145,6 +145,6 @@
       "t": 7,
       "w": 13
     },
-    { "c": 6, "k": 88, "w": 14 }
+    { "c": 6, "k": 88, "r": 4, "w": 14 }
   ]
 }
