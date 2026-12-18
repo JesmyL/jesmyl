@@ -18,6 +18,7 @@ import { comNbsp, makeSymbolFreeUpperCaseSlavicText } from 'shared/utils/cm/com/
 import { makeCmBroadcastMonolineSlideOrdLineStrId } from 'shared/utils/cm/com/makeCmBroadcastMonolineSlideOrdId';
 import { applyCmComTextReplacements, CmComTextReplacementSurfaceContext } from 'shared/utils/cm/com/textReplacement';
 import { makeCmComOrderRepeatedText, takeRepeatOccurrenceText } from 'shared/utils/cm/order';
+import { takeCmComNewlinerLineSets } from 'shared/utils/cm/com/takeCmComNewlinerLineSets.utils';
 import { CmComOrder } from '../../order/Order';
 import { CmComChords } from './30-Chords';
 
@@ -150,14 +151,13 @@ export class CmComTexts extends CmComChords {
     let prevInitWordi: number;
     let isPrevChordedSlide = false;
 
-    const originalLineByTotalLinei = new Map(
-      originalExpandLines?.map(({ totalLinei, line }) => [totalLinei, line] as [CmComLinei, CmComLineText]),
-    );
+    const lineSets = takeCmComNewlinerLineSets(this, nameSpaceiVariants, expandLines, originalExpandLines);
 
     const filterFullSlides = () =>
       slides.filter(({ lines, ord }) => lines.length && (ord.isVisible || isShowInvisibleSlides));
 
-    expandLines.forEach(({ line, ord, linei, totalLinei, repeati }) => {
+    expandLines.forEach(expandLine => {
+      const { line, ord, linei, totalLinei, repeati } = expandLine;
       const lineWords = line.split(' ');
       let prevWordi = 0;
 
@@ -208,13 +208,10 @@ export class CmComTexts extends CmComChords {
       prevOrdLinei = linei;
 
       let samei = CmComNewlinerSameiZero;
-      const { currentSet } = ord.makeNewlinerSets(
-        nameSpaceiVariants,
-        line,
-        linei,
-        repeati,
-        originalLineByTotalLinei.get(totalLinei),
-      );
+      const resolvedSets = lineSets.get(expandLine);
+      if (!resolvedSets) throw 'Newliner line sets are missing';
+
+      const { currentSet } = resolvedSets;
 
       currentSet.union(new Set([lineWords.length + 10])).forEach(initWordi => {
         if (prevInitWordi < 0 || !prevSlide) prevSlide = fillSlide();

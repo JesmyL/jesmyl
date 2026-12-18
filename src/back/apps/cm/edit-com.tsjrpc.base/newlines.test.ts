@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CmComLinei, CmComNewlinerRepeati, CmComNewlinerWordi, CmComOrderWid, IExportableCom, Langi } from 'shared/api';
+import {
+  CmComLinei,
+  CmComNewlinerRepeati,
+  CmComNewlinerStrConfig,
+  CmComNewlinerWordi,
+  CmComOrderWid,
+  IExportableCom,
+  Langi,
+} from 'shared/api';
 import { CmCom } from 'shared/const/cm/Com';
 import { CmComOrders } from 'shared/const/cm/Com/parents/20-Orders';
 import { Bool } from 'shared/enums';
@@ -72,5 +80,77 @@ describe('cmEditComServerTsjrpcNewlines', () => {
     expect(slidesOf(slides, 2)).toHaveLength(1);
     expect(slidesOf(slides, 2)[0].lines).toEqual(['Общая строка текст']);
     expect(slidesOf(slides, 3).map(slide => slide.lines)).toEqual([['Общая'], ['строка текст']]);
+  });
+
+  it('seeds the full per-line config from nl[0] fallback when writing switchNLBr_v1 to nl[1]', async () => {
+    vi.useFakeTimers();
+
+    const com = makeCom();
+    const ordw = 3 as CmComOrderWid;
+    com.nl = [{ [ordw]: '-2' as CmComNewlinerStrConfig.whole }];
+    modifierStore.com = com;
+
+    await cmEditComServerTsjrpcNewlines().switchNLBr_v1(
+      {
+        comw: com.w,
+        ordw,
+        linei: 0 as CmComLinei,
+        repeati: 0 as CmComNewlinerRepeati,
+        wordi: 3 as CmComNewlinerWordi,
+        spacei: 1,
+      },
+      {} as never,
+    );
+
+    expect(com.nl?.[0]).toEqual({ 3: '-2' });
+    expect(com.nl?.[1]).toEqual({ 3: '-2-3' });
+
+    const slides = new CmCom(com, null, null, Bool.False).makeExpandSlides([1], true, undefined);
+
+    expect(slidesOf(slides, 3).map(slide => slide.lines)).toEqual([['Общая'], ['строка'], ['текст']]);
+  });
+
+  it('keeps nl[0] intact and removes empty nl[1] shell after switchNLWord_v1 and removeNL_v1 with spacei=1', async () => {
+    vi.useFakeTimers();
+
+    const ordw = 3 as CmComOrderWid;
+
+    for (const method of ['switchNLWord_v1', 'removeNL_v1'] as const) {
+      const com = makeCom();
+      com.nl = [{ [ordw]: '-2' as CmComNewlinerStrConfig.whole }];
+      modifierStore.com = com;
+
+      if (method === 'switchNLWord_v1') {
+        await cmEditComServerTsjrpcNewlines().switchNLWord_v1(
+          {
+            comw: com.w,
+            ordw,
+            linei: 0 as CmComLinei,
+            repeati: 0 as CmComNewlinerRepeati,
+            wordi: 2 as CmComNewlinerWordi,
+            spacei: 1,
+          },
+          {} as never,
+        );
+      } else {
+        await cmEditComServerTsjrpcNewlines().removeNL_v1(
+          {
+            comw: com.w,
+            ordw,
+            linei: 0 as CmComLinei,
+            repeati: null,
+            spacei: 1,
+          },
+          {} as never,
+        );
+      }
+
+      expect(com.nl).toEqual([{ [ordw]: '-2' }]);
+      expect(com.nl?.[1]).toBeUndefined();
+
+      const slides = new CmCom(com, null, null, Bool.False).makeExpandSlides([1, 0], true, undefined);
+
+      expect(slidesOf(slides, ordw).map(slide => slide.lines)).toEqual([['Общая'], ['строка текст']]);
+    }
   });
 });

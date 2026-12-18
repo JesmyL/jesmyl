@@ -18,6 +18,7 @@ import {
 } from '$cm+editor/features/com-audio';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { cmEditComExternalsClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
+import { useCmEditorComSrcSearchParam } from '$cm+editor/shared/lib/useCmEditorComSrcSearchParam';
 import { useFetchFreshComAudioMarkPlaceholders } from '$cm+editor/shared/api/useFetchFreshComAudioMarkPlaceholders';
 import { useCmComAudioMarkChanging } from '$cm+editor/shared/lib/useCmComAudioMarkChanging';
 import { cmComEditorAudioMarksEditPacksAtom, startCmComAudioMarkDirectChange } from '$cm+editor/shared/state/com';
@@ -37,11 +38,9 @@ import {
   useCmComMarkTextValuesMaker,
 } from '$cm/ext';
 import styled from '@emotion/styled';
-import { useNavigate, useSearch } from '@tanstack/react-router';
 import { atom, useAtomValue } from 'atomaric';
-import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { ReactNode, useEffect, useMemo, useState } from 'react';
 import {
-  CmAudioTail,
   CmComAudioMarkPackTime,
   CmComAudioMarkSelector,
   CmComOrderWidNever,
@@ -55,6 +54,7 @@ import { TextCase } from 'shared/model/common';
 import { convertSecondsInStrTime, iife, wait } from 'shared/utils';
 import { checkIsNil, checkIsNotNil, checkIsString } from 'shared/utils/checkIs';
 import { makeCmComTextInnerHtmlProp } from 'shared/utils/cm/com/const';
+import { takeCmComNamespaceSlides } from 'shared/utils/cm/com/takeCmComNamespaceSlides.utils';
 import { takeCmIsPhantomRepeatSlideSelector } from 'shared/utils/cm/com/takeCmIsPhantomRepeatSlideSelector.utils';
 import {
   convertCmBroadcastMonolineSlideOrdLineId,
@@ -75,11 +75,10 @@ const playbackRateAtom = lazyInit(() => atom(1));
 
 export const CmEditorTabComAudioMarks = iife(() => {
   const Child = ({ ccom }: { ccom: EditableCom }) => {
-    const navigate = useNavigate();
     const checkAccess = useCheckUserAccessRights();
     const isCanCreate = checkAccess(AccessRightRule.CmComAudioMarks, CRUDOperation.C);
     const isCanUpdate = checkAccess(AccessRightRule.CmComAudioMarks, CRUDOperation.U);
-    const { src: editSrc } = useSearch({ from: '/cm/edit/coms/$comw/$tab/' });
+    const { src: editSrc, setSrc: setEditSrc } = useCmEditorComSrcSearchParam();
     const { slideIdTimeSetDict, markTimes } = useCmComMarkTextValuesMaker(
       ccom,
       editSrc,
@@ -90,23 +89,6 @@ export const CmEditorTabComAudioMarks = iife(() => {
     );
     const pinTime = useAtomValue(pinTimeAtom());
     const playbackRate = useAtomValue(playbackRateAtom());
-
-    const setEditSrc = useCallback(
-      (src: CmAudioTail | nil) =>
-        navigate({
-          to: '.',
-          replace: true,
-          search: prev => {
-            if (src != null) return { ...(prev as object), src } as object;
-
-            const nextSearch = { ...prev };
-            delete nextSearch.src;
-
-            return nextSearch;
-          },
-        }),
-      [navigate],
-    );
 
     useEffect(() => {
       cmComAudioPlayerUpdatePlaybackRate(playbackRate);
@@ -382,17 +364,12 @@ export const CmEditorTabComAudioMarks = iife(() => {
     const pinTime = useAtomValue(pinTimeAtom());
     const [isShowOtherMarks, setIsShowOtherMarks] = useState(false);
     const key = `${nameSpacei}-${isShowOtherMarks}`;
-    const { src: editSrc } = useSearch({ from: '/cm/edit/coms/$comw/$tab/' });
+    const { src: editSrc } = useCmEditorComSrcSearchParam();
     // ????? показывается только для меток, чей селектор отсутствует по slide.id в списках ОБОИХ разбивок; метки, найденные в другой разбивке, скрыты по умолчанию и показываются под галочкой «показать другие метки»
-    const nameSpaceSlides = useMemo(() => {
-      const expandLines = com.makeExpandLines(TextCase.AsIs, {
-        scope: CmComTextReplacementScope.TrackSlides,
-        tail: editSrc ?? null,
-      });
-      const originalExpandLines = com.makeExpandLines(TextCase.AsIs);
-
-      return [0, 1].map(nli => com.makeExpandSlides([nli, 0], true, TextCase.AsIs, expandLines, originalExpandLines));
-    }, [com, editSrc]);
+    const nameSpaceSlides = useMemo(
+      () => [0, 1].map(nli => takeCmComNamespaceSlides(com, nli, editSrc)),
+      [com, editSrc],
+    );
     const outerBoundSlideIds = useMemo(
       () =>
         new Set(nameSpaceSlides.flatMap((slides, nli) => (nli === nameSpacei ? [] : slides.map(slide => slide.id)))),
@@ -410,6 +387,7 @@ export const CmEditorTabComAudioMarks = iife(() => {
         isUsePhantomSlides
         pendingMarks={pendingMarks}
         outerBoundSlideIds={outerBoundSlideIds}
+        rpTail={editSrc}
         preTimeAtom={preSwitchTimeAtom()}
         mapNode={(playNode, time, sel, isUnknownMark, isPending) => {
           const selStrId = checkIsString(sel) ? '' : convertCmBroadcastMonolineSlideOrdLineId(sel);

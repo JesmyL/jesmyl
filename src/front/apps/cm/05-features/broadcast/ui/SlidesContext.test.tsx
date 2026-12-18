@@ -52,6 +52,12 @@ vi.mock('$cm/shared/state', async () => {
   return { cmShowChordedSlideModeAtom: atom(0 as CmBroadcastShowChordedSlideMode, 'cm:showChordedSlideMode') };
 });
 
+vi.mock('$cm/shared/state/broadcast.atoms', async () => {
+  const { atom } = await import('atomaric');
+
+  return { cmPlayerBroadcastAudioSrcAtom: atom(null) };
+});
+
 import { HorizontalDirection } from '#shared/model/Direction';
 import { CmBroadcastShowChordedSlideMode } from '#shared/model/cm/Cm.model';
 import {
@@ -76,6 +82,7 @@ import { DynLocaleKey } from 'shared/model/+locale/_DynLocaleKey';
 import { LocaleDynamic } from 'shared/model/+locale/dynamic';
 import { CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
 import { TextCase } from 'shared/model/common';
+import { takeCmComNamespaceSlides } from 'shared/utils/cm/com/takeCmComNamespaceSlides.utils';
 import { CmComBlockKindKey } from 'shared/values/cm/block-kinds/BlockKind.model';
 import { CmBroadcastSlidesContextState } from '../model/slides';
 import { useCmBroadcastSlidesContext } from '../state/slides';
@@ -155,7 +162,7 @@ describe('CmBroadcastSlidesContext', () => {
   });
 
   it('builds the replaced slides and exposes the first slide of the seeded atom', () => {
-    const expanded = new CmCom(top, null, null, Bool.False).makeExpandSlides([1, 0], false, TextCase.AsIs);
+    const expanded = takeCmComNamespaceSlides(new CmCom(top, null, null, Bool.False), 1, null);
 
     expect(expanded.map(slide => slide.text)).toEqual(['Первая строка', 'раз два', 'Били ею', 'в храме', 'Вступление']);
 

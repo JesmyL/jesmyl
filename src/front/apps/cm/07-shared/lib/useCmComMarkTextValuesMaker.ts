@@ -8,15 +8,16 @@ import { TextCase } from 'shared/model/common';
 import { extractNumber, itNumSort } from 'shared/utils';
 import { checkIsArray, checkIsNil, checkIsNotNil } from 'shared/utils/checkIs';
 import { convertCmBroadcastMonolineSlideOrdLineId } from 'shared/utils/cm/com/makeCmBroadcastMonolineSlideOrdId';
+import { takeCmComNamespaceSlides } from 'shared/utils/cm/com/takeCmComNamespaceSlides.utils';
 import { forEachObjectEntries, objectKeys, objectLength } from 'shared/utils/object.utils';
 import { cmIDB } from '../state';
 
 export const useCmComMarkTextValuesMaker = (
   com: CmCom | und,
   src: CmAudioSrc | nil,
-  textCase: TextCase | nil,
+  _textCase: TextCase | nil,
   nameSpaceiVariants?: number[],
-  rpScope?: CmComTextReplacementScope | 3,
+  _rpScope?: CmComTextReplacementScope | 3,
   rpTail?: CmAudioTail | nil,
 ) => {
   const marks = cmIDB.useAudioTrackMarks(com?.wid);
@@ -25,14 +26,12 @@ export const useCmComMarkTextValuesMaker = (
   const nameSpacei = useAtomValue(cmBroadcastCurrentNameSpaceiAtom);
   const slides = useMemo(
     () =>
-      com?.makeExpandSlides(
-        nameSpaceiVariants ?? [nameSpacei, 0],
-        true,
-        textCase,
-        com.makeExpandLines(textCase, rpScope && { scope: rpScope, tail: rpTail ?? null }),
-        com.makeExpandLines(textCase),
-      ) ?? [],
-    [com, nameSpacei, nameSpaceiVariants, textCase, rpScope, rpTail],
+      com
+        ? takeCmComNamespaceSlides(com, nameSpaceiVariants?.[0] ?? nameSpacei, rpTail ?? null, {
+            textCase: _textCase ?? TextCase.AsIs,
+          })
+        : [],
+    [com, _textCase, nameSpacei, nameSpaceiVariants, rpTail],
   );
 
   const { timeSlideDict, slideIdTimeSetDict } = useMemo(() => {

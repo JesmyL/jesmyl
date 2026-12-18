@@ -15,7 +15,7 @@ import {
 import { defaultTextCase } from 'shared/const/textCase';
 import { TextCase } from 'shared/model/common';
 import { checkIsNil, checkIsNotNil, checkIsNumber, checkIsObject } from 'shared/utils/checkIs';
-import { makeSymbolFreeUpperCaseSlavicText } from 'shared/utils/cm/com/const';
+import { makeCmComClearLineText } from 'shared/utils/cm/com/const';
 import { cmComNewlinerLineConfigToSet } from 'shared/utils/cm/com/newliner';
 import { cmComOrderMakeRegions } from 'shared/utils/cm/makeRegions';
 import { cmComOrderMakeRepeatedText } from 'shared/utils/cm/makeRepeatedText';
@@ -322,14 +322,14 @@ export class CmComOrder extends CmComOrderWidClass<CmComOrder> {
     let firstSet;
     let currentSet = ownSet;
 
-    const upperLine = (setHolder[line] ??= makeSymbolFreeUpperCaseSlavicText(line));
+    const upperLine = (setHolder[line] ??= makeCmComClearLineText(line));
     const origUpperLine =
-      originalLine == null ? null : (setHolder[originalLine] ??= makeSymbolFreeUpperCaseSlavicText(originalLine));
+      originalLine == null ? null : (setHolder[originalLine] ??= makeCmComClearLineText(originalLine));
+    const isReplacedLine = origUpperLine != null && origUpperLine !== upperLine;
 
-    if (origUpperLine == null) setHolder[upperLine] ??= ownSet;
-    else if (ownSet.size) {
+    if (ownSet.size || !isReplacedLine) {
       setHolder[upperLine] ??= ownSet;
-      setHolder[origUpperLine] ??= ownSet;
+      if (origUpperLine != null) setHolder[origUpperLine] ??= ownSet;
     }
 
     if (!ownSet.size) {

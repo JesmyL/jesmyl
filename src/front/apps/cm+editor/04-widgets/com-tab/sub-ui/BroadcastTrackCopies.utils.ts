@@ -16,7 +16,7 @@ export const makeCmEditorComTabBroadcastLineTrackCopies = (
 ): CmEditorComTabBroadcastTrackCopiesByEndLine => {
   const expandLines = com.makeExpandLines(undefined, { scope: CmComTextReplacementScope.SimpleText, tail: null });
   const originalExpandLines = com.makeExpandLines(undefined);
-  const mainSlides = com.makeExpandSlides([nameSpacei], false, undefined, expandLines, originalExpandLines);
+  const mainSlides = com.makeExpandSlides([nameSpacei, 0], false, undefined, expandLines, originalExpandLines);
   const textsByTail = makeCmEditorComTabBroadcastTrackTextsByTail(
     com,
     nameSpacei,

@@ -1,3 +1,4 @@
+import { makeCmComTextInnerHtmlProp } from 'shared/utils/cm/com/const';
 import { CmEditorComTabRpPreviewState } from '../ui/rp/lib/previewState.enum';
 import { CmEditorComTabBroadcastRpText } from './BroadcastRpText';
 import { CmEditorComTabBroadcastTrackCopiesChunk } from './BroadcastTrackCopies.model';
@@ -18,7 +19,7 @@ export const CmEditorComTabBroadcastChunkTrackCopies = ({
         <span className="shrink-0 text-xs opacity-60">{tail}</span>
         <span className="whitespace-pre-wrap rounded bg-x2 px-1">
           {state === CmEditorComTabRpPreviewState.Original ? (
-            rawText
+            <span {...makeCmComTextInnerHtmlProp(rawText)} />
           ) : (
             <CmEditorComTabBroadcastRpText
               text={rpText}

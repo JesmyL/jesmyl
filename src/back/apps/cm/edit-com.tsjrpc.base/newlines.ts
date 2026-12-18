@@ -26,6 +26,7 @@ import {
   takeCmComNewlinerLineFullConfig,
   takeCmComNewlinerRepeatFullConfig,
 } from 'shared/utils/cm/com/newliner';
+import { takeCmComNewlinerLineSets } from 'shared/utils/cm/com/takeCmComNewlinerLineSets.utils';
 import { arrayByLength, forEachObjectEntries, objectLength } from 'shared/utils/object.utils';
 import { removeEmptyRightValues } from 'shared/utils/removeEmptyRightValues';
 import { modifyCom } from './lib/modifiers';
@@ -179,26 +180,28 @@ const updateNewlinerLineSet = <
   modifyCom<Props>(AccessRightRule.CmComBroadcast, (com, props) => {
     const { linei, ordw, repeati } = props;
 
-    com.nl ??= [];
-    const nlSpace = (com.nl[props.spacei] ??= {});
-
-    const wholeNLConfig = nlSpace[ordw];
+    const wholeNLConfig = (com.nl?.[props.spacei] ?? com.nl?.[0])?.[ordw];
     const lineConfigList = takeCmComNewlinerLineFullConfig(wholeNLConfig);
     const repeatConfigList = takeCmComNewlinerRepeatFullConfig(wholeNLConfig, linei);
 
+    const expandCom = new CmCom(com, null, null, Bool.False);
+    const expandLines = expandCom.makeExpandLines(TextCase.AsIs);
+    const setsByLine = takeCmComNewlinerLineSets(
+      expandCom,
+      [props.spacei, 0],
+      expandLines,
+      expandCom.makeExpandLines(undefined),
+    );
+    const setsByRepeat = new Map<number, Sets | nil>();
+
+    expandLines.forEach(slide => {
+      if (slide.ord.wid !== ordw || slide.linei !== linei || setsByRepeat.has(slide.repeati)) return;
+      setsByRepeat.set(slide.repeati, setsByLine.get(slide) ?? null);
+    });
+
     arrayByLength(Math.max(repeatConfigList.length, (repeati || 0) + 1), itRepeati => {
       const set = cmComNewlinerLineConfigToSet(wholeNLConfig, linei, itRepeati as CmComNewlinerRepeati);
-      updater(props, itRepeati as CmComNewlinerRepeati, set, () => {
-        let sets: Sets | nil = null;
-
-        new CmCom(com, null, null, Bool.False).makeExpandLines(TextCase.AsIs).find(slide => {
-          sets = slide.ord.makeNewlinerSets([props.spacei], slide.line, slide.linei, slide.repeati);
-
-          return slide.ord.wid === ordw && slide.linei === linei && slide.repeati === itRepeati;
-        });
-
-        return sets;
-      });
+      updater(props, itRepeati as CmComNewlinerRepeati, set, () => setsByRepeat.get(itRepeati) ?? null);
 
       repeatConfigList[itRepeati] = cmComNewlinerLineSetToNewlinerConfig(set);
     });
@@ -210,10 +213,16 @@ const updateNewlinerLineSet = <
 
     const repeatConfig = lineConfigList.join(' ') as CmComNewlinerStrConfig.whole;
 
+    com.nl ??= [];
+    const nlSpace = com.nl[props.spacei] ?? {};
     if (repeatConfig) nlSpace[ordw] = repeatConfig;
     else delete nlSpace[ordw];
 
-    if (!objectLength(nlSpace)) com.nl = [];
+    if (objectLength(nlSpace)) com.nl[props.spacei] = nlSpace;
+    else {
+      delete com.nl[props.spacei];
+      if (!com.nl.some(checkIsNotNil)) com.nl = [];
+    }
 
     return retLabel(com.w);
   });

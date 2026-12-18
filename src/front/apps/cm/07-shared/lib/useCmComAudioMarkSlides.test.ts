@@ -139,7 +139,7 @@ describe('useCmComAudioMarkSlides', () => {
   });
 
   it("resolves the second breakdown's own marks when its namespace is requested", () => {
-    const { audioSlides, markTimes } = takeSlides([1]);
+    const { audioSlides, markTimes } = takeSlides([1, 0]);
 
     expect(markTimes).toEqual([0, 1000, 2000, 3000, 5000, 6000, 7000]);
     expect(audioSlides.map(({ text }) => text)).toEqual([

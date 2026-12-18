@@ -7,16 +7,16 @@ import {
 } from '$cm/entities/broadcast';
 import { useCmComCurrentParts } from '$cm/ext';
 import { cmShowChordedSlideModeAtom } from '$cm/shared/state';
+import { cmPlayerBroadcastAudioSrcAtom } from '$cm/shared/state/broadcast.atoms';
 import { useAtomValue } from 'atomaric';
 import { useEffect, useMemo } from 'react';
-import { CmComTextReplacementScope } from 'shared/api';
 import { CmCom } from 'shared/const/cm/Com';
 import { cmDefaultCom } from 'shared/const/cm/def.com';
 import { Bool } from 'shared/enums';
 import { CmBroadcastMonolineSlide } from 'shared/model/cm/broadcast';
 import { TextCase } from 'shared/model/common';
-import { makeCmComNbspHtmlText, makeSymbolFreeUpperCaseSlavicText } from 'shared/utils/cm/com/const';
-import { applyCmComTextReplacements } from 'shared/utils/cm/com/textReplacement';
+import { makeCmComNbspHtmlText } from 'shared/utils/cm/com/const';
+import { takeCmBroadcastSlides } from '../lib/takeCmBroadcastSlides.utils';
 import { CmBroadcastSlidesContextState } from '../model/slides';
 import { CmBroadcastInnerSlidesContext } from '../state/slides';
 
@@ -29,39 +29,21 @@ export const CmBroadcastSlidesContext = ({
 }) => {
   const nameSpacei = useAtomValue(cmBroadcastCurrentNameSpaceiAtom);
   const { fix, icom, schIntp } = useCmComCurrentParts();
-  const com = useMemo(() => {
-    if (nameSpacei) {
-      //
-    }
-
-    return new CmCom(icom ?? cmDefaultCom(), fix, schIntp, Bool.False);
-  }, [fix, icom, nameSpacei, schIntp]);
+  const com = useMemo(
+    () => new CmCom(icom ?? cmDefaultCom(), fix, schIntp, Bool.False),
+    [fix, icom, nameSpacei, schIntp],
+  );
 
   const { comw: slideComw, slidei, slideId } = useAtomValue(cmBroadcastCurrentSlideiAtom);
   const isSlideOfCurrentCom = com?.wid != null && slideComw === com.wid;
   const currentSlidePos = isSlideOfCurrentCom ? slidei : 0;
   const currentSlideId = isSlideOfCurrentCom ? slideId : null;
   const showChordedSlideMode = useAtomValue(cmShowChordedSlideModeAtom);
-  const slides = useMemo(() => {
-    const expanded = com?.makeExpandSlides([nameSpacei, 0], false, textCase) ?? [];
-    const rules = com?.top.rp;
-
-    if (!com || !rules?.length) return expanded;
-
-    return expanded.map(slide => {
-      if (slide.ord.isChBlock()) return slide;
-
-      const text = applyCmComTextReplacements(slide.text, rules, {
-        comw: com.wid,
-        m: com.mod,
-        scope: CmComTextReplacementScope.SimpleText,
-        tail: null,
-        ordw: slide.ord.wid,
-      });
-
-      return text === slide.text ? slide : { ...slide, text, minText: makeSymbolFreeUpperCaseSlavicText(text) };
-    });
-  }, [com, textCase, nameSpacei]);
+  const broadcastSrc = useAtomValue(cmPlayerBroadcastAudioSrcAtom);
+  const slides = useMemo(
+    () => (com ? takeCmBroadcastSlides(com, nameSpacei, broadcastSrc, textCase) : []),
+    [broadcastSrc, com, nameSpacei, textCase],
+  );
   const isHiddenChordsMode =
     showChordedSlideMode === CmBroadcastShowChordedSlideMode.Hide ||
     showChordedSlideMode === CmBroadcastShowChordedSlideMode.Pass;

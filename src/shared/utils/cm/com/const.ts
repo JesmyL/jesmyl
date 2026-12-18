@@ -49,6 +49,9 @@ const reg = makeRegExp(`/[^- \\n${slavicLowerLettersStr}]/gi`);
 export const makeSymbolFreeUpperCaseSlavicText = <Str extends string>(line: Str) =>
   `_${textToUpperCase(line.replace(reg, '') as Str)}` as const;
 
+export const makeCmComClearLineText = <Str extends string>(line: Str) =>
+  `_${textToUpperCase(line.replace(makeRegExp(`/[^${slavicLowerLettersStr}]/gi`), '') as Str)}` as const;
+
 export const makeCmComNbspHtmlText = (text: string | nil): string => text?.replace(comNbspReg, nbsp) ?? '';
 
 export const textedChordRegsLazy = lazyInit(() =>

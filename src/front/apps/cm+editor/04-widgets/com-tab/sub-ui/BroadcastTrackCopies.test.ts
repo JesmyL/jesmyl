@@ -148,7 +148,7 @@ describe('makeCmEditorComTabBroadcastLineTrackCopies', () => {
     expect(fragments.some(({ rpText }) => rpText.includes('Билитростью'))).toBe(true);
 
     const mainSlides = com.makeExpandSlides(
-      [1],
+      [1, 0],
       false,
       undefined,
       com.makeExpandLines(undefined, { scope: CmComTextReplacementScope.SimpleText, tail: null }),

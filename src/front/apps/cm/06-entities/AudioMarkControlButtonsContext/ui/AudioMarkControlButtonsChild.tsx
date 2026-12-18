@@ -21,21 +21,23 @@ export const CmAudioMarkControlButtonsContextChild = ({
   preTimeAtom,
   pendingMarks,
   outerBoundSlideIds,
+  rpTail,
   children,
 }: CmAudioMarkControlButtonsContextProps) => {
   const src = useAtomValue(cmComAudioPlayerPlaySrcAtom);
-  const isActualSrc = !!src && com.audio?.some(audioSrc => audioSrc === src);
   const audioTrackMarks = cmIDB.useAudioTrackMarks(com.wid);
-  const marksSrc = parseCmAudioTail(src);
-  const marks = marksSrc ? audioTrackMarks?.marks?.[marksSrc] : null;
+  const tail = rpTail !== undefined ? rpTail : parseCmAudioTail(src);
+  const srcToMatch = rpTail !== undefined ? tail : src;
+  const isActualSrc = !!srcToMatch && com.audio?.some(audioSrc => audioSrc === srcToMatch);
+  const marks = tail ? audioTrackMarks?.marks?.[tail] : null;
   const comMarks = marks ?? emptyMarks;
   const slides = useCmComMarkTextValuesMaker(
     com,
-    marksSrc,
+    tail,
     TextCase.AsIs,
     undefined,
     CmComTextReplacementScope.TrackSlides,
-    marksSrc,
+    tail,
   );
   const contextSlides = useCmAudioMarkControlButtonsContextPhantomSlides(
     slides,

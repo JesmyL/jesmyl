@@ -1,5 +1,6 @@
 import { CmAudioTail, CmComTextReplacementRule, CmComTextReplacementScope } from 'shared/api';
 import { takeCmComTextReplacementRegExp } from './cachedRegExp';
+import { hasRuleTrackLine } from './hasRuleTrackLine';
 import { CmComTextReplacementParsedRule } from './model';
 import { parseCmComTextReplacementOptions } from './parseOptions';
 import { hasCmComTextReplacementRuleNoLines } from './ruleConditions';
@@ -19,7 +20,7 @@ export const makeCmComTextReplacementContextRules = (
       if (options.disabled && !includeDisabled) return [];
 
       const isLineless = hasCmComTextReplacementRuleNoLines(options);
-      const hasTrackLine = options.tails.length > 0 && (tail == null || options.tails.includes(tail));
+      const hasTrackLine = hasRuleTrackLine(options, tail);
       const matchesScope =
         (scope & CmComTextReplacementScope.SimpleText && options.hasSimple) ||
         (scope & CmComTextReplacementScope.TrackSlides && hasTrackLine);

@@ -12,14 +12,14 @@ export const makeCmEditorComTabBroadcastTrackTextsByTail = (
 ) => {
   const raw = makeCmEditorComTabBroadcastTrackTextsByMainSlide(
     mainSlides,
-    com.makeExpandSlides([nameSpacei], false, undefined, originalExpandLines, originalExpandLines),
+    com.makeExpandSlides([nameSpacei, 0], false, undefined, originalExpandLines, originalExpandLines),
   );
 
   return tails.map(tail => ({
     rp: makeCmEditorComTabBroadcastTrackTextsByMainSlide(
       mainSlides,
       com.makeExpandSlides(
-        [nameSpacei],
+        [nameSpacei, 0],
         false,
         undefined,
         com.makeExpandLines(undefined, { scope: CmComTextReplacementScope.TrackSlides, tail }),

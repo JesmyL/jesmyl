@@ -6,6 +6,9 @@ import { Bool } from 'shared/enums';
 import { DynLocaleKey } from 'shared/model/+locale/_DynLocaleKey';
 import { LocaleDynamic } from 'shared/model/+locale/dynamic';
 import { CmBroadcastMonolineSlide } from 'shared/model/cm/broadcast';
+import { TextCase } from 'shared/model/common';
+import { takeCmComNewlinerLineSets } from 'shared/utils/cm/com/takeCmComNewlinerLineSets.utils';
+import { takeCmComNamespaceSlides } from 'shared/utils/cm/com/takeCmComNamespaceSlides.utils';
 import { CmComBlockKindKey } from 'shared/values/cm/block-kinds/BlockKind.model';
 
 const localeStub = {
@@ -116,6 +119,35 @@ describe('CmComOrder.makeNewlinerSets with rp', () => {
   });
 });
 
+describe('CmComOrder.makeNewlinerSets clear-line alignment', () => {
+  it('shares a split between lines whose clear-line differs only in punctuation, spaces and dashes', () => {
+    const com = makeCom(['общая строка текст', 'общая, строка-текст!'], undefined, [{ 1: '2' }]);
+
+    const slides = com.makeExpandSlides([0], true, undefined);
+
+    expect(slidesOf(slides, 1)[0].lines).toEqual(['Общая', 'строка текст']);
+    expect(slidesOf(slides, 2)[0].lines).toEqual(['Общая,', 'строка-текст!']);
+  });
+
+  it('pins an unconfigured first occurrence as empty even when original lines are provided', () => {
+    const lineText = 'шало-о-о-о-ом';
+    const com = makeCom([lineText, lineText, lineText], undefined, [{}, { 2: '-1' }]);
+    const lines = com.makeExpandLines(TextCase.AsIs, { scope: CmComTextReplacementScope.TrackSlides, tail: null });
+    const originalLines = com.makeExpandLines(TextCase.AsIs);
+    const lineSets = takeCmComNewlinerLineSets(com, [1, 0], lines, originalLines);
+
+    const setsOf = (ordw: number) => {
+      const line = lines.find(line => (line.ord.wid as number) === ordw);
+      if (!line) throw 'line not found';
+      return lineSets.get(line)?.currentSet;
+    };
+
+    expect(setsOf(1)?.size).toBe(0);
+    expect([...(setsOf(2) ?? [])]).toEqual([-1]);
+    expect(setsOf(3)).toEqual(setsOf(1));
+  });
+});
+
 describe('CmComOrder.makeNewlinerSets namespace variants', () => {
   const makeVariantSlides = (com: CmCom, nameSpaceiVariants: number[]) =>
     com.makeExpandSlides(nameSpaceiVariants, true, undefined);
@@ -147,5 +179,32 @@ describe('CmComOrder.makeNewlinerSets namespace variants', () => {
     const com = makeCom(['одна две три'], undefined, [{ 1: '2' }]);
 
     expect(slidesOf(makeVariantSlides(com, [1]), 1)[0].lines).toEqual(['Одна две три']);
+  });
+});
+
+describe('CmComNewlinerLineSets shared resolver', () => {
+  it('shares the first block split with later same-text occurrences in the resolver and slides', () => {
+    const lineText = 'будем петь с тобой.';
+    const com = makeCom([lineText, lineText, lineText], undefined, [{}, { 1: '-13' }]);
+    const lines = com.makeExpandLines(TextCase.AsIs, { scope: CmComTextReplacementScope.TrackSlides, tail: null });
+    const originalLines = com.makeExpandLines(TextCase.AsIs);
+    const lineSets = takeCmComNewlinerLineSets(com, [1, 0], lines, originalLines);
+
+    const setsOf = (ordw: number) => {
+      const line = lines.find(line => (line.ord.wid as number) === ordw);
+      if (!line) throw 'line not found';
+      return lineSets.get(line)?.currentSet;
+    };
+
+    expect(setsOf(1)?.size).toBeGreaterThan(0);
+    expect(setsOf(2)).toEqual(setsOf(1));
+    expect(setsOf(3)).toEqual(setsOf(1));
+
+    const slides = takeCmComNamespaceSlides(com, 1, null);
+    const linesOf = (ordw: number) => slidesOf(slides, ordw).map(slide => slide.lines);
+
+    expect(linesOf(1)[0].length).toBeGreaterThan(1);
+    expect(linesOf(2)).toEqual(linesOf(1));
+    expect(linesOf(3)).toEqual(linesOf(1));
   });
 });

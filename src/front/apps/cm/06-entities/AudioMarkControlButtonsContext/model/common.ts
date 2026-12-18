@@ -1,5 +1,11 @@
 import { Atom } from 'atomaric';
-import { CmComAudioMarkEditPackValue, CmComAudioMarkPackTime, CmComAudioMarkSelector, CmComOrderWid } from 'shared/api';
+import {
+  CmAudioTail,
+  CmComAudioMarkEditPackValue,
+  CmComAudioMarkPackTime,
+  CmComAudioMarkSelector,
+  CmComOrderWid,
+} from 'shared/api';
 import { CmCom } from 'shared/const/cm/Com';
 import { CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
 
@@ -29,5 +35,6 @@ export type CmAudioMarkControlButtonsContextProps = {
   mapNode: CmAudioMarkControlButtonsContextMapNode;
   pendingMarks?: PRecord<CmComAudioMarkPackTime, CmComAudioMarkEditPackValue> | nil;
   outerBoundSlideIds?: Set<CmBroadcastMonolineSlideOrdStrId>;
+  rpTail?: CmAudioTail | nil;
   children: React.ReactNode;
 };
