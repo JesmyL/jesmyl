@@ -11,6 +11,7 @@ import {
   localizeBackLocaleErrorPayload,
   translateBackTexts,
 } from 'back/locales/back';
+import { takeUserTiny } from 'back/apps/index/tinies/userTiny';
 import { ServerTSJRPCTool } from 'back/tsjrpc.base.server';
 import type { TSJRPCFeedbackEntry } from 'back/tsjrpc.model';
 import { eq } from 'drizzle-orm';
@@ -24,6 +25,7 @@ import { forEachObjectEntries } from 'shared/utils/object.utils';
 import { resetComwTiny, takeComwTiny } from '../../com.tiny';
 import { AccessRightRuleCheck } from '../rightsCheck.model';
 import { cmShareServerTsjrpcMethods } from '../../tsjrpc.shares';
+import { restartComSlideChangesDebounce, takeComSlideChangesUpdate } from './slideChanges';
 
 type ComModifyResult = nil | string | TSJRPCFeedbackEntry;
 
@@ -31,6 +33,7 @@ export const modifyCom =
   <Props extends { comw: CmComWid }>(
     rightsCheck: AccessRightRuleCheck,
     mapper: (partialCom: IExportableCom, props: Props, tool: ServerTSJRPCTool) => PromiseOr<ComModifyResult>,
+    isSlideChangesTracked = false,
   ) =>
   async (props: Props, tool: ServerTSJRPCTool) => {
     if (await throwIfNoUserAccessRight(tool.auth?.login, AccessRightRule.CmCom, CRUDOperation.U)) throw '';
@@ -49,6 +52,17 @@ export const modifyCom =
     const comNumber = description ? ((await takeComwTiny({ w: props.comw }, false))?.i ?? -1) + 1 : 0;
 
     const now = Date.now();
+    let isSlideChangesUpdated = false;
+
+    if (isSlideChangesTracked) {
+      const editorLogin = tool.auth?.login;
+      const editorId = editorLogin ? ((await takeUserTiny({ l: editorLogin }, false))?.id ?? null) : null;
+      const nextSc = takeComSlideChangesUpdate(comClone, com, editorId, now);
+      if (nextSc) {
+        com.sc = nextSc;
+        isSlideChangesUpdated = true;
+      }
+    }
 
     com.o?.forEach(ord => {
       if (ord.cre && !checkIsNowInCurrentDay(ord.cre)) delete ord.cre;
@@ -72,6 +86,8 @@ export const modifyCom =
 
     if (mod) {
       await dbUpdate(comDB, { ...comUpdates, l: comUpdates.l ?? Langi.Ru }, eq(comDB.w, props.comw));
+      if (isSlideChangesUpdated) restartComSlideChangesDebounce(props.comw);
+
       const isComUpdated = !!comUpdates.m;
 
       cmShareServerTsjrpcMethods.editedCom(

@@ -550,4 +550,9 @@ export const backLocalesRu: Record<BackLocaleKey, string> = {
   [BackLocaleKey.DashArguments]: 'Аргументы:',
   [BackLocaleKey.DashVisitDifference]: 'Разница: $t мс',
   [BackLocaleKey.CmSchEvSmartSearchProblems]: 'В расписании $s найдены ошибки умного поиска: $n',
+
+  [BackLocaleKey.AccessRightRuleCmComCorrects]: 'песня: исправления слайдов',
+  [BackLocaleKey.CmComCorrectsPushTitle]: 'Песня: «$n»',
+  [BackLocaleKey.CmComCorrectsPushErrors]: 'Ошибки: $e',
+  [BackLocaleKey.CmComCorrectsPushChanges]: 'Изменено слайдов: $s',
 };

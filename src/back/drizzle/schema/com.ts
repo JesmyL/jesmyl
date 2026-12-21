@@ -6,6 +6,7 @@ import {
   CmComIntensityLevel,
   CmComMod,
   CmComTextReplacementRule,
+  CmComSlideChanges,
   CmComWid,
   IExportableCom,
   IExportableOrder,
@@ -73,6 +74,8 @@ export const comDB = pgTable('coms', {
   amMod: bigint('amMod', { mode: 'number' }).notNull().default(0),
 
   amp: jsonb('amp').$type<CmComAudioMarkPlaceholders>(),
+
+  sc: jsonb('sc').$type<CmComSlideChanges>(),
 });
 
 if (!Do.It) itIt<Required<IExportableCom>>(comDB.$inferSelect);

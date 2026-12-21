@@ -539,4 +539,9 @@ export const backLocalesKz: Record<BackLocaleKey, string> = {
   [BackLocaleKey.DashArguments]: 'Аргументтер:',
   [BackLocaleKey.DashVisitDifference]: 'Айырмашылық: $t мс',
   [BackLocaleKey.CmSchEvSmartSearchProblems]: '$s кестесінде ақылды іздеу қателері табылды: $n',
+
+  [BackLocaleKey.AccessRightRuleCmComCorrects]: 'ән: слайд түзетулері',
+  [BackLocaleKey.CmComCorrectsPushTitle]: 'Ән: «$n»',
+  [BackLocaleKey.CmComCorrectsPushErrors]: 'Қателер: $e',
+  [BackLocaleKey.CmComCorrectsPushChanges]: 'Өзгертілген слайдтар: $s',
 };

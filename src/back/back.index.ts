@@ -3,6 +3,7 @@ import { CmComOrders } from 'shared/const/cm/Com/parents/20-Orders';
 import { Do } from 'shared/enums';
 import { emptyFunc, iife, wait } from 'shared/utils';
 import { bibleTsjrpcBaseServer } from './apps/bible/tsjrpc';
+import { initComSlideChangesDebounces } from './apps/cm/edit-com.tsjrpc.base/lib/slideChanges';
 import { cmServerTsjrpcBase } from './apps/cm/tsjrpc.base';
 import { initSchedulePushInform } from './apps/index/schedules/app-inform/schedule-informer';
 import { initVisitsDigest } from './apps/index/schedules/visits-digest/visits-digest';
@@ -42,6 +43,7 @@ iife(async () => {
   initUserLangiFileStore().catch(emptyFunc);
 
   initVisitsDigest();
+  initComSlideChangesDebounces().catch(emptyFunc);
 
   await wait(5000);
   await import('./drizzle/drizzleInitiator').then(m => m.drizzleInitiator());

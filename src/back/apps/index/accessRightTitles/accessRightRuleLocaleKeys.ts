@@ -18,6 +18,7 @@ export const accessRightRuleLocaleKeys: Record<AccessRightRule, BackLocaleKey> =
   [AccessRightRule.CmComRepeats]: BackLocaleKey.AccessRightRuleCmComRep,
   [AccessRightRule.CmComAudioMarks]: BackLocaleKey.AccessRightRuleCmComAmark,
   [AccessRightRule.CmComBroadcast]: BackLocaleKey.AccessRightRuleCmComTr,
+  [AccessRightRule.CmComCorrects]: BackLocaleKey.AccessRightRuleCmComCorrects,
   [AccessRightRule.CmComLinks]: BackLocaleKey.AccessRightRuleCmComRef,
   [AccessRightRule.CmComInterpretation]: BackLocaleKey.AccessRightRuleCmComIntp,
   [AccessRightRule.CmChords]: BackLocaleKey.AccessRightRuleCmChord,

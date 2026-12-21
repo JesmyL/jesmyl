@@ -13,6 +13,7 @@ import {
 } from 'shared/api/complect/apps';
 import { TonType } from 'shared/const/cm/enums';
 import { CmComMetricNum } from 'shared/model/cm/com-metric-nums';
+import { CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
 import {
   CmComRpOptionStatus,
   CmComRpOptionsStatusesArgs,
@@ -49,6 +50,12 @@ export type CmEditComTsjrpcModel = {
 
   insertTextBlock: (args: { value: string; comw: CmComWid; insertToi: number }) => CmComWid;
   removeTextBlock: (args: { comw: CmComWid; value: string; removei: number }) => CmComWid;
+
+  removeComSlideChangeMark: (args: {
+    comw: CmComWid;
+    nameSpacei: number;
+    strid: CmBroadcastMonolineSlideOrdStrId;
+  }) => CmComWid;
 
   remove: (args: { comw: CmComWid }) => CmComWid;
   bringBackToLife: (args: { comw: CmComWid }) => CmComWid;

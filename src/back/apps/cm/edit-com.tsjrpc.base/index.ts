@@ -31,6 +31,7 @@ import { cmEditComServerTsjrpcNewlines } from './newlines';
 import { cmEditComServerTsjrpcRpPreview } from './rpPreview';
 import { cmEditComServerTsjrpcTextableBlocks } from './textableBlocks';
 import { cmEditComServerTsjrpcTextReplacements } from './textReplacements';
+import { clearComSlideChangesDebounce, removeComSlideChangeMarkFromCom } from './lib/slideChanges';
 
 export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBaseServer<CmEditComTsjrpcModel> {
   constructor() {
@@ -41,6 +42,14 @@ export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBase
         ...cmEditComServerTsjrpcTextableBlocks,
         ...cmEditComServerTsjrpcTextReplacements,
         ...cmEditComServerTsjrpcRpPreview,
+
+        removeComSlideChangeMark: modifyCom(
+          [AccessRightRule.CmComCorrects, CRUDOperation.U],
+          (com, { nameSpacei, strid }) => {
+            removeComSlideChangeMarkFromCom(com, nameSpacei, strid);
+            return null;
+          },
+        ),
 
         rename: modifyCom(AccessRightRule.CmComMain, (com, { value }) => {
           const n = value.replace(makeRegExp('/( -+) /g'), ' — ');
@@ -193,6 +202,7 @@ export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBase
           if (!com.is) throw backLocaleError(BackLocaleKey.CmComMustDeleteFirst);
 
           await dbDelete(comDB, whereComw);
+          clearComSlideChangesDebounce(comw);
 
           return { value: com.n, description: backLocaleError(BackLocaleKey.CmComDestroyed, { v: com.n }) };
         },

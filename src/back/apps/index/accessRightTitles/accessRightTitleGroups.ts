@@ -21,6 +21,7 @@ export const accessRightTitleGroups = [
       AccessRightRule.CmComRepeats,
       AccessRightRule.CmComAudioMarks,
       AccessRightRule.CmComBroadcast,
+      AccessRightRule.CmComCorrects,
       AccessRightRule.CmComLinks,
       AccessRightRule.CmComInterpretation,
       AccessRightRule.CmChords,

@@ -1,5 +1,5 @@
 import { makeRegExp, StrRegExp } from 'regexpert';
-import { Langi } from 'shared/api';
+import { Langi, UserId } from 'shared/api';
 import { ScheduleWidgetDayEventMi, ScheduleWidgetDayi, ScheduleWidgetWid } from 'shared/api/complect/schedule-widget';
 import { TonType } from 'shared/const/cm/enums';
 import { Bool } from 'shared/enums';
@@ -153,6 +153,23 @@ export type IExportableComInterpretation = IExportableComInterpretationSimpleVal
   o?: { [ordi: number]: IExportableOrderInterpretation | nil } | nil;
 };
 
+export type CmComSlideChangeMark = {
+  /** Начальный текст слайда (первый записанный, никогда не промежуточный) */
+  t: string;
+  /** ID редактора, создавшего или последним изменившего пометку */
+  au: UserId;
+};
+
+export type CmComSlideChanges = {
+  /** Метка времени последнего изменения текста: якорь 5-минутного дебаунса (поле `m` не подходит — двигается при любом изменении) */
+  dl?: number;
+  /** Флаг отправки PUSH-уведомления по текущему циклу исправлений */
+  sh?: Bool;
+} & {
+  /** Пометки слайдов в своём пространстве `nl` */
+  [nameSpacei: number]: PRecord<string, CmComSlideChangeMark> | undefined;
+};
+
 export type IExportableCom = NullifyOptionals<
   IExportableComInterpretationSimpleValues & {
     /** название песни */
@@ -198,6 +215,9 @@ export type IExportableCom = NullifyOptionals<
     am?: CmComAudioMarkPack;
 
     amp?: CmComAudioMarkPlaceholders;
+
+    /** исправления слайдов */
+    sc?: CmComSlideChanges;
   }
 >;
 

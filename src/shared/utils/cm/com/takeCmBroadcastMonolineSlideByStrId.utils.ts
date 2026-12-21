@@ -1,9 +1,14 @@
 import { CmBroadcastMonolineSlide, CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
 
+export const isCmBroadcastMonolineSlideHasStrId = (
+  slide: CmBroadcastMonolineSlide,
+  strId: CmBroadcastMonolineSlideOrdStrId,
+) => slide.id === strId || slide.ids.has(strId);
+
 export const takeCmBroadcastMonolineSlideByStrId = (
   slides: CmBroadcastMonolineSlide[] | nil,
   strId: CmBroadcastMonolineSlideOrdStrId,
-) => slides?.find(slide => slide.id === strId || slide.ids.has(strId)) ?? null;
+) => slides?.find(slide => isCmBroadcastMonolineSlideHasStrId(slide, strId)) ?? null;
 
 export const takeCmBroadcastMonolineSlideBoundIds = (slides: CmBroadcastMonolineSlide[] | nil) => {
   const boundIds = new Set<CmBroadcastMonolineSlideOrdStrId>();

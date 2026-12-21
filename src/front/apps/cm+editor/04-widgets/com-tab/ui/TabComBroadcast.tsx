@@ -1,5 +1,7 @@
 import { translateEditorBase } from '#basis/locale';
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { Button } from '#shared/components';
 import { propsOfClicker } from '#shared/lib/clicker/propsOfClicker';
 import { FullContent } from '#shared/ui/fullscreen-content/FullContent';
@@ -14,6 +16,10 @@ import { makeCmEditorComTabBroadcastDiffLineWordSegmentsByTotalLinei } from '../
 import { CmEditorComTabBroadcastLineTrackCopies } from '../sub-ui/BroadcastLineTrackCopies';
 import { CmEditorComTabBroadcastRpText } from '../sub-ui/BroadcastRpText';
 import { makeCmEditorComTabBroadcastLineTrackCopies } from '../sub-ui/BroadcastTrackCopies.utils';
+import { CmEditorComTabBroadcastLineSlideChangeButtons } from '../sub-ui/BroadcastLineSlideChangeButtons';
+import { CmEditorComTabBroadcastLineSlideChangeMark } from '../sub-ui/BroadcastLineSlideChangeMark';
+import { CmEditorComTabBroadcastSlidesPreview } from '../sub-ui/BroadcastSlidesPreview';
+import { takeCmEditorComTabBroadcastLineChangePlacements } from '../sub-ui/BroadcastSlideChanges.utils';
 import { CmEditorComTabBroadcastTrackSelector } from '../sub-ui/BroadcastTrackSelector';
 import { CmEditorComTabRpPreviewState } from './rp/lib/previewState.enum';
 import { cmEditorComTabRpEmptyRules } from './rp/lib/rules';
@@ -34,6 +40,8 @@ import {
 import { Bool } from 'shared/enums';
 import { CmBroadcastMonolineSlideOrdStrId, CmComNewlinerSymbolFreeUpperCaseLine } from 'shared/model/cm/broadcast';
 import { TextCase } from 'shared/model/common';
+import { takeCmComSlideChangesMarks } from 'shared/utils/cm/com/takeCmComSlideChangesMarks.utils';
+import { CRUDOperation } from 'shared/utils/index/utils';
 import { incrementNumber, nagativeNumber } from 'shared/utils';
 import { makeCmComTextInnerHtmlProp } from 'shared/utils/cm/com/const';
 import { groupCmExpandLines } from 'shared/utils/cm/com/groupCmExpandLines.utils';
@@ -46,6 +54,8 @@ import { twMerge } from 'tailwind-merge';
 
 export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
   const nameSpacei = useAtomValue(cmBroadcastCurrentNameSpaceiAtom);
+  const checkAccess = useCheckUserAccessRights();
+  const isCanReadSlideChanges = checkAccess(AccessRightRule.CmComCorrects, CRUDOperation.R);
   const { src: editSrc, setSrc } = useCmEditorComSrcSearchParam();
   const com = useMemo(() => new EditableCom(ccom.top, null, null, Bool.False), [ccom.top, nameSpacei]);
 
@@ -116,6 +126,17 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
     [com, nameSpacei, ccom.audio],
   );
 
+  const lineSlideChanges = useMemo(
+    () =>
+      isCanReadSlideChanges
+        ? takeCmEditorComTabBroadcastLineChangePlacements(
+            groups.flat(),
+            takeCmComSlideChangesMarks(ccom.top.sc, nameSpacei),
+          )
+        : null,
+    [ccom.top.sc, groups, isCanReadSlideChanges, nameSpacei],
+  );
+
   const upperLinesDict: PRecord<CmComNewlinerSymbolFreeUpperCaseLine, 1> = {};
 
   return (
@@ -142,14 +163,14 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
             />
             <FullContent openAtom={openAtom}>
               {isOpen =>
-                isOpen &&
-                slides.map((slide, slidei) => (
-                  <div
-                    key={slidei}
-                    className="my-5 white-pre"
-                    {...makeCmComTextInnerHtmlProp(slide.text)}
+                isOpen && (
+                  <CmEditorComTabBroadcastSlidesPreview
+                    ccom={ccom}
+                    slides={slides}
+                    nameSpacei={nameSpacei}
+                    isCanRead={isCanReadSlideChanges}
                   />
-                ))
+                )
               }
             </FullContent>
           </>
@@ -212,23 +233,47 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
 
               const invisibleOrdClassName = ord.isVisible ? '' : '*:line-through *:decoration-xKO *:decoration-2';
 
+              const renderLineSlideChanges = (strIds: CmBroadcastMonolineSlideOrdStrId[] | nil) => (
+                <CmEditorComTabBroadcastLineSlideChangeButtons
+                  ccom={ccom}
+                  slides={slides}
+                  nameSpacei={nameSpacei}
+                  strIds={strIds}
+                />
+              );
+
+              const matchedStrIds = lineSlideChanges?.aboveByItem.get(expandLine);
+
+              const renderChunkSlideChange = (strId: CmBroadcastMonolineSlideOrdStrId) =>
+                matchedStrIds?.includes(strId) ? (
+                  <CmEditorComTabBroadcastLineSlideChangeMark
+                    ccom={ccom}
+                    slides={slides}
+                    nameSpacei={nameSpacei}
+                    strId={strId}
+                  />
+                ) : null;
+
               if (ord.isChBlock() || !line.trim())
                 return (
-                  <div
-                    key={groupi}
-                    className={invisibleOrdClassName}
-                    {...props}
-                  >
-                    {diffWords && state === CmEditorComTabRpPreviewState.Diff ? (
-                      <CmEditorComTabBroadcastRpText
-                        text={line}
-                        segments={diffWords.flat()}
-                        state={state}
-                      />
-                    ) : (
-                      line
-                    )}
-                  </div>
+                  <React.Fragment key={groupi}>
+                    {renderLineSlideChanges(lineSlideChanges?.aboveByItem.get(expandLine))}
+                    <div
+                      className={invisibleOrdClassName}
+                      {...props}
+                    >
+                      {diffWords && state === CmEditorComTabRpPreviewState.Diff ? (
+                        <CmEditorComTabBroadcastRpText
+                          text={line}
+                          segments={diffWords.flat()}
+                          state={state}
+                        />
+                      ) : (
+                        line
+                      )}
+                    </div>
+                    {renderLineSlideChanges(lineSlideChanges?.afterByItem.get(expandLine))}
+                  </React.Fragment>
                 );
 
               const resolvedSets = lineSets.get(expandLine);
@@ -249,6 +294,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
 
               const renderBreakButton = (wordi: CmComNewlinerWordi, isNeedHr?: boolean) => {
                 let beforeNode;
+                let chunkChangeNode;
                 const neWordi = -wordi as CmComNewlinerWordi;
 
                 if (currentSet.has(neWordi) || isNeedHr) {
@@ -264,6 +310,8 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
 
                   prevLineId = zeroOrdLineId;
                   const ordLineId = makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, samei);
+
+                  if (wordi !== CmComNewlinerWordiNotNewLine) chunkChangeNode = renderChunkSlideChange(ordLineId);
 
                   beforeNode = (
                     <>
@@ -301,6 +349,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                         })
                       }
                     />
+                    {chunkChangeNode}
                   </>
                 );
               };
@@ -324,6 +373,15 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                 />
               );
 
+              const zeroLineChunkId = makeCmBroadcastMonolineSlideOrdLineStrId(
+                ord.wid,
+                linei,
+                repeati,
+                CmComNewlinerSameiZero,
+              );
+              const lineStartBreakNode = renderBreakButton(CmComNewlinerWordiNotNewLine, !groupi);
+              if (!prevLineId) prevLineId = zeroLineChunkId;
+
               return (
                 <React.Fragment key={groupi}>
                   <div
@@ -337,7 +395,8 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                     {...props}
                   >
                     {ord.isAnyInherited || !!linei || !!repeati || <div>{ord.me.header()}</div>}
-                    {renderBreakButton(CmComNewlinerWordiNotNewLine, !groupi)}
+                    {lineStartBreakNode}
+                    {renderChunkSlideChange(zeroLineChunkId)}
 
                     {words.map((word, initWordi) => {
                       if (!initWordi)
@@ -452,6 +511,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                     ))}
                   </div>
                   {renderNextChunkCopies()}
+                  {renderLineSlideChanges(lineSlideChanges?.afterByItem.get(expandLine))}
                 </React.Fragment>
               );
             })}
@@ -459,6 +519,12 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
           </div>
         );
       })}
+      <CmEditorComTabBroadcastLineSlideChangeButtons
+        ccom={ccom}
+        slides={slides}
+        nameSpacei={nameSpacei}
+        strIds={lineSlideChanges?.atEnd}
+      />
     </React.Fragment>
   );
 };

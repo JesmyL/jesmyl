@@ -541,4 +541,9 @@ export const backLocalesUa: Record<BackLocaleKey, string> = {
   [BackLocaleKey.DashArguments]: 'Аргументи:',
   [BackLocaleKey.DashVisitDifference]: 'Різниця: $t мс',
   [BackLocaleKey.CmSchEvSmartSearchProblems]: 'У розкладі $s знайдено помилки розумного пошуку: $n',
+
+  [BackLocaleKey.AccessRightRuleCmComCorrects]: 'пісня: виправлення слайдів',
+  [BackLocaleKey.CmComCorrectsPushTitle]: 'Пісня: «$n»',
+  [BackLocaleKey.CmComCorrectsPushErrors]: 'Помилки: $e',
+  [BackLocaleKey.CmComCorrectsPushChanges]: 'Змінено слайдів: $s',
 };

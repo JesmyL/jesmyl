@@ -531,4 +531,9 @@ export const backLocalesEn: Record<BackLocaleKey, string> = {
   [BackLocaleKey.DashArguments]: 'Arguments:',
   [BackLocaleKey.DashVisitDifference]: 'Difference: $t ms',
   [BackLocaleKey.CmSchEvSmartSearchProblems]: 'Smart search errors found in schedule $s: $n',
+
+  [BackLocaleKey.AccessRightRuleCmComCorrects]: 'com: slide changes',
+  [BackLocaleKey.CmComCorrectsPushTitle]: 'Song: "$n"',
+  [BackLocaleKey.CmComCorrectsPushErrors]: 'Errors: $e',
+  [BackLocaleKey.CmComCorrectsPushChanges]: 'Changed slides: $s',
 };

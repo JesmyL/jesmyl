@@ -260,4 +260,10 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CmEditorRemoveOwnApplikatura]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorLinkNoOwnApplikatura]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorOwnApplikaturaRepeatsOriginal]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorSlideChangeOldText]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorSlideChangeNewText]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorSlideChangeAuthor]: StringTemplaterInterpolation<{ u: string }>;
+  [EditorLocaleKey.CmEditorSlideChangeRemove]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorSlideChangeDiff]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorSlideChangeRemoveConfirm]: LocaleSimpleString;
 };

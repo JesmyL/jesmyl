@@ -55,6 +55,7 @@ import { emptyFunc } from 'shared/utils';
 import { makeChangesMessage } from 'shared/utils/changesMessage';
 import { checkIsEq } from 'shared/utils/checkIsEq';
 import { parseLegacyICat } from 'shared/utils/cm/cat/parseLegacyICat';
+import { countCmComSlideChangesMarks } from 'shared/utils/cm/com/takeCmComSlideChangesMarks.utils';
 import { downloadFileMd5Rename } from 'shared/utils/downloadFileMd5Rename';
 import { lazyInit } from 'shared/utils/lazyInit';
 import { makeDiffMarkupHtml, stringifyDiffValue } from 'shared/utils/textDiff';
@@ -179,6 +180,7 @@ export const pullPushDirFilesDictLazy = lazyInit(
               isRemoved: und,
               amp: und,
               am: und,
+              sc: und,
             };
 
             return (
@@ -186,7 +188,11 @@ export const pullPushDirFilesDictLazy = lazyInit(
                 .select({ com: makePgCheckedSelectExportableComSqlRaw({ m: PgCheckFieldMode.Remove }) })
                 .from(comDB)
             ).map(({ com }) => ({
-              data: { ...comBlank, ...com },
+              data: {
+                ...comBlank,
+                ...com,
+                sc: countCmComSlideChangesMarks(com.sc) ? com.sc : und,
+              },
               file: `${com.w}`,
               name: com.n,
             }));

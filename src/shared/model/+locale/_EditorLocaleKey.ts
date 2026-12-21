@@ -497,6 +497,20 @@ export const enum EditorLocaleKey {
   CmRpLastIndex = 246,
   /** Флаг недоступен */
   CmRpRegExpFlagUnavailable = 247,
+
+  /** Старый текст */
+  CmEditorSlideChangeOldText = 248,
+  /** Новый текст */
+  CmEditorSlideChangeNewText = 249,
+  /** Изменил: $u */
+  CmEditorSlideChangeAuthor = 250,
+  /** Удалить эту пометку */
+  CmEditorSlideChangeRemove = 251,
+  /** Разница */
+  CmEditorSlideChangeDiff = 252,
+  /** Удалить эту пометку? */
+  CmEditorSlideChangeRemoveConfirm = 253,
+
   /** Служебный ключ сверки целостности словаря. */
-  CheckKey = 248,
+  CheckKey = 254,
 }

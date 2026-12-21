@@ -279,5 +279,11 @@ export const localeEditorUa = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorOwnApplikaturaRepeatsOriginal]:
     'Аплікатура повністю повторює оригінальну. Власну можна видалити',
   [EditorLocaleKey.CmRpLastIndex]: 'Індекс',
+  [EditorLocaleKey.CmEditorSlideChangeOldText]: 'Старий текст',
+  [EditorLocaleKey.CmEditorSlideChangeNewText]: 'Новий текст',
+  [EditorLocaleKey.CmEditorSlideChangeAuthor]: 'Змінив: $u',
+  [EditorLocaleKey.CmEditorSlideChangeRemove]: 'Видалити цю позначку',
+  [EditorLocaleKey.CmEditorSlideChangeDiff]: 'Різниця',
+  [EditorLocaleKey.CmEditorSlideChangeRemoveConfirm]: 'Видалити цю позначку?',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

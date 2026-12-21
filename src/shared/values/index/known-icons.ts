@@ -76,6 +76,7 @@ export const knownStameskaIconNames = {
   Copy01: 0,
   Copy02: 0,
   CreditCardAdd: 0,
+  CreditCardChange: 0,
   Crop: 0,
   Cube: 0,
   DashboardSpeed01: 0,

@@ -31,6 +31,8 @@ export const enum AccessRightRule {
   CmComAudioMarks = 956,
   /** Песня: трансляция */
   CmComBroadcast = 482,
+  /** Песня: исправления слайдов */
+  CmComCorrects = 318,
   /** Песня: ссылки */
   CmComLinks = 671,
   /** Песня: интерпретационное */

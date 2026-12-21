@@ -278,5 +278,11 @@ export const localeEditorEn = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorOwnApplikaturaRepeatsOriginal]:
     'The appoggiatura fully repeats the original one. The own one can be deleted',
   [EditorLocaleKey.CmRpLastIndex]: 'Index',
+  [EditorLocaleKey.CmEditorSlideChangeOldText]: 'Old text',
+  [EditorLocaleKey.CmEditorSlideChangeNewText]: 'New text',
+  [EditorLocaleKey.CmEditorSlideChangeAuthor]: 'Changed by: $u',
+  [EditorLocaleKey.CmEditorSlideChangeRemove]: 'Delete this mark',
+  [EditorLocaleKey.CmEditorSlideChangeDiff]: 'Difference',
+  [EditorLocaleKey.CmEditorSlideChangeRemoveConfirm]: 'Delete this mark?',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

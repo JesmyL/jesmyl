@@ -587,4 +587,13 @@ export const enum BackLocaleKey {
   AccessRightRuleCmComOrdL = 504,
   /** Нельзя сделать ссылкой реплику якоря */
   CmComOrderAnchorSourceIsReplica = 505,
+
+  /** песня: исправления слайдов */
+  AccessRightRuleCmComCorrects = 506,
+  /** Песня: «$n» */
+  CmComCorrectsPushTitle = 507,
+  /** Ошибки: $e */
+  CmComCorrectsPushErrors = 508,
+  /** Изменено слайдов: $s */
+  CmComCorrectsPushChanges = 509,
 }

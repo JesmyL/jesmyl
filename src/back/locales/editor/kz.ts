@@ -280,5 +280,11 @@ export const localeEditorKz = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorOwnApplikaturaRepeatsOriginal]:
     'Аппликатура түпнұсқаны толық қайталайды. Өзіндікін жоюға болады',
   [EditorLocaleKey.CmRpLastIndex]: 'Индекс',
+  [EditorLocaleKey.CmEditorSlideChangeOldText]: 'Ескі мәтін',
+  [EditorLocaleKey.CmEditorSlideChangeNewText]: 'Жаңа мәтін',
+  [EditorLocaleKey.CmEditorSlideChangeAuthor]: 'Өзгерткен: $u',
+  [EditorLocaleKey.CmEditorSlideChangeRemove]: 'Бұл белгіні жою',
+  [EditorLocaleKey.CmEditorSlideChangeDiff]: 'Айырмашылық',
+  [EditorLocaleKey.CmEditorSlideChangeRemoveConfirm]: 'Бұл белгіні жою керек пе?',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

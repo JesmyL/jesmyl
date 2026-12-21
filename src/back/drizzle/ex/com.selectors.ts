@@ -45,6 +45,7 @@ export const makePgCheckedSelectExportableComSqlRaw = <Adds extends Parameters<t
 
     am: PgCheckFieldMode.RemoveIfNull,
     amMod: PgCheckFieldMode.Remove,
+    sc: PgCheckFieldMode.RemoveIfNull,
 
     ...adds,
   });

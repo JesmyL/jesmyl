@@ -51,51 +51,59 @@ export const cmEditComServerTsjrpcTextableBlocks = {
 
     return { description: backLocaleError(BackLocaleKey.CmChordBlockChanged), was: prev, new: next };
   }),
-  changeTextBlock: modifyCom(AccessRightRule.CmComTexts, (com, { texti, value }) => {
-    const normalizedValue = textToNormalizedNewlines(value);
-    const incorrects = textLinesLengthIncorrects(
-      normalizedValue,
-      constantsConfigFileStore.getValue().maxAvailableComLineLength,
-    );
-
-    if (incorrects?.errors?.length) throw incorrects.errors[0].message;
-
-    com.t ??= [];
-    const prev = com.t[texti];
-    const clearValue = transformToClearText(normalizedValue);
-
-    com.t[texti] = clearValue;
-
-    return { description: backLocaleError(BackLocaleKey.CmTextBlockChanged), was: prev, new: clearValue };
-  }),
-  textCaps: modifyCom(AccessRightRule.CmComTexts, (com, { texts }, tool) => {
-    const newTexts: string[] = [];
-    const langi = tool.visitInfo?.langi;
-
-    texts.forEach((newText, newTexti) => {
-      const normalizedText = textToNormalizedNewlines(newText);
-      const lenIncorrects = textLinesLengthIncorrects(
-        normalizedText,
+  changeTextBlock: modifyCom(
+    AccessRightRule.CmComTexts,
+    (com, { texti, value }) => {
+      const normalizedValue = textToNormalizedNewlines(value);
+      const incorrects = textLinesLengthIncorrects(
+        normalizedValue,
         constantsConfigFileStore.getValue().maxAvailableComLineLength,
       );
 
-      if (lenIncorrects?.errors?.length) throw lenIncorrects.errors[0].message;
+      if (incorrects?.errors?.length) throw incorrects.errors[0].message;
 
-      const textIncorrects = takeTextBlockIncorrects(
-        normalizedText,
-        eePackFileStore.getValue(),
-        '',
-        (key, interpolation) => translateBaseTexts(langi, key, interpolation),
-      );
-      if (textIncorrects?.errors?.length) throw textIncorrects.errors[0].message;
+      com.t ??= [];
+      const prev = com.t[texti];
+      const clearValue = transformToClearText(normalizedValue);
 
-      newTexts[newTexti] = transformToClearText(normalizedText);
-    });
+      com.t[texti] = clearValue;
 
-    com.t = newTexts;
+      return { description: backLocaleError(BackLocaleKey.CmTextBlockChanged), was: prev, new: clearValue };
+    },
+    true,
+  ),
+  textCaps: modifyCom(
+    AccessRightRule.CmComTexts,
+    (com, { texts }, tool) => {
+      const newTexts: string[] = [];
+      const langi = tool.visitInfo?.langi;
 
-    return backLocaleError(BackLocaleKey.CmTextBlocksChanged);
-  }),
+      texts.forEach((newText, newTexti) => {
+        const normalizedText = textToNormalizedNewlines(newText);
+        const lenIncorrects = textLinesLengthIncorrects(
+          normalizedText,
+          constantsConfigFileStore.getValue().maxAvailableComLineLength,
+        );
+
+        if (lenIncorrects?.errors?.length) throw lenIncorrects.errors[0].message;
+
+        const textIncorrects = takeTextBlockIncorrects(
+          normalizedText,
+          eePackFileStore.getValue(),
+          '',
+          (key, interpolation) => translateBaseTexts(langi, key, interpolation),
+        );
+        if (textIncorrects?.errors?.length) throw textIncorrects.errors[0].message;
+
+        newTexts[newTexti] = transformToClearText(normalizedText);
+      });
+
+      com.t = newTexts;
+
+      return backLocaleError(BackLocaleKey.CmTextBlocksChanged);
+    },
+    true,
+  ),
 
   insertChordBlock: insertInTextableBlock('c', [AccessRightRule.CmComChords, CRUDOperation.C], ({ value }) => {
     return backLocaleError(BackLocaleKey.CmChordBlockInserted, { v: value ? `:\n\n${value}` : '' });
@@ -117,23 +125,27 @@ function insertInTextableBlock<Props extends { value: string; comw: CmComWid; in
   rightsCheck: AccessRightRuleCheck,
   dsc: (props: Props, tool: ServerTSJRPCTool) => string,
 ) {
-  return modifyCom<Props>(rightsCheck, (com, props, tool) => {
-    const modify = (coln: 'c' | 'c1' | 't', value: string) => com[coln]?.splice(props.insertToi, 0, value);
-    com.c1 = fillHardChords(com);
+  return modifyCom<Props>(
+    rightsCheck,
+    (com, props, tool) => {
+      const modify = (coln: 'c' | 'c1' | 't', value: string) => com[coln]?.splice(props.insertToi, 0, value);
+      com.c1 = fillHardChords(com);
 
-    if (coln === 'c') {
-      modify('c1', props.isHard ? props.value : '');
-      modify(coln, props.isHard ? '' : props.value);
-    } else modify(coln, props.value);
+      if (coln === 'c') {
+        modify('c1', props.isHard ? props.value : '');
+        modify(coln, props.isHard ? '' : props.value);
+      } else modify(coln, props.value);
 
-    collapseIdenticalHardChords(com);
+      collapseIdenticalHardChords(com);
 
-    com.o?.forEach(ord => {
-      if (ord[coln] != null && ord[coln] >= props.insertToi) ord[coln]++;
-    });
+      com.o?.forEach(ord => {
+        if (ord[coln] != null && ord[coln] >= props.insertToi) ord[coln]++;
+      });
 
-    return dsc(props, tool);
-  });
+      return dsc(props, tool);
+    },
+    coln === 't',
+  );
 }
 
 function removeTextableBlock<Props extends { comw: CmComWid; removei: number }>(
@@ -141,27 +153,31 @@ function removeTextableBlock<Props extends { comw: CmComWid; removei: number }>(
   rightsCheck: AccessRightRuleCheck,
   dsc: (props: Props, tool: ServerTSJRPCTool) => string,
 ) {
-  return modifyCom<Props>(rightsCheck, (com, props, tool) => {
-    const modify = (coln: 'c' | 'c1' | 't') => com[coln]?.splice(props.removei, 1);
-    com.c1 = fillHardChords(com);
+  return modifyCom<Props>(
+    rightsCheck,
+    (com, props, tool) => {
+      const modify = (coln: 'c' | 'c1' | 't') => com[coln]?.splice(props.removei, 1);
+      com.c1 = fillHardChords(com);
 
-    if (coln === 'c') {
-      modify('c1');
-      modify(coln);
-    } else modify(coln);
+      if (coln === 'c') {
+        modify('c1');
+        modify(coln);
+      } else modify(coln);
 
-    collapseIdenticalHardChords(com);
+      collapseIdenticalHardChords(com);
 
-    com.o?.forEach(ord => {
-      if (ord[coln] != null)
-        if (ord[coln] > props.removei) ord[coln]--;
-        else if (ord[coln] === props.removei) delete ord[coln];
-    });
+      com.o?.forEach(ord => {
+        if (ord[coln] != null)
+          if (ord[coln] > props.removei) ord[coln]--;
+          else if (ord[coln] === props.removei) delete ord[coln];
+      });
 
-    com.o = com.o?.filter(ord => ord.a != null || ord.c != null || ord.t != null) ?? [];
+      com.o = com.o?.filter(ord => ord.a != null || ord.c != null || ord.t != null) ?? [];
 
-    return dsc(props, tool);
-  });
+      return dsc(props, tool);
+    },
+    coln === 't',
+  );
 }
 
 const trimChordBlock = (text: string) =>
