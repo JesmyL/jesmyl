@@ -2,6 +2,7 @@ import { CmComAudioMarkPack, CmComAudioMarkSelector } from 'shared/api';
 import { CmBroadcastMonolineSlideSelectorId } from 'shared/model/cm/broadcast';
 import { checkIsArray, checkIsNotNil, checkIsObject, checkIsString } from 'shared/utils/checkIs';
 import { forEachObjectEntries } from 'shared/utils/object.utils';
+import { takeCmComAudioMarkPackTimeRenamedKey } from './takeCmComAudioMarkPackTimeKey.utils';
 
 const parseSelector = (value: unknown): CmComAudioMarkSelector | nil => {
   if (checkIsString(value)) return value;
@@ -26,7 +27,7 @@ export const takeFlatCmComAudioMarkPack = (pack: unknown): CmComAudioMarkPack | 
 
     forEachObjectEntries(marks, (time, value) => {
       const selector = parseSelectorValue(value);
-      if (checkIsNotNil(selector)) srcPack[time] = selector;
+      if (checkIsNotNil(selector)) srcPack[takeCmComAudioMarkPackTimeRenamedKey(time)] = selector;
     });
 
     flatPack[src] = srcPack;

@@ -8,6 +8,7 @@ import { makeCmComAudioMarkTitleBySelector } from 'shared/const/cm/order/makeCmC
 import { TextCase } from 'shared/model/common';
 import { extractNumber } from 'shared/utils';
 import { checkIsCmBroadcastMonolineSlideSelector } from 'shared/utils/cm/com/checkIsCmBroadcastMonolineSlideSelector.utils';
+import { takeCmComAudioMarkPackTimeKey } from 'shared/utils/cm/com/takeCmComAudioMarkPackTimeKey.utils';
 import { takeCmPhantomMonolineSlideText } from 'shared/utils/cm/com/takeCmPhantomMonolineSlideText.utils';
 import { CmEditorComAudioTimeConfiguratorModalSource } from '../model/TimeConfiguratorModal.model';
 import { makeCmEditorComAudioTimeConfiguratorAddMaker } from './makeCmEditorComAudioTimeConfiguratorAddMaker';
@@ -16,7 +17,8 @@ export const useCmEditorComAudioTimeConfiguratorModalState = (source: CmEditorCo
   const { time, com, src, pinTimeAtom } = source;
   const trackMarks = cmIDB.useAudioTrackMarks(com.wid);
   const editPacks = useAtomValue(cmComEditorAudioMarksEditPacksAtom);
-  const value = trackMarks?.marks?.[src]?.[time] ?? editPacks[com.wid]?.[src]?.[time];
+  const markKey = takeCmComAudioMarkPackTimeKey(time);
+  const value = trackMarks?.marks?.[src]?.[markKey] ?? editPacks[com.wid]?.[src]?.[markKey];
   const selector = value ?? null;
   const tupleSelector = checkIsCmBroadcastMonolineSlideSelector(selector) ? selector : null;
   const { title, isShortTime } = makeCmComAudioMarkTitleBySelector(time, com, selector, trackMarks?.marks?.[src]);

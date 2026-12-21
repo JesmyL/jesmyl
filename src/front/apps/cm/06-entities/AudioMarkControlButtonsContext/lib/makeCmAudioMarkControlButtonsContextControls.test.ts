@@ -13,7 +13,6 @@ vi.mock('#shared/ui/modal', () => ({ makeToastKOMoodConfig: () => ({}) }));
 import {
   CmAudioTail,
   CmComAudioMarkPack,
-  CmComAudioMarkPackTime,
   CmComLinei,
   CmComMod,
   CmComNewlinerRepeati,
@@ -28,6 +27,7 @@ import { CmComOrder } from 'shared/const/cm/order/Order';
 import { Bool } from 'shared/enums';
 import { CmBroadcastMonolineSlide, CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
 import { makeSymbolFreeUpperCaseSlavicText } from 'shared/utils/cm/com/const';
+import { takeCmComAudioMarkPackTimeKey } from 'shared/utils/cm/com/takeCmComAudioMarkPackTimeKey.utils';
 import {
   makeCmBroadcastMonolineSlideOrdLineId,
   makeCmBroadcastMonolineSlideOrdLineStrId,
@@ -86,7 +86,7 @@ const repeatSelector = makeCmBroadcastMonolineSlideOrdLineId(
 );
 
 const comMarks: NonNullable<CmComAudioMarkPack[CmAudioTail]> = {};
-comMarks[1000 as CmComAudioMarkPackTime] = repeatSelector;
+comMarks[takeCmComAudioMarkPackTimeKey(1000)] = repeatSelector;
 
 const run = (outerBoundSlideIds?: Set<CmBroadcastMonolineSlideOrdStrId>) => {
   const calls: { isUnknownMark: boolean }[] = [];

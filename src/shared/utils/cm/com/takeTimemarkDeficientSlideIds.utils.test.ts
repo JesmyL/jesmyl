@@ -12,6 +12,7 @@ import {
   makeCmBroadcastMonolineSlideOrdLineId,
   makeCmBroadcastMonolineSlideOrdLineStrId,
 } from 'shared/utils/cm/com/makeCmBroadcastMonolineSlideOrdId';
+import { takeCmComAudioMarkPackTimeKey } from 'shared/utils/cm/com/takeCmComAudioMarkPackTimeKey.utils';
 import { takeCmOrderFamilyRootWid } from './takeCmOrderFamilyRootWid.utils';
 import { takeSlideMarkCountByStrId } from './takeSlideMarkCountByStrId.utils';
 import { takeTimemarkGroupMarkStateSets } from './takeTimemarkDeficientSlideIds.utils';
@@ -32,7 +33,12 @@ const strId = (ordw: number, linei: number, repeati = 0) =>
     0 as CmComNewlinerSamei,
   );
 
-const marksPack = (marks: Record<string | number, unknown>): CmComAudioMarkPack => ({ a1b2c3: marks }) as never;
+const marksPack = (marks: Record<string | number, unknown>): CmComAudioMarkPack =>
+  ({
+    a1b2c3: Object.fromEntries(
+      Object.entries(marks).map(([time, value]) => [takeCmComAudioMarkPackTimeKey(time), value]),
+    ),
+  }) as never;
 
 const makeSlide = (
   ordw: number,
@@ -228,6 +234,45 @@ describe('takeTimemarkGroupMarkStateSets', () => {
     expect(takeTimemarkGroupMarkStateSets(slides, boostedCounts, markCounts)).toEqual({
       deficientIds: new Set([strId(22, 1), strId(22, 2)]),
       completeIds: new Set([strId(22, 0)]),
+    });
+  });
+
+  it('keeps repeat levels of one family in separate groups', () => {
+    const slides = [makeSlide(1, 0, 1, 0), makeSlide(1, 1, 1, 0), makeSlide(1, 0, 1, 1), makeSlide(1, 1, 1, 1)];
+    const pack = marksPack({ 1000: sel(1, 0, 0), 2000: sel(1, 1, 0) });
+
+    expect(markStateSets(slides, pack)).toEqual({ deficientIds: new Set(), completeIds: new Set() });
+  });
+
+  it('flags sibling phantom slides while the initiating phantom is complete', () => {
+    const slides = [makeSlide(22, 0, 1, 2), makeSlide(22, 1, 1, 2), makeSlide(22, 2, 1, 2)];
+    const pack = marksPack({ 1000: sel(22, 0, 2) });
+
+    expect(markStateSets(slides, pack)).toEqual({
+      deficientIds: new Set([strId(22, 1, 2), strId(22, 2, 2)]),
+      completeIds: new Set([strId(22, 0, 2)]),
+    });
+  });
+
+  it('lifts a phantom sibling with a placeholder without raising the group maximum', () => {
+    const slides = [makeSlide(22, 0, 1, 2), makeSlide(22, 1, 1, 2), makeSlide(22, 2, 1, 2)];
+    const markCounts = { [strId(22, 0, 2)]: 1 };
+    const boostedCounts = { ...markCounts, [strId(22, 1, 2)]: 1 };
+
+    expect(takeTimemarkGroupMarkStateSets(slides, boostedCounts, markCounts)).toEqual({
+      deficientIds: new Set([strId(22, 2, 2)]),
+      completeIds: new Set([strId(22, 0, 2), strId(22, 1, 2)]),
+    });
+  });
+
+  it('keeps the phantom group maximum mark-only when a placeholder overfills a sibling', () => {
+    const slides = [makeSlide(22, 0, 1, 2), makeSlide(22, 1, 1, 2), makeSlide(22, 2, 1, 2)];
+    const markCounts = { [strId(22, 0, 2)]: 1 };
+    const boostedCounts = { ...markCounts, [strId(22, 1, 2)]: 2 };
+
+    expect(takeTimemarkGroupMarkStateSets(slides, boostedCounts, markCounts)).toEqual({
+      deficientIds: new Set([strId(22, 2, 2)]),
+      completeIds: new Set([strId(22, 0, 2)]),
     });
   });
 });

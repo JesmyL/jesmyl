@@ -155,7 +155,10 @@ const strId = (ordw: number, linei: number, repeati = 0) =>
 describe('takeCmEditorTabComAudioMarksMissingSlideIds on a real com', () => {
   it('flags exactly the unmarked occurrences of the real com', () => {
     const { countByStrId, isActive } = takeCmEditorTabComAudioMarksMarkedCounts(am, null);
+    const trackMarks = am && Object.values(am)[0];
 
+    expect(Object.hasOwn(trackMarks ?? {}, '0')).toBe(true);
+    expect(Object.hasOwn(trackMarks ?? {}, '7.2')).toBe(true);
     expect(isActive).toBe(true);
     expect(countByStrId).toEqual({ w8l0: 1, w0l0: 1, w1l0: 2, w9l0: 2, w2l0: 1, w6l0: 1 });
 

@@ -4,7 +4,9 @@ import { Bool } from 'shared/enums';
 import { addCmAudioMarkPlaceholdersToSlideMarkCounts } from 'shared/utils/cm/com/addCmAudioMarkPlaceholdersToSlideMarkCounts.utils';
 import { takeSlideMarkCountByStrId } from 'shared/utils/cm/com/takeSlideMarkCountByStrId.utils';
 import { takeTimemarkGroupMarkStateSets } from 'shared/utils/cm/com/takeTimemarkDeficientSlideIds.utils';
+import { takeCmBroadcastMonolineSlideBoundIds } from 'shared/utils/cm/com/takeCmBroadcastMonolineSlideByStrId.utils';
 import { objectKeys } from 'shared/utils/object.utils';
+import { takeTooFewSlidesPhantomMergedSlides } from './takeTooFewSlidesPhantomMergedSlides';
 
 export const takeTooFewSlidesBothResult = (comRow: IExportableCom) => {
   const com = new CmCom(comRow, null, null, Bool.False);
@@ -18,6 +20,11 @@ export const takeTooFewSlidesBothResult = (comRow: IExportableCom) => {
   const markedIds = new Set(objectKeys(countByStrId));
   const isMarked = (slide: (typeof slides1)[number]) =>
     markedIds.has(slide.id) || [...slide.ids].some(id => markedIds.has(id));
+  const mergedSlides1 = takeTooFewSlidesPhantomMergedSlides(
+    comRow,
+    slides1,
+    takeCmBroadcastMonolineSlideBoundIds(slides0),
+  );
 
   return {
     slidesCount: slides1.length,
@@ -27,6 +34,6 @@ export const takeTooFewSlidesBothResult = (comRow: IExportableCom) => {
           slide.ord.wid !== CmComOrderWidNever &&
           !isMarked(slide) &&
           slides0.some(s0 => s0.ids.has(slide.id) && isMarked(s0)),
-      ) || !!takeTimemarkGroupMarkStateSets(slides1, countByStrId, markCountByStrId).deficientIds.size,
+      ) || !!takeTimemarkGroupMarkStateSets(mergedSlides1, countByStrId, markCountByStrId).deficientIds.size,
   };
 };

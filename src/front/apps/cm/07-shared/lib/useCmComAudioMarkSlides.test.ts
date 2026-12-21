@@ -96,14 +96,14 @@ const markValue = (sel: unknown) => sel;
 
 const markPack = {
   [src]: {
-    0: markValue(''),
-    1000: markValue('Моя метка'),
-    2000: markValue(verseSelector),
-    3000: markValue(foreignVerseSelector),
-    4000: markValue('-'),
-    5000: markValue(enteredSelector),
-    6000: markValue(enteredSelector),
-    7000: markValue(''),
+    '0': markValue(''),
+    '1000.0': markValue('Моя метка'),
+    '2000.0': markValue(verseSelector),
+    '3000.0': markValue(foreignVerseSelector),
+    '4000.0': markValue('-'),
+    '5000.0': markValue(enteredSelector),
+    '6000.0': markValue(enteredSelector),
+    '7000.0': markValue(''),
   },
 };
 
@@ -166,7 +166,7 @@ describe('useCmComAudioMarkSlides', () => {
     );
     useAudioTrackMarksMock.mockReturnValue({
       comw,
-      marks: { [src]: { 2000: markValue(verseSelector), 8000: markValue(phantomRepeatSelector) } },
+      marks: { [src]: { '2000.0': markValue(verseSelector), '8000.0': markValue(phantomRepeatSelector) } },
       m: 0,
     });
 
@@ -185,7 +185,7 @@ describe('useCmComAudioMarkSlides', () => {
     );
     useAudioTrackMarksMock.mockReturnValue({
       comw,
-      marks: { [src]: { 2000: markValue(verseSelector), 8000: markValue(foreignRepeatSelector) } },
+      marks: { [src]: { '2000.0': markValue(verseSelector), '8000.0': markValue(foreignRepeatSelector) } },
       m: 0,
     });
 

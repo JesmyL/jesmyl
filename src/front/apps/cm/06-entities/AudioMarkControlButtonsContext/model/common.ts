@@ -3,6 +3,7 @@ import {
   CmAudioTail,
   CmComAudioMarkEditPackValue,
   CmComAudioMarkPackTime,
+  CmComAudioMarkPackTimeKey,
   CmComAudioMarkSelector,
   CmComOrderWid,
 } from 'shared/api';
@@ -33,7 +34,7 @@ export type CmAudioMarkControlButtonsContextProps = {
   com: CmCom;
   isHideShortTime?: boolean;
   mapNode: CmAudioMarkControlButtonsContextMapNode;
-  pendingMarks?: PRecord<CmComAudioMarkPackTime, CmComAudioMarkEditPackValue> | nil;
+  pendingMarks?: PRecord<CmComAudioMarkPackTimeKey, CmComAudioMarkEditPackValue> | nil;
   outerBoundSlideIds?: Set<CmBroadcastMonolineSlideOrdStrId>;
   rpTail?: CmAudioTail | nil;
   children: React.ReactNode;

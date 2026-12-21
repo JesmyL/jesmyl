@@ -85,9 +85,9 @@ describe('useCmEditorTabComAudioMarksMissingSlideIds', () => {
     const slides = [0, 1, 2, 3, 4].map(samei => makeSlide(22, 10, 0, samei, 0));
     const marks = {
       [src]: {
-        1000: sel(22, 10, 0, 0),
-        2000: sel(22, 10, 0, 1),
-        3000: sel(22, 10, 0, 2),
+        '1000.0': sel(22, 10, 0, 0),
+        '2000.0': sel(22, 10, 0, 1),
+        '3000.0': sel(22, 10, 0, 2),
       },
     };
 

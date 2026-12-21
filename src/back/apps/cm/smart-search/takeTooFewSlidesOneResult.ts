@@ -4,6 +4,7 @@ import { Bool } from 'shared/enums';
 import { addCmAudioMarkPlaceholdersToSlideMarkCounts } from 'shared/utils/cm/com/addCmAudioMarkPlaceholdersToSlideMarkCounts.utils';
 import { takeSlideMarkCountByStrId } from 'shared/utils/cm/com/takeSlideMarkCountByStrId.utils';
 import { takeTimemarkGroupMarkStateSets } from 'shared/utils/cm/com/takeTimemarkDeficientSlideIds.utils';
+import { takeTooFewSlidesPhantomMergedSlides } from './takeTooFewSlidesPhantomMergedSlides';
 import { takeTupleMarksCount } from './takeTupleMarksCount';
 
 export const takeTooFewSlidesOneResult = (comRow: IExportableCom) => {
@@ -17,10 +18,12 @@ export const takeTooFewSlidesOneResult = (comRow: IExportableCom) => {
   const markCountByStrId = takeSlideMarkCountByStrId(comRow.am);
   const countByStrId = { ...markCountByStrId };
   addCmAudioMarkPlaceholdersToSlideMarkCounts(countByStrId, comRow.amp);
+  const mergedSlides = takeTooFewSlidesPhantomMergedSlides(comRow, slides);
 
   return {
     mismatchi,
     isMatch:
-      mismatchi >= 0 || !!takeTimemarkGroupMarkStateSets(slides, countByStrId, markCountByStrId).deficientIds.size,
+      mismatchi >= 0 ||
+      !!takeTimemarkGroupMarkStateSets(mergedSlides, countByStrId, markCountByStrId).deficientIds.size,
   };
 };

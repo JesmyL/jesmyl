@@ -51,9 +51,10 @@ export const useCmComMarkTextValuesMaker = (
 
       const id = convertCmBroadcastMonolineSlideOrdLineId(selector);
       if (idSlideDict[id]) {
-        timeSlideDict[time] = idSlideDict[id];
+        const markTime = extractNumber(time);
+        timeSlideDict[markTime] = idSlideDict[id];
 
-        (slideIdTimeSetDict[id] ??= new Set()).add(extractNumber(time));
+        (slideIdTimeSetDict[id] ??= new Set()).add(markTime);
       }
     });
 

@@ -16,6 +16,7 @@ import { TextCase } from 'shared/model/common';
 import { checkIsArray, checkIsNil, checkIsNotNil, checkIsString } from 'shared/utils/checkIs';
 import { makeSymbolFreeUpperCaseSlavicText } from 'shared/utils/cm/com/const';
 import { convertCmBroadcastMonolineSlideOrdLineId } from 'shared/utils/cm/com/makeCmBroadcastMonolineSlideOrdId';
+import { takeCmComAudioMarkPackTimeKey } from 'shared/utils/cm/com/takeCmComAudioMarkPackTimeKey.utils';
 import { takeCmBroadcastMonolineSlideBoundIds } from 'shared/utils/cm/com/takeCmBroadcastMonolineSlideByStrId.utils';
 import { takeCmPhantomMonolineSlides } from 'shared/utils/cm/com/takeCmPhantomMonolineSlides.utils';
 import { makeCmComOrderRepeatedText } from 'shared/utils/cm/order';
@@ -72,7 +73,7 @@ export const useCmComAudioMarkSlides = (
 
     for (let timei = wholeMarkTimes.length - 1; timei >= 0; timei--) {
       const time = wholeMarkTimes[timei];
-      const selector = srcMarks?.[time];
+      const selector = srcMarks?.[takeCmComAudioMarkPackTimeKey(time)];
 
       if (checkIsString(selector)) {
         if (selector === '-') continue;

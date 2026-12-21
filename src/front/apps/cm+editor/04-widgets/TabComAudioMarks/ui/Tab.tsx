@@ -54,6 +54,7 @@ import { TextCase } from 'shared/model/common';
 import { convertSecondsInStrTime, iife, wait } from 'shared/utils';
 import { checkIsNil, checkIsNotNil, checkIsString } from 'shared/utils/checkIs';
 import { makeCmComTextInnerHtmlProp } from 'shared/utils/cm/com/const';
+import { takeCmComAudioMarkPackTimeKey } from 'shared/utils/cm/com/takeCmComAudioMarkPackTimeKey.utils';
 import { takeCmComNamespaceSlides } from 'shared/utils/cm/com/takeCmComNamespaceSlides.utils';
 import { takeCmIsPhantomRepeatSlideSelector } from 'shared/utils/cm/com/takeCmIsPhantomRepeatSlideSelector.utils';
 import {
@@ -122,20 +123,17 @@ export const CmEditorTabComAudioMarks = iife(() => {
 
     const { controls: audioMarkButtons, slides } = useCmAudioMarkControlButtonsContext() ?? {};
     const phantomIds = slides?.phantomIds;
-    const realSlides = useMemo(
-      () => slides?.slides?.filter(slide => !phantomIds?.has(slide.id)) ?? [],
-      [phantomIds, slides],
-    );
-    const { missingSlideIds, completeSlideIds } = useCmEditorTabComAudioMarksMissingSlideIds(ccom.wid, realSlides);
+    const allSlides = useMemo(() => slides?.slides ?? [], [slides]);
+    const { missingSlideIds, completeSlideIds } = useCmEditorTabComAudioMarksMissingSlideIds(ccom.wid, allSlides);
     const amp = cmIDB.useAudioMarkPlaceholders(ccom.wid)?.amp;
     const placeholderStacks = useMemo(
       () =>
         takeCmEditorTabComAudioMarksPlaceholderStacks(
-          realSlides,
+          allSlides,
           editSrc ? (amp?.[editSrc] ?? null) : null,
           audioMarkButtons,
         ),
-      [amp, audioMarkButtons, editSrc, realSlides],
+      [allSlides, amp, audioMarkButtons, editSrc],
     );
     useFetchFreshComAudioMarkPlaceholders(ccom.wid);
 
@@ -174,7 +172,7 @@ export const CmEditorTabComAudioMarks = iife(() => {
       if (!findInctorrectTime(fixedTime)) fixedTime += 0.01;
 
       cmComEditorAudioMarksEditPacksAtom.do.putMarks(ccom.wid, editSrc, {
-        [fixedTime]: value,
+        [takeCmComAudioMarkPackTimeKey(fixedTime)]: value,
       });
       scrollToNewAudioMark(fixedTime);
     };
@@ -273,7 +271,7 @@ export const CmEditorTabComAudioMarks = iife(() => {
                       {isCanCreate && (
                         <CmEditorComAudioAddMarkButton
                           selector={selector}
-                          isHoldEnabled={!phantomIds?.has(id)}
+                          isHoldEnabled
                           className={
                             missingSlideIds.has(id)
                               ? 'bg-xKO!'
@@ -342,7 +340,7 @@ export const CmEditorTabComAudioMarks = iife(() => {
             <CmEditorComAudioMarkPlaceholderSettingsModal
               comw={ccom.wid}
               src={editSrc}
-              slides={realSlides}
+              slides={allSlides}
             />
           </>
         )}

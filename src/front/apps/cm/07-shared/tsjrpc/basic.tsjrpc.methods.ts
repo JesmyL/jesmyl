@@ -26,10 +26,10 @@ export const cmTsjrpcClient = new (class Cm extends TsjrpcClient<CmTsjrpcModel> 
               marks[key] ??= {};
 
               objectKeys(srcPack)
-                .map(extractNumber)
-                .sort(itNumSort)
-                .forEach(time => {
-                  if (marks[key]) marks[key][time] = srcPack[time];
+                .map(timeKey => [timeKey, extractNumber(timeKey)] as const)
+                .sort((left, right) => itNumSort(left[1], right[1]))
+                .forEach(([timeKey]) => {
+                  if (marks[key]) marks[key][timeKey] = srcPack[timeKey];
                 });
             });
 

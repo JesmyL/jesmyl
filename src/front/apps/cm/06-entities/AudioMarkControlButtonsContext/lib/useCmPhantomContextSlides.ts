@@ -1,6 +1,6 @@
 import { useCmComMarkTextValuesMaker } from '$cm/ext';
 import { useMemo } from 'react';
-import { CmAudioTail, CmComAudioMarkEditPackValue, CmComAudioMarkPack, CmComAudioMarkPackTime } from 'shared/api';
+import { CmAudioTail, CmComAudioMarkEditPackValue, CmComAudioMarkPack, CmComAudioMarkPackTimeKey } from 'shared/api';
 import { CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
 import { checkIsNotNil } from 'shared/utils/checkIs';
 import { mergeCmPhantomMonolineSlides } from 'shared/utils/cm/com/mergeCmPhantomMonolineSlides.utils';
@@ -10,7 +10,7 @@ import { objectValues } from 'shared/utils/object.utils';
 export const useCmAudioMarkControlButtonsContextPhantomSlides = (
   slides: ReturnType<typeof useCmComMarkTextValuesMaker>,
   comMarks: NonNullable<CmComAudioMarkPack[CmAudioTail]>,
-  pendingMarks: PRecord<CmComAudioMarkPackTime, CmComAudioMarkEditPackValue> | nil,
+  pendingMarks: PRecord<CmComAudioMarkPackTimeKey, CmComAudioMarkEditPackValue> | nil,
   isUsePhantomSlides: boolean | und,
   outerBoundSlideIds?: Set<CmBroadcastMonolineSlideOrdStrId>,
 ): ReturnType<typeof useCmComMarkTextValuesMaker> & {

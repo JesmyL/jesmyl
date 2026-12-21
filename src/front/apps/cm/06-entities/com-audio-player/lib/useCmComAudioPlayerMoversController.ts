@@ -12,6 +12,7 @@ import { CmComOrder } from 'shared/const/cm/order/Order';
 import { TextCase } from 'shared/model/common';
 import { emptyFunc } from 'shared/utils';
 import { checkIsArray, checkIsNil } from 'shared/utils/checkIs';
+import { takeCmComAudioMarkPackTimeKey } from 'shared/utils/cm/com/takeCmComAudioMarkPackTimeKey.utils';
 import {
   cmComAudioPlayerAddEventListenerPipe,
   cmComAudioPlayerPlaySrcAtom,
@@ -79,7 +80,7 @@ export const useCmComAudioPlayerMoversController = (
 
             if (isInitialButtonClassNameNeedSet || lastMarkTime !== actualMarkTime) {
               isInitialButtonClassNameNeedSet = false;
-              const selector = audioMarkPack[actualMarkTime];
+              const selector = audioMarkPack[takeCmComAudioMarkPackTimeKey(actualMarkTime)];
 
               const titleProps = (selectorToTitlePropsDict[actualMarkTime] ??= makeCmComAudioMarkTitleBySelector(
                 actualMarkTime,

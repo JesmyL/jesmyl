@@ -2,13 +2,13 @@ import {
   CmAudioSrc,
   CmComAudioMarkEditPack,
   CmComAudioMarkPack,
-  CmComAudioMarkPackTime,
   CmComAudioMarkPlaceholders,
   CmComWid,
 } from 'shared/api';
 import { extractNumber } from 'shared/utils';
 import { checkIsArray, checkIsNil } from 'shared/utils/checkIs';
 import { addCmAudioMarkPlaceholdersToSlideMarkCounts } from 'shared/utils/cm/com/addCmAudioMarkPlaceholdersToSlideMarkCounts.utils';
+import { takeCmComAudioMarkPackTimeKey } from 'shared/utils/cm/com/takeCmComAudioMarkPackTimeKey.utils';
 import { takeSlideMarkCountByStrId } from 'shared/utils/cm/com/takeSlideMarkCountByStrId.utils';
 import { objectKeys } from 'shared/utils/object.utils';
 
@@ -31,9 +31,10 @@ export const takeCmEditorTabComAudioMarksMarkedCounts = (
     let tupleMarksCount = 0;
 
     times.forEach(time => {
-      const value = Object.hasOwn(comMarks ?? {}, time) ? comMarks?.[time] : pendingMarks?.[time];
+      const timeKey = takeCmComAudioMarkPackTimeKey(time);
+      const value = Object.hasOwn(comMarks ?? {}, timeKey) ? comMarks?.[timeKey] : pendingMarks?.[timeKey];
       if (checkIsNil(value)) return;
-      mergedMarks[time as CmComAudioMarkPackTime] = value;
+      mergedMarks[timeKey] = value;
       if (checkIsArray(value)) tupleMarksCount++;
     });
 

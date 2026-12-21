@@ -15,6 +15,7 @@ import {
   makeCmBroadcastMonolineSlideOrdLineId,
   makeCmBroadcastMonolineSlideOrdLineStrId,
 } from 'shared/utils/cm/com/makeCmBroadcastMonolineSlideOrdId';
+import { takeCmComAudioMarkPackTimeKey } from 'shared/utils/cm/com/takeCmComAudioMarkPackTimeKey.utils';
 import { objectKeys } from 'shared/utils/object.utils';
 import { takeCmEditorTabComAudioMarksMarkedCounts } from './takeCmEditorTabComAudioMarksMarkedCounts.utils';
 import { takeCmEditorTabComAudioMarksMissingSlideIds } from './takeCmEditorTabComAudioMarksMissingSlideIds.utils';
@@ -40,7 +41,8 @@ const strId = (ordw: number, linei: number, repeati: number, samei: number) =>
 const markedId = (ordw: number, linei: number, repeati: number, samei: number) =>
   convertCmBroadcastMonolineSlideOrdLineId(sel(ordw, linei, repeati, samei));
 
-const wrapMarks = (marks: Record<string | number, unknown>) => marks;
+const wrapMarks = (marks: Record<string | number, unknown>) =>
+  Object.fromEntries(Object.entries(marks).map(([time, value]) => [takeCmComAudioMarkPackTimeKey(time), value]));
 
 const marksPack = (marks: Record<string | number, unknown>, source = src): CmComAudioMarkPack =>
   ({ [source]: wrapMarks(marks) }) as never;
@@ -175,16 +177,16 @@ describe('takeCmEditorTabComAudioMarksMarkedCounts', () => {
 
   it('requires three tuple marks within one src, not across srcs', () => {
     const four = {
-      aaaaaa: { 1000: sel(11, 1, 0, 0), 2000: sel(11, 1, 0, 1) },
-      bbbbbb: { 1000: sel(22, 10, 0, 0), 2000: sel(22, 10, 0, 1) },
+      aaaaaa: wrapMarks({ 1000: sel(11, 1, 0, 0), 2000: sel(11, 1, 0, 1) }),
+      bbbbbb: wrapMarks({ 1000: sel(22, 10, 0, 0), 2000: sel(22, 10, 0, 1) }),
     } as never;
     const five = {
-      aaaaaa: { 1000: sel(11, 1, 0, 0), 2000: sel(11, 1, 0, 1) },
-      bbbbbb: {
+      aaaaaa: wrapMarks({ 1000: sel(11, 1, 0, 0), 2000: sel(11, 1, 0, 1) }),
+      bbbbbb: wrapMarks({
         1000: sel(22, 10, 0, 0),
         2000: sel(22, 10, 0, 1),
         3000: sel(22, 10, 0, 2),
-      },
+      }),
     } as never;
 
     expect(takeCmEditorTabComAudioMarksMarkedCounts(four, null).isActive).toBe(false);

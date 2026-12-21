@@ -4,11 +4,12 @@ import { makeFreshComAudioMarksPack_v1 } from './takeFreshComAudioMarksPack';
 
 const comw = 12 as CmComWid;
 const selector = [22, 1, 2];
-const pack = { a1b2c3: { 1000: selector } };
+const pack = { a1b2c3: { '1000.0': selector } };
+const storedPack = { a1b2c3: { 1000: selector } };
 
 describe('makeFreshComAudioMarksPack_v1', () => {
   it('returns the stored bare pack', () => {
-    expect(makeFreshComAudioMarksPack_v1(comw, { marks: pack, m: 55 })).toEqual({
+    expect(makeFreshComAudioMarksPack_v1(comw, { marks: storedPack, m: 55 })).toEqual({
       comw,
       m: 55,
       marks: pack,

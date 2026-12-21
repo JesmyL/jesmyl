@@ -331,10 +331,11 @@ export const parseCmAudioSrc = (value: string | nil): CmAudioSrc | nil =>
 export type CmComAudioMarkSelector = CmBroadcastMonolineSlideSelectorId | string;
 
 export type CmComAudioMarkPackTime = NumberBrand<'CmComAudioMarkPackTime'>;
+export type CmComAudioMarkPackTimeKey = SKey<CmComAudioMarkPackTime>;
 export const CmComAudioMarkPackTimeZero = 0 as CmComAudioMarkPackTime;
 export const CmComAudioMarkPackTimeOne = 1 as CmComAudioMarkPackTime;
 
-export type CmComAudioMarkPack = SPRecord<CmAudioSrc, SPRecord<CmComAudioMarkPackTime, CmComAudioMarkSelector>>;
+export type CmComAudioMarkPack = SPRecord<CmAudioSrc, SPRecord<CmComAudioMarkPackTimeKey, CmComAudioMarkSelector>>;
 
 export type CmComAudioMarkPlaceholderTrack = string[] | PRecord<string, number>;
 
@@ -360,7 +361,7 @@ export type CmComAudioMarkEditPackValue = CmComAudioMarkSelector | null;
 
 export type CmComAudioMarkEditPack = SPRecord<
   CmComWid,
-  PRecord<CmAudioSrc, PRecord<SKey<CmComAudioMarkPackTime>, CmComAudioMarkEditPackValue>>
+  PRecord<CmAudioSrc, PRecord<CmComAudioMarkPackTimeKey, CmComAudioMarkEditPackValue>>
 >;
 
 export const enum MenuComToolName {

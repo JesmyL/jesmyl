@@ -9,6 +9,7 @@ import {
   CmComAudioMarkEditPackValue,
   CmComAudioMarkPack,
   CmComAudioMarkPackTime,
+  CmComAudioMarkPackTimeKey,
   CmComAudioMarkPackTimeZero,
 } from 'shared/api';
 import { CmCom } from 'shared/const/cm/Com';
@@ -20,6 +21,7 @@ import {
 } from 'shared/model/cm/broadcast';
 import { convertSecondsInStrTime, extractNumber, itNumSort } from 'shared/utils';
 import { checkIsArray, checkIsNil, checkIsNotNil, checkIsString } from 'shared/utils/checkIs';
+import { takeCmComAudioMarkPackTimeKey } from 'shared/utils/cm/com/takeCmComAudioMarkPackTimeKey.utils';
 import { convertCmBroadcastMonolineSlideOrdLineId } from 'shared/utils/cm/com/makeCmBroadcastMonolineSlideOrdId';
 import { takeCmPhantomBaseSlide } from 'shared/utils/cm/com/takeCmPhantomBaseSlide.utils';
 import { objectKeys, objectLength } from 'shared/utils/object.utils';
@@ -34,7 +36,7 @@ import {
 type Props = {
   com: CmCom;
   comMarks: NonNullable<CmComAudioMarkPack[CmAudioTail]>;
-  pendingMarks?: PRecord<CmComAudioMarkPackTime, CmComAudioMarkEditPackValue> | nil;
+  pendingMarks?: PRecord<CmComAudioMarkPackTimeKey, CmComAudioMarkEditPackValue> | nil;
   timeSlideDict: SPRecord<CmComAudioMarkPackTime, CmBroadcastMonolineSlide>;
   slideIds: Set<CmBroadcastMonolineSlideOrdStrId>;
   slides: CmBroadcastMonolineSlide[];
@@ -70,8 +72,9 @@ export const makeCmAudioMarkControlButtonsContextControls = ({
   ).sort(itNumSort);
 
   times.forEach((time, timei) => {
-    const isConfirmed = Object.hasOwn(comMarks, time);
-    const markValue = isConfirmed ? comMarks[time] : pendingMarks?.[time];
+    const timeKey = takeCmComAudioMarkPackTimeKey(time);
+    const isConfirmed = Object.hasOwn(comMarks, timeKey);
+    const markValue = isConfirmed ? comMarks[timeKey] : pendingMarks?.[timeKey];
     const selector = markValue;
     const isPending = !isConfirmed && checkIsNotNil(markValue);
     const dataMeta = `${timei + 1} ${convertSecondsInStrTime(+time)}`;
@@ -145,7 +148,7 @@ export const makeCmAudioMarkControlButtonsContextControls = ({
     prevSelectorOrBefore = selector;
   });
 
-  if (checkIsArray(comMarks[CmComAudioMarkPackTimeZero])) delete afterIdDict.before;
+  if (checkIsArray(comMarks[takeCmComAudioMarkPackTimeKey(CmComAudioMarkPackTimeZero)])) delete afterIdDict.before;
 
   return result;
 };

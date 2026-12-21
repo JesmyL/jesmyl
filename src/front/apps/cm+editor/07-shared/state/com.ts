@@ -1,8 +1,17 @@
 import { atom } from 'atomaric';
-import { CmAudioTail, CmComAudioMarkEditPack, CmComAudioMarkPack, CmComAudioMarkPackTime, CmComWid } from 'shared/api';
+import {
+  CmAudioTail,
+  CmComAudioMarkEditPack,
+  CmComAudioMarkEditPackValue,
+  CmComAudioMarkPack,
+  CmComAudioMarkPackTime,
+  CmComAudioMarkPackTimeKey,
+  CmComWid,
+} from 'shared/api';
 import { ComEditBusy } from 'shared/api/tsjrpc/cm/editor.tsjrpc.shares.model';
 import { checkIsNil } from 'shared/utils/checkIs';
 import { forEachObjectEntries, objectKeys, objectLength } from 'shared/utils/object.utils';
+import { takeCmComAudioMarkPackTimeKey } from 'shared/utils/cm/com/takeCmComAudioMarkPackTimeKey.utils';
 
 export const removedCompositionsAtom = atom<PRecord<CmComWid, string>>({});
 export const comEditorBusiesAtom = atom<ComEditBusy[] | nil>(null);
@@ -27,7 +36,11 @@ export const trackCmComEditorAudioMarksSend = (promise: Promise<unknown>) => {
 
 export const cmComEditorAudioMarksEditPacksAtom = atom((): CmComAudioMarkEditPack => ({}), {
   do: (_set, _get, self) => ({
-    putMarks: (comw: CmComWid, src: CmAudioTail, cMarks: CmComAudioMarkEditPack[CmComWid]) => {
+    putMarks: (
+      comw: CmComWid,
+      src: CmAudioTail,
+      cMarks: PRecord<CmComAudioMarkPackTimeKey, CmComAudioMarkEditPackValue>,
+    ) => {
       self.do.update(prev => {
         (prev[comw] ??= {})[src] ??= {};
 
@@ -38,11 +51,11 @@ export const cmComEditorAudioMarksEditPacksAtom = atom((): CmComAudioMarkEditPac
       self.do.update(prev => {
         const linkPack = ((prev[comw] ??= {})[src] ??= {});
 
-        linkPack[time] = null;
+        linkPack[takeCmComAudioMarkPackTimeKey(time)] = null;
       });
     },
     renameMark: (comw: CmComWid, src: CmAudioTail, time: CmComAudioMarkPackTime, title: string) => {
-      self.do.update(prev => (((prev[comw] ??= {})[src] ??= {})[time] = title));
+      self.do.update(prev => (((prev[comw] ??= {})[src] ??= {})[takeCmComAudioMarkPackTimeKey(time)] = title));
     },
     removeMarks: (comw: CmComWid, cMarks: CmComAudioMarkPack | nil) => {
       if (!cMarks) {
@@ -56,10 +69,10 @@ export const cmComEditorAudioMarksEditPacksAtom = atom((): CmComAudioMarkEditPac
 
           const linkMarks = ((prev[comw] ??= {})[src] ??= {});
 
-          objectKeys(comMarks).forEach(time => delete linkMarks[time]);
+          objectKeys(comMarks).forEach(time => delete linkMarks[takeCmComAudioMarkPackTimeKey(time)]);
 
           objectKeys(linkMarks).forEach(time => {
-            if (checkIsNil(comMarks[time])) delete linkMarks[time];
+            if (checkIsNil(comMarks[takeCmComAudioMarkPackTimeKey(time)])) delete linkMarks[time];
           });
 
           if (!objectLength(linkMarks)) delete prev[comw][src];

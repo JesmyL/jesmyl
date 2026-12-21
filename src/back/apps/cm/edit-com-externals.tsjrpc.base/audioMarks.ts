@@ -9,7 +9,6 @@ import { eq } from 'drizzle-orm';
 import {
   CmAudioTail,
   CmComAudioMarkPack,
-  CmComAudioMarkPackTime,
   CmComAudioMarkPackTimeZero,
   CmComAudioMarkSelector,
   CmComOrderWid,
@@ -20,7 +19,7 @@ import { makeRegExp } from 'regexpert';
 import { extractNumber, itNumSort } from 'shared/utils';
 import { CRUDOperation } from 'shared/utils/index/utils';
 import { takeFlatCmComAudioMarkPack } from 'shared/utils/cm/com/takeFlatCmComAudioMarkPack.utils';
-import { takeMarkTimeScalar } from './takeMarkTimeScalar.utils';
+import { takeCmComAudioMarkPackTimeKey } from 'shared/utils/cm/com/takeCmComAudioMarkPackTimeKey.utils';
 import { checkIsArray, checkIsNil, checkIsNotNil, checkIsString } from 'shared/utils/checkIs';
 import { forEachObjectEntries, objectEntries, objectKeys, objectLength } from 'shared/utils/object.utils';
 
@@ -49,7 +48,7 @@ export const cmEditComExternalsTsjrpcAudioMarks = {
           continue;
         }
 
-        const existingSelector = existingMarks?.[takeMarkTimeScalar(time)];
+        const existingSelector = existingMarks?.[takeCmComAudioMarkPackTimeKey(time)];
 
         requiredOperations.add(
           checkIsNotNil(existingSelector) && existingSelector !== '' ? CRUDOperation.U : CRUDOperation.C,
@@ -66,7 +65,8 @@ export const cmEditComExternalsTsjrpcAudioMarks = {
     for (const [src, newPack] of packEntries) {
       if (!newPack) continue;
 
-      let firstOrdw: SPRecord<CmComAudioMarkPackTime, CmComAudioMarkSelector> | nil = null;
+      let firstOrdw: NonNullable<CmComAudioMarkPack[CmAudioTail]> | nil = null;
+      const zeroKey = takeCmComAudioMarkPackTimeKey(CmComAudioMarkPackTimeZero);
 
       if (checkIsNil(comMarks[src])) {
         description = backLocaleError(BackLocaleKey.CmAudioMarksPackCreated, { s: src });
@@ -88,30 +88,35 @@ export const cmEditComExternalsTsjrpcAudioMarks = {
               isAudioMarkSelectorOnFirstSlide(selector, ordw),
             );
 
-            firstOrdw = { [CmComAudioMarkPackTimeZero]: isFirstSlideMark ? '' : [ordw] };
+            const firstSelector: CmComAudioMarkSelector = isFirstSlideMark ? '' : [ordw];
+            firstOrdw = { [CmComAudioMarkPackTimeZero]: firstSelector };
           }
         }
       }
 
       const srcPackMarks = comMarks[src] ?? firstOrdw ?? {};
 
-      srcPackMarks[CmComAudioMarkPackTimeZero] ??= '';
+      srcPackMarks[zeroKey] ??= '';
 
       objectEntries(newPack).forEach(([time, selector]) => {
+        const markKey = takeCmComAudioMarkPackTimeKey(time);
+
         if (checkIsNil(selector)) {
-          delete srcPackMarks[time];
+          delete srcPackMarks[markKey];
           return;
         }
 
-        srcPackMarks[takeMarkTimeScalar(time)] = selector;
+        srcPackMarks[markKey] = selector;
       });
 
       const sortedMarksPack: CmComAudioMarkPack[CmAudioTail] = (retPack[src] = {});
 
       objectKeys(srcPackMarks)
-        .map(extractNumber)
-        .sort(itNumSort)
-        .forEach(time => (sortedMarksPack[time] = srcPackMarks[time]));
+        .map(timeKey => [timeKey, extractNumber(timeKey)] as const)
+        .sort((left, right) => itNumSort(left[1], right[1]))
+        .forEach(([timeKey]) => {
+          sortedMarksPack[timeKey] = srcPackMarks[timeKey];
+        });
     }
 
     const marks = await updateComPack(comw, { ...comMarks, ...retPack });
@@ -129,17 +134,23 @@ export const cmEditComExternalsTsjrpcAudioMarks = {
     const linkMarks = comMarks[src];
 
     if (checkIsNil(linkMarks)) return { value: null };
-    if (checkIsNotNil(linkMarks[newTime])) throw backLocaleError(BackLocaleKey.CmAudioMarkTimeExists);
 
-    linkMarks[newTime] = linkMarks[time];
-    delete linkMarks[time];
+    const newTimeKey = takeCmComAudioMarkPackTimeKey(newTime);
+    const timeKey = takeCmComAudioMarkPackTimeKey(time);
+
+    if (checkIsNotNil(linkMarks[newTimeKey])) throw backLocaleError(BackLocaleKey.CmAudioMarkTimeExists);
+
+    linkMarks[newTimeKey] = linkMarks[timeKey];
+    delete linkMarks[timeKey];
 
     const sortedMarksPack: CmComAudioMarkPack[CmAudioTail] = {};
 
     objectKeys(linkMarks)
-      .map(extractNumber)
-      .sort(itNumSort)
-      .forEach(time => (sortedMarksPack[time] = linkMarks[time]));
+      .map(timeKey => [timeKey, extractNumber(timeKey)] as const)
+      .sort((left, right) => itNumSort(left[1], right[1]))
+      .forEach(([timeKey]) => {
+        sortedMarksPack[timeKey] = linkMarks[timeKey];
+      });
 
     const marks = await updateComPack(comw, { ...comMarks, [src]: sortedMarksPack });
 
