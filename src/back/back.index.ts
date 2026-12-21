@@ -22,9 +22,11 @@ import { localeDynamicUa } from './locales/dynamic/ua';
 
 // Точка старта бэкенда: инициализация, регистрация TSJRPC-серверов и запуск фоновых задач.
 iife(async () => {
+  await import('./drizzle/drizzleInitiator').then(m => m.drizzleInitiator());
+
   if (!backConfig.isTest) await import('./initBack').then(m => m.initBack());
 
-  if (!Do.It) if (backConfig.isTest) await import('./drizzle/cloneDrizzleToLocal').then(m => m.cloneDrizzleToLocal());
+  if (Do.It) if (backConfig.isTest) await import('./drizzle/cloneDrizzleToLocal').then(m => m.cloneDrizzleToLocal());
 
   await import('./drizzle/migrateComAudioMarkPlaceholders').then(m => m.migrateComAudioMarkPlaceholders());
 

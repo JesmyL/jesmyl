@@ -1,5 +1,5 @@
-import { currentLangiAtom } from '#basis/locale';
 import { makeFrontErrorReport } from '#basis/lib/frontErrorReport.utils';
+import { currentLangiAtom } from '#basis/locale';
 import { takeBaseLanguageAtom } from '#basis/state/locale';
 import { tsjrpcBaseClientNext } from '#basis/tsjrpc/TsjrpcBase.client';
 import { addEventListenerPipe } from '#shared/lib/hookEffectPipe';
