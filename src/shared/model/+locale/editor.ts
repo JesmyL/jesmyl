@@ -266,4 +266,5 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CmEditorSlideChangeRemove]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorSlideChangeDiff]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorSlideChangeRemoveConfirm]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorSlideChangeBeforeAfter]: LocaleSimpleString;
 };

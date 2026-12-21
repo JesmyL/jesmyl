@@ -11,6 +11,7 @@ import { takeIncorrectChordsComws } from './takeIncorrectChordsComws';
 import { takeIncorrectYoYeComws } from './takeIncorrectYoYeComws';
 import { takeNoAudioComws } from './takeNoAudioComws';
 import { takeNoTrackTimemarksComws } from './takeNoTrackTimemarksComws';
+import { takeSlideChangeMarksComws } from './takeSlideChangeMarksComws';
 import { takeTextReplacementComws } from './takeTextReplacementComws';
 import { takeTextSplitComws } from './takeTextSplitComws';
 import { takeTooFewSlidesComws } from './takeTooFewSlidesComws';
@@ -78,6 +79,11 @@ export const cmSmartSearchFilterDict: CmSmartSearchFilterDict = {
 
   [BackLocaleKey.CmSmartSearchAwkwardLineBreaks]: {
     action: takeAwkwardLineBreaksComws,
+    tab: CmEditorComTab.Tr,
+  },
+
+  [BackLocaleKey.CmSmartSearchSlideChangeMarks]: {
+    action: makeCmSmartSearchFilterAction(takeSlideChangeMarksComws),
     tab: CmEditorComTab.Tr,
   },
 };

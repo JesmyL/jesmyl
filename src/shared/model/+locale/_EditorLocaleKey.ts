@@ -510,7 +510,9 @@ export const enum EditorLocaleKey {
   CmEditorSlideChangeDiff = 252,
   /** Удалить эту пометку? */
   CmEditorSlideChangeRemoveConfirm = 253,
+  /** Было-стало */
+  CmEditorSlideChangeBeforeAfter = 254,
 
   /** Служебный ключ сверки целостности словаря. */
-  CheckKey = 254,
+  CheckKey = 255,
 }

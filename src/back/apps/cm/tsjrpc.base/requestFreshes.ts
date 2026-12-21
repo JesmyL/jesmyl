@@ -63,6 +63,7 @@ export const cmServerTsjrpcBaseRequestFreshes = {
         c: makePgCheckedSelectExportableComSqlRaw({
           am: PgCheckFieldMode.Remove,
           amp: PgCheckFieldMode.Remove,
+          sc: PgCheckFieldMode.Remove,
         }),
       })
       .from(comDB)

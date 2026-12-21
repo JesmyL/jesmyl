@@ -13,6 +13,10 @@ export const takeCmEditorComTabBroadcastMarkPlacements = <Item>(
   marks: PRecord<string, CmComSlideChangeMark>,
   isMatch: (item: Item, strId: CmBroadcastMonolineSlideOrdStrId) => boolean,
   takeItemBlockPrefix: (item: Item) => string,
+  takeMatchedMap?: (
+    item: Item,
+    strId: CmBroadcastMonolineSlideOrdStrId,
+  ) => Map<Item, CmBroadcastMonolineSlideOrdStrId[]> | nil,
 ) => {
   const aboveByItem = new Map<Item, CmBroadcastMonolineSlideOrdStrId[]>();
   const afterByItem = new Map<Item, CmBroadcastMonolineSlideOrdStrId[]>();
@@ -27,7 +31,7 @@ export const takeCmEditorComTabBroadcastMarkPlacements = <Item>(
     if (!mark || !checkIsCmBroadcastMonolineSlideOrdStrId(strId)) return;
 
     const matchItem = items.find(item => isMatch(item, strId));
-    if (matchItem) return add(aboveByItem, matchItem, strId);
+    if (matchItem) return add(takeMatchedMap?.(matchItem, strId) ?? aboveByItem, matchItem, strId);
 
     const blockPrefix = takeCmEditorComTabBroadcastSlideChangeStrIdBlockPrefix(strId);
     const lastItem = items.findLast(item => takeItemBlockPrefix(item) === blockPrefix);

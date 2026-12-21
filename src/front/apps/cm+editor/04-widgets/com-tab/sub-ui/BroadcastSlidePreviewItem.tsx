@@ -1,6 +1,7 @@
-import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
+import { CmComSlideChangeMark } from 'shared/api';
 import { CmBroadcastMonolineSlide, CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
 import { makeCmComTextInnerHtmlProp } from 'shared/utils/cm/com/const';
+import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { CmEditorComTabBroadcastSlideChangeButtons } from './BroadcastSlideChangeButtons';
 
 export const CmEditorComTabBroadcastSlidePreviewItem = ({
@@ -10,6 +11,7 @@ export const CmEditorComTabBroadcastSlidePreviewItem = ({
   slide,
   aboveStrIds,
   afterStrIds,
+  marks,
 }: {
   ccom: EditableCom;
   slides: CmBroadcastMonolineSlide[];
@@ -17,6 +19,7 @@ export const CmEditorComTabBroadcastSlidePreviewItem = ({
   slide: CmBroadcastMonolineSlide;
   aboveStrIds: CmBroadcastMonolineSlideOrdStrId[] | nil;
   afterStrIds: CmBroadcastMonolineSlideOrdStrId[] | nil;
+  marks: PRecord<string, CmComSlideChangeMark>;
 }) => (
   <>
     <CmEditorComTabBroadcastSlideChangeButtons
@@ -24,6 +27,7 @@ export const CmEditorComTabBroadcastSlidePreviewItem = ({
       slides={slides}
       nameSpacei={nameSpacei}
       strIds={aboveStrIds}
+      marks={marks}
     />
     <div
       className="my-5 white-pre"
@@ -34,6 +38,7 @@ export const CmEditorComTabBroadcastSlidePreviewItem = ({
       slides={slides}
       nameSpacei={nameSpacei}
       strIds={afterStrIds}
+      marks={marks}
     />
   </>
 );

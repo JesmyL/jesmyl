@@ -6,6 +6,7 @@ import {
   CmComNewlinerRepeati,
   CmComNewlinerWordi,
   CmComOrderWid,
+  CmComSlideChanges,
   CmComTextReplacementRule,
   CmComWid,
   HttpNumLeadLink,
@@ -56,6 +57,8 @@ export type CmEditComTsjrpcModel = {
     nameSpacei: number;
     strid: CmBroadcastMonolineSlideOrdStrId;
   }) => CmComWid;
+
+  takeComSlideChanges: (args: { comw: CmComWid }) => CmComSlideChanges | nil;
 
   remove: (args: { comw: CmComWid }) => CmComWid;
   bringBackToLife: (args: { comw: CmComWid }) => CmComWid;

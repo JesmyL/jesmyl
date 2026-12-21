@@ -1,10 +1,13 @@
 import { CmComSlideChangeMark, CmComSlideChanges } from 'shared/api';
 import { Bool } from 'shared/enums';
-import { checkIsNumber, checkIsObject, checkIsString } from 'shared/utils/checkIs';
+import { checkIsNumber, checkIsObject, checkIsString, checkIsUndefined } from 'shared/utils/checkIs';
 import { forEachObjectEntries, objectLength } from 'shared/utils/object.utils';
 
 export const isCmComSlideChangeMark = (value: unknown): value is CmComSlideChangeMark =>
-  checkIsObject(value) && checkIsString(value.t) && checkIsNumber(value.au);
+  checkIsObject(value) &&
+  checkIsString(value.t) &&
+  (checkIsUndefined(value.x) || checkIsString(value.x)) &&
+  (checkIsNumber(value.au) || checkIsString(value.au));
 
 export const normalizeCmComSlideChanges = (raw: unknown): CmComSlideChanges | null => {
   if (!checkIsObject(raw)) return null;

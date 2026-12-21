@@ -536,4 +536,5 @@ export const backLocalesEn: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmComCorrectsPushTitle]: 'Song: "$n"',
   [BackLocaleKey.CmComCorrectsPushErrors]: 'Errors: $e',
   [BackLocaleKey.CmComCorrectsPushChanges]: 'Changed slides: $s',
+  [BackLocaleKey.CmSmartSearchSlideChangeMarks]: 'With slide change marks',
 };

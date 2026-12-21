@@ -284,5 +284,6 @@ export const localeEditorEn = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorSlideChangeRemove]: 'Delete this mark',
   [EditorLocaleKey.CmEditorSlideChangeDiff]: 'Difference',
   [EditorLocaleKey.CmEditorSlideChangeRemoveConfirm]: 'Delete this mark?',
+  [EditorLocaleKey.CmEditorSlideChangeBeforeAfter]: 'Before/after',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

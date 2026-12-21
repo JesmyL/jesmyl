@@ -86,83 +86,88 @@ export const cmEditComOrderServerTsjrpcRepeats = {
 
       return backLocaleError(BackLocaleKey.CmComOrdRepeatsReset, { b: getCmComOrd().me.header() });
     },
+    true,
   ),
 
-  setRepeats_v1: modifyCom(AccessRightRule.CmComRepeats, (icom, { upd }) => {
-    const com = new CmCom(icom, null, null, Bool.False);
-    const ords = com.setOrders();
-    const titles: string[] = [];
-    const wasTitles: string[] = [];
-    const newTitles: string[] = [];
+  setRepeats_v1: modifyCom(
+    AccessRightRule.CmComRepeats,
+    (icom, { upd }) => {
+      const com = new CmCom(icom, null, null, Bool.False);
+      const ords = com.setOrders();
+      const titles: string[] = [];
+      const wasTitles: string[] = [];
+      const newTitles: string[] = [];
 
-    if (ords)
-      forEachObjectEntries(upd, (ordwStr, value) => {
-        const ordw = extractNumber(ordwStr);
-        const comOrd = ords.find(ord => ord.wid === ordw);
-        const inhi = comOrd?.me.anchorInheritIndex;
-        const isAnchorInherit = !!comOrd?.me.isAnchorInherit;
-        const ord =
-          comOrd == null
-            ? null
-            : isAnchorInherit
-              ? (comOrd.me.leadOrd?.me.source?.top ?? comOrd.me.source?.top)
-              : (comOrd.me.source?.top ?? comOrd.me.leadOrd?.me.source?.top);
+      if (ords)
+        forEachObjectEntries(upd, (ordwStr, value) => {
+          const ordw = extractNumber(ordwStr);
+          const comOrd = ords.find(ord => ord.wid === ordw);
+          const inhi = comOrd?.me.anchorInheritIndex;
+          const isAnchorInherit = !!comOrd?.me.isAnchorInherit;
+          const ord =
+            comOrd == null
+              ? null
+              : isAnchorInherit
+                ? (comOrd.me.leadOrd?.me.source?.top ?? comOrd.me.source?.top)
+                : (comOrd.me.source?.top ?? comOrd.me.leadOrd?.me.source?.top);
 
-        if (!comOrd || !ord) throw backLocaleError(BackLocaleKey.CmComOrderBlockNotFound);
+          if (!comOrd || !ord) throw backLocaleError(BackLocaleKey.CmComOrderBlockNotFound);
 
-        const prevValue = isAnchorInherit && checkIsNotNil(inhi) ? ord._r?.[inhi] : ord.r;
-        const ordText = comOrd.text;
+          const prevValue = isAnchorInherit && checkIsNotNil(inhi) ? ord._r?.[inhi] : ord.r;
+          const ordText = comOrd.text;
 
-        const makeTitle = (value: OrderRepeats | nil) => {
-          const regions = cmComOrderMakeRegions(comOrd, ordText, value, ords);
+          const makeTitle = (value: OrderRepeats | nil) => {
+            const regions = cmComOrderMakeRegions(comOrd, ordText, value, ords);
 
-          return ordText
-            ? cmComOrderMakeRepeatedText(comOrd.transformedText(CmComTextSquareBracketsMode.AsIs), regions).replace(
-                comNbspReg,
-                ' ',
-              )
-            : comOrd.me.header({ repeats: comOrd.repeatsTitle });
-        };
+            return ordText
+              ? cmComOrderMakeRepeatedText(comOrd.transformedText(CmComTextSquareBracketsMode.AsIs), regions).replace(
+                  comNbspReg,
+                  ' ',
+                )
+              : comOrd.me.header({ repeats: comOrd.repeatsTitle });
+          };
 
-        let isDel = false;
-        let newValueHolder;
+          let isDel = false;
+          let newValueHolder;
 
-        if (comOrd.me.isAnchorInherit) isDel = checkIsEq(value, comOrd.getWatchValue('r'));
-        else if (comOrd.isAnchor) isDel = checkIsEq(value, comOrd.me.targetOrd?.repeats);
-        else isDel = !value;
+          if (comOrd.me.isAnchorInherit) isDel = checkIsEq(value, comOrd.getWatchValue('r'));
+          else if (comOrd.isAnchor) isDel = checkIsEq(value, comOrd.me.targetOrd?.repeats);
+          else isDel = !value;
 
-        if (value === 1) value = 0;
+          if (value === 1) value = 0;
 
-        if (isAnchorInherit && checkIsNotNil(inhi)) {
-          ord._r ??= [];
+          if (isAnchorInherit && checkIsNotNil(inhi)) {
+            ord._r ??= [];
 
-          if (isDel) delete ord._r[inhi];
-          else ord._r[inhi] = value;
+            if (isDel) delete ord._r[inhi];
+            else ord._r[inhi] = value;
 
-          clearNullableOrderInheritValues(ord, '_r');
+            clearNullableOrderInheritValues(ord, '_r');
 
-          newValueHolder = { v: ord._r[inhi] };
-        } else if (isDel) delete ord.r;
-        else ord.r = value;
+            newValueHolder = { v: ord._r[inhi] };
+          } else if (isDel) delete ord.r;
+          else ord.r = value;
 
-        newValueHolder ??= { v: ord.r };
+          newValueHolder ??= { v: ord.r };
 
-        const header = comOrd.me.header();
+          const header = comOrd.me.header();
 
-        titles.push(header);
-        wasTitles.push(`${header}:\n${makeTitle(prevValue)}`);
-        newTitles.push(`${header}:\n${makeTitle(newValueHolder.v)}`);
-      });
+          titles.push(header);
+          wasTitles.push(`${header}:\n${makeTitle(prevValue)}`);
+          newTitles.push(`${header}:\n${makeTitle(newValueHolder.v)}`);
+        });
 
-    return {
-      description: backLocaleError(BackLocaleKey.CmComOrdRepeatsChanged, {
-        n: titles.length,
-        l: titles.join(', '),
-      }),
-      was: wasTitles.join('\n\n'),
-      new: newTitles.join('\n\n'),
-    };
-  }),
+      return {
+        description: backLocaleError(BackLocaleKey.CmComOrdRepeatsChanged, {
+          n: titles.length,
+          l: titles.join(', '),
+        }),
+        was: wasTitles.join('\n\n'),
+        new: newTitles.join('\n\n'),
+      };
+    },
+    true,
+  ),
 
   removeRepeats: modifyOrd(ModifyOrdParent.Self, AccessRightRule.CmComRepeats, (ord, getCmComOrd) => {
     const comOrd = getCmComOrd();

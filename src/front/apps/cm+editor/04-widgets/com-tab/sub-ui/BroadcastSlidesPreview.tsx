@@ -1,5 +1,5 @@
+import { CmComSlideChangeMark } from 'shared/api';
 import { CmBroadcastMonolineSlide } from 'shared/model/cm/broadcast';
-import { takeCmComSlideChangesMarks } from 'shared/utils/cm/com/takeCmComSlideChangesMarks.utils';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { CmEditorComTabBroadcastSlideChangeButtons } from './BroadcastSlideChangeButtons';
 import { CmEditorComTabBroadcastSlidePreviewItem } from './BroadcastSlidePreviewItem';
@@ -10,15 +10,15 @@ export const CmEditorComTabBroadcastSlidesPreview = ({
   slides,
   nameSpacei,
   isCanRead,
+  marks,
 }: {
   ccom: EditableCom;
   slides: CmBroadcastMonolineSlide[];
   nameSpacei: number;
   isCanRead: boolean;
+  marks: PRecord<string, CmComSlideChangeMark>;
 }) => {
-  const placements = isCanRead
-    ? takeCmEditorComTabBroadcastSlideChangePlacements(slides, takeCmComSlideChangesMarks(ccom.top.sc, nameSpacei))
-    : null;
+  const placements = isCanRead ? takeCmEditorComTabBroadcastSlideChangePlacements(slides, marks) : null;
 
   return (
     <>
@@ -31,6 +31,7 @@ export const CmEditorComTabBroadcastSlidesPreview = ({
           slide={slide}
           aboveStrIds={placements?.aboveByItem.get(slide)}
           afterStrIds={placements?.afterByItem.get(slide)}
+          marks={marks}
         />
       ))}
       <CmEditorComTabBroadcastSlideChangeButtons
@@ -38,6 +39,7 @@ export const CmEditorComTabBroadcastSlidesPreview = ({
         slides={slides}
         nameSpacei={nameSpacei}
         strIds={placements?.atEnd}
+        marks={marks}
       />
     </>
   );

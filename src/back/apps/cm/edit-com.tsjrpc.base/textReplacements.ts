@@ -19,5 +19,5 @@ export const cmEditComServerTsjrpcTextReplacements = {
     return takePerComFeedbackLabel(com.w, () =>
       backLocalePayload(langi => editorLocales[langi][EditorLocaleKey.CmRpRulesSaved]),
     );
-  }),
+  }, true),
 } satisfies ServerTsjrpcSatisfy<CmEditComTsjrpcModel>;

@@ -8,6 +8,7 @@ import { FullContent } from '#shared/ui/fullscreen-content/FullContent';
 import { WithAtom } from '#shared/ui/WithAtom';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { cmEditComClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
+import { useCmEditorComSlideChanges } from '$cm+editor/shared/lib/useCmEditorComSlideChanges';
 import { useCmEditorComSrcSearchParam } from '$cm+editor/shared/lib/useCmEditorComSrcSearchParam';
 import { useNlSmallWords } from '$cm+editor/shared/lib/useNlSmallWords';
 import { cmBroadcastCurrentNameSpaceiAtom, CmBroadcastShowNlNameSpaceSelector } from '$cm/ext';
@@ -56,6 +57,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
   const nameSpacei = useAtomValue(cmBroadcastCurrentNameSpaceiAtom);
   const checkAccess = useCheckUserAccessRights();
   const isCanReadSlideChanges = checkAccess(AccessRightRule.CmComCorrects, CRUDOperation.R);
+  const slideChanges = useCmEditorComSlideChanges(ccom.wid, ccom.mod, isCanReadSlideChanges);
   const { src: editSrc, setSrc } = useCmEditorComSrcSearchParam();
   const com = useMemo(() => new EditableCom(ccom.top, null, null, Bool.False), [ccom.top, nameSpacei]);
 
@@ -126,15 +128,17 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
     [com, nameSpacei, ccom.audio],
   );
 
+  const slideChangesMarks = useMemo(
+    () => takeCmComSlideChangesMarks(slideChanges, nameSpacei),
+    [slideChanges, nameSpacei],
+  );
+
   const lineSlideChanges = useMemo(
     () =>
       isCanReadSlideChanges
-        ? takeCmEditorComTabBroadcastLineChangePlacements(
-            groups.flat(),
-            takeCmComSlideChangesMarks(ccom.top.sc, nameSpacei),
-          )
+        ? takeCmEditorComTabBroadcastLineChangePlacements(groups.flat(), slideChangesMarks)
         : null,
-    [ccom.top.sc, groups, isCanReadSlideChanges, nameSpacei],
+    [groups, isCanReadSlideChanges, slideChangesMarks],
   );
 
   const upperLinesDict: PRecord<CmComNewlinerSymbolFreeUpperCaseLine, 1> = {};
@@ -169,6 +173,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                     slides={slides}
                     nameSpacei={nameSpacei}
                     isCanRead={isCanReadSlideChanges}
+                    marks={slideChangesMarks}
                   />
                 )
               }
@@ -222,6 +227,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
               const { line: rawLine, ord, linei, repeati, totalLinei } = expandLine;
               let samei = CmComNewlinerSameiZero;
               let prevLineId = '';
+              let lastChunkStrId: CmBroadcastMonolineSlideOrdStrId | nil = null;
 
               const props = { 'solid-ord-selector': ord.wid };
               let line = squareBracketsReplacers[CmComTextSquareBracketsMode.Remove](rawLine);
@@ -239,18 +245,20 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                   slides={slides}
                   nameSpacei={nameSpacei}
                   strIds={strIds}
+                  marks={slideChangesMarks}
                 />
               );
 
               const matchedStrIds = lineSlideChanges?.aboveByItem.get(expandLine);
 
-              const renderChunkSlideChange = (strId: CmBroadcastMonolineSlideOrdStrId) =>
-                matchedStrIds?.includes(strId) ? (
+              const renderChunkSlideChange = (strId: CmBroadcastMonolineSlideOrdStrId | nil) =>
+                strId && matchedStrIds?.includes(strId) ? (
                   <CmEditorComTabBroadcastLineSlideChangeMark
                     ccom={ccom}
                     slides={slides}
                     nameSpacei={nameSpacei}
                     strId={strId}
+                    marks={slideChangesMarks}
                   />
                 ) : null;
 
@@ -272,6 +280,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                         line
                       )}
                     </div>
+                    {renderLineSlideChanges(lineSlideChanges?.lineStartByItem.get(expandLine))}
                     {renderLineSlideChanges(lineSlideChanges?.afterByItem.get(expandLine))}
                   </React.Fragment>
                 );
@@ -294,7 +303,6 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
 
               const renderBreakButton = (wordi: CmComNewlinerWordi, isNeedHr?: boolean) => {
                 let beforeNode;
-                let chunkChangeNode;
                 const neWordi = -wordi as CmComNewlinerWordi;
 
                 if (currentSet.has(neWordi) || isNeedHr) {
@@ -311,7 +319,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                   prevLineId = zeroOrdLineId;
                   const ordLineId = makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, samei);
 
-                  if (wordi !== CmComNewlinerWordiNotNewLine) chunkChangeNode = renderChunkSlideChange(ordLineId);
+                  if (wordi !== CmComNewlinerWordiNotNewLine) lastChunkStrId = ordLineId;
 
                   beforeNode = (
                     <>
@@ -349,7 +357,6 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                         })
                       }
                     />
-                    {chunkChangeNode}
                   </>
                 );
               };
@@ -396,7 +403,6 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                   >
                     {ord.isAnyInherited || !!linei || !!repeati || <div>{ord.me.header()}</div>}
                     {lineStartBreakNode}
-                    {renderChunkSlideChange(zeroLineChunkId)}
 
                     {words.map((word, initWordi) => {
                       if (!initWordi)
@@ -460,6 +466,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                             <>
                               {currentSet.has(neWordi) && renderNextChunkCopies()}
                               <br />
+                              {currentSet.has(neWordi) && renderChunkSlideChange(lastChunkStrId)}
                               {renderBreakButton(wordi)}
                             </>
                           )}
@@ -509,6 +516,8 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                         {wordi}
                       </Button>
                     ))}
+                    {renderChunkSlideChange(lastChunkStrId)}
+                    {renderLineSlideChanges(lineSlideChanges?.lineStartByItem.get(expandLine))}
                   </div>
                   {renderNextChunkCopies()}
                   {renderLineSlideChanges(lineSlideChanges?.afterByItem.get(expandLine))}
@@ -524,6 +533,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
         slides={slides}
         nameSpacei={nameSpacei}
         strIds={lineSlideChanges?.atEnd}
+        marks={slideChangesMarks}
       />
     </React.Fragment>
   );

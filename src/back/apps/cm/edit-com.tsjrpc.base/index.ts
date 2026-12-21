@@ -6,6 +6,7 @@ import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight
 import { comDB } from 'back/drizzle.schema';
 import { db, dbDelete } from 'back/drizzle/drizzle.db';
 import { makePgCheckedSelectExportableComSqlRaw } from 'back/drizzle/ex/com.selectors';
+import { PgCheckFieldMode } from 'back/drizzle/ex';
 import { backLocaleError } from 'back/locales/back';
 import { takeBaseLocaleDict } from 'back/locales/base';
 import { TsjrpcBaseServer } from 'back/tsjrpc.base.server';
@@ -32,6 +33,8 @@ import { cmEditComServerTsjrpcRpPreview } from './rpPreview';
 import { cmEditComServerTsjrpcTextableBlocks } from './textableBlocks';
 import { cmEditComServerTsjrpcTextReplacements } from './textReplacements';
 import { clearComSlideChangesDebounce, removeComSlideChangeMarkFromCom } from './lib/slideChanges';
+import { stripComSlideChanges } from './lib/stripComSlideChanges.utils';
+import { cmEditComServerTsjrpcTakeComSlideChanges } from './takeComSlideChanges';
 
 export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBaseServer<CmEditComTsjrpcModel> {
   constructor() {
@@ -42,6 +45,7 @@ export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBase
         ...cmEditComServerTsjrpcTextableBlocks,
         ...cmEditComServerTsjrpcTextReplacements,
         ...cmEditComServerTsjrpcRpPreview,
+        ...cmEditComServerTsjrpcTakeComSlideChanges,
 
         removeComSlideChangeMark: modifyCom(
           [AccessRightRule.CmComCorrects, CRUDOperation.U],
@@ -163,7 +167,7 @@ export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBase
 
           await db.insert(comDB).values(com);
 
-          cmShareServerTsjrpcMethods.editedCom({ com, mod: w }, null);
+          cmShareServerTsjrpcMethods.editedCom({ com: stripComSlideChanges(com), mod: w }, null);
 
           return { value: com.w, description: backLocaleError(BackLocaleKey.CmComCreated, { v: com.n }) };
         },
@@ -182,7 +186,7 @@ export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBase
           return {
             value: (
               await db
-                .select({ c: makePgCheckedSelectExportableComSqlRaw() })
+                .select({ c: makePgCheckedSelectExportableComSqlRaw({ sc: PgCheckFieldMode.Remove }) })
                 .from(comDB)
                 .where(eq(comDB.isRemoved, Bool.True))
             ).map(it => it.c),

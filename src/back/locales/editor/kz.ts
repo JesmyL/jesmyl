@@ -286,5 +286,6 @@ export const localeEditorKz = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorSlideChangeRemove]: 'Бұл белгіні жою',
   [EditorLocaleKey.CmEditorSlideChangeDiff]: 'Айырмашылық',
   [EditorLocaleKey.CmEditorSlideChangeRemoveConfirm]: 'Бұл белгіні жою керек пе?',
+  [EditorLocaleKey.CmEditorSlideChangeBeforeAfter]: 'Бұрын-кейін',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

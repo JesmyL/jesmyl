@@ -544,4 +544,5 @@ export const backLocalesKz: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmComCorrectsPushTitle]: 'Ән: «$n»',
   [BackLocaleKey.CmComCorrectsPushErrors]: 'Қателер: $e',
   [BackLocaleKey.CmComCorrectsPushChanges]: 'Өзгертілген слайдтар: $s',
+  [BackLocaleKey.CmSmartSearchSlideChangeMarks]: 'Слайд өзгерістерінің белгілері бар',
 };

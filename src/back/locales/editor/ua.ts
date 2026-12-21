@@ -285,5 +285,6 @@ export const localeEditorUa = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorSlideChangeRemove]: 'Видалити цю позначку',
   [EditorLocaleKey.CmEditorSlideChangeDiff]: 'Різниця',
   [EditorLocaleKey.CmEditorSlideChangeRemoveConfirm]: 'Видалити цю позначку?',
+  [EditorLocaleKey.CmEditorSlideChangeBeforeAfter]: 'Було-стало',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

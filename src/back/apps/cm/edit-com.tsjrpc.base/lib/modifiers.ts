@@ -26,6 +26,7 @@ import { resetComwTiny, takeComwTiny } from '../../com.tiny';
 import { AccessRightRuleCheck } from '../rightsCheck.model';
 import { cmShareServerTsjrpcMethods } from '../../tsjrpc.shares';
 import { restartComSlideChangesDebounce, takeComSlideChangesUpdate } from './slideChanges';
+import { stripComSlideChanges } from './stripComSlideChanges.utils';
 
 type ComModifyResult = nil | string | TSJRPCFeedbackEntry;
 
@@ -91,7 +92,7 @@ export const modifyCom =
       const isComUpdated = !!comUpdates.m;
 
       cmShareServerTsjrpcMethods.editedCom(
-        { com: { ...com, am: undefined, amp: undefined }, mod },
+        { com: stripComSlideChanges({ ...com, am: undefined, amp: undefined }), mod },
         isComUpdated ? null : tool.client,
       );
     }

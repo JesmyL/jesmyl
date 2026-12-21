@@ -34,38 +34,43 @@ export const modifyOrd = <Props extends { ordw: CmComOrderWid; comw: CmComWid }>
     getCmCom: () => CmCom,
     getCmComOrds: () => CmComOrder[],
   ) => PromiseOr<nil | string | TSJRPCFeedbackEntry>,
+  isSlideChangesTracked = false,
 ) =>
-  modifyCom<Props>(rightsCheck, async (com, props, tool) => {
-    let ord = com.o?.find(o => o.w === props.ordw);
+  modifyCom<Props>(
+    rightsCheck,
+    async (com, props, tool) => {
+      let ord = com.o?.find(o => o.w === props.ordw);
 
-    const getCmCom = () => new CmCom(com, null, null, Bool.False);
-    const getCmComOrds = () => getCmCom().setOrders() ?? [];
+      const getCmCom = () => new CmCom(com, null, null, Bool.False);
+      const getCmComOrds = () => getCmCom().setOrders() ?? [];
 
-    let getCmComOrd = () => {
-      const cmOrd = getCmComOrds()?.find(ord => ord.wid === props.ordw);
-      if (checkIsNil(cmOrd)) throw backLocaleError(BackLocaleKey.CmComOrderOwnBlockNotFound);
-      const cmComOrd = cmOrd;
-      getCmComOrd = () => cmComOrd;
-      return cmOrd;
-    };
+      let getCmComOrd = () => {
+        const cmOrd = getCmComOrds()?.find(ord => ord.wid === props.ordw);
+        if (checkIsNil(cmOrd)) throw backLocaleError(BackLocaleKey.CmComOrderOwnBlockNotFound);
+        const cmComOrd = cmOrd;
+        getCmComOrd = () => cmComOrd;
+        return cmOrd;
+      };
 
-    if (parent === ModifyOrdParent.LeadOrSelf || parent === ModifyOrdParent.Lead)
-      ord ??= getCmComOrd().me.leadOrd?.me.source?.top;
+      if (parent === ModifyOrdParent.LeadOrSelf || parent === ModifyOrdParent.Lead)
+        ord ??= getCmComOrd().me.leadOrd?.me.source?.top;
 
-    if (parent === ModifyOrdParent.TargetOrSelf || parent === ModifyOrdParent.Target)
-      ord ??= getCmComOrd().me.targetOrd?.me.source?.top;
+      if (parent === ModifyOrdParent.TargetOrSelf || parent === ModifyOrdParent.Target)
+        ord ??= getCmComOrd().me.targetOrd?.me.source?.top;
 
-    if (parent === ModifyOrdParent.WatchOrSelf || parent === ModifyOrdParent.Watch)
-      ord ??= getCmComOrd().me.watchOrd?.me.source?.top;
+      if (parent === ModifyOrdParent.WatchOrSelf || parent === ModifyOrdParent.Watch)
+        ord ??= getCmComOrd().me.watchOrd?.me.source?.top;
 
-    if (!ord && parent > 10) throw backLocaleError(BackLocaleKey.CmComOrderParentNotFound, { p: parent });
+      if (!ord && parent > 10) throw backLocaleError(BackLocaleKey.CmComOrderParentNotFound, { p: parent });
 
-    ord ??= getCmComOrd().me.top;
+      ord ??= getCmComOrd().me.top;
 
-    if (checkIsNil(ord)) throw backLocaleError(BackLocaleKey.CmComOrderNotFound);
+      if (checkIsNil(ord)) throw backLocaleError(BackLocaleKey.CmComOrderNotFound);
 
-    return await modifier(ord, getCmComOrd, props, tool, com, getCmCom, getCmComOrds);
-  });
+      return await modifier(ord, getCmComOrd, props, tool, com, getCmCom, getCmComOrds);
+    },
+    isSlideChangesTracked,
+  );
 
 export const getNextOrdWid = (ords: { w: CmComOrderWid }[]) =>
   (ords.reduce((max, curr) => (curr.w > max ? curr.w : max), CmComOrderWidDef) + 1) as CmComOrderWid;

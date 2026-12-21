@@ -1,9 +1,9 @@
 import { Modal } from '#shared/ui/modal';
 import { TheIconButton } from '#shared/ui/the-icon/TheIconButton';
 import { WithAtom } from '#shared/ui/WithAtom';
-import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
+import { CmComSlideChangeMark } from 'shared/api';
 import { CmBroadcastMonolineSlide, CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
-import { takeCmComSlideChangesMarks } from 'shared/utils/cm/com/takeCmComSlideChangesMarks.utils';
+import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { CmEditorComTabBroadcastSlideChangeModal } from './BroadcastSlideChangeModal';
 
 export const CmEditorComTabBroadcastSlideChangeButton = ({
@@ -11,15 +11,17 @@ export const CmEditorComTabBroadcastSlideChangeButton = ({
   slides,
   nameSpacei,
   strId,
+  marks,
   className,
 }: {
   ccom: EditableCom;
   slides: CmBroadcastMonolineSlide[];
   nameSpacei: number;
   strId: CmBroadcastMonolineSlideOrdStrId;
+  marks: PRecord<string, CmComSlideChangeMark>;
   className?: string;
 }) => {
-  const mark = takeCmComSlideChangesMarks(ccom.top.sc, nameSpacei)[strId];
+  const mark = marks[strId];
   if (!mark) return null;
 
   return (

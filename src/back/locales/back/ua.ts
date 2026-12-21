@@ -546,4 +546,5 @@ export const backLocalesUa: Record<BackLocaleKey, string> = {
   [BackLocaleKey.CmComCorrectsPushTitle]: 'Пісня: «$n»',
   [BackLocaleKey.CmComCorrectsPushErrors]: 'Помилки: $e',
   [BackLocaleKey.CmComCorrectsPushChanges]: 'Змінено слайдів: $s',
+  [BackLocaleKey.CmSmartSearchSlideChangeMarks]: 'З позначками змін слайдів',
 };

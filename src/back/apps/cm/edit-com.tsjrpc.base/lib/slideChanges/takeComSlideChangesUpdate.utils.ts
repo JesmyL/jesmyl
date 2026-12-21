@@ -17,13 +17,14 @@ export const takeComSlideChangesUpdate = (
 ): CmComSlideChanges | null => {
   const prevSc = normalizeCmComSlideChanges(oldCom.sc);
   const sc: CmComSlideChanges = { dl: now, sh: Bool.False };
-  let isChanged = !checkIsEq(oldCom.t, newCom.t);
+  const isTextTrigger = !checkIsEq(oldCom.t, newCom.t) || !checkIsEq(oldCom.rp, newCom.rp);
+  let isChanged = isTextTrigger;
 
   nameSpaceis.forEach(nameSpacei => {
     const oldSlides = takeComSlidesForNameSpace(oldCom, nameSpacei);
     const newSlides = takeComSlidesForNameSpace(newCom, nameSpacei);
     const prevMarks = takeCmComSlideChangesMarks(prevSc, nameSpacei);
-    const marks = takeSlideChangesNamespaceMarksDiff(oldSlides, newSlides, prevMarks, editorId);
+    const marks = takeSlideChangesNamespaceMarksDiff(oldSlides, newSlides, prevMarks, editorId, isTextTrigger);
 
     if (
       !checkIsEq(

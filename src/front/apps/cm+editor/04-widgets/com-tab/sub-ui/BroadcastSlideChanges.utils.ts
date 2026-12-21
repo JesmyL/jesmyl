@@ -12,11 +12,19 @@ import {
 } from './BroadcastSlideChangesPlacements.utils';
 
 const takeStrIdParts = (strId: CmBroadcastMonolineSlideOrdStrId) => {
-  const match = strId.match(makeRegExp('/^w(-?\\d+)l(-?\\d+)(?:r(\\d+))?(?:s(\\d+))?$/'));
+  const match = strId.match(makeRegExp('/^w(-?\\d+(?:\\.\\d+)?)l(-?\\d+)(?:r(\\d+))?(?:s(\\d+))?$/'));
   if (!match) return null;
-  return { ordw: Number(match[1]), linei: Number(match[2]), repeati: Number(match[3] ?? 0) };
+  return {
+    ordw: Number(match[1]),
+    linei: Number(match[2]),
+    repeati: Number(match[3] ?? 0),
+    isLineStartChunk: match[4] == null,
+  };
 };
-
+const isLineMatch = (line: CmBroadcastSlideLine, strId: CmBroadcastMonolineSlideOrdStrId) => {
+  const parts = takeStrIdParts(strId);
+  return !!parts && parts.ordw === line.ord.wid && parts.linei === line.linei && parts.repeati === line.repeati;
+};
 export const takeCmEditorComTabBroadcastSlideChangePlacements = (
   slides: CmBroadcastMonolineSlide[],
   marks: PRecord<string, CmComSlideChangeMark>,
@@ -24,17 +32,18 @@ export const takeCmEditorComTabBroadcastSlideChangePlacements = (
   takeCmEditorComTabBroadcastMarkPlacements(slides, marks, isCmBroadcastMonolineSlideHasStrId, slide =>
     takeCmEditorComTabBroadcastSlideChangeStrIdBlockPrefix(slide.id),
   );
-
 export const takeCmEditorComTabBroadcastLineChangePlacements = (
   lines: CmBroadcastSlideLine[],
   marks: PRecord<string, CmComSlideChangeMark>,
-) =>
-  takeCmEditorComTabBroadcastMarkPlacements(
+) => {
+  const lineStartByItem = new Map<CmBroadcastSlideLine, CmBroadcastMonolineSlideOrdStrId[]>();
+  const placements = takeCmEditorComTabBroadcastMarkPlacements(
     lines,
     marks,
-    (line, strId) => {
-      const parts = takeStrIdParts(strId);
-      return !!parts && parts.ordw === line.ord.wid && parts.linei === line.linei && parts.repeati === line.repeati;
-    },
+    isLineMatch,
     line => `w${line.ord.wid}`,
+    (_line, strId) => (takeStrIdParts(strId)?.isLineStartChunk ? lineStartByItem : undefined),
   );
+
+  return { ...placements, lineStartByItem };
+};

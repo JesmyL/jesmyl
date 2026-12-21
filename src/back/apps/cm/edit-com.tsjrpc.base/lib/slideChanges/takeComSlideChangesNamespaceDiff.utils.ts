@@ -1,12 +1,19 @@
 import { CmComSlideChangeMark, UserId } from 'shared/api';
 import { CmBroadcastMonolineSlide } from 'shared/model/cm/broadcast';
 import { isComSlidesMatched } from './comSlideChangesSlides.utils';
+import {
+  makeComSlideChangeMark,
+  overwriteComSlideChangeMark,
+  takeComSlideComparisonText,
+  takeComSlideMarkComparison,
+} from './takeComSlideChangesComparison.utils';
 
 export const takeSlideChangesNamespaceMarksDiff = (
   oldSlides: CmBroadcastMonolineSlide[],
   newSlides: CmBroadcastMonolineSlide[],
   prevMarks: PRecord<string, CmComSlideChangeMark>,
   editorId: UserId | nil,
+  isTextTrigger: boolean,
 ) => {
   const marks = { ...prevMarks };
 
@@ -16,22 +23,26 @@ export const takeSlideChangesNamespaceMarksDiff = (
       newSlides.find(newSlide => newSlide.id === oldSlide.id) ??
       newSlides.find(newSlide => isComSlidesMatched(oldSlide, newSlide));
     const mark = marks[strId];
+    const oldText = takeComSlideComparisonText(oldSlide, isTextTrigger);
 
     if (newSlide) {
+      const newText = takeComSlideComparisonText(newSlide, isTextTrigger);
+
       if (mark) {
-        if (newSlide.text === mark.t) {
+        if (newText === takeComSlideMarkComparison(mark, newSlide, isTextTrigger)) {
           delete marks[strId];
           return;
         }
-        if (oldSlide.text !== newSlide.text && editorId != null) marks[strId] = { ...mark, au: editorId };
+        if (oldText !== newText && editorId != null)
+          marks[strId] = overwriteComSlideChangeMark(mark, oldSlide, editorId);
         return;
       }
 
-      if (oldSlide.text !== newSlide.text && editorId != null) marks[strId] = { t: oldSlide.text, au: editorId };
+      if (oldText !== newText && editorId != null) marks[strId] = makeComSlideChangeMark(oldSlide, editorId);
       return;
     }
 
-    if (!mark && editorId != null) marks[strId] = { t: oldSlide.text, au: editorId };
+    if (!mark && editorId != null) marks[strId] = makeComSlideChangeMark(oldSlide, editorId);
   });
 
   return marks;

@@ -1,5 +1,6 @@
-import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
+import { CmComSlideChangeMark } from 'shared/api';
 import { CmBroadcastMonolineSlide, CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
+import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { CmEditorComTabBroadcastSlideChangeButton } from './BroadcastSlideChangeButton';
 
 export const CmEditorComTabBroadcastLineSlideChangeMark = ({
@@ -7,20 +8,23 @@ export const CmEditorComTabBroadcastLineSlideChangeMark = ({
   slides,
   nameSpacei,
   strId,
+  marks,
 }: {
   ccom: EditableCom;
   slides: CmBroadcastMonolineSlide[];
   nameSpacei: number;
   strId: CmBroadcastMonolineSlideOrdStrId;
+  marks: PRecord<string, CmComSlideChangeMark>;
 }) => (
-  <>
+  <div className="block w-full">
     <hr />
     <CmEditorComTabBroadcastSlideChangeButton
       ccom={ccom}
       slides={slides}
       nameSpacei={nameSpacei}
       strId={strId}
-      className="bg-xKO!"
+      marks={marks}
+      className="text-xKO"
     />
-  </>
+  </div>
 );

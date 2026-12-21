@@ -288,5 +288,6 @@ export const localeEditorRu = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorSlideChangeRemove]: 'Удалить эту пометку',
   [EditorLocaleKey.CmEditorSlideChangeDiff]: 'Разница',
   [EditorLocaleKey.CmEditorSlideChangeRemoveConfirm]: 'Удалить эту пометку?',
+  [EditorLocaleKey.CmEditorSlideChangeBeforeAfter]: 'Было-стало',
   [EditorLocaleKey.CheckKey]: 3.16,
 });
