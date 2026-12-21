@@ -5,6 +5,7 @@
   "start": 1748120400000,
   "prevStart": 1748034000000,
   "period": { "kind": 1 },
+  "appInform": 5,
   "ctrl": {
     "cats": ["Основное"],
     "defu": 43,
@@ -23,15 +24,9 @@
       "wup": 10,
       "list": [
         { "mi": 0, "atts": { "[cm]:coms": { "eventw": 1611470202200 } }, "type": 0, "tgInform": 0 },
-        { "mi": 1, "dsc": "Юрий Матвиенко", "type": 1, "topic": "«Каждого вера испытается» 1-е Фесс. 2:17-3:8" },
+        { "mi": 1, "dsc": "", "type": 1, "topic": "" },
         { "mi": 2, "type": 0, "tgInform": 0 },
-        {
-          "mi": 3,
-          "dsc": "Евдокимов Алексей",
-          "type": 1,
-          "topic": "«Обязанности пастырей» 1-е Петра 5:1-4",
-          "tgInform": 0
-        },
+        { "mi": 3, "dsc": "", "type": 1, "topic": "", "tgInform": 0 },
         { "mi": 4, "type": 0, "tgInform": 0 }
       ]
     }
