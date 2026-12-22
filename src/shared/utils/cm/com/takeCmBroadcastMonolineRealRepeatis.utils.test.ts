@@ -3,7 +3,7 @@ import {
   CmComLinei,
   CmComMod,
   CmComNewlinerRepeati,
-  CmComNewlinerSamei,
+  CmComNewlinerWordi,
   CmComOrderWid,
   CmComWidZero,
   Langi,
@@ -27,22 +27,22 @@ const stubCom = new CmCom(
 
 const makeOrd = (wid: number) => new CmComOrder({ top: { w: wid as CmComOrderWid }, header: () => '' }, stubCom);
 
-const sel = (ordw: number, linei: number, repeati: number, samei = 0) =>
+const sel = (ordw: number, linei: number, repeati: number, wordi = 0) =>
   makeCmBroadcastMonolineSlideOrdLineId(
     ordw as CmComOrderWid,
     linei as CmComLinei,
     repeati as CmComNewlinerRepeati,
-    samei as CmComNewlinerSamei,
+    wordi as CmComNewlinerWordi,
   );
 
 const ordOnlySel = (ordw: number) => sel(ordw, 0, 0);
 
-const strId = (ordw: number, linei: number, repeati: number, samei = 0) =>
+const strId = (ordw: number, linei: number, repeati: number, wordi = 0) =>
   makeCmBroadcastMonolineSlideOrdLineStrId(
     ordw as CmComOrderWid,
     linei as CmComLinei,
     repeati as CmComNewlinerRepeati,
-    samei as CmComNewlinerSamei,
+    wordi as CmComNewlinerWordi,
   );
 
 const makeSlide = (
@@ -50,9 +50,9 @@ const makeSlide = (
   linei = 0,
   repeati = 0,
   extraIds: CmBroadcastMonolineSlideOrdStrId[] = [],
-  samei = 0,
+  wordi = 0,
 ): CmBroadcastMonolineSlide => {
-  const id = strId(ordw, linei, repeati, samei);
+  const id = strId(ordw, linei, repeati, wordi);
 
   return {
     _id: strId(ordw, linei, repeati),
@@ -63,7 +63,7 @@ const makeSlide = (
     text: '',
     linei: linei as CmComLinei,
     repeati: repeati as CmComNewlinerRepeati,
-    samei: samei as CmComNewlinerSamei,
+    wordi: wordi as CmComNewlinerWordi,
     fromLinei: linei as CmComLinei,
     toLinei: linei as CmComLinei,
   };
@@ -82,11 +82,11 @@ describe('takeCmBroadcastMonolineRealRepeatis', () => {
     expect(realLevels([makeSlide(22, 1, 0, [strId(22, 1, 2)])])).toEqual([2]);
   });
 
-  it('ignores repeats of other lines and other samei values', () => {
+  it('ignores repeats of other lines and other wordi values', () => {
     expect(realLevels([makeSlide(22, 2, 1), makeSlide(22, 1, 0, [], 1)])).toEqual([]);
   });
 
-  it('preserves samei when resolving a repeat level', () => {
+  it('preserves wordi when resolving a repeat level', () => {
     const slides = [makeSlide(22, 1, 1, [], 1)];
 
     expect(realLevels(slides, sel(22, 1, 2, 1))).toEqual([1]);

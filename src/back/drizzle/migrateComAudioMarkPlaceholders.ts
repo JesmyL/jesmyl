@@ -8,44 +8,36 @@ import { makeCmAudioMarkPlaceholderTrack } from 'shared/utils/cm/com/makeCmAudio
 import { takeCmAudioMarkPlaceholderKey } from 'shared/utils/cm/com/takeCmAudioMarkPlaceholderKey.utils';
 import { takeCmAudioMarkPlaceholderTrackCounts } from 'shared/utils/cm/com/takeCmAudioMarkPlaceholderTrackCounts.utils';
 import { forEachObjectEntries, objectLength } from 'shared/utils/object.utils';
+import { migrateLegacyAmpSelector } from './migrateComAudioMarkPlaceholders.utils';
 
 const migrateAmpTrack = (track: CmComAudioMarkPlaceholderTrack | nil): CmComAudioMarkPlaceholderTrack | nil => {
   if (!track || !checkIsArray(track)) return track;
-
   if (track.length && track.every(checkIsString)) {
     const sorted = [...track].sort();
     return sorted.every((key, index) => key === track[index]) ? track : sorted;
   }
-
-  const items: unknown[] = track;
-  const keys = items.flatMap(item => {
+  const keys = (track as unknown[]).flatMap(item => {
     if (checkIsString(item)) return [item];
     if (checkIsArray(item) && item.length && item.every(checkIsNumber))
-      return [takeCmAudioMarkPlaceholderKey(item as CmBroadcastMonolineSlideSelectorId)];
+      return [takeCmAudioMarkPlaceholderKey(migrateLegacyAmpSelector(item as CmBroadcastMonolineSlideSelectorId))];
     return [];
   });
-
   return makeCmAudioMarkPlaceholderTrack(takeCmAudioMarkPlaceholderTrackCounts(keys));
 };
 
 // Временный скрипт миграции: запускается сразу при старте backend, можно удалить после того, как все данные мигрированы.
 export const migrateComAudioMarkPlaceholders = async () => {
   const rows = await db.select({ w: comDB.w, amp: comDB.amp }).from(comDB).where(isNotNull(comDB.amp));
-
   for (const { w, amp } of rows) {
     if (!amp) continue;
-
     const next: CmComAudioMarkPlaceholders = { ...amp };
     let isChanged = false;
-
     forEachObjectEntries(amp, (src, track) => {
       const migrated = migrateAmpTrack(track);
       if (migrated !== track) isChanged = true;
-
       if (migrated) next[src] = migrated;
       else delete next[src];
     });
-
     if (isChanged) await dbUpdate(comDB, { amp: objectLength(next) ? next : null }, eq(comDB.w, w));
   }
 };

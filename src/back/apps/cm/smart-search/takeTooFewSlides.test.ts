@@ -3,7 +3,7 @@ import {
   CmAudioSrc,
   CmComLinei,
   CmComNewlinerRepeati,
-  CmComNewlinerSamei,
+  CmComNewlinerWordi,
   CmComOrderWid,
   IExportableCom,
   Langi,
@@ -13,13 +13,12 @@ import { CmComOrders } from 'shared/const/cm/Com/parents/20-Orders';
 import { Bool } from 'shared/enums';
 import { DynLocaleKey } from 'shared/model/+locale/_DynLocaleKey';
 import { LocaleDynamic } from 'shared/model/+locale/dynamic';
-import { addCmAudioMarkPlaceholdersToSlideMarkCounts } from 'shared/utils/cm/com/addCmAudioMarkPlaceholdersToSlideMarkCounts.utils';
 import {
   makeCmBroadcastMonolineSlideOrdLineId,
   makeCmBroadcastMonolineSlideOrdLineStrId,
 } from 'shared/utils/cm/com/makeCmBroadcastMonolineSlideOrdId';
 import { takeCmAudioMarkPlaceholderKey } from 'shared/utils/cm/com/takeCmAudioMarkPlaceholderKey.utils';
-import { takeSlideMarkCountByStrId } from 'shared/utils/cm/com/takeSlideMarkCountByStrId.utils';
+import { takeSlideMarkStateCountByStrId } from 'shared/utils/cm/com/takeSlideMarkStateCountByStrId.utils';
 import { takeTimemarkGroupMarkStateSets } from 'shared/utils/cm/com/takeTimemarkDeficientSlideIds.utils';
 import { CmComBlockKindKey } from 'shared/values/cm/block-kinds/BlockKind.model';
 import { takeTooFewSlidesBothResult } from './takeTooFewSlidesBothResult';
@@ -44,7 +43,7 @@ const sel = (ordw: number, linei: number, repeati = 0) =>
     ordw as CmComOrderWid,
     linei as CmComLinei,
     repeati as CmComNewlinerRepeati,
-    0 as CmComNewlinerSamei,
+    0 as CmComNewlinerWordi,
   );
 
 const strId = (ordw: number, linei: number, repeati = 0) =>
@@ -52,7 +51,7 @@ const strId = (ordw: number, linei: number, repeati = 0) =>
     ordw as CmComOrderWid,
     linei as CmComLinei,
     repeati as CmComNewlinerRepeati,
-    0 as CmComNewlinerSamei,
+    0 as CmComNewlinerWordi,
   );
 
 const makeComRow = (am: unknown, amp?: unknown) =>
@@ -79,18 +78,11 @@ const ampKeys = (...selectors: ReturnType<typeof sel>[]) => selectors.map(takeCm
 
 const deficientIds = (comRow: IExportableCom) => {
   const com = new CmCom(comRow, null, null, Bool.False);
-  const slides = com.makeExpandSlides(
-    [comRow.nl?.[0] != null ? 0 : 1],
-    true,
-    undefined,
-    com.makeExpandLines(null),
-  );
-  const markCountByStrId = takeSlideMarkCountByStrId(comRow.am);
-  const countByStrId = { ...markCountByStrId };
-  addCmAudioMarkPlaceholdersToSlideMarkCounts(countByStrId, comRow.amp);
+  const slides = com.makeExpandSlides([comRow.nl?.[0] != null ? 0 : 1], true, undefined, com.makeExpandLines(null));
+  const countByStrId = takeSlideMarkStateCountByStrId(comRow.am, comRow.amp);
   const mergedSlides = takeTooFewSlidesPhantomMergedSlides(comRow, slides);
 
-  return takeTimemarkGroupMarkStateSets(mergedSlides, countByStrId, markCountByStrId).deficientIds;
+  return takeTimemarkGroupMarkStateSets(mergedSlides, countByStrId).deficientIds;
 };
 
 describe('takeTooFewSlides phantom deficiency', () => {
@@ -103,10 +95,10 @@ describe('takeTooFewSlides phantom deficiency', () => {
     expect(takeTooFewSlidesBothResult(comRow)).toEqual({ slidesCount: 5, isMatch: true });
   });
 
-  it('boosts only the phantom sibling that carries an amp placeholder', () => {
-    const oneCoveredRow = makeComRow({ '12f': baseMarks }, { '12f': ampKeys(sel(22, 0, 2)) });
+  it('raises the phantom level maximum via placeholders and flags the mark holder below it', () => {
+    const oneCoveredRow = makeComRow({ '12f': baseMarks }, { '12f': ampKeys(sel(22, 0, 2), sel(22, 0, 2)) });
 
-    expect(deficientIds(oneCoveredRow)).toEqual(new Set([strId(22, 2, 2)]));
+    expect(deficientIds(oneCoveredRow)).toEqual(new Set([strId(22, 1, 2), strId(22, 2, 2)]));
     expect(takeTooFewSlidesOneResult(oneCoveredRow)).toEqual({ mismatchi: -1, isMatch: true });
     expect(takeTooFewSlidesBothResult(oneCoveredRow)).toEqual({ slidesCount: 5, isMatch: true });
 
@@ -115,6 +107,15 @@ describe('takeTooFewSlides phantom deficiency', () => {
     expect(deficientIds(allCoveredRow)).toEqual(new Set());
     expect(takeTooFewSlidesOneResult(allCoveredRow)).toEqual({ mismatchi: -1, isMatch: false });
     expect(takeTooFewSlidesBothResult(allCoveredRow)).toEqual({ slidesCount: 5, isMatch: false });
+
+    const raisedAllRow = makeComRow(
+      { '12f': baseMarks },
+      { '12f': ampKeys(sel(22, 0, 2), sel(22, 0, 2), sel(22, 2, 2), sel(22, 2, 2)) },
+    );
+
+    expect(deficientIds(raisedAllRow)).toEqual(new Set([strId(22, 1, 2)]));
+    expect(takeTooFewSlidesOneResult(raisedAllRow)).toEqual({ mismatchi: -1, isMatch: true });
+    expect(takeTooFewSlidesBothResult(raisedAllRow)).toEqual({ slidesCount: 5, isMatch: true });
   });
 
   it('does not match when every phantom slide of the level carries a tuple mark', () => {

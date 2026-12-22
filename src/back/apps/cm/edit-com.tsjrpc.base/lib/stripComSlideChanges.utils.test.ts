@@ -5,7 +5,7 @@ import { stripComSlideChanges } from './stripComSlideChanges.utils';
 
 describe('stripComSlideChanges', () => {
   it('removes the sc key from a client com payload without mutating the source row', () => {
-    const sc = normalizeCmComSlideChanges({ 0: { w1l0: { t: 'old', x: 'Old', au: 7 } } });
+    const sc = normalizeCmComSlideChanges({ 0: { '1l2w3': { t: 'old', x: 'Old', au: 7 } } });
     const com: IExportableCom = {
       n: 'Тест',
       w: CmComWidZero,

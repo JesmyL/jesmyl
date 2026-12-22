@@ -3,7 +3,7 @@ import {
   CmComLineiZero,
   CmComNewlinerRepeati,
   CmComNewlinerRepeatiZero,
-  CmComNewlinerSamei,
+  CmComNewlinerWordi,
   CmComOrderWid,
 } from 'shared/api';
 import { CmBroadcastMonolineSlideOrdStrId, CmBroadcastMonolineSlideSelectorId } from 'shared/model/cm/broadcast';
@@ -15,10 +15,10 @@ export const makeCmBroadcastMonolineSlideOrdLineId = (
   ordw: CmComOrderWid,
   linei: CmComLinei,
   repeati: CmComNewlinerRepeati | nil,
-  samei: CmComNewlinerSamei | nil,
+  wordi: CmComNewlinerWordi | nil,
 ): CmBroadcastMonolineSlideSelectorId =>
-  samei
-    ? [ordw, linei, repeati ?? CmComNewlinerRepeatiZero, samei]
+  wordi
+    ? [ordw, linei, repeati ?? CmComNewlinerRepeatiZero, wordi]
     : repeati
       ? [ordw, linei, repeati]
       : linei
@@ -29,6 +29,6 @@ export const makeCmBroadcastMonolineSlideOrdLineStrId = (
   ordw: CmComOrderWid,
   linei: CmComLinei,
   repeati: CmComNewlinerRepeati | nil,
-  samei: CmComNewlinerSamei | nil,
+  wordi: CmComNewlinerWordi | nil,
 ): CmBroadcastMonolineSlideOrdStrId =>
-  `w${ordw}l${linei}${repeati ? (`r${repeati}` as const) : ('' as const)}${samei ? (`s${samei}` as const) : ('' as const)}`;
+  `o${ordw}${linei ? (`l${linei}` as const) : ('' as const)}${repeati ? (`r${repeati}` as const) : ('' as const)}${wordi ? (`w${wordi}` as const) : ('' as const)}`;

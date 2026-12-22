@@ -1,5 +1,6 @@
 import { CmComSlideChangeMark, CmComSlideChanges } from 'shared/api';
 import { Bool } from 'shared/enums';
+import { parseCmBroadcastMonolineSlideOrdAnyStrId } from 'shared/utils/cm/com/checkIsCmBroadcastMonolineSlideOrdStrId.utils';
 import { checkIsNumber, checkIsObject, checkIsString, checkIsUndefined } from 'shared/utils/checkIs';
 import { forEachObjectEntries, objectLength } from 'shared/utils/object.utils';
 
@@ -30,7 +31,9 @@ export const normalizeCmComSlideChanges = (raw: unknown): CmComSlideChanges | nu
     const marks: PRecord<string, CmComSlideChangeMark> = {};
     if (checkIsObject(value)) {
       forEachObjectEntries(value, (strId, mark) => {
-        if (isCmComSlideChangeMark(mark)) marks[strId] = mark;
+        if (!isCmComSlideChangeMark(mark)) return;
+        const runtimeStrId = parseCmBroadcastMonolineSlideOrdAnyStrId(strId);
+        if (runtimeStrId) marks[runtimeStrId] = mark;
       });
     }
 

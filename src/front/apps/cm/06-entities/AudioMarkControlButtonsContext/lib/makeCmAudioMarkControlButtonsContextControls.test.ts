@@ -13,11 +13,13 @@ vi.mock('#shared/ui/modal', () => ({ makeToastKOMoodConfig: () => ({}) }));
 import {
   CmAudioTail,
   CmComAudioMarkPack,
+  CmComAudioMarkPackTime,
+  CmComAudioMarkSelector,
   CmComLinei,
   CmComMod,
   CmComNewlinerRepeati,
   CmComNewlinerRepeatiZero,
-  CmComNewlinerSameiZero,
+  CmComNewlinerWordiZero,
   CmComOrderWid,
   CmComWidZero,
   Langi,
@@ -25,7 +27,11 @@ import {
 import { CmCom } from 'shared/const/cm/Com';
 import { CmComOrder } from 'shared/const/cm/order/Order';
 import { Bool } from 'shared/enums';
-import { CmBroadcastMonolineSlide, CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
+import {
+  CmBroadcastMonolineSlide,
+  CmBroadcastMonolineSlideOrdStrId,
+  CmBroadcastMonolineSlideSelectorId,
+} from 'shared/model/cm/broadcast';
 import { makeSymbolFreeUpperCaseSlavicText } from 'shared/utils/cm/com/const';
 import { takeCmComAudioMarkPackTimeKey } from 'shared/utils/cm/com/takeCmComAudioMarkPackTimeKey.utils';
 import {
@@ -71,7 +77,7 @@ const makeSlide = (ordw: number, linei: number): CmBroadcastMonolineSlide => {
     text,
     linei: linei as CmComLinei,
     repeati: CmComNewlinerRepeatiZero,
-    samei: CmComNewlinerSameiZero,
+    wordi: CmComNewlinerWordiZero,
     fromLinei: linei as CmComLinei,
     toLinei: linei as CmComLinei,
     minText: makeSymbolFreeUpperCaseSlavicText(text),
@@ -88,21 +94,37 @@ const repeatSelector = makeCmBroadcastMonolineSlideOrdLineId(
 const comMarks: NonNullable<CmComAudioMarkPack[CmAudioTail]> = {};
 comMarks[takeCmComAudioMarkPackTimeKey(1000)] = repeatSelector;
 
-const run = (outerBoundSlideIds?: Set<CmBroadcastMonolineSlideOrdStrId>) => {
-  const calls: { isUnknownMark: boolean }[] = [];
-  const baseSlide = makeSlide(22, 1);
+const makeMarks = (entries: [number, CmComAudioMarkSelector][]) => {
+  const marks: NonNullable<CmComAudioMarkPack[CmAudioTail]> = {};
+  entries.forEach(([time, selector]) => {
+    marks[takeCmComAudioMarkPackTimeKey(time)] = selector;
+  });
+  return marks;
+};
+
+const run = (
+  outerBoundSlideIds?: Set<CmBroadcastMonolineSlideOrdStrId>,
+  options: {
+    comMarks?: NonNullable<CmComAudioMarkPack[CmAudioTail]>;
+    timeSlideDict?: SPRecord<CmComAudioMarkPackTime, CmBroadcastMonolineSlide>;
+    slides?: CmBroadcastMonolineSlide[];
+  } = {},
+) => {
+  const calls: { isUnknownMark: boolean; time: number }[] = [];
+  const slides = options.slides ?? [makeSlide(22, 1)];
+  const baseSlide = slides[0];
 
   const result = makeCmAudioMarkControlButtonsContextControls({
     com: stubCom,
-    comMarks,
-    timeSlideDict: {},
+    comMarks: options.comMarks ?? comMarks,
+    timeSlideDict: options.timeSlideDict ?? {},
     slideIds: new Set(),
-    slides: [baseSlide],
+    slides,
     outerBoundSlideIds,
     preTimeAtom: atom(0, 'test:preTime'),
-    mapNode: (_node, _time, _selector, isUnknownMark) => {
-      calls.push({ isUnknownMark });
-      return isUnknownMark ? 'unknown-play-node' : 'play-node';
+    mapNode: (_node, time, _selector, isUnknownMark) => {
+      calls.push({ isUnknownMark, time });
+      return isUnknownMark ? `unknown-${time}` : `play-${time}`;
     },
   });
 
@@ -126,5 +148,105 @@ describe('makeCmAudioMarkControlButtonsContextControls other-breakdown marks', (
     expect(calls).toHaveLength(1);
     expect(result.idDict[baseSlide.id]).toHaveLength(1);
     expect(result.afterIdDict.before).toBeUndefined();
+  });
+
+  it('anchors an unknown tuple mark once to the nearest preceding slide-bound mark slide', () => {
+    const slideA = makeSlide(22, 1);
+    const slideB = makeSlide(22, 2);
+    const { result } = run(undefined, {
+      comMarks: makeMarks([
+        [100, [22, 1] as CmBroadcastMonolineSlideSelectorId],
+        [150, [77, 1] as CmBroadcastMonolineSlideSelectorId],
+        [200, [22, 2] as CmBroadcastMonolineSlideSelectorId],
+      ]),
+      slides: [slideA, slideB],
+      timeSlideDict: {
+        [100 as CmComAudioMarkPackTime]: slideA,
+        [200 as CmComAudioMarkPackTime]: slideB,
+      },
+    });
+
+    expect(result.idDict[77 as CmComOrderWid]).toHaveLength(1);
+    expect(result.afterIdDict[slideA.id]).toEqual(['unknown-150']);
+    expect(result.afterIdDict[slideB.id]).toBeUndefined();
+    expect(result.afterIdDict.before).toBeUndefined();
+    expect(Object.values(result.afterIdDict).flat()).toEqual(['unknown-150']);
+  });
+
+  it('anchors a text mark after a dead-selector tuple once via the time rule', () => {
+    const slide = makeSlide(22, 1);
+    const { result } = run(undefined, {
+      comMarks: makeMarks([
+        [100, [22, 1] as CmBroadcastMonolineSlideSelectorId],
+        [150, [22, 1, 1, 777] as CmBroadcastMonolineSlideSelectorId],
+        [200, 'Текстовая метка'],
+      ]),
+      slides: [slide],
+      timeSlideDict: { [100 as CmComAudioMarkPackTime]: slide },
+    });
+
+    expect(result.afterIdDict[slide.id]).toEqual(['unknown-150', 'play-200']);
+    expect(result.afterIdDict[22 as CmComOrderWid]).toEqual(['play-200']);
+    expect(result.afterIdDict.before).toBeUndefined();
+  });
+
+  it('sends marks earlier than every slide-bound mark to the before zone', () => {
+    const slide = makeSlide(22, 1);
+    const { result } = run(undefined, {
+      comMarks: makeMarks([
+        [10, 'Ранняя метка'],
+        [20, [77, 1] as CmBroadcastMonolineSlideSelectorId],
+        [100, [22, 1] as CmBroadcastMonolineSlideSelectorId],
+      ]),
+      slides: [slide],
+      timeSlideDict: { [100 as CmComAudioMarkPackTime]: slide },
+    });
+
+    expect(result.afterIdDict.before).toEqual(['play-10', 'unknown-20']);
+    expect(result.afterIdDict[slide.id]).toBeUndefined();
+    expect(result.idDict[77 as CmComOrderWid]).toEqual(['play-20']);
+  });
+
+  it('anchors a text mark placed exactly at a slide-bound time to that slide', () => {
+    const slide = makeSlide(22, 1);
+    const { result } = run(undefined, {
+      comMarks: makeMarks([[100, 'Текстовая метка']]),
+      slides: [slide],
+      timeSlideDict: { [100 as CmComAudioMarkPackTime]: slide },
+    });
+
+    expect(result.afterIdDict[slide.id]).toEqual(['play-100']);
+    expect(result.afterIdDict.before).toBeUndefined();
+  });
+
+  it('keeps an early text mark after a dead tuple only under the raw ord key', () => {
+    const slide = makeSlide(22, 1);
+    const { result } = run(undefined, {
+      comMarks: makeMarks([
+        [10, [77, 1, 1, 777] as CmBroadcastMonolineSlideSelectorId],
+        [20, 'Ранняя текстовая метка'],
+        [100, [22, 1] as CmBroadcastMonolineSlideSelectorId],
+      ]),
+      slides: [slide],
+      timeSlideDict: { [100 as CmComAudioMarkPackTime]: slide },
+    });
+
+    expect(result.afterIdDict[77 as CmComOrderWid]).toEqual(['play-20']);
+    expect(result.afterIdDict.before).toEqual(['unknown-10']);
+    expect(result.afterIdDict[slide.id]).toBeUndefined();
+  });
+
+  it('keeps a known tuple mark on its slide and in the raw selector playback entry', () => {
+    const slide = makeSlide(22, 1);
+    const { result } = run(undefined, {
+      comMarks: makeMarks([[100, [22, 1] as CmBroadcastMonolineSlideSelectorId]]),
+      slides: [slide],
+      timeSlideDict: { [100 as CmComAudioMarkPackTime]: slide },
+    });
+
+    expect(result.idDict[slide.id]).toEqual(['play-100']);
+    expect(result.idDict[22 as CmComOrderWid]).toEqual(['play-100']);
+    expect(result.afterIdDict.before).toBeUndefined();
+    expect(Object.values(result.afterIdDict).flat()).toEqual([]);
   });
 });

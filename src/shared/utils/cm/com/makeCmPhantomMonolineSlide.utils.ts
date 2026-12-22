@@ -8,7 +8,7 @@ export const makeCmPhantomMonolineSlide = (
   base: CmBroadcastMonolineSlide,
   repeati: CmComNewlinerRepeati,
 ) => {
-  const id = makeCmBroadcastMonolineSlideOrdLineStrId(source.ord.wid, source.linei, repeati, source.samei);
+  const id = makeCmBroadcastMonolineSlideOrdLineStrId(source.ord.wid, source.linei, repeati, source.wordi);
 
   return {
     _id: makeCmBroadcastMonolineSlideOrdLineStrId(source.ord.wid, source.linei, repeati, undefined),
@@ -19,7 +19,7 @@ export const makeCmPhantomMonolineSlide = (
     text: base.text,
     linei: source.linei,
     repeati,
-    samei: source.samei,
+    wordi: source.wordi,
     fromLinei: base.fromLinei,
     toLinei: base.toLinei,
     minText: makeSymbolFreeUpperCaseSlavicText(base.text),

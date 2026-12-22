@@ -61,6 +61,11 @@ const purgeLegacyAudioMarks = async (transaction: Transaction) => {
   await transaction.table<IExportableCom, CmComWid>('coms').toCollection().modify(cleanComAudioMarks);
 };
 
+const purgeStaleAudioMarkStores = async (transaction: Transaction) => {
+  await transaction.table<ComAudioMarksRow, CmComWid>('comAudioTrackMarks_v3').clear();
+  await transaction.table<ComAudioMarkPlaceholdersRow, CmComWid>('comAudioMarkPlaceholders').clear();
+};
+
 /** Приводит legacy-категории IDB к актуальному виду: числовой `k` и без лишних полей. */
 const parseLegacyCats = async (transaction: Transaction) => {
   const table = transaction.table<IExportableCat, CmCatWid>('cats');
@@ -194,6 +199,7 @@ class CmIDB extends DexieDB<CmIDBStorage> {
         [6, { randomList: null, randomListLinks: null, [randomListRepairStore]: '++i' }, repairRandomListStore],
         [7, { [randomListStore]: '++i', [randomListRepairStore]: null }, restoreRandomListStore],
         [9, { comAudioMarkPlaceholders: '++comw' }],
+        [10, { comAudioTrackMarks_v3: '++comw', comAudioMarkPlaceholders: '++comw' }, purgeStaleAudioMarkStores],
       ],
     );
 

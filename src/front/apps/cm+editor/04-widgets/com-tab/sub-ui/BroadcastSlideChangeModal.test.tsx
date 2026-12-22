@@ -6,7 +6,7 @@ import {
   CmComLineiZero,
   CmComMod,
   CmComNewlinerRepeatiZero,
-  CmComNewlinerSameiZero,
+  CmComNewlinerWordiZero,
   CmComOrderWidZero,
   CmComWidZero,
   Langi,
@@ -78,7 +78,7 @@ const strId = makeCmBroadcastMonolineSlideOrdLineStrId(
   wid,
   CmComLineiZero,
   CmComNewlinerRepeatiZero,
-  CmComNewlinerSameiZero,
+  CmComNewlinerWordiZero,
 );
 const slide: CmBroadcastMonolineSlide = {
   _id: strId,
@@ -89,7 +89,7 @@ const slide: CmBroadcastMonolineSlide = {
   text: 'Новый текст',
   linei: CmComLineiZero,
   repeati: CmComNewlinerRepeatiZero,
-  samei: CmComNewlinerSameiZero,
+  wordi: CmComNewlinerWordiZero,
   fromLinei: CmComLineiZero,
   toLinei: CmComLineiZero,
 };

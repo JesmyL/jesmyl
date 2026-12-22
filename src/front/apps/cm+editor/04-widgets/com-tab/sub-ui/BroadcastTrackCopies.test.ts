@@ -140,7 +140,7 @@ describe('makeCmEditorComTabBroadcastLineTrackCopies', () => {
   it('applies track rp rule to raw text before readable formatting', () => {
     const byLine = makeCmEditorComTabBroadcastLineTrackCopies(com, 1, [tail12d]);
     const fragments: CmEditorComTabBroadcastTrackCopyFragment[] = Object.entries(byLine)
-      .filter(([key]) => key === 'w4l1')
+      .filter(([key]) => key === 'o4l1')
       .flatMap(([, chunks]) => chunks ?? [])
       .flat();
 

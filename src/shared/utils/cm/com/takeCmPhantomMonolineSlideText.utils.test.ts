@@ -3,7 +3,7 @@ import {
   CmComLinei,
   CmComMod,
   CmComNewlinerRepeati,
-  CmComNewlinerSamei,
+  CmComNewlinerWordi,
   CmComOrderWid,
   CmComWidZero,
   Langi,
@@ -27,20 +27,20 @@ const stubCom = new CmCom(
 
 const makeOrd = (wid: number) => new CmComOrder({ top: { w: wid as CmComOrderWid }, header: () => '' }, stubCom);
 
-const sel = (ordw: number, linei: number, repeati: number, samei = 0) =>
+const sel = (ordw: number, linei: number, repeati: number, wordi = 0) =>
   makeCmBroadcastMonolineSlideOrdLineId(
     ordw as CmComOrderWid,
     linei as CmComLinei,
     repeati as CmComNewlinerRepeati,
-    samei as CmComNewlinerSamei,
+    wordi as CmComNewlinerWordi,
   );
 
-const strId = (ordw: number, linei: number, repeati: number, samei = 0) =>
+const strId = (ordw: number, linei: number, repeati: number, wordi = 0) =>
   makeCmBroadcastMonolineSlideOrdLineStrId(
     ordw as CmComOrderWid,
     linei as CmComLinei,
     repeati as CmComNewlinerRepeati,
-    samei as CmComNewlinerSamei,
+    wordi as CmComNewlinerWordi,
   );
 
 const makeSlide = (
@@ -49,9 +49,9 @@ const makeSlide = (
   repeati = 0,
   text = `line ${linei}`,
   extraIds: CmBroadcastMonolineSlideOrdStrId[] = [],
-  samei = 0,
+  wordi = 0,
 ): CmBroadcastMonolineSlide => {
-  const id = strId(ordw, linei, repeati, samei);
+  const id = strId(ordw, linei, repeati, wordi);
 
   return {
     _id: strId(ordw, linei, repeati),
@@ -62,7 +62,7 @@ const makeSlide = (
     text,
     linei: linei as CmComLinei,
     repeati: repeati as CmComNewlinerRepeati,
-    samei: samei as CmComNewlinerSamei,
+    wordi: wordi as CmComNewlinerWordi,
     fromLinei: linei as CmComLinei,
     toLinei: linei as CmComLinei,
   };
@@ -89,7 +89,7 @@ describe('takeCmPhantomMonolineSlideText', () => {
     expect(takeCmPhantomMonolineSlideText([makeSlide(22, 1)], sel(22, 1, 0))).toBeNull();
   });
 
-  it('keeps the samei of the phantom text base', () => {
+  it('keeps the wordi of the phantom text base', () => {
     expect(takeCmPhantomMonolineSlideText([makeSlide(22, 1, 0, 'same line', [], 1)], sel(22, 1, 2, 1))).toBe(
       'same line',
     );

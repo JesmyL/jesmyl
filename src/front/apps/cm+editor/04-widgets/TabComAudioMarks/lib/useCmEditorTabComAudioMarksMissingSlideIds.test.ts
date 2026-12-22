@@ -25,7 +25,7 @@ vi.mock('$cm+editor/shared/state/com', async () => {
   return { cmComEditorAudioMarksEditPacksAtom: atom({}) };
 });
 
-import { CmComLinei, CmComNewlinerRepeati, CmComNewlinerSamei, CmComOrderWid, CmComWid } from 'shared/api';
+import { CmComLinei, CmComNewlinerRepeati, CmComNewlinerWordi, CmComOrderWid, CmComWid } from 'shared/api';
 import { CmBroadcastMonolineSlide, CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
 import {
   makeCmBroadcastMonolineSlideOrdLineId,
@@ -36,30 +36,30 @@ import { useCmEditorTabComAudioMarksMissingSlideIds } from './useCmEditorTabComA
 const src = 'a1b2c3d4e5f6';
 const comw = 1700000000002 as CmComWid;
 
-const sel = (ordw: number, linei: number, repeati: number, samei: number) =>
+const sel = (ordw: number, linei: number, repeati: number, wordi: number) =>
   makeCmBroadcastMonolineSlideOrdLineId(
     ordw as CmComOrderWid,
     linei as CmComLinei,
     repeati as CmComNewlinerRepeati,
-    samei as CmComNewlinerSamei,
+    wordi as CmComNewlinerWordi,
   );
 
-const strId = (ordw: number, linei: number, repeati: number, samei: number) =>
+const strId = (ordw: number, linei: number, repeati: number, wordi: number) =>
   makeCmBroadcastMonolineSlideOrdLineStrId(
     ordw as CmComOrderWid,
     linei as CmComLinei,
     repeati as CmComNewlinerRepeati,
-    samei as CmComNewlinerSamei,
+    wordi as CmComNewlinerWordi,
   );
 
 const makeSlide = (
   ordw: number,
   linei: number,
   repeati: number,
-  samei: number,
+  wordi: number,
   texti?: number,
 ): CmBroadcastMonolineSlide => {
-  const id = strId(ordw, linei, repeati, samei);
+  const id = strId(ordw, linei, repeati, wordi);
 
   return {
     _id: strId(ordw, linei, repeati, 0),
@@ -70,7 +70,7 @@ const makeSlide = (
     text: id,
     linei: linei as CmComLinei,
     repeati: repeati as CmComNewlinerRepeati,
-    samei: samei as CmComNewlinerSamei,
+    wordi: wordi as CmComNewlinerWordi,
     fromLinei: linei as CmComLinei,
     toLinei: linei as CmComLinei,
   } as never;
@@ -82,7 +82,7 @@ describe('useCmEditorTabComAudioMarksMissingSlideIds', () => {
   });
 
   it('returns the missing slide ids for partially marked groups', () => {
-    const slides = [0, 1, 2, 3, 4].map(samei => makeSlide(22, 10, 0, samei, 0));
+    const slides = [0, 1, 2, 3, 4].map(wordi => makeSlide(22, 10, 0, wordi, 0));
     const marks = {
       [src]: {
         '1000.0': sel(22, 10, 0, 0),

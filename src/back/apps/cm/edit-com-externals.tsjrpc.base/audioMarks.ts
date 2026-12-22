@@ -171,12 +171,12 @@ const updateComPack = async (comw: CmComWid, sortedMarksPack: CmComAudioMarkPack
 
 const isAudioMarkSelectorOnFirstSlide = (selector: CmComAudioMarkSelector | nil, ordw: CmComOrderWid) => {
   if (checkIsArray(selector)) {
-    const [selectorOrdw, linei, repeati, samei] = selector;
+    const [selectorOrdw, linei, repeati, wordi] = selector;
 
-    return selectorOrdw === ordw && !linei && !repeati && !samei;
+    return selectorOrdw === ordw && !linei && !repeati && !wordi;
   }
 
-  const match = checkIsString(selector) ? selector.match(makeRegExp('/^w(\\d+)l0$/')) : null;
+  const match = checkIsString(selector) ? selector.match(makeRegExp('/^o(\\d+)$/')) : null;
 
   return checkIsNotNil(match) && +match[1] === ordw;
 };

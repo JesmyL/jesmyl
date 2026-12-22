@@ -8,7 +8,7 @@ export const isCmBroadcastMonolineSlideHasStrId = (
 export const takeCmBroadcastMonolineSlideByStrId = (
   slides: CmBroadcastMonolineSlide[] | nil,
   strId: CmBroadcastMonolineSlideOrdStrId,
-) => slides?.find(slide => isCmBroadcastMonolineSlideHasStrId(slide, strId)) ?? null;
+) => slides?.find(slide => slide.id === strId) ?? slides?.find(slide => slide.ids.has(strId)) ?? null;
 
 export const takeCmBroadcastMonolineSlideBoundIds = (slides: CmBroadcastMonolineSlide[] | nil) => {
   const boundIds = new Set<CmBroadcastMonolineSlideOrdStrId>();

@@ -252,9 +252,6 @@ export const CmComNewlinerWordiZero = 0 as 0 & CmComNewlinerWordi;
 export const CmComNewlinerWordiNewLine = -1 as -1 & CmComNewlinerWordi;
 export const CmComNewlinerWordiNotNewLine = 1 as 1 & CmComNewlinerWordi;
 
-export type CmComNewlinerSamei = NumberBrand<'CmComNewlinerSamei'>;
-export const CmComNewlinerSameiZero = 0 as CmComNewlinerSamei;
-
 export const enum CmComNewlinerStrConfig {
   whole = '15.-2/12 9.01//34',
   line = '15.-2/12',

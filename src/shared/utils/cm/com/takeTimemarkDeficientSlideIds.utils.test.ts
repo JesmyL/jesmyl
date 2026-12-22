@@ -3,7 +3,7 @@ import {
   CmComAudioMarkPack,
   CmComLinei,
   CmComNewlinerRepeati,
-  CmComNewlinerSamei,
+  CmComNewlinerWordi,
   CmComOrderWid,
   CmComOrderWidNever,
 } from 'shared/api';
@@ -17,12 +17,12 @@ import { takeCmOrderFamilyRootWid } from './takeCmOrderFamilyRootWid.utils';
 import { takeSlideMarkCountByStrId } from './takeSlideMarkCountByStrId.utils';
 import { takeTimemarkGroupMarkStateSets } from './takeTimemarkDeficientSlideIds.utils';
 
-const sel = (ordw: number, linei: number, repeati: number, samei = 0) =>
+const sel = (ordw: number, linei: number, repeati: number, wordi = 0) =>
   makeCmBroadcastMonolineSlideOrdLineId(
     ordw as CmComOrderWid,
     linei as CmComLinei,
     repeati as CmComNewlinerRepeati,
-    samei as CmComNewlinerSamei,
+    wordi as CmComNewlinerWordi,
   );
 
 const strId = (ordw: number, linei: number, repeati = 0) =>
@@ -30,7 +30,7 @@ const strId = (ordw: number, linei: number, repeati = 0) =>
     ordw as CmComOrderWid,
     linei as CmComLinei,
     repeati as CmComNewlinerRepeati,
-    0 as CmComNewlinerSamei,
+    0 as CmComNewlinerWordi,
   );
 
 const marksPack = (marks: Record<string | number, unknown>): CmComAudioMarkPack =>
@@ -63,7 +63,7 @@ const makeSlide = (
     text: id,
     linei: linei as CmComLinei,
     repeati: repeati as CmComNewlinerRepeati,
-    samei: 0 as CmComNewlinerSamei,
+    wordi: 0 as CmComNewlinerWordi,
     fromLinei: linei as CmComLinei,
     toLinei: linei as CmComLinei,
   } as never;
@@ -215,7 +215,7 @@ describe('takeTimemarkGroupMarkStateSets', () => {
     expect(markStateSets(slides, pack)).toEqual({ deficientIds: new Set(), completeIds: new Set() });
   });
 
-  it('boosts the owning slide without raising the family maximum', () => {
+  it('boosts the owning slide when a separate mark-only maximum is passed explicitly', () => {
     const slides = [makeSlide(22, 0, 1), makeSlide(22, 1, 1), makeSlide(22, 2, 1)];
     const markCounts = { [strId(22, 0)]: 1, [strId(22, 1)]: 1 };
     const boostedCounts = { ...markCounts, [strId(22, 2)]: 2 };
@@ -254,7 +254,7 @@ describe('takeTimemarkGroupMarkStateSets', () => {
     });
   });
 
-  it('lifts a phantom sibling with a placeholder without raising the group maximum', () => {
+  it('lifts a phantom sibling with a placeholder when an explicit mark-only group maximum is passed', () => {
     const slides = [makeSlide(22, 0, 1, 2), makeSlide(22, 1, 1, 2), makeSlide(22, 2, 1, 2)];
     const markCounts = { [strId(22, 0, 2)]: 1 };
     const boostedCounts = { ...markCounts, [strId(22, 1, 2)]: 1 };
@@ -265,7 +265,7 @@ describe('takeTimemarkGroupMarkStateSets', () => {
     });
   });
 
-  it('keeps the phantom group maximum mark-only when a placeholder overfills a sibling', () => {
+  it('keeps the phantom group maximum mark-only when it is passed explicitly', () => {
     const slides = [makeSlide(22, 0, 1, 2), makeSlide(22, 1, 1, 2), makeSlide(22, 2, 1, 2)];
     const markCounts = { [strId(22, 0, 2)]: 1 };
     const boostedCounts = { ...markCounts, [strId(22, 1, 2)]: 2 };

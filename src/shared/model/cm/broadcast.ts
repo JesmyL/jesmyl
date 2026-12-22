@@ -1,6 +1,6 @@
 import { ScreenBroadcastPositionConfig, ScreenBroadcastTextConfig } from '#features/broadcast/complect/model';
 import { BackgroundConfigProps } from '#shared/ui/configurators/model';
-import { CmComLineText, CmComLinei, CmComNewlinerRepeati, CmComNewlinerSamei, CmComOrderWid } from 'shared/api';
+import { CmComLineText, CmComLinei, CmComNewlinerRepeati, CmComNewlinerWordi, CmComOrderWid } from 'shared/api';
 import { CmComOrder } from 'shared/const/cm/order/Order';
 
 export type CmBroadcastTextScreenConfig = ScreenBroadcastPositionConfig & ScreenBroadcastTextConfig;
@@ -17,13 +17,13 @@ export interface CmBroadcastScreenConfig extends CmBroadcastTextScreenConfig, Ba
 }
 
 export type CmBroadcastMonolineSlideOrdStrId =
-  `w${CmComOrderWid}l${CmComLinei}${`r${CmComNewlinerRepeati}` | ''}${`s${CmComNewlinerSamei}` | ''}`;
+  `o${CmComOrderWid}${`l${CmComLinei}` | ''}${`r${CmComNewlinerRepeati}` | ''}${`w${CmComNewlinerWordi}` | ''}`;
 
 export type CmBroadcastMonolineSlideSelectorId =
   | CmBroadcastMonolineSlideOrdSelectorId
   | CmBroadcastMonolineSlideLineSelectorId
   | CmBroadcastMonolineSlideRepeatSelectorId
-  | CmBroadcastMonolineSlideSameSelectorId;
+  | CmBroadcastMonolineSlideWordSelectorId;
 
 export type CmBroadcastMonolineSlideOrdSelectorId = [CmComOrderWid];
 
@@ -35,12 +35,12 @@ export type CmBroadcastMonolineSlideRepeatSelectorId =
   | CmBroadcastMonolineSlideLineSelectorId
   | [CmComOrderWid, CmComLinei, CmComNewlinerRepeati];
 
-export type CmBroadcastMonolineSlideSameSelectorId =
+export type CmBroadcastMonolineSlideWordSelectorId =
   | CmBroadcastMonolineSlideRepeatSelectorId
-  | [CmComOrderWid, CmComLinei, CmComNewlinerRepeati, CmComNewlinerSamei];
+  | [CmComOrderWid, CmComLinei, CmComNewlinerRepeati, CmComNewlinerWordi];
 
 export type CmBroadcastMonolineSlide = {
-  /** zero-samei technical id */
+  /** bare technical id */
   _id: CmBroadcastMonolineSlideOrdStrId;
   /** unique slide id */
   id: CmBroadcastMonolineSlideOrdStrId;
@@ -56,8 +56,8 @@ export type CmBroadcastMonolineSlide = {
   linei: CmComLinei;
   /** repeat order index */
   repeati: CmComNewlinerRepeati;
-  /** same line divide index */
-  samei: CmComNewlinerSamei;
+  /** wrap word index */
+  wordi: CmComNewlinerWordi;
   /** total from line index */
   fromLinei: CmComLinei;
   /** total to line index */

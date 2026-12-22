@@ -5,7 +5,7 @@ import {
   CmComLineiZero,
   CmComMod,
   CmComNewlinerRepeatiZero,
-  CmComNewlinerSameiZero,
+  CmComNewlinerWordiZero,
   CmComOrderWid,
   CmComOrderWidNever,
   CmComOrderWidZero,
@@ -42,13 +42,13 @@ const makeSlide = (
   text: '',
   linei: CmComLineiZero,
   repeati: CmComNewlinerRepeatiZero,
-  samei: CmComNewlinerSameiZero,
+  wordi: CmComNewlinerWordiZero,
   fromLinei: CmComLineiZero,
   toLinei: CmComLineiZero,
 });
 
 const makeStrId = (ordw: CmComOrderWid, linei: CmComLinei) =>
-  makeCmBroadcastMonolineSlideOrdLineStrId(ordw, linei, CmComNewlinerRepeatiZero, CmComNewlinerSameiZero);
+  makeCmBroadcastMonolineSlideOrdLineStrId(ordw, linei, CmComNewlinerRepeatiZero, CmComNewlinerWordiZero);
 
 const idA = makeStrId(CmComOrderWidZero, CmComLineiZero);
 const idB = makeStrId(CmComOrderWidNever, CmComLineiZero);
@@ -64,10 +64,16 @@ describe('takeCmBroadcastMonolineSlideByStrId', () => {
     expect(takeCmBroadcastMonolineSlideByStrId([makeSlide(idA, [idB])], idB)?.id).toBe(idA);
   });
 
-  it('picks the first slide sharing an ids member', () => {
-    const slides = [makeSlide(idA, [idX]), makeSlide(idB, [idX])];
+  it('prefers the slide whose primary id matches over an earlier slide ids member', () => {
+    const slides = [makeSlide(idA, [idX]), makeSlide(idX), makeSlide(idB, [idX])];
 
-    expect(takeCmBroadcastMonolineSlideByStrId(slides, idX)?.id).toBe(idA);
+    expect(takeCmBroadcastMonolineSlideByStrId(slides, idX)?.id).toBe(idX);
+  });
+
+  it('falls back to the first slide sharing an ids member when no primary id matches', () => {
+    const slides = [makeSlide(idA, [idZ]), makeSlide(idB, [idZ])];
+
+    expect(takeCmBroadcastMonolineSlideByStrId(slides, idZ)?.id).toBe(idA);
   });
 
   it('returns null when no slide is bound', () => {

@@ -10,7 +10,7 @@ export const takeCmBroadcastMonolineRealRepeatis = (
   selector: CmBroadcastMonolineSlideSelectorId,
 ) => {
   const linei = selector[1] ?? CmComLineiZero;
-  const samei = selector[3];
+  const wordi = selector[3];
 
   return new Set(
     cmComNewlinerRepeatiIds.filter(
@@ -18,7 +18,7 @@ export const takeCmBroadcastMonolineRealRepeatis = (
         repeati > 0 &&
         takeCmBroadcastMonolineSlideByStrId(
           slides,
-          makeCmBroadcastMonolineSlideOrdLineStrId(selector[0], linei, repeati, samei),
+          makeCmBroadcastMonolineSlideOrdLineStrId(selector[0], linei, repeati, wordi),
         ) !== null,
     ),
   );

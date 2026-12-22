@@ -12,7 +12,7 @@ export const addCmAudioMarkPlaceholdersToSlideMarkCounts = (
     forEachObjectEntries(takeCmAudioMarkPlaceholderTrackCounts(track), (key, count) => {
       if (!checkIsNumber(count)) return;
 
-      const strId = `w${key}` as CmBroadcastMonolineSlideOrdStrId;
+      const strId = `o${key}` as CmBroadcastMonolineSlideOrdStrId;
       countByStrId[strId] = (countByStrId[strId] ?? 0) + count;
     }),
   );

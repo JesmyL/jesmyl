@@ -3,7 +3,7 @@ import { CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
 import { checkIsArray, checkIsNumber, checkIsString } from 'shared/utils/checkIs';
 import { arrayByLength, objectEntries } from 'shared/utils/object.utils';
 
-const toStrId = (key: string) => `w${key}` as CmBroadcastMonolineSlideOrdStrId;
+const toStrId = (key: string) => `o${key}` as CmBroadcastMonolineSlideOrdStrId;
 
 export const takeCmEditorTabComAudioMarksPlaceholderSelectors = (
   track: CmComAudioMarkPlaceholderTrack | nil,

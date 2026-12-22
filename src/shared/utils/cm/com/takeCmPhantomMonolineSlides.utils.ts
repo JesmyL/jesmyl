@@ -7,8 +7,6 @@ import { takeCmBroadcastMonolineSlideBoundIds } from './takeCmBroadcastMonolineS
 import { takeCmPhantomFamilyLineSlides } from './takeCmPhantomFamilyLineSlides.utils';
 import { takeCmPhantomLevelsByRootWid } from './takeCmPhantomLevelsByRootWid.utils';
 
-// Фантомный слайд определяется по слайду-цели с теми же ordw, linei и samei — отличается только значением repeati; фантомная семья появляется за целевой семьёй, уровни по возрастанию repeati
-
 export const takeCmPhantomMonolineSlides = (
   slides: CmBroadcastMonolineSlide[],
   selectors: (CmComAudioMarkSelector | nil)[] | nil,
@@ -23,7 +21,7 @@ export const takeCmPhantomMonolineSlides = (
 
     [...levels].sort(itNumSort).forEach(repeati => {
       lineSlides.forEach(source => {
-        const id = makeCmBroadcastMonolineSlideOrdLineStrId(source.ord.wid, source.linei, repeati, source.samei);
+        const id = makeCmBroadcastMonolineSlideOrdLineStrId(source.ord.wid, source.linei, repeati, source.wordi);
         if (boundIds.has(id) || outerBoundIds?.has(id)) return;
 
         const base =
@@ -31,7 +29,7 @@ export const takeCmPhantomMonolineSlides = (
             slide =>
               slide.ord.wid === source.ord.wid &&
               slide.linei === source.linei &&
-              slide.samei === source.samei &&
+              slide.wordi === source.wordi &&
               !slide.repeati,
           ) ?? source;
 

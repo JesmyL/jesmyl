@@ -4,7 +4,8 @@ import {
   CmComLinei,
   CmComLineText,
   CmComNewlinerRepeati,
-  CmComNewlinerSameiZero,
+  CmComNewlinerWordi,
+  CmComNewlinerWordiZero,
   CmComOrderWid,
   CmComOrderWidNever,
   CmComTextSquareBracketsMode,
@@ -161,15 +162,10 @@ export class CmComTexts extends CmComChords {
       const lineWords = line.split(' ');
       let prevWordi = 0;
 
-      const fillSlide = () => {
+      const fillSlide = (wordi: CmComNewlinerWordi = CmComNewlinerWordiZero) => {
         prevInitWordi = 0;
-        const zeroSameId = makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, CmComNewlinerSameiZero);
-        const samei =
-          prevSlide?.lines.length && prevSlide?.ids.has(zeroSameId)
-            ? incrementNumber(prevSlide?.samei ?? CmComNewlinerSameiZero)
-            : CmComNewlinerSameiZero;
-
-        const id = makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, samei);
+        const id = makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, wordi);
+        const bareId = makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, null);
 
         prevSlide = {
           id,
@@ -178,11 +174,11 @@ export class CmComTexts extends CmComChords {
           ord,
           linei,
           repeati,
-          samei,
+          wordi,
           fromLinei: totalLinei,
           toLinei: incrementNumber(totalLinei),
           text: '',
-          _id: zeroSameId,
+          _id: bareId,
         };
 
         slides.push(prevSlide);
@@ -207,14 +203,21 @@ export class CmComTexts extends CmComChords {
       prevOrdw = ord.wid;
       prevOrdLinei = linei;
 
-      let samei = CmComNewlinerSameiZero;
       const resolvedSets = lineSets.get(expandLine);
       if (!resolvedSets) throw 'Newliner line sets are missing';
 
       const { currentSet } = resolvedSets;
+      const sentinel = lineWords.length + 10;
 
-      currentSet.union(new Set([lineWords.length + 10])).forEach(initWordi => {
-        if (prevInitWordi < 0 || !prevSlide) prevSlide = fillSlide();
+      currentSet.union(new Set([sentinel])).forEach(initWordi => {
+        if (prevInitWordi < 0 || !prevSlide) {
+          const newSlideWordi =
+            prevInitWordi < 0 && Math.abs(prevInitWordi) !== 1
+              ? (Math.abs(prevInitWordi) as CmComNewlinerWordi)
+              : CmComNewlinerWordiZero;
+          prevSlide = fillSlide(newSlideWordi);
+        }
+
         prevInitWordi = initWordi;
 
         const wordi = Math.abs(initWordi) - 1;
@@ -226,13 +229,10 @@ export class CmComTexts extends CmComChords {
         if (line) {
           prevSlide.toLinei = incrementNumber(totalLinei);
           prevSlide.lines.push(line);
-          samei = incrementNumber(samei);
 
-          prevSlide.ids.add(makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, samei));
-          if (samei)
-            prevSlide.ids.add(
-              makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, CmComNewlinerSameiZero),
-            );
+          const digit = initWordi === sentinel ? null : (Math.abs(initWordi) as CmComNewlinerWordi);
+          prevSlide.ids.add(makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, digit));
+          if (digit) prevSlide.ids.add(makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, null));
         }
       });
     });

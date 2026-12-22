@@ -7,9 +7,8 @@ import {
 } from 'shared/api';
 import { extractNumber } from 'shared/utils';
 import { checkIsArray, checkIsNil } from 'shared/utils/checkIs';
-import { addCmAudioMarkPlaceholdersToSlideMarkCounts } from 'shared/utils/cm/com/addCmAudioMarkPlaceholdersToSlideMarkCounts.utils';
 import { takeCmComAudioMarkPackTimeKey } from 'shared/utils/cm/com/takeCmComAudioMarkPackTimeKey.utils';
-import { takeSlideMarkCountByStrId } from 'shared/utils/cm/com/takeSlideMarkCountByStrId.utils';
+import { takeSlideMarkStateCountByStrId } from 'shared/utils/cm/com/takeSlideMarkStateCountByStrId.utils';
 import { objectKeys } from 'shared/utils/object.utils';
 
 export const takeCmEditorTabComAudioMarksMarkedCounts = (
@@ -42,9 +41,7 @@ export const takeCmEditorTabComAudioMarksMarkedCounts = (
     if (tupleMarksCount >= 3) isActive = true;
   });
 
-  const maxCountByStrId = takeSlideMarkCountByStrId(merged);
-  const countByStrId = { ...maxCountByStrId };
-  addCmAudioMarkPlaceholdersToSlideMarkCounts(countByStrId, amp);
+  const countByStrId = takeSlideMarkStateCountByStrId(merged, amp);
 
-  return { isActive, countByStrId, maxCountByStrId };
+  return { isActive, countByStrId };
 };

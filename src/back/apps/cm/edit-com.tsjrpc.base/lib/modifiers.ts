@@ -21,6 +21,7 @@ import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { checkIsString } from 'shared/utils/checkIs';
 import { checkIsEq } from 'shared/utils/checkIsEq';
 import { deepClone } from 'shared/utils/clone';
+import { makeStoredCmComSlideChanges } from 'shared/utils/cm/com/makeStoredCmComSlideChanges.utils';
 import { forEachObjectEntries } from 'shared/utils/object.utils';
 import { resetComwTiny, takeComwTiny } from '../../com.tiny';
 import { AccessRightRuleCheck } from '../rightsCheck.model';
@@ -82,6 +83,7 @@ export const modifyCom =
     });
 
     delete comUpdates.amp;
+    if (comUpdates.sc) comUpdates.sc = makeStoredCmComSlideChanges(comUpdates.sc);
 
     const mod = comUpdates.amMod ?? comUpdates.m;
 

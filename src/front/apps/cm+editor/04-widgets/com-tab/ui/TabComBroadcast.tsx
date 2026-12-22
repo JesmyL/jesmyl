@@ -32,7 +32,6 @@ import { useAtomValue } from 'atomaric';
 import React, { useMemo, useState } from 'react';
 import {
   CmComLinei,
-  CmComNewlinerSameiZero,
   CmComNewlinerWordi,
   CmComNewlinerWordiNewLine,
   CmComNewlinerWordiNotNewLine,
@@ -43,7 +42,7 @@ import { CmBroadcastMonolineSlideOrdStrId, CmComNewlinerSymbolFreeUpperCaseLine 
 import { TextCase } from 'shared/model/common';
 import { takeCmComSlideChangesMarks } from 'shared/utils/cm/com/takeCmComSlideChangesMarks.utils';
 import { CRUDOperation } from 'shared/utils/index/utils';
-import { incrementNumber, nagativeNumber } from 'shared/utils';
+import { nagativeNumber } from 'shared/utils';
 import { makeCmComTextInnerHtmlProp } from 'shared/utils/cm/com/const';
 import { groupCmExpandLines } from 'shared/utils/cm/com/groupCmExpandLines.utils';
 import { makeCmBroadcastMonolineSlideOrdLineStrId } from 'shared/utils/cm/com/makeCmBroadcastMonolineSlideOrdId';
@@ -100,8 +99,8 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
       fewLinesLen = 2;
     }
 
-    slides.forEach(({ linei, lines, ord, repeati, samei }) => {
-      const ordLineId = makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, samei);
+    slides.forEach(({ linei, lines, ord, repeati, wordi }) => {
+      const ordLineId = makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, wordi);
 
       if (lines.length > manyLinesLen) {
         warns[ordLineId] = ['text-x3 bg-xKO', translateEditorBase(EditorLocaleKey.ManyLines)];
@@ -135,9 +134,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
 
   const lineSlideChanges = useMemo(
     () =>
-      isCanReadSlideChanges
-        ? takeCmEditorComTabBroadcastLineChangePlacements(groups.flat(), slideChangesMarks)
-        : null,
+      isCanReadSlideChanges ? takeCmEditorComTabBroadcastLineChangePlacements(groups.flat(), slideChangesMarks) : null,
     [groups, isCanReadSlideChanges, slideChangesMarks],
   );
 
@@ -225,8 +222,6 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
           >
             {group?.map((expandLine, groupi) => {
               const { line: rawLine, ord, linei, repeati, totalLinei } = expandLine;
-              let samei = CmComNewlinerSameiZero;
-              let prevLineId = '';
               let lastChunkStrId: CmBroadcastMonolineSlideOrdStrId | nil = null;
 
               const props = { 'solid-ord-selector': ord.wid };
@@ -306,18 +301,12 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                 const neWordi = -wordi as CmComNewlinerWordi;
 
                 if (currentSet.has(neWordi) || isNeedHr) {
-                  const zeroOrdLineId = makeCmBroadcastMonolineSlideOrdLineStrId(
+                  const ordLineId = makeCmBroadcastMonolineSlideOrdLineStrId(
                     ord.wid,
                     linei,
                     repeati,
-                    CmComNewlinerSameiZero,
+                    wordi === CmComNewlinerWordiNotNewLine ? null : wordi,
                   );
-
-                  if (prevLineId === zeroOrdLineId) samei = incrementNumber(samei, 1);
-                  else samei = CmComNewlinerSameiZero;
-
-                  prevLineId = zeroOrdLineId;
-                  const ordLineId = makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, samei);
 
                   if (wordi !== CmComNewlinerWordiNotNewLine) lastChunkStrId = ordLineId;
 
@@ -380,14 +369,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                 />
               );
 
-              const zeroLineChunkId = makeCmBroadcastMonolineSlideOrdLineStrId(
-                ord.wid,
-                linei,
-                repeati,
-                CmComNewlinerSameiZero,
-              );
               const lineStartBreakNode = renderBreakButton(CmComNewlinerWordiNotNewLine, !groupi);
-              if (!prevLineId) prevLineId = zeroLineChunkId;
 
               return (
                 <React.Fragment key={groupi}>

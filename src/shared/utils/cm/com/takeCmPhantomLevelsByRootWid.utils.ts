@@ -21,9 +21,9 @@ export const takeCmPhantomLevelsByRootWid = (
     const repeati = selector[2] ?? CmComNewlinerRepeatiZero;
     if (!repeati || boundIds.has(strId)) return;
 
-    const samei = selector[3];
+    const wordi = selector[3];
     const target = slides.find(
-      slide => slide.ord.wid === selector[0] && slide.linei === selector[1] && slide.samei === (samei ?? 0),
+      slide => slide.ord.wid === selector[0] && slide.linei === selector[1] && slide.wordi === (wordi ?? 0),
     );
     if (!target) return;
 

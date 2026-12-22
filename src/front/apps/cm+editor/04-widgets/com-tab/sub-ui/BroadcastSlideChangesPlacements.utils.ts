@@ -1,12 +1,15 @@
+import { makeRegExp } from 'regexpert';
 import { CmComSlideChangeMark } from 'shared/api';
 import { CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
 import { checkIsCmBroadcastMonolineSlideOrdStrId } from 'shared/utils/cm/com/checkIsCmBroadcastMonolineSlideOrdStrId.utils';
 import { forEachObjectEntries } from 'shared/utils/object.utils';
 
-export const takeCmEditorComTabBroadcastSlideChangeStrIdBlockPrefix = (strId: CmBroadcastMonolineSlideOrdStrId) => {
-  const lineiMarkIndex = strId.indexOf('l');
-  return lineiMarkIndex < 0 ? strId : strId.slice(0, lineiMarkIndex);
+const takeStrIdPrefix = (strId: CmBroadcastMonolineSlideOrdStrId) => {
+  const match = strId.match(makeRegExp('/^o-?\\d+(?:\\.\\d+)?/'));
+  return match?.[0] ?? strId;
 };
+
+export const takeCmEditorComTabBroadcastSlideChangeStrIdBlockPrefix = takeStrIdPrefix;
 
 export const takeCmEditorComTabBroadcastMarkPlacements = <Item>(
   items: Item[],

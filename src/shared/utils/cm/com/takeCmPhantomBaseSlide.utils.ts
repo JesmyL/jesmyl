@@ -1,4 +1,4 @@
-import { CmComNewlinerSameiZero } from 'shared/api';
+import { CmComNewlinerWordiZero } from 'shared/api';
 import { CmBroadcastMonolineSlide, CmBroadcastMonolineSlideSelectorId } from 'shared/model/cm/broadcast';
 
 export const takeCmPhantomBaseSlide = (
@@ -7,9 +7,9 @@ export const takeCmPhantomBaseSlide = (
 ) => {
   if (!selector[2]) return null;
 
-  const samei = selector[3] ?? CmComNewlinerSameiZero;
+  const wordi = selector[3] ?? CmComNewlinerWordiZero;
   const target = slides.find(
-    slide => slide.ord.wid === selector[0] && slide.linei === selector[1] && slide.samei === samei,
+    slide => slide.ord.wid === selector[0] && slide.linei === selector[1] && slide.wordi === wordi,
   );
 
   if (!target) return null;
@@ -19,7 +19,7 @@ export const takeCmPhantomBaseSlide = (
       slide =>
         slide.ord.wid === target.ord.wid &&
         slide.linei === target.linei &&
-        slide.samei === target.samei &&
+        slide.wordi === target.wordi &&
         !slide.repeati,
     ) ?? target
   );

@@ -27,20 +27,19 @@ beforeEach(() => {
 
 describe('useCmEditorComSlideChanges', () => {
   it('normalizes fetched marks and refetches when the com changes', async () => {
-    state.raw = { 0: { w1l0: { t: 'old', x: 'Old', au: 7 } } };
+    state.raw = { 0: { '1': { t: 'old', x: 'Old', au: 7 } } };
 
-    const { result, rerender } = renderHook(
-      ({ mod }) => useCmEditorComSlideChanges(CmComWidZero, mod, true),
-      { initialProps: { mod: 1 } },
-    );
+    const { result, rerender } = renderHook(({ mod }) => useCmEditorComSlideChanges(CmComWidZero, mod, true), {
+      initialProps: { mod: 1 },
+    });
 
-    await waitFor(() => expect(result.current).toEqual({ 0: { w1l0: { t: 'old', x: 'Old', au: 7 } } }));
+    await waitFor(() => expect(result.current).toEqual({ 0: { o1: { t: 'old', x: 'Old', au: 7 } } }));
 
-    state.raw = { 0: { w1l0: { t: 'old', x: 'Old', au: 8 } } };
+    state.raw = { 0: { '1l2w3': { t: 'old', x: 'Old', au: 8 } } };
     rerender({ mod: 2 });
 
     await waitFor(() => expect(state.calls).toBe(2));
-    await waitFor(() => expect(result.current?.[0]?.w1l0?.au).toBe(8));
+    await waitFor(() => expect(result.current?.[0]?.o1l2w3?.au).toBe(8));
   });
 
   it('does not fetch without read access', () => {

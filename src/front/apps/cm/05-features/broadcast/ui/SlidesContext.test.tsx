@@ -177,10 +177,10 @@ describe('CmBroadcastSlidesContext', () => {
       'в храме',
       'Вступление',
     ]);
-    expect(state.slides.map(slide => slide?.id)).toEqual(['w11l0', 'w11l0s1', 'w22l0', 'w22l1', 'w33l0']);
+    expect(state.slides.map(slide => slide?.id)).toEqual(['o11', 'o11w3', 'o22', 'o22l1', 'o33']);
     expect(state.slidei).toBe(0);
     expect(state.nextSlidei).toBe(1);
-    expect(state.slideId).toBe('w11l0');
+    expect(state.slideId).toBe('o11');
     expect(state.html).toBe('Первая строка');
     expect(state.nextHtml).toBe('раз два');
     expect(state.hash).toBe('_ПЕРВАЯ СТРОКА');
@@ -192,19 +192,19 @@ describe('CmBroadcastSlidesContext', () => {
 
     await act(async () => takeState().toSlide(1));
 
-    expect(cmBroadcastCurrentSlideiAtom.get()).toEqual({ comw, slidei: 1, slideId: 'w11l0s1' });
+    expect(cmBroadcastCurrentSlideiAtom.get()).toEqual({ comw, slidei: 1, slideId: 'o11w3' });
     expect(takeState().slidei).toBe(1);
     expect(takeState().nextSlidei).toBe(2);
-    expect(takeState().slideId).toBe('w11l0s1');
+    expect(takeState().slideId).toBe('o11w3');
     expect(takeState().html).toBe('раз два');
     expect(takeState().nextHtml).toBe('Билитростью');
     expect(cmBroadcastSwitchBlockDirectionAtom.get()).toBe(HorizontalDirection.LeftToRight);
 
     await act(async () => takeState().toSlide(-1));
 
-    expect(cmBroadcastCurrentSlideiAtom.get()).toEqual({ comw, slidei: 0, slideId: 'w11l0' });
+    expect(cmBroadcastCurrentSlideiAtom.get()).toEqual({ comw, slidei: 0, slideId: 'o11' });
     expect(takeState().slidei).toBe(0);
-    expect(takeState().slideId).toBe('w11l0');
+    expect(takeState().slideId).toBe('o11');
     expect(takeState().html).toBe('Первая строка');
     expect(cmBroadcastSwitchBlockDirectionAtom.get()).toBe(HorizontalDirection.RightToLeft);
   });
@@ -214,29 +214,40 @@ describe('CmBroadcastSlidesContext', () => {
 
     await act(async () => takeState().setSlidei(4));
 
-    expect(cmBroadcastCurrentSlideiAtom.get()).toEqual({ comw, slidei: 4, slideId: 'w33l0' });
+    expect(cmBroadcastCurrentSlideiAtom.get()).toEqual({ comw, slidei: 4, slideId: 'o33' });
     expect(takeState().slidei).toBe(4);
-    expect(takeState().slideId).toBe('w33l0');
+    expect(takeState().slideId).toBe('o33');
     expect(takeState().html).toBe('Вступление');
     expect(takeState().slides[4]?.ord.isChBlock()).toBe(true);
     expect(cmBroadcastSwitchBlockDirectionAtom.get()).toBe(HorizontalDirection.LeftToRight);
 
     await act(async () => takeState().setSlidei(0));
 
-    expect(cmBroadcastCurrentSlideiAtom.get()).toEqual({ comw, slidei: 0, slideId: 'w11l0' });
+    expect(cmBroadcastCurrentSlideiAtom.get()).toEqual({ comw, slidei: 0, slideId: 'o11' });
     expect(takeState().html).toBe('Первая строка');
     expect(cmBroadcastSwitchBlockDirectionAtom.get()).toBe(HorizontalDirection.RightToLeft);
   });
 
   it('falls back to the slide that owns the stored slide id', () => {
-    cmBroadcastCurrentSlideiAtom.set({ comw, slidei: 2, slideId: 'w11l0s1' as CmBroadcastMonolineSlideOrdStrId });
+    cmBroadcastCurrentSlideiAtom.set({ comw, slidei: 2, slideId: 'o11w3' as CmBroadcastMonolineSlideOrdStrId });
 
     renderSlides();
     const state = takeState();
 
     expect(state.slidei).toBe(1);
-    expect(state.slideId).toBe('w11l0s1');
+    expect(state.slideId).toBe('o11w3');
     expect(state.html).toBe('раз два');
+  });
+
+  it('restores a stored slide id owned by a slide outside the neighbor fallback', () => {
+    cmBroadcastCurrentSlideiAtom.set({ comw, slidei: 0, slideId: 'o22l1' as CmBroadcastMonolineSlideOrdStrId });
+
+    renderSlides();
+    const state = takeState();
+
+    expect(state.slidei).toBe(3);
+    expect(state.slideId).toBe('o22l1');
+    expect(state.html).toBe('в храме');
   });
 
   it('skips the chord slide during hidden-chords navigation', async () => {
@@ -260,13 +271,13 @@ describe('CmBroadcastSlidesContext', () => {
     await act(async () => takeState().toSlide(1));
     await act(async () => takeState().toSlide(1));
 
-    expect(cmBroadcastCurrentSlideiAtom.get()).toEqual({ comw, slidei: 3, slideId: 'w22l0' });
+    expect(cmBroadcastCurrentSlideiAtom.get()).toEqual({ comw, slidei: 3, slideId: 'o22' });
     expect(takeState().slidei).toBe(3);
     expect(takeState().html).toBe('Билитростью');
 
     await act(async () => takeState().toSlide(-1));
 
-    expect(cmBroadcastCurrentSlideiAtom.get()).toEqual({ comw, slidei: 1, slideId: 'w11l0s1' });
+    expect(cmBroadcastCurrentSlideiAtom.get()).toEqual({ comw, slidei: 1, slideId: 'o11w3' });
     expect(takeState().slidei).toBe(1);
     expect(takeState().html).toBe('раз два');
     expect(cmBroadcastSwitchBlockDirectionAtom.get()).toBe(HorizontalDirection.RightToLeft);

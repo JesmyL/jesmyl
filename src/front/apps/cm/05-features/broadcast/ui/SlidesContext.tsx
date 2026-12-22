@@ -60,7 +60,7 @@ export const CmBroadcastSlidesContext = ({
         currentSlidei = currentSlidePos + 1;
 
         if (!checkIsHasCurrentSlideId()) {
-          currentSlidei = slides.findIndex(checkIsHasCurrentSlideId);
+          currentSlidei = slides.findIndex(slide => slide.ids.has(currentSlideId));
 
           if (!checkIsHasCurrentSlideId()) currentSlidei = currentSlidePos;
         }

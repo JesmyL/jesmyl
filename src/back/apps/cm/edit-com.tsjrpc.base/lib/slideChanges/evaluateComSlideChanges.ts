@@ -5,6 +5,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { CmComWid } from 'shared/api';
 import { Bool } from 'shared/enums';
 import { normalizeCmComSlideChanges } from 'shared/utils/cm/com/normalizeCmComSlideChanges.utils';
+import { makeStoredCmComSlideChanges } from 'shared/utils/cm/com/makeStoredCmComSlideChanges.utils';
 import { countCmComSlideChangesMarks } from 'shared/utils/cm/com/takeCmComSlideChangesMarks.utils';
 import { isComSlideChangesPushNeeded } from './comSlideChangesDecision.utils';
 import { sendComSlideChangesPush } from './sendComSlideChangesPush';
@@ -26,7 +27,7 @@ export const evaluateComSlideChanges = async (comw: CmComWid) => {
 
   await dbUpdate(
     comDB,
-    { sc: { ...sc, sh: Bool.True } },
+    { sc: makeStoredCmComSlideChanges({ ...sc, sh: Bool.True }) },
     and(eq(comDB.w, comw), sql`${comDB.sc}->>'dl' = ${String(sc.dl)}`)!,
   );
 };

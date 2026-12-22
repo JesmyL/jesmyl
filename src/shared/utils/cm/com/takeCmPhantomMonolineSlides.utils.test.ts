@@ -4,7 +4,7 @@ import {
   CmComLineiZero,
   CmComMod,
   CmComNewlinerRepeati,
-  CmComNewlinerSamei,
+  CmComNewlinerWordi,
   CmComOrderWid,
   CmComWidZero,
   Langi,
@@ -31,20 +31,20 @@ const stubCom = new CmCom(
 
 const makeOrd = (wid: number) => new CmComOrder({ top: { w: wid as CmComOrderWid }, header: () => '' }, stubCom);
 
-const sel = (ordw: number, linei: number, repeati: number, samei = 0) =>
+const sel = (ordw: number, linei: number, repeati: number, wordi = 0) =>
   makeCmBroadcastMonolineSlideOrdLineId(
     ordw as CmComOrderWid,
     linei as CmComLinei,
     repeati as CmComNewlinerRepeati,
-    samei as CmComNewlinerSamei,
+    wordi as CmComNewlinerWordi,
   );
 
-const strId = (ordw: number, linei: number, repeati = 0, samei = 0) =>
+const strId = (ordw: number, linei: number, repeati = 0, wordi = 0) =>
   makeCmBroadcastMonolineSlideOrdLineStrId(
     ordw as CmComOrderWid,
     linei as CmComLinei,
     repeati as CmComNewlinerRepeati,
-    samei as CmComNewlinerSamei,
+    wordi as CmComNewlinerWordi,
   );
 
 const makeSlide = (
@@ -53,10 +53,10 @@ const makeSlide = (
   repeati = 0,
   extraIds: CmBroadcastMonolineSlideOrdStrId[] = [],
   text = `line ${linei}`,
-  samei = 0,
+  wordi = 0,
 ): CmBroadcastMonolineSlide => {
   const ord = makeOrd(ordw);
-  const id = strId(ordw, linei, repeati, samei);
+  const id = strId(ordw, linei, repeati, wordi);
 
   return {
     _id: strId(ordw, linei, repeati),
@@ -67,7 +67,7 @@ const makeSlide = (
     text,
     linei: linei as CmComLinei,
     repeati: repeati as CmComNewlinerRepeati,
-    samei: samei as CmComNewlinerSamei,
+    wordi: wordi as CmComNewlinerWordi,
     fromLinei: linei as CmComLinei,
     toLinei: linei as CmComLinei,
     minText: makeSymbolFreeUpperCaseSlavicText(text),
@@ -139,24 +139,24 @@ describe('takeCmPhantomMonolineSlides', () => {
     expect(takeCmPhantomMonolineSlides(family(22), [sel(99, 1, 2)]).phantomSlides).toEqual([]);
   });
 
-  it('detects a nonzero-samei repeat mark and keeps the samei in its phantom', () => {
+  it('detects a nonzero-wordi repeat mark and keeps the wordi in its phantom', () => {
     const slides = [makeSlide(22, 1, 0, [], 'line one same', 1)];
     const { phantomSlides } = takeCmPhantomMonolineSlides(slides, [sel(22, 1, 2, 1)]);
 
     expect(phantomSlides.map(slide => slide.id)).toEqual([strId(22, 1, 2, 1)]);
-    expect(phantomSlides[0].samei).toBe(1);
+    expect(phantomSlides[0].wordi).toBe(1);
     expect(phantomSlides[0].repeati).toBe(2);
   });
 
-  it('dedupes nonzero-samei family lines into a single phantom', () => {
-    const slides = [makeSlide(22, 1, 0, [], 'base samei', 1), makeSlide(22, 1, 1, [], 'repeat samei', 1)];
+  it('dedupes nonzero-wordi family lines into a single phantom', () => {
+    const slides = [makeSlide(22, 1, 0, [], 'base wordi', 1), makeSlide(22, 1, 1, [], 'repeat wordi', 1)];
     const { phantomSlides } = takeCmPhantomMonolineSlides(slides, [sel(22, 1, 2, 1)]);
 
     expect(phantomSlides.map(slide => slide.id)).toEqual([strId(22, 1, 2, 1)]);
-    expect(phantomSlides[0].text).toBe('base samei');
+    expect(phantomSlides[0].text).toBe('base wordi');
   });
 
-  it('resolves a nonzero-samei base slide and refuses a zero-repeat selector', () => {
+  it('resolves a nonzero-wordi base slide and refuses a zero-repeat selector', () => {
     const slides = [makeSlide(22, 1, 0, [], 'base', 1), makeSlide(22, 1, 2, [], 'repeat', 1)];
 
     expect(takeCmPhantomBaseSlide(slides, sel(22, 1, 2, 1))?.id).toBe(strId(22, 1, 0, 1));

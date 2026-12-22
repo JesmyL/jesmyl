@@ -31,7 +31,7 @@ vi.mock('back/locales/back', () => ({
 }));
 
 const tool = { client: null, auth: undefined, visitInfo: undefined };
-const sc = { 0: { w1l0: { t: 'old', x: 'Old', au: 7 } } };
+const sc = { 0: { '1l2w3': { t: 'old', x: 'Old', au: 7 } } };
 
 beforeEach(() => {
   state.isHolder = true;

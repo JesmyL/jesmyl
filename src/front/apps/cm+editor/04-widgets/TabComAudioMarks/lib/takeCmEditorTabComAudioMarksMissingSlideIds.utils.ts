@@ -9,7 +9,7 @@ export const takeCmEditorTabComAudioMarksMissingSlideIds = (
   slides: CmBroadcastMonolineSlide[],
   amp?: CmComAudioMarkPlaceholders | nil,
 ) => {
-  const { isActive, countByStrId, maxCountByStrId } = takeCmEditorTabComAudioMarksMarkedCounts(marks, pending, amp);
+  const { isActive, countByStrId } = takeCmEditorTabComAudioMarksMarkedCounts(marks, pending, amp);
 
   if (!isActive)
     return {
@@ -17,7 +17,7 @@ export const takeCmEditorTabComAudioMarksMissingSlideIds = (
       completeSlideIds: new Set<CmBroadcastMonolineSlideOrdStrId>(),
     };
 
-  const { deficientIds, completeIds } = takeTimemarkGroupMarkStateSets(slides, countByStrId, maxCountByStrId);
+  const { deficientIds, completeIds } = takeTimemarkGroupMarkStateSets(slides, countByStrId);
 
   return { missingSlideIds: deficientIds, completeSlideIds: completeIds };
 };

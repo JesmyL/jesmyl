@@ -129,7 +129,7 @@ const liveComJson = {
       '115.9': [7, 0, 1],
       '14.52': [0, 1],
       '27.94': [0, 3],
-      '33.04': [0, 3, 0, 1],
+      '33.04': [0, 3, 0, 5],
       '41.44': [9, 1],
       '55.06': [2, 1],
       '61.95': [2, 2],
@@ -147,6 +147,7 @@ const liveComJson = {
 const localeStub = { [DynLocaleKey.CmComKind]: {} } as unknown as LocaleDynamic<Langi>;
 CmComOrders.getLangLocales = () => localeStub;
 
+const countByStrId = takeSlideMarkCountByStrId(takeFlatCmComAudioMarkPack(liveComJson.am));
 const makeCom = () =>
   new CmCom(
     { ...structuredClone(liveComJson), m: CmComMod.def, l: Langi.Ru } as unknown as IExportableCom,
@@ -154,8 +155,6 @@ const makeCom = () =>
     null,
     Bool.False,
   );
-
-const countByStrId = takeSlideMarkCountByStrId(takeFlatCmComAudioMarkPack(liveComJson.am));
 
 const rendered = (slides: CmBroadcastMonolineSlide[]) => slides.filter(slide => slide.ord.wid !== CmComOrderWidNever);
 

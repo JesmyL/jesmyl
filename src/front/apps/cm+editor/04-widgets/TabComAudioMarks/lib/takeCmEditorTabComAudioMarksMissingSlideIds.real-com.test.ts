@@ -6,7 +6,7 @@ import {
   CmComLinei,
   CmComMod,
   CmComNewlinerRepeati,
-  CmComNewlinerSamei,
+  CmComNewlinerWordi,
   CmComOrderWid,
   CmComTextReplacementScope,
   IExportableCom,
@@ -149,7 +149,7 @@ const strId = (ordw: number, linei: number, repeati = 0) =>
     ordw as CmComOrderWid,
     linei as CmComLinei,
     repeati as CmComNewlinerRepeati,
-    0 as CmComNewlinerSamei,
+    0 as CmComNewlinerWordi,
   );
 
 describe('takeCmEditorTabComAudioMarksMissingSlideIds on a real com', () => {
@@ -160,7 +160,7 @@ describe('takeCmEditorTabComAudioMarksMissingSlideIds on a real com', () => {
     expect(Object.hasOwn(trackMarks ?? {}, '0')).toBe(true);
     expect(Object.hasOwn(trackMarks ?? {}, '7.2')).toBe(true);
     expect(isActive).toBe(true);
-    expect(countByStrId).toEqual({ w8l0: 1, w0l0: 1, w1l0: 2, w9l0: 2, w2l0: 1, w6l0: 1 });
+    expect(countByStrId).toEqual({ o8: 1, o0: 1, o1: 2, o9: 2, o2: 1, o6: 1 });
 
     const { missingSlideIds, completeSlideIds } = takeCmEditorTabComAudioMarksMissingSlideIds(am, null, slides);
 

@@ -27,7 +27,7 @@ import {
   CmComMod,
   CmComNewlinerRepeati,
   CmComNewlinerRepeatiZero,
-  CmComNewlinerSamei,
+  CmComNewlinerWordi,
   CmComNewlinerStrConfig,
   CmComOrderWid,
   CmComWid,
@@ -89,7 +89,7 @@ const foreignVerseSelector = makeCmBroadcastMonolineSlideOrdLineId(
   verseOrdw,
   CmComLineiZero,
   CmComNewlinerRepeatiZero,
-  1 as CmComNewlinerSamei,
+  2 as CmComNewlinerWordi,
 );
 
 const markValue = (sel: unknown) => sel;
@@ -135,7 +135,7 @@ describe('useCmComAudioMarkSlides', () => {
     expect(audioSlides.map(({ time }) => time)).toEqual(markTimes);
     expect(markTimes).not.toContain(3000);
     expect(audioSlides.some(({ text }) => text.includes('#'))).toBe(false);
-    expect(audioSlides.at(2)?.slide?.id).toBe('w22l0');
+    expect(audioSlides.at(2)?.slide?.id).toBe('o22');
   });
 
   it("resolves the second breakdown's own marks when its namespace is requested", () => {
@@ -153,8 +153,8 @@ describe('useCmComAudioMarkSlides', () => {
     ]);
     expect(audioSlides.map(({ isChorded }) => isChorded)).toEqual([true, false, false, false, true, true, true]);
     expect(audioSlides.map(({ time }) => time)).toEqual(markTimes);
-    expect(audioSlides.at(2)?.slide?.id).toBe('w22l0');
-    expect(audioSlides.at(3)?.slide?.id).toBe('w22l0s1');
+    expect(audioSlides.at(2)?.slide?.id).toBe('o22');
+    expect(audioSlides.at(3)?.slide?.id).toBe('o22w2');
   });
 
   it('resolves a repeat mark to a phantom slide when the exact slide exists in no split', () => {
@@ -173,7 +173,7 @@ describe('useCmComAudioMarkSlides', () => {
     const { audioSlides, markTimes } = takeSlides();
 
     expect(markTimes).toEqual([2000, 8000]);
-    expect(audioSlides.at(1)?.slide?.id).toBe('w22l0r2');
+    expect(audioSlides.at(1)?.slide?.id).toBe('o22r2');
   });
 
   it('does not fabricate a phantom when the target line exists only in another split', () => {
@@ -181,7 +181,7 @@ describe('useCmComAudioMarkSlides', () => {
       verseOrdw,
       CmComLineiZero,
       2 as CmComNewlinerRepeati,
-      1 as CmComNewlinerSamei,
+      1 as CmComNewlinerWordi,
     );
     useAudioTrackMarksMock.mockReturnValue({
       comw,

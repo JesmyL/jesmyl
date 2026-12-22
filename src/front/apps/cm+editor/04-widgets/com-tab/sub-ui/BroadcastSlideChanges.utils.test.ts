@@ -9,7 +9,6 @@ import {
   CmComMod,
   CmComNewlinerRepeati,
   CmComNewlinerRepeatiZero,
-  CmComNewlinerSameiZero,
   CmComNewlinerWordi,
   CmComNewlinerWordiZero,
   CmComOrderWid,
@@ -166,7 +165,7 @@ const makeLine = (wid: CmComOrderWid, linei: CmComLinei, repeati: CmComNewlinerR
 });
 
 const makeSlide = (wid: CmComOrderWid, linei: CmComLinei, repeati: CmComNewlinerRepeati): CmBroadcastMonolineSlide => {
-  const id = makeCmBroadcastMonolineSlideOrdLineStrId(wid, linei, repeati, CmComNewlinerSameiZero);
+  const id = makeCmBroadcastMonolineSlideOrdLineStrId(wid, linei, repeati, CmComNewlinerWordiZero);
 
   return {
     _id: id,
@@ -177,7 +176,7 @@ const makeSlide = (wid: CmComOrderWid, linei: CmComLinei, repeati: CmComNewliner
     text: '',
     linei,
     repeati,
-    samei: CmComNewlinerSameiZero,
+    wordi: CmComNewlinerWordiZero,
     fromLinei: linei,
     toLinei: linei,
   };
@@ -201,28 +200,28 @@ describe('takeCmEditorComTabBroadcastLineChangePlacements', () => {
   it('places fractional-wid line-start marks on their own lines as group starts, chunk marks on break positions, and stale marks by family', () => {
     const line0 = makeLine(wid506, linei0, repeati1);
     const line1 = makeLine(wid506, linei1, repeati1);
-    const marks = makeMarks(['w5.06l0r1', 'w5.06l1r1', 'w5.06l1r1s1', 'w5.06l9r1', 'w6.04l0']);
+    const marks = makeMarks(['o5.06r1', 'o5.06l1r1', 'o5.06l1r1w3', 'o5.06l9r1', 'o6.04']);
 
     const placements = takeCmEditorComTabBroadcastLineChangePlacements([line0, line1], marks);
 
-    expect(placements.lineStartByItem.get(line0)).toEqual(['w5.06l0r1']);
-    expect(placements.lineStartByItem.get(line1)).toEqual(['w5.06l1r1']);
-    expect(placements.aboveByItem.get(line1)).toEqual(['w5.06l1r1s1']);
-    expect(placements.afterByItem.get(line1)).toEqual(['w5.06l9r1']);
+    expect(placements.lineStartByItem.get(line0)).toEqual(['o5.06r1']);
+    expect(placements.lineStartByItem.get(line1)).toEqual(['o5.06l1r1']);
+    expect(placements.aboveByItem.get(line1)).toEqual(['o5.06l1r1w3']);
+    expect(placements.afterByItem.get(line1)).toEqual(['o5.06l9r1']);
     expect(placements.afterByItem.get(line0)).toBeUndefined();
-    expect(placements.atEnd).toEqual(['w6.04l0']);
+    expect(placements.atEnd).toEqual(['o6.04']);
   });
 
   it('renders a line-start mark on its owning line group, never at the previous line tail', () => {
     const line0 = makeLine(wid506, linei0, repeati1);
     const line1 = makeLine(wid506, linei1, repeati1);
     const line2 = makeLine(wid506, incrementNumber(linei1, 1), repeati1);
-    const marks = makeMarks(['w5.06l1r1', 'w5.06l2r1']);
+    const marks = makeMarks(['o5.06l1r1', 'o5.06l2r1']);
 
     const placements = takeCmEditorComTabBroadcastLineChangePlacements([line0, line1, line2], marks);
 
-    expect(placements.lineStartByItem.get(line1)).toEqual(['w5.06l1r1']);
-    expect(placements.lineStartByItem.get(line2)).toEqual(['w5.06l2r1']);
+    expect(placements.lineStartByItem.get(line1)).toEqual(['o5.06l1r1']);
+    expect(placements.lineStartByItem.get(line2)).toEqual(['o5.06l2r1']);
     expect(placements.lineStartByItem.get(line0)).toBeUndefined();
     expect(placements.aboveByItem.size).toBe(0);
     expect(placements.afterByItem.size).toBe(0);
@@ -233,14 +232,14 @@ describe('takeCmEditorComTabBroadcastLineChangePlacements', () => {
     const lineR1L0 = makeLine(wid506, linei0, repeati1);
     const lineR1L1 = makeLine(wid506, linei1, repeati1);
     const line604 = makeLine(wid604, linei0, CmComNewlinerRepeatiZero);
-    const marks = makeMarks(['w5.06l0r1', 'w5.06l1r1s2', 'w6.04l0', 'w5.06l8r1']);
+    const marks = makeMarks(['o5.06r1', 'o5.06l1r1w2', 'o6.04', 'o5.06l8r1']);
 
     const placements = takeCmEditorComTabBroadcastLineChangePlacements([lineR1L0, lineR1L1, line604], marks);
 
-    expect(placements.lineStartByItem.get(lineR1L0)).toEqual(['w5.06l0r1']);
-    expect(placements.lineStartByItem.get(line604)).toEqual(['w6.04l0']);
-    expect(placements.aboveByItem.get(lineR1L1)).toEqual(['w5.06l1r1s2']);
-    expect(placements.afterByItem.get(lineR1L1)).toEqual(['w5.06l8r1']);
+    expect(placements.lineStartByItem.get(lineR1L0)).toEqual(['o5.06r1']);
+    expect(placements.lineStartByItem.get(line604)).toEqual(['o6.04']);
+    expect(placements.aboveByItem.get(lineR1L1)).toEqual(['o5.06l1r1w2']);
+    expect(placements.afterByItem.get(lineR1L1)).toEqual(['o5.06l8r1']);
     expect(placements.atEnd).toEqual([]);
   });
 });
@@ -249,13 +248,13 @@ describe('takeCmEditorComTabBroadcastSlideChangePlacements', () => {
   it('places fractional-wid slide marks and groups stale marks by family', () => {
     const slide604 = makeSlide(wid604, linei0, CmComNewlinerRepeatiZero);
     const slide506 = makeSlide(wid506, linei1, repeati1);
-    const marks = makeMarks(['w6.04l0', 'w5.06l1r1', 'w5.06l7r1']);
+    const marks = makeMarks(['o6.04', 'o5.06l1r1', 'o5.06l7r1']);
 
     const placements = takeCmEditorComTabBroadcastSlideChangePlacements([slide604, slide506], marks);
 
-    expect(placements.aboveByItem.get(slide604)).toEqual(['w6.04l0']);
-    expect(placements.aboveByItem.get(slide506)).toEqual(['w5.06l1r1']);
-    expect(placements.afterByItem.get(slide506)).toEqual(['w5.06l7r1']);
+    expect(placements.aboveByItem.get(slide604)).toEqual(['o6.04']);
+    expect(placements.aboveByItem.get(slide506)).toEqual(['o5.06l1r1']);
+    expect(placements.afterByItem.get(slide506)).toEqual(['o5.06l7r1']);
     expect(placements.atEnd).toEqual([]);
   });
 });
@@ -328,21 +327,21 @@ describe('CmEditorComTabComBroadcast slide change marks', () => {
 
     const { container } = render(
       createElement(CmEditorComTabComBroadcast, {
-        ccom: makeBroadcastCom(['w5.06l0r1', 'w5.06l1r1'], [line0, line1], lineSets),
+        ccom: makeBroadcastCom(['o5.06r1', 'o5.06l1r1'], [line0, line1], lineSets),
       }),
     );
 
-    expect(takeMarkGroup(container, 'w5.06l0r1')).toBe('line-0');
-    expect(takeMarkGroup(container, 'w5.06l1r1')).toBe('line-1');
+    expect(takeMarkGroup(container, 'o5.06r1')).toBe('line-0');
+    expect(takeMarkGroup(container, 'o5.06l1r1')).toBe('line-1');
     expect(takeTokenFlow(container)).toEqual([
       'Вторая',
       'строка',
-      'w5.06l0r1',
+      'o5.06r1',
       'Строка',
       'под',
       'номером',
       'три',
-      'w5.06l1r1',
+      'o5.06l1r1',
     ]);
   });
 
@@ -354,7 +353,7 @@ describe('CmEditorComTabComBroadcast slide change marks', () => {
 
     const { container } = render(
       createElement(CmEditorComTabComBroadcast, {
-        ccom: makeBroadcastCom(['w5.06l1r1', 'w5.06l1r1s1', 'w5.06l1r1s2'], [line], lineSets),
+        ccom: makeBroadcastCom(['o5.06l1r1', 'o5.06l1r1w3', 'o5.06l1r1w4'], [line], lineSets),
       }),
     );
 
@@ -362,10 +361,10 @@ describe('CmEditorComTabComBroadcast slide change marks', () => {
       'Строка',
       'под',
       'номером',
-      'w5.06l1r1s1',
+      'o5.06l1r1w3',
       'три',
-      'w5.06l1r1s2',
-      'w5.06l1r1',
+      'o5.06l1r1w4',
+      'o5.06l1r1',
     ]);
   });
 });

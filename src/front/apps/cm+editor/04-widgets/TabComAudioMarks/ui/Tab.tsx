@@ -49,7 +49,6 @@ import {
 import { Bool } from 'shared/enums';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
-import { CmBroadcastMonolineSlide } from 'shared/model/cm/broadcast';
 import { TextCase } from 'shared/model/common';
 import { convertSecondsInStrTime, iife, wait } from 'shared/utils';
 import { checkIsNil, checkIsNotNil, checkIsString } from 'shared/utils/checkIs';
@@ -62,11 +61,12 @@ import {
   makeCmBroadcastMonolineSlideOrdLineId,
 } from 'shared/utils/cm/com/makeCmBroadcastMonolineSlideOrdId';
 import { lazyInit } from 'shared/utils/lazyInit';
-import { arrayByLength, forEachObjectEntries } from 'shared/utils/object.utils';
+import { arrayByLength } from 'shared/utils/object.utils';
 import { toast } from 'sonner';
 import { twMerge } from 'tailwind-merge';
 import { takeCmEditorTabComAudioMarksPlaceholderStacks } from '../lib/takeCmEditorTabComAudioMarksPlaceholderStacks.utils';
 import { takeCmEditorTabComAudioMarksOtherNameSpaceiIndex } from '../lib/takeCmEditorTabComAudioMarksOtherNameSpaceiIndex.utils';
+import { takeCmEditorTabComAudioMarksAnchorSlideId } from '../lib/takeCmEditorTabComAudioMarksAnchorSlideId.utils';
 import { useCmEditorTabComAudioMarksMissingSlideIds } from '../lib/useCmEditorTabComAudioMarksMissingSlideIds';
 import { CmEditorTabComAudioMarksShowSlideListButton } from './ShowSlideListButton';
 
@@ -80,7 +80,7 @@ export const CmEditorTabComAudioMarks = iife(() => {
     const isCanCreate = checkAccess(AccessRightRule.CmComAudioMarks, CRUDOperation.C);
     const isCanUpdate = checkAccess(AccessRightRule.CmComAudioMarks, CRUDOperation.U);
     const { src: editSrc, setSrc: setEditSrc } = useCmEditorComSrcSearchParam();
-    const { slideIdTimeSetDict, markTimes } = useCmComMarkTextValuesMaker(
+    const { slideIdTimeSetDict, markTimes, srcMarks } = useCmComMarkTextValuesMaker(
       ccom,
       editSrc,
       TextCase.AsIs,
@@ -142,21 +142,17 @@ export const CmEditorTabComAudioMarks = iife(() => {
       [slides],
     );
 
-    const anchorSlideId = useMemo(() => {
-      if (checkIsNil(pinTime)) return null;
-
-      const slideIdByTime = new Map<CmComAudioMarkPackTime, CmBroadcastMonolineSlide['id']>();
-      forEachObjectEntries(slideIdTimeSetDict, (slideId, times) => {
-        if (!renderedSlideIds.has(slideId)) return;
-        times?.forEach(time => slideIdByTime.set(time, slideId));
-      });
-
-      if (slideIdByTime.has(pinTime)) return null;
-
-      const anchorTime = markTimes.findLast(time => time < pinTime && slideIdByTime.has(time));
-
-      return checkIsNotNil(anchorTime) ? (slideIdByTime.get(anchorTime) ?? null) : null;
-    }, [markTimes, pinTime, renderedSlideIds, slideIdTimeSetDict]);
+    const anchorSlideId = useMemo(
+      () =>
+        takeCmEditorTabComAudioMarksAnchorSlideId({
+          pinTime,
+          markTimes,
+          slideIdTimeSetDict,
+          renderedSlideIds,
+          selector: checkIsNil(pinTime) ? null : srcMarks?.[takeCmComAudioMarkPackTimeKey(pinTime)],
+        }),
+      [markTimes, pinTime, renderedSlideIds, slideIdTimeSetDict, srcMarks],
+    );
 
     const addPlaceholder = useCmEditorComAudioPlaceholderAddConfirm(ccom.wid, editSrc);
 
@@ -252,9 +248,9 @@ export const CmEditorTabComAudioMarks = iife(() => {
 
             {audioMarkButtons?.afterIdDict.before}
 
-            {slides?.slides?.map(({ text, id, ord, linei, repeati, samei, ids }) => {
+            {slides?.slides?.map(({ text, id, ord, linei, repeati, wordi }) => {
               if (ord.wid === CmComOrderWidNever) return;
-              const selector = makeCmBroadcastMonolineSlideOrdLineId(ord.wid, linei, repeati, samei);
+              const selector = makeCmBroadcastMonolineSlideOrdLineId(ord.wid, linei, repeati, wordi);
 
               return (
                 <div
@@ -320,8 +316,7 @@ export const CmEditorTabComAudioMarks = iife(() => {
                     {...makeCmComTextInnerHtmlProp(text)}
                   />
 
-                  {audioMarkButtons &&
-                    Array.from(new Set([id, ...ids])).map(afterId => audioMarkButtons.afterIdDict[afterId])}
+                  {audioMarkButtons && audioMarkButtons.afterIdDict[id]}
                 </div>
               );
             })}

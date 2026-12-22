@@ -80,18 +80,18 @@ import { HorizontalDirection } from '#shared/model/Direction';
 import { CmBroadcastSlideLine } from '$cm/features/BroadcastSlideLine';
 import { cmShowChordedSlideModeAtom } from '$cm/shared/state';
 import { cmBroadcastDefaultConfig } from '$cm/shared/const/broadcast';
-import { CmComLinei, CmComNewlinerRepeati, CmComNewlinerSamei, CmComOrderWid } from 'shared/api';
+import { CmComLinei, CmComNewlinerRepeati, CmComNewlinerWordi, CmComOrderWid } from 'shared/api';
 import { CmBroadcastMonolineSlide } from 'shared/model/cm/broadcast';
 import { makeCmBroadcastMonolineSlideOrdLineStrId } from 'shared/utils/cm/com/makeCmBroadcastMonolineSlideOrdId';
 import { cmBroadcastSubConfigNext } from '../const/defaults';
 import { CmBroadcastScreen } from './Screen';
 
-const makeSlide = (ordw: number, linei: number, samei: number, text: string): CmBroadcastMonolineSlide => {
+const makeSlide = (ordw: number, linei: number, wordi: number, text: string): CmBroadcastMonolineSlide => {
   const id = makeCmBroadcastMonolineSlideOrdLineStrId(
     ordw as CmComOrderWid,
     linei as CmComLinei,
     null,
-    samei as CmComNewlinerSamei,
+    wordi as CmComNewlinerWordi,
   );
 
   return {
@@ -103,7 +103,7 @@ const makeSlide = (ordw: number, linei: number, samei: number, text: string): Cm
     text,
     linei: linei as CmComLinei,
     repeati: 0 as CmComNewlinerRepeati,
-    samei: samei as CmComNewlinerSamei,
+    wordi: wordi as CmComNewlinerWordi,
     fromLinei: linei as CmComLinei,
     toLinei: (linei + 1) as CmComLinei,
   };

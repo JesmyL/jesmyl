@@ -12,11 +12,11 @@ import {
 } from './BroadcastSlideChangesPlacements.utils';
 
 const takeStrIdParts = (strId: CmBroadcastMonolineSlideOrdStrId) => {
-  const match = strId.match(makeRegExp('/^w(-?\\d+(?:\\.\\d+)?)l(-?\\d+)(?:r(\\d+))?(?:s(\\d+))?$/'));
+  const match = strId.match(makeRegExp('/^o(-?\\d+(?:\\.\\d+)?)(?:l(-?\\d+))?(?:r(\\d+))?(?:w(\\d+))?$/'));
   if (!match) return null;
   return {
     ordw: Number(match[1]),
-    linei: Number(match[2]),
+    linei: Number(match[2] ?? 0),
     repeati: Number(match[3] ?? 0),
     isLineStartChunk: match[4] == null,
   };
@@ -41,7 +41,7 @@ export const takeCmEditorComTabBroadcastLineChangePlacements = (
     lines,
     marks,
     isLineMatch,
-    line => `w${line.ord.wid}`,
+    line => `o${line.ord.wid}`,
     (_line, strId) => (takeStrIdParts(strId)?.isLineStartChunk ? lineStartByItem : undefined),
   );
 
