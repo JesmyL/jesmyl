@@ -4,10 +4,12 @@ import { cmScheduleEventProblemFilterKeys } from './cmScheduleEventProblemFilter
 import { cmSmartSearchFilterDict } from './cmSmartSearchFilterDict';
 import { takeTextReplacementErrorsComws } from './takeTextReplacementErrorsComws';
 
-export const takeCmScheduleEventProblemFilterDict = async () => {
+export const takeCmScheduleEventProblemFilterDict = async (
+  keys: BackLocaleKey[] = cmScheduleEventProblemFilterKeys,
+) => {
   const problemFilterDict: PRecord<CmComWid, BackLocaleKey[]> = {};
 
-  for (const key of cmScheduleEventProblemFilterKeys) {
+  for (const key of keys) {
     const entry = cmSmartSearchFilterDict[key];
     if (!entry) throw 'Smart search filter entry is missing';
 

@@ -4,9 +4,10 @@ import { ScheduleWidgetDayEventMi, ScheduleWidgetDayi } from 'shared/api/complec
 import { CmSchEvComProblems } from 'shared/api/tsjrpc/cm/edit-com-externals.model';
 import { CmEditorComTab } from 'shared/model/cm/cm-editor-com-tab.enum';
 import { SchId } from 'back/drizzle/schema/schedule';
+import { cmSmartSearchErrorPriorityKeys } from '../smart-search/cmSmartSearchFilterOrder';
 import { cmSmartSearchFilterDict } from '../smart-search/cmSmartSearchFilterDict';
 import { takeCmScheduleEventProblemFilterDict } from '../smart-search/takeCmScheduleEventProblemFilterDict';
-import { takeCmScheduleEventReadableFilterKeys } from '../smart-search/takeCmScheduleEventReadableFilterKeys';
+import { takeReadableSmartSearchFilterKeys } from '../smart-search/takeReadableSmartSearchFilterKeys';
 import { takeCmSchEvComws } from './takeCmSchEvComws';
 
 export const takeCmSchEvComProblems = async (
@@ -18,23 +19,23 @@ export const takeCmSchEvComProblems = async (
 ) => {
   const problems: CmSchEvComProblems = {};
 
-  const readableKeys = await takeCmScheduleEventReadableFilterKeys(auth?.login);
+  const readableKeys = await takeReadableSmartSearchFilterKeys(cmSmartSearchErrorPriorityKeys, auth?.login);
   if (!readableKeys.length) return problems;
 
   const comws = await takeCmSchEvComws(schId, dayi, eventMi);
   if (!comws.length) return problems;
 
   const readableKeySet = new Set(readableKeys);
-  const problemFilterDict = await takeCmScheduleEventProblemFilterDict();
+  const problemFilterDict = await takeCmScheduleEventProblemFilterDict(cmSmartSearchErrorPriorityKeys);
 
   for (const comw of comws) {
-    const keys = (problemFilterDict[comw] ?? []).filter(key => readableKeySet.has(key));
-    const firstKey = keys[0];
-    if (!firstKey) continue;
+    const matchedKeySet = new Set(problemFilterDict[comw] ?? []);
+    const topKey = cmSmartSearchErrorPriorityKeys.find(key => readableKeySet.has(key) && matchedKeySet.has(key));
+    if (!topKey) continue;
 
     problems[comw] = {
-      titles: keys.map(key => translateBackTexts(langi ?? undefined, key)),
-      tab: cmSmartSearchFilterDict[firstKey]?.tab ?? CmEditorComTab.Watch,
+      titles: [translateBackTexts(langi ?? undefined, topKey)],
+      tab: cmSmartSearchFilterDict[topKey]?.tab ?? CmEditorComTab.Watch,
     };
   }
 

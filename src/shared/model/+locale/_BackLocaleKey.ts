@@ -598,4 +598,6 @@ export const enum BackLocaleKey {
   CmComCorrectsPushChanges = 509,
   /** С пометками изменений слайдов */
   CmSmartSearchSlideChangeMarks = 510,
+  /** Любые ошибки */
+  CmSmartSearchAnyErrors = 512,
 }

@@ -150,7 +150,7 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
 
           if (!(await checkAuthUserAccessRight(auth, takeCmSmartSearchFilterScope(entry), CRUDOperation.R))) throw '';
 
-          return { value: await entry.action(visitInfo) };
+          return { value: await entry.action(visitInfo, auth?.login) };
         },
         getNlSmallWords: async (_, { auth }) => {
           if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmEditor, CRUDOperation.R)) throw '';

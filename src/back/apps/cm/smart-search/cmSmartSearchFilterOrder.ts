@@ -1,18 +1,23 @@
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 
-export const cmSmartSearchFilterOrder: BackLocaleKey[] = [
-  BackLocaleKey.CmSmartSearchNoSecondTextSplit,
-  BackLocaleKey.CmSmartSearchNoTextSplits,
+export const cmSmartSearchErrorPriorityKeys: BackLocaleKey[] = [
   BackLocaleKey.CmSmartSearchIncorrectChords,
-  BackLocaleKey.CmSmartSearchTooFewSlides,
-  BackLocaleKey.CmSmartSearchImpreciseMarkTimes,
-  BackLocaleKey.CmSmartSearchAnchorsAndAnchorPlus,
-  BackLocaleKey.CmSmartSearchNoAudio,
-  BackLocaleKey.CmSmartSearchNoTrackTimemarks,
   BackLocaleKey.CmSmartSearchChordsMismatch,
   BackLocaleKey.CmSmartSearchIncorrectYoYe,
   BackLocaleKey.CmSmartSearchTextReplacements,
-  BackLocaleKey.CmSmartSearchHiddenBlocks,
   BackLocaleKey.CmSmartSearchAwkwardLineBreaks,
+  BackLocaleKey.CmSmartSearchTooFewSlides,
+  BackLocaleKey.CmSmartSearchNoSecondTextSplit,
+  BackLocaleKey.CmSmartSearchNoTextSplits,
+  BackLocaleKey.CmSmartSearchImpreciseMarkTimes,
+  BackLocaleKey.CmSmartSearchNoTrackTimemarks,
   BackLocaleKey.CmSmartSearchSlideChangeMarks,
+];
+
+export const cmSmartSearchFilterOrder: BackLocaleKey[] = [
+  BackLocaleKey.CmSmartSearchAnyErrors,
+  ...cmSmartSearchErrorPriorityKeys,
+  BackLocaleKey.CmSmartSearchAnchorsAndAnchorPlus,
+  BackLocaleKey.CmSmartSearchNoAudio,
+  BackLocaleKey.CmSmartSearchHiddenBlocks,
 ];

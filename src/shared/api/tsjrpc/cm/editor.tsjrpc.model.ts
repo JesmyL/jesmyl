@@ -31,6 +31,7 @@ export type CmEditorTsjrpcModel = {
     error?: PRecord<CmComWid, string>;
     dsc?: PRecord<CmComWid, string>;
     query?: PRecord<CmComWid, string>;
+    tabs?: PRecord<CmComWid, CmEditorComTab>;
   };
   getNlSmallWords: () => string[];
 

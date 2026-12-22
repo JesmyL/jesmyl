@@ -1,9 +1,10 @@
 export { cmScheduleEventProblemFilterKeys } from './cmScheduleEventProblemFilterKeys';
 export { nlSmallWords } from './nlSmallWords';
 export { cmSmartSearchFilterDict } from './cmSmartSearchFilterDict';
-export { cmSmartSearchFilterOrder } from './cmSmartSearchFilterOrder';
+export { cmSmartSearchErrorPriorityKeys, cmSmartSearchFilterOrder } from './cmSmartSearchFilterOrder';
 export { takeCmScheduleEventProblemFilterDict } from './takeCmScheduleEventProblemFilterDict';
 export { takeCmScheduleEventReadableFilterKeys } from './takeCmScheduleEventReadableFilterKeys';
+export { takeReadableSmartSearchFilterKeys } from './takeReadableSmartSearchFilterKeys';
 export { takeCmSmartSearchFilterScope } from './takeCmSmartSearchFilterScope';
 export type {
   CmSmartSearchFilterAction,

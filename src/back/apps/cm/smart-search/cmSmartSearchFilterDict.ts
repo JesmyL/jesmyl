@@ -3,6 +3,7 @@ import { CmEditorComTab } from 'shared/model/cm/cm-editor-com-tab.enum';
 import { CmSmartSearchFilterDict } from './cmSmartSearchFilter.model';
 import { makeCmSmartSearchFilterAction } from './makeCmSmartSearchFilterAction.utils';
 import { takeAnchorsAndAnchorPlusComws } from './takeAnchorsAndAnchorPlusComws';
+import { takeAnyErrorsComws } from './takeAnyErrorsComws';
 import { takeAwkwardLineBreaksComws } from './takeAwkwardLineBreaksComws';
 import { takeChordsMismatchComws } from './takeChordsMismatchComws';
 import { takeHiddenBlocksComws } from './takeHiddenBlocksComws';
@@ -17,6 +18,10 @@ import { takeTextSplitComws } from './takeTextSplitComws';
 import { takeTooFewSlidesComws } from './takeTooFewSlidesComws';
 
 export const cmSmartSearchFilterDict: CmSmartSearchFilterDict = {
+  [BackLocaleKey.CmSmartSearchAnyErrors]: {
+    action: (visitInfo, login) => takeAnyErrorsComws(visitInfo, login),
+  },
+
   [BackLocaleKey.CmSmartSearchNoSecondTextSplit]: {
     action: makeCmSmartSearchFilterAction(() => takeTextSplitComws(true)),
     tab: CmEditorComTab.Tr,
@@ -86,4 +91,5 @@ export const cmSmartSearchFilterDict: CmSmartSearchFilterDict = {
     action: makeCmSmartSearchFilterAction(takeSlideChangeMarksComws),
     tab: CmEditorComTab.Tr,
   },
+
 };

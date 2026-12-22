@@ -17,7 +17,7 @@ export const CmEditorCompositionsSmartSearchContent = ({ term }: { term: string 
   const filterId = useAtomValue(smartSearchFilterIdAtom);
   const comTab = useCmEditorSmartSearchFilters()?.find(filter => filter.id === filterId)?.tab ?? CmEditorComTab.Watch;
   const { data, error: queryError, isError, isPending } = useCmEditorSmartSearchComws();
-  const navigateToCom = useCmEditorCompositionsSmartSearchComNavigate(data?.query, comTab);
+  const navigateToCom = useCmEditorCompositionsSmartSearchComNavigate(data?.query, comTab, data?.tabs);
 
   useEffect(() => {
     if (isError) toast('' + queryError, makeToastKOMoodConfig());
