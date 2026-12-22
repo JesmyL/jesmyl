@@ -71,6 +71,11 @@ export const makeCmAudioMarkControlButtonsContextControls = ({
     new Set([...objectKeys(comMarks).map(extractNumber), ...objectKeys(pendingMarks).map(extractNumber)]),
   ).sort(itNumSort);
 
+  const timeSlides = objectKeys(timeSlideDict)
+    .map(time => ({ time: extractNumber(time), slide: timeSlideDict[time] }))
+    .filter(pair => checkIsNotNil(pair.slide))
+    .sort((left, right) => left.time - right.time);
+
   times.forEach((time, timei) => {
     const timeKey = takeCmComAudioMarkPackTimeKey(time);
     const isConfirmed = Object.hasOwn(comMarks, timeKey);
@@ -82,6 +87,7 @@ export const makeCmAudioMarkControlButtonsContextControls = ({
 
     if (checkIsNil(selector) || (props.isHideShortTime && titleProps.isShortTime)) return;
     const className = titleProps.isShortTime && 'text-xKO';
+    const timeAnchorId = timeSlides.findLast(pair => pair.time <= time)?.slide?.id ?? 'before';
 
     const make = (node: React.ReactNode, isUnknownMark?: boolean) =>
       props.mapNode(
@@ -111,13 +117,14 @@ export const makeCmAudioMarkControlButtonsContextControls = ({
 
       const value = make(<span className={className || 'text-x3'}>{titleProps.title}</span>);
 
-      if (value)
+      if (value) {
         if (checkIsArray(prevSelectorOrBefore)) {
-          (afterIdDict[convertCmBroadcastMonolineSlideOrdLineId(prevSelectorOrBefore)] ??= []).push(value);
           (afterIdDict[prevSelectorOrBefore[0]] ??= []).push(value);
+          if (timeAnchorId !== 'before') (afterIdDict[timeAnchorId] ??= []).push(value);
         } else {
-          (afterIdDict[prevSelectorOrBefore] ??= []).push(value);
+          (afterIdDict[timeAnchorId] ??= []).push(value);
         }
+      }
 
       return;
     }
@@ -136,13 +143,7 @@ export const makeCmAudioMarkControlButtonsContextControls = ({
     } else {
       const unknownValue = make('', true);
 
-      if (unknownValue) {
-        const prevSlideId = checkIsArray(prevSelectorOrBefore)
-          ? convertCmBroadcastMonolineSlideOrdLineId(prevSelectorOrBefore)
-          : 'before';
-
-        (afterIdDict[prevSlideId] ??= []).push(unknownValue);
-      }
+      if (unknownValue) (afterIdDict[timeAnchorId] ??= []).push(unknownValue);
     }
 
     prevSelectorOrBefore = selector;
