@@ -23,6 +23,7 @@ export const CmEditorComAudioMarksRedactorOpenTimeConfiguratorModalInner = (
         currentTime={currentTime}
         src={state.src}
         comw={state.com.wid}
+        selector={state.selector}
       />
     </>
   );

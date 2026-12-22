@@ -1,6 +1,7 @@
 import { CRUDOperation } from 'shared/utils/index/utils';
 import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
+import { CopyTextButton } from '#shared/ui/CopyTextButton';
 import { ModalBody, ModalFooter } from '#shared/ui/modal';
 import { CmAudioSrc, CmComWid } from 'shared/api';
 import { CmBroadcastMonolineSlide, CmBroadcastMonolineSlideOrdStrId } from 'shared/model/cm/broadcast';
@@ -32,7 +33,15 @@ export const CmEditorComAudioMarkPlaceholderSettingsModalInner = ({ comw, src, s
         )}
       </ModalBody>
       {isCanDelete && (
-        <ModalFooter>
+        <ModalFooter className="gap-5">
+          {strId && (
+            <CopyTextButton
+              text={strId}
+              description={strId}
+              withoutIcon
+              className="opacity-50"
+            />
+          )}
           <CmEditorComAudioMarkPlaceholderSettingsDeleteButton
             comw={comw}
             src={src}
