@@ -6,7 +6,6 @@ import {
   CmComLineText,
   CmComLinei,
   CmComNewlinerRepeati,
-  CmComNewlinerWordi,
   CmComTextSquareBracketsMode,
   InheritancableOrder,
   OrderRepeats,
@@ -324,23 +323,15 @@ export class CmComOrder extends CmComOrderWidClass<CmComOrder> {
     let firstSet;
     let currentSet = ownSet;
 
-    const upperLine = (setHolder[line] ??= makeCmComClearLineText(line));
-    const origUpperLine =
-      originalLine == null ? null : (setHolder[originalLine] ??= makeCmComClearLineText(originalLine));
-    const isReplacedLine = origUpperLine != null && origUpperLine !== upperLine;
+    const upperLine = makeCmComClearLineText(line);
+    const origUpperLine = originalLine == null ? null : makeCmComClearLineText(originalLine);
 
-    if (ownSet.size || !isReplacedLine) {
-      setHolder[upperLine] ??= ownSet;
-      if (origUpperLine != null) setHolder[origUpperLine] ??= ownSet;
-    }
+    setHolder[upperLine] ??= ownSet;
+    if (origUpperLine != null) setHolder[origUpperLine] ??= ownSet;
 
     if (!ownSet.size) {
-      const replacedHoldSet = setHolder[upperLine];
-      const origHoldSet = origUpperLine == null ? null : setHolder[origUpperLine];
-
-      if (replacedHoldSet instanceof Set) currentSet = firstSet = replacedHoldSet;
-      else if (origHoldSet instanceof Set) currentSet = firstSet = origHoldSet;
-      else currentSet = firstSet = new Set<CmComNewlinerWordi>();
+      const holdSet = setHolder[upperLine];
+      currentSet = firstSet = holdSet instanceof Set ? holdSet : ownSet;
     }
 
     return { ownSet, firstSet, currentSet, holdSet: setHolder[upperLine] ?? ownSet, upperLine };

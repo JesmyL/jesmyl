@@ -91,5 +91,4 @@ export const cmSmartSearchFilterDict: CmSmartSearchFilterDict = {
     action: makeCmSmartSearchFilterAction(takeSlideChangeMarksComws),
     tab: CmEditorComTab.Tr,
   },
-
 };

@@ -67,7 +67,7 @@ describe('CmComOrder.makeNewlinerSets with rp', () => {
     expect(blockB[0].lines).toEqual(['Общая', 'строка текст']);
   });
 
-  it('does not poison the replaced clean key with an empty set', () => {
+  it('pins an rp-replaced line with an empty own split under both clean keys', () => {
     const com = makeCom(
       ['общая строка текст', 'общая строка текст', 'общая строка текст'],
       [['/строка/', 'фраза', 'o=2;3&t=12d']],
@@ -79,9 +79,24 @@ describe('CmComOrder.makeNewlinerSets with rp', () => {
     const blockC = slidesOf(slides, 3);
 
     expect(blockB).toHaveLength(1);
-    expect(blockB[0].lines).toEqual(['Общая', 'фраза текст']);
+    expect(blockB[0].lines).toEqual(['Общая фраза текст']);
     expect(blockC).toHaveLength(1);
-    expect(blockC[0].lines).toEqual(['Общая', 'фраза текст']);
+    expect(blockC[0].lines).toEqual(['Общая фраза текст']);
+  });
+
+  it('pins the original clean key with the empty split of a replaced line without own config', () => {
+    const com = makeCom(
+      ['общая строка текст', 'общая строка текст', 'общая строка текст'],
+      [['/общая/', 'другая', 'o=1&t=12d']],
+      [{ 2: '2' }],
+    );
+
+    const slides = makeSlides(com, CmComTextReplacementScope.TrackSlides, tail12d);
+
+    expect(slidesOf(slides, 1)[0].lines).toEqual(['Другая строка текст']);
+    expect(slidesOf(slides, 2)[0].lines).toEqual(['Общая', 'строка текст']);
+    expect(slidesOf(slides, 2)).toHaveLength(1);
+    expect(slidesOf(slides, 3)[0].lines).toEqual(['Общая строка текст']);
   });
 
   it('keeps sharing identical lines without rp', () => {
@@ -105,17 +120,59 @@ describe('CmComOrder.makeNewlinerSets with rp', () => {
     expect(slidesOf(slides, 3)[0].lines).toEqual(['Общая строка текст']);
   });
 
-  it('shares the split as-is when rp changes the word count', () => {
+  it('keeps an rp-replaced line without own split unsplit when its words change', () => {
     const com = makeCom(
       ['общая строка текст', 'общая строка текст'],
       [['/строка/', 'строка новая', 'o=2&t=12d']],
       [{ 1: '2' }],
     );
 
-    const blockB = slidesOf(makeSlides(com, CmComTextReplacementScope.TrackSlides, tail12d), 2);
+    const slides = makeSlides(com, CmComTextReplacementScope.TrackSlides, tail12d);
+    const blockA = slidesOf(slides, 1);
+    const blockB = slidesOf(slides, 2);
 
+    expect(blockA).toHaveLength(1);
+    expect(blockA[0].lines).toEqual(['Общая', 'строка текст']);
     expect(blockB).toHaveLength(1);
-    expect(blockB[0].lines).toEqual(['Общая', 'строка новая текст']);
+    expect(blockB[0].lines).toEqual(['Общая строка новая текст']);
+  });
+});
+
+describe('CmComOrder.makeNewlinerSets repeated rewritten lines', () => {
+  it('shares the rewritten repeat occurrence split with another block instead of the first occurrence split', () => {
+    const text =
+      'один два три четыре пять шесть,\nчетыре пять шесть семь восемь девять,\nсемь восемь девять десять одиннадцать двенадцать,\nдесять одиннадцать двенадцать тринадцать четырнадцать пятнадцать.';
+    const repeat = { '0:1-3': 2 };
+    const com = new CmCom(
+      {
+        w: comwi++,
+        m: 1,
+        n: 'Тест',
+        l: Langi.Ru,
+        t: [text],
+        c: [],
+        o: [
+          { w: 1, k: CmComBlockKindKey.One, t: 0, r: repeat },
+          { w: 3, k: CmComBlockKindKey.One, t: 0, r: repeat },
+        ],
+        nl: [{ 1: '2/4 2 2 2' }],
+      } as never,
+      null,
+      null,
+      Bool.False,
+    );
+
+    const slides = com.makeExpandSlides([0], true, undefined);
+    const linesOf = (ordw: number, repeati: number) =>
+      slides
+        .filter(slide => (slide.ord.wid as number) === ordw && slide.linei === 0 && slide.repeati === repeati)
+        .map(slide => slide.lines);
+
+    expect(linesOf(1, 0)[0].slice(0, 2)).toEqual(['Один', 'два три четыре пять шесть,']);
+    expect(linesOf(1, 1)[0].slice(0, 2)).toEqual(['два три четыре', 'пять шесть,']);
+    expect(linesOf(3, 1)).toEqual(linesOf(1, 1));
+    expect(linesOf(3, 0)).toEqual(linesOf(1, 0));
+    expect(linesOf(3, 1)[0].slice(0, 2)).not.toEqual(linesOf(1, 0)[0].slice(0, 2));
   });
 });
 
