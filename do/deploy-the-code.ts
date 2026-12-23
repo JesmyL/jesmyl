@@ -82,11 +82,7 @@ const deployFrontFiles = async (front: { builtFolder: string }, back: { targetDi
   await sendFilesOnServer(files, back);
 };
 
-const swapServerFolder = (
-  folder: string,
-  front: { builtFolder: string },
-  back: { targetDir: string },
-) => {
+const swapServerFolder = (folder: string, front: { builtFolder: string }, back: { targetDir: string }) => {
   const host = getTargetHost();
   const serverDir = `/var/www/${back.targetDir}`;
 
@@ -110,22 +106,18 @@ export const execAsync = (stringCommand: string) => {
   );
 };
 
-const updateVersion = (
-  isIgnoreVersionUpdate: boolean,
-): [number, () => void, () => void] => {
+const updateVersion = (isIgnoreVersionUpdate: boolean): [number, () => void, () => void] => {
   const prevContent = file_system.readFileSync(versionFilePath, 'utf8');
-  const { num } = JSON.parse(prevContent);
+  const { num, at } = JSON.parse(prevContent);
 
   if (isIgnoreVersionUpdate) return [num, () => {}, () => {}];
 
   const newNum = num + 1;
   const writeVersion = (num: number, at?: number) =>
-    file_system.writeFileSync(
-      versionFilePath,
-      JSON.stringify(at == null ? { num } : { num, at }, null, '  ') + '\n',
-    );
+    file_system.writeFileSync(versionFilePath, JSON.stringify(at == null ? { num } : { num, at }, null, '  ') + '\n');
 
-  writeVersion(newNum);
+  // При старте деплоя `-f` проп `at` должен оставаться на месте
+  writeVersion(newNum, at);
 
   return [
     newNum,
