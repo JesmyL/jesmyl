@@ -116,8 +116,8 @@ vi.mock('./BroadcastTrackCopies.utils', () => ({
 vi.mock('./BroadcastSlidesPreview', () => ({
   CmEditorComTabBroadcastSlidesPreview: () => null,
 }));
-vi.mock('./BroadcastTrackSelector', () => ({
-  CmEditorComTabBroadcastTrackSelector: () => null,
+vi.mock('../ui/rp/ui/RpPreviewStateToggle', () => ({
+  CmEditorComTabRpPreviewStateToggle: () => null,
 }));
 vi.mock('./BroadcastLineSlideChangeMark', async () => {
   const { createElement } = await import('react');

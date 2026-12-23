@@ -3,8 +3,13 @@ import type { CmCom } from 'shared/const/cm/Com';
 import type { CmBroadcastSlideLine } from 'shared/model/cm/broadcast';
 import { TextCase } from 'shared/model/common';
 
-export const takeCmComNamespaceLines = (com: CmCom, tail: CmAudioTail | nil, textCase: TextCase = TextCase.AsIs) => ({
-  expandLines: com.makeExpandLines(textCase, { scope: CmComTextReplacementScope.TrackSlides, tail }),
+export const takeCmComNamespaceLines = (
+  com: CmCom,
+  tail: CmAudioTail | nil,
+  textCase: TextCase = TextCase.AsIs,
+  scope: CmComTextReplacementScope = CmComTextReplacementScope.TrackSlides,
+) => ({
+  expandLines: com.makeExpandLines(textCase, { scope, tail }),
   originalExpandLines: com.makeExpandLines(textCase),
 });
 

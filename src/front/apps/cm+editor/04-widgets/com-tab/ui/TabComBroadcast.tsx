@@ -9,7 +9,6 @@ import { WithAtom } from '#shared/ui/WithAtom';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { cmEditComClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
 import { useCmEditorComSlideChanges } from '$cm+editor/shared/lib/useCmEditorComSlideChanges';
-import { useCmEditorComSrcSearchParam } from '$cm+editor/shared/lib/useCmEditorComSrcSearchParam';
 import { useNlSmallWords } from '$cm+editor/shared/lib/useNlSmallWords';
 import { cmBroadcastCurrentNameSpaceiAtom, CmBroadcastShowNlNameSpaceSelector } from '$cm/ext';
 import { takeCmEditorComTabBroadcastNlSmallWordIndexes } from '../lib/takeCmEditorComTabBroadcastNlSmallWordIndexes.utils';
@@ -21,11 +20,9 @@ import { CmEditorComTabBroadcastLineSlideChangeButtons } from '../sub-ui/Broadca
 import { CmEditorComTabBroadcastLineSlideChangeMark } from '../sub-ui/BroadcastLineSlideChangeMark';
 import { CmEditorComTabBroadcastSlidesPreview } from '../sub-ui/BroadcastSlidesPreview';
 import { takeCmEditorComTabBroadcastLineChangePlacements } from '../sub-ui/BroadcastSlideChanges.utils';
-import { CmEditorComTabBroadcastTrackSelector } from '../sub-ui/BroadcastTrackSelector';
+import { CmEditorComTabRpPreviewStateToggle } from './rp/ui/RpPreviewStateToggle';
 import { CmEditorComTabRpPreviewState } from './rp/lib/previewState.enum';
 import { cmEditorComTabRpEmptyRules } from './rp/lib/rules';
-import { useCmEditorComTabRpOptionSelection } from './rp/lib/useRpOptionSelection';
-import { useCmEditorComTabRpOptionsStatuses } from './rp/lib/useRpOptionsStatuses';
 import { useCmEditorComTabRpPreviewState } from './rp/lib/useRpPreviewState';
 import { CmEditorComTabComBroadcastCopyNL } from './TabComBroadcastCopyNL';
 import { useAtomValue } from 'atomaric';
@@ -35,6 +32,7 @@ import {
   CmComNewlinerWordi,
   CmComNewlinerWordiNewLine,
   CmComNewlinerWordiNotNewLine,
+  CmComTextReplacementScope,
   CmComTextSquareBracketsMode,
 } from 'shared/api';
 import { Bool } from 'shared/enums';
@@ -57,33 +55,32 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
   const checkAccess = useCheckUserAccessRights();
   const isCanReadSlideChanges = checkAccess(AccessRightRule.CmComCorrects, CRUDOperation.R);
   const slideChanges = useCmEditorComSlideChanges(ccom.wid, ccom.mod, isCanReadSlideChanges);
-  const { src: editSrc, setSrc } = useCmEditorComSrcSearchParam();
   const com = useMemo(() => new EditableCom(ccom.top, null, null, Bool.False), [ccom.top, nameSpacei]);
 
   const rules = ccom.top.rp ?? cmEditorComTabRpEmptyRules;
-  const { statuses } = useCmEditorComTabRpOptionsStatuses({ ccom, rules });
-  const srcSync = useMemo(() => ({ tail: editSrc, setTail: setSrc }), [editSrc, setSrc]);
-  const [option, setOption] = useCmEditorComTabRpOptionSelection(statuses, srcSync);
-  const { state } = useCmEditorComTabRpPreviewState();
+  const [state, setState] = useState(CmEditorComTabRpPreviewState.Text);
+  const { cycleState } = useCmEditorComTabRpPreviewState({ state, setState });
 
   const targetHighlightMap = useState(() => new Map<Element, TimeOut>())[0];
 
   const nlSmallWords = useNlSmallWords();
   const nlSmallWordsSet = useMemo(() => new Set(nlSmallWords ?? []), [nlSmallWords]);
-  const canonicalLines = useMemo(() => takeCmComNamespaceLines(com, editSrc, TextCase.AsIs), [com, editSrc]);
-  const slides = useMemo(
-    () => takeCmComNamespaceSlides(com, nameSpacei, editSrc, { lines: canonicalLines }),
-    [com, editSrc, nameSpacei, canonicalLines],
+  const bodyLines = useMemo(
+    () => takeCmComNamespaceLines(com, null, TextCase.AsIs, CmComTextReplacementScope.SimpleText),
+    [com],
+  );
+  const bodySlides = useMemo(
+    () => takeCmComNamespaceSlides(com, nameSpacei, null, { lines: bodyLines }),
+    [com, nameSpacei, bodyLines],
   );
   const lineSets = useMemo(
-    () =>
-      takeCmComNewlinerLineSets(com, [nameSpacei, 0], canonicalLines.expandLines, canonicalLines.originalExpandLines),
-    [com, nameSpacei, canonicalLines],
+    () => takeCmComNewlinerLineSets(com, [nameSpacei, 0], bodyLines.expandLines, bodyLines.originalExpandLines),
+    [com, nameSpacei, bodyLines],
   );
 
   const { warns, groups, origLineByTotalLinei, diffWordsByTotalLinei } = useMemo(() => {
     const warns: PRecord<CmBroadcastMonolineSlideOrdStrId, [className: string, text: string]> = {};
-    const { expandLines, originalExpandLines } = canonicalLines;
+    const { expandLines, originalExpandLines } = bodyLines;
 
     let manyLinesLen;
     let maxLinesLen;
@@ -99,7 +96,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
       fewLinesLen = 2;
     }
 
-    slides.forEach(({ linei, lines, ord, repeati, wordi }) => {
+    bodySlides.forEach(({ linei, lines, ord, repeati, wordi }) => {
       const ordLineId = makeCmBroadcastMonolineSlideOrdLineStrId(ord.wid, linei, repeati, wordi);
 
       if (lines.length > manyLinesLen) {
@@ -120,7 +117,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
           ? null
           : makeCmEditorComTabBroadcastDiffLineWordSegmentsByTotalLinei(expandLines, originalExpandLines),
     };
-  }, [canonicalLines, nameSpacei, slides, state]);
+  }, [bodyLines, nameSpacei, bodySlides, state]);
 
   const lineTrackCopies = useMemo(
     () => makeCmEditorComTabBroadcastLineTrackCopies(com, nameSpacei, ccom.audio ?? []),
@@ -144,11 +141,10 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
     <React.Fragment key={nameSpacei}>
       <CmBroadcastShowNlNameSpaceSelector />
       <div className="flex flex-wrap items-center gap-2">
-        <CmEditorComTabBroadcastTrackSelector
-          statuses={statuses}
-          option={option}
-          onOptionChange={setOption}
-          isToggleDisabled={!rules.length}
+        <CmEditorComTabRpPreviewStateToggle
+          disabled={!rules.length}
+          state={state}
+          onCycleState={cycleState}
         />
       </div>
       <CmEditorComTabComBroadcastCopyNL
@@ -167,7 +163,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                 isOpen && (
                   <CmEditorComTabBroadcastSlidesPreview
                     ccom={ccom}
-                    slides={slides}
+                    slides={bodySlides}
                     nameSpacei={nameSpacei}
                     isCanRead={isCanReadSlideChanges}
                     marks={slideChangesMarks}
@@ -237,7 +233,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
               const renderLineSlideChanges = (strIds: CmBroadcastMonolineSlideOrdStrId[] | nil) => (
                 <CmEditorComTabBroadcastLineSlideChangeButtons
                   ccom={ccom}
-                  slides={slides}
+                  slides={bodySlides}
                   nameSpacei={nameSpacei}
                   strIds={strIds}
                   marks={slideChangesMarks}
@@ -250,7 +246,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                 strId && matchedStrIds?.includes(strId) ? (
                   <CmEditorComTabBroadcastLineSlideChangeMark
                     ccom={ccom}
-                    slides={slides}
+                    slides={bodySlides}
                     nameSpacei={nameSpacei}
                     strId={strId}
                     marks={slideChangesMarks}
@@ -512,7 +508,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
       })}
       <CmEditorComTabBroadcastLineSlideChangeButtons
         ccom={ccom}
-        slides={slides}
+        slides={bodySlides}
         nameSpacei={nameSpacei}
         strIds={lineSlideChanges?.atEnd}
         marks={slideChangesMarks}

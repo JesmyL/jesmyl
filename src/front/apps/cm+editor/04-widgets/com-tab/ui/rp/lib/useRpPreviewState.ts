@@ -1,11 +1,17 @@
 import { useAtom } from 'atomaric';
 import { toast } from 'sonner';
 import { cmEditorComTabRpPreviewStateAtom } from '../state/atoms';
+import { CmEditorComTabRpPreviewState } from './previewState.enum';
 import { takeCmEditorComTabRpPreviewStateLabel } from './previewStateLabel.utils';
 import { makeCmEditorComTabRpNextPreviewState } from './previewState.utils';
 
-export const useCmEditorComTabRpPreviewState = () => {
-  const [state, setState] = useAtom(cmEditorComTabRpPreviewStateAtom);
+export const useCmEditorComTabRpPreviewState = (controlled?: {
+  state: CmEditorComTabRpPreviewState;
+  setState: (state: CmEditorComTabRpPreviewState) => void;
+}) => {
+  const [atomState, atomSetState] = useAtom(cmEditorComTabRpPreviewStateAtom);
+  const state = controlled?.state ?? atomState;
+  const setState = controlled?.setState ?? atomSetState;
 
   const cycleState = () => {
     const next = makeCmEditorComTabRpNextPreviewState(state);
