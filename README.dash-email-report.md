@@ -52,3 +52,11 @@
 - Фронт не отправляет такие ошибки: в `src/front/basis/lib/error-catcher.ts` обработчик `unhandledrejection` делает ранний возврат, если текст причины содержит `#closed` — не отправляется ни репорт на бэк, ни оранжевая строка `[Async Error]` в экранный лог.
 - Бэк не сохраняет такие ошибки: в `src/back/apps/index/tsjrpc.base/lib/reportFrontError.methods.ts` гвард метода `reportFrontError` отбрасывает репорты, чьё сообщение содержит `#closed` (старые/SW-закэшированные клиенты ещё шлют такие репорты) — ни записи в даше, ни PUSH-уведомления.
 - Критерий распознавания — подстрока `#closed` (сообщение СОДЕРЖИТ `#closed`), а не точное совпадение: устойчиво к префиксам/суффиксам, риск ложного срабатывания ничтожен.
+
+## Репорты ошибок: URL и ручная отправка
+
+- `FrontErrorReport` (`src/shared/api/complect/soki.model.ts`) получил необязательное поле `url` — полный текущий URL страницы (`location.href`, с query и hash), зафиксированный на фронте в момент создания отчёта (`makeFrontErrorReport`, `src/front/basis/lib/frontErrorReport.utils.ts`). Поле обратно совместимо: версии tsjrpc-методов не поднимались.
+- `makeFrontErrorReportContent` (`src/back/dash/frontErrorReport.utils.ts`) для строки URL в сообщении дашборда и теле PUSH использует ТОЛЬКО `report.url`; фолбэка на `visitInfo.urls[0]` больше нет — у старых SW-закэшированных фронтов, не приславших поле, строка URL просто отсутствует. localhost-гварды (`isLocalhostVisit`, `isLocalhost(visitInfo?.urls[0])`) не изменились.
+- По кнопке-вопросу (`MessageQuestion`) при открытии деталей ошибки в верхнем ряду фрейма «Упс...» (`src/front/routes/ErrorComponent.tsx`) появляются две иконочные кнопки: «Скопировать» (`CopyTextButton` с тем же полным текстом ошибки, что в блоке деталей) и «Отправить отчёт» (`ErrorSendReportButton`, иконка `Sent`).
+- «Отправить отчёт» отправляет полный текст ошибки через существующий пайплайн фронт-ошибок (дашборд `VisitError` + PUSH, БЕЗ писем). Если отчёт определён как дубликат (`isDuplicate`), RPC `reportFrontError` не вызывается, но toast успеха показывается всё равно; на время отправки кнопка заблокирована лоадером; при ошибке запроса — toast с ошибкой.
+- Новый ключ локали: `BaseLocaleKey.ErrorReportSent` («Отчёт отправлен» / «Report sent» / «Есеп жіберілді» / «Звіт надіслано»).

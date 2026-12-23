@@ -25,5 +25,6 @@ export const registerFrontErrorAndCheckDuplicate = (message: string, stack: stri
 export const makeFrontErrorReport = (message: string, stack: string | nil): FrontErrorReport => ({
   message,
   stack: stack ?? undefined,
+  url: location.href,
   isDuplicate: registerFrontErrorAndCheckDuplicate(message, stack),
 });

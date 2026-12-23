@@ -8,12 +8,12 @@ const pushHtmlTagReg = makeRegExp('/<[^>]*>/g');
 
 const takePlainPushLine = (line: string | nil) => line?.replace(pushHtmlTagReg, ' ').trim() || null;
 
-export const makeFrontErrorReportContent = (report: FrontErrorReport, url: string | nil) => {
+export const makeFrontErrorReportContent = (report: FrontErrorReport) => {
   const escapeHtml = escapeHtmlLazy();
-  const dashMessage = [report.message, report.stack, url]
+  const dashMessage = [report.message, report.stack, report.url]
     .flatMap(line => (line ? [escapeHtml(line)] : []))
     .join('\n\n');
-  const pushBodyText = [report.message, report.stack, url]
+  const pushBodyText = [report.message, report.stack, report.url]
     .flatMap(line => {
       const plainLine = takePlainPushLine(line);
       return plainLine ? [plainLine] : [];

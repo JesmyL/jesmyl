@@ -6,16 +6,13 @@ import { Link } from '@tanstack/react-router';
 import { useAtomValue } from 'atomaric';
 import { useState } from 'react';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
-
-const takeErrorText = (error: unknown) => {
-  if (typeof error === 'string') return error;
-  if (error instanceof Error) return error.stack || error.message;
-  return String(error);
-};
+import { takeErrorText } from './error/lib/error.utils';
+import { ErrorDetailsActions } from './error/ui/ErrorDetailsActions';
 
 export const ErrorComponent = ({ error }: { error: unknown }) => {
   const appName = useAtomValue(currentAppNameAtom);
   const [isDetailed, setIsDetailed] = useState(false);
+  const errorText = takeErrorText(error);
 
   return (
     <div className="flex justify-center flex-col ites-center w-full h-full gap-3 text-center">
@@ -29,12 +26,13 @@ export const ErrorComponent = ({ error }: { error: unknown }) => {
             icon="MessageQuestion"
             onClick={() => setIsDetailed(!isDetailed)}
           />
+          {isDetailed && <ErrorDetailsActions error={error} errorText={errorText} />}
         </b>
         <div>{translateBase(BaseLocaleKey.UpdateHint)}</div>
       </div>
       {!isDetailed || (
         <pre className="max-h-[50vh] overflow-auto whitespace-pre-wrap break-all rounded-md border border-rose-500 p-2 text-left text-xs text-rose-400">
-          {takeErrorText(error)}
+          {errorText}
         </pre>
       )}
       <div className="flex gap-3 h-10 w-full justify-center">

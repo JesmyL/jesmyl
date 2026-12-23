@@ -830,6 +830,7 @@ export const localeBaseEn = convertObjectToArray<LocaleBase<Langi.En>>({
   [BaseLocaleKey.NonDigitSeparator]: 'Non-digit - separator',
   [BaseLocaleKey.Oops]: 'Oops... Something went wrong...',
   [BaseLocaleKey.UpdateHint]: 'You can force-update the app version',
+  [BaseLocaleKey.ErrorReportSent]: 'Report sent',
   [BaseLocaleKey.Cached]: 'Cached',
   [BaseLocaleKey.SchedulePushPermissionDenied]:
     'Notifications are blocked. Allow them in your browser or phone settings: app → Notifications',

@@ -865,6 +865,9 @@ export const enum BaseLocaleKey {
   /** Данные от $d */
   CmVisitsDataFrom = 807,
 
+  /** Отчёт отправлен */
+  ErrorReportSent = 808,
+
   /** Служебный ключ сверки целостности словаря. */
-  CheckKey = 808,
+  CheckKey = 809,
 }

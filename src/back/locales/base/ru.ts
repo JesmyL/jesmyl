@@ -837,6 +837,7 @@ export const localeBaseRu = convertObjectToArray<LocaleBase<Langi.Ru>>({
   [BaseLocaleKey.NonDigitSeparator]: 'Нецифра - разделитель',
   [BaseLocaleKey.Oops]: 'Упс... Что-то пошло не по плану...',
   [BaseLocaleKey.UpdateHint]: 'Можно принудительно обновить версию приложения',
+  [BaseLocaleKey.ErrorReportSent]: 'Отчёт отправлен',
   [BaseLocaleKey.Cached]: 'Кэш',
   [BaseLocaleKey.SchedulePushPermissionDenied]:
     'Уведомления запрещены. Разрешите их в настройках браузера или телефона: приложение → Уведомления',

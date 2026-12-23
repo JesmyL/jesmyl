@@ -835,6 +835,7 @@ export const localeBaseUa = convertObjectToArray<LocaleBase<Langi.Ua>>({
   [BaseLocaleKey.NonDigitSeparator]: 'Нецифра - розділювач',
   [BaseLocaleKey.Oops]: 'Упс... Щось пішло не за планом...',
   [BaseLocaleKey.UpdateHint]: 'Можна примусово оновити версію додатка',
+  [BaseLocaleKey.ErrorReportSent]: 'Звіт надіслано',
   [BaseLocaleKey.Cached]: 'Кеш',
   [BaseLocaleKey.SchedulePushPermissionDenied]:
     'Сповіщення заборонено. Дозвольте їх у налаштуваннях браузера або телефона: застосунок → Сповіщення',

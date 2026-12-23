@@ -56,27 +56,34 @@ describe('takeErrorPushSummary', () => {
   });
 });
 
-const makeReport = (message: string, stack?: string) => ({ message, stack, isDuplicate: false });
+const makeReport = (message: string, stack?: string, url?: string) => ({ message, stack, url, isDuplicate: false });
 
 describe('makeFrontErrorReportContent', () => {
   const url = 'https://example.com/page';
 
   it('composes the dash message and push body from message, stack and url lines', () => {
-    const { dashMessage, pushBody } = makeFrontErrorReportContent(makeReport('Boom', 'at foo'), url);
+    const { dashMessage, pushBody } = makeFrontErrorReportContent(makeReport('Boom', 'at foo', url));
 
     expect(dashMessage).toBe(`Boom\n\nat foo\n\n${url}`);
     expect(pushBody).toBe(`Boom\nat foo\n${url}`);
   });
 
   it('omits the stack line when the report has no stack', () => {
-    const { dashMessage, pushBody } = makeFrontErrorReportContent(makeReport('Boom'), url);
+    const { dashMessage, pushBody } = makeFrontErrorReportContent(makeReport('Boom', undefined, url));
 
     expect(dashMessage).toBe(`Boom\n\n${url}`);
     expect(pushBody).toBe(`Boom\n${url}`);
   });
 
+  it('omits the url line when the report has no url', () => {
+    const { dashMessage, pushBody } = makeFrontErrorReportContent(makeReport('Boom', 'at foo'));
+
+    expect(dashMessage).toBe('Boom\n\nat foo');
+    expect(pushBody).toBe('Boom\nat foo');
+  });
+
   it('escapes html for the dash but strips tags and keeps line breaks for the push', () => {
-    const { dashMessage, pushBody } = makeFrontErrorReportContent(makeReport('<b>Bad</b>', 'at <i>foo</i>'), url);
+    const { dashMessage, pushBody } = makeFrontErrorReportContent(makeReport('<b>Bad</b>', 'at <i>foo</i>', url));
 
     expect(dashMessage).toBe(`&lt;b&gt;Bad&lt;/b&gt;\n\nat &lt;i&gt;foo&lt;/i&gt;\n\n${url}`);
     expect(pushBody).not.toContain('<b>');
@@ -86,7 +93,7 @@ describe('makeFrontErrorReportContent', () => {
   });
 
   it('truncates the push body to the max length with an ellipsis while keeping line breaks', () => {
-    const { pushBody } = makeFrontErrorReportContent(makeReport('x'.repeat(600), 'stack'), url);
+    const { pushBody } = makeFrontErrorReportContent(makeReport('x'.repeat(600), 'stack', url));
 
     expect(pushBody).toHaveLength(frontErrorPushBodyMaxLength);
     expect(pushBody.endsWith('…')).toBe(true);

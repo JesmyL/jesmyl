@@ -833,6 +833,7 @@ export const localeBaseKz = convertObjectToArray<LocaleBase<Langi.Kz>>({
   [BaseLocaleKey.NonDigitSeparator]: 'Сан емес - бөлгіш',
   [BaseLocaleKey.Oops]: 'Ой... Бірдеңе жоспардан тыс кетті...',
   [BaseLocaleKey.UpdateHint]: 'Қосымша нұсқасын мәжбүрлеп жаңартуға болады',
+  [BaseLocaleKey.ErrorReportSent]: 'Есеп жіберілді',
   [BaseLocaleKey.Cached]: 'Кэш',
   [BaseLocaleKey.SchedulePushPermissionDenied]:
     'Хабарламаларға тыйым салынған. Оларға браузер немесе телефон параметрлерінде рұқсат беріңіз: қолданба → Хабарламалар',

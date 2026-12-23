@@ -28,6 +28,8 @@ export interface SokiVisit {
 export interface FrontErrorReport {
   message: string;
   stack?: string;
+  /** Полный текущий URL страницы (location.href) на момент создания отчёта. */
+  url?: string;
   isDuplicate: boolean;
 }
 

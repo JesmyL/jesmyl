@@ -258,7 +258,7 @@ export class SokiServer {
             this.checkErrorRate(client)
           ) {
             const content = errorReport
-              ? makeFrontErrorReportContent(errorReport, visitInfo?.urls[0])
+              ? makeFrontErrorReportContent(errorReport)
               : { dashMessage: escapeHtmlLazy()(event.errorMessage), pushBody: null };
 
             insertDashMessage(

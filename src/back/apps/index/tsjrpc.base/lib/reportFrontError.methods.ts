@@ -10,7 +10,7 @@ export const indexTSJRPCBaseReportFrontError = {
     // '#closed' — отклонение soki-запросов при обрыве соединения; старые клиенты ещё шлют такие репорты — отбрасываем их полностью (решение разработчика).
     if (!auth?.login || report.isDuplicate || isLocalhostVisit(visitInfo) || report.message.includes('#closed')) return;
 
-    const content = makeFrontErrorReportContent(report, visitInfo?.urls[0]);
+    const content = makeFrontErrorReportContent(report);
 
     insertDashMessage(content.dashMessage, visitInfo, DashMessageKind.VisitError, auth.login, content.pushBody).catch(
       emptyFunc,
