@@ -15,7 +15,7 @@ import { takeUserTiny } from 'back/apps/index/tinies/userTiny';
 import { ServerTSJRPCTool } from 'back/tsjrpc.base.server';
 import type { TSJRPCFeedbackEntry } from 'back/tsjrpc.model';
 import { eq } from 'drizzle-orm';
-import { CmComWid, IExportableCom, Langi } from 'shared/api';
+import { CmComWid, IExportableCom } from 'shared/api';
 import { checkIsNowInCurrentDay } from 'shared/const/ms';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { checkIsString } from 'shared/utils/checkIs';
@@ -88,7 +88,7 @@ export const modifyCom =
     const mod = comUpdates.amMod ?? comUpdates.m;
 
     if (mod) {
-      await dbUpdate(comDB, { ...comUpdates, l: comUpdates.l ?? Langi.Ru }, eq(comDB.w, props.comw));
+      await dbUpdate(comDB, comUpdates, eq(comDB.w, props.comw));
       if (isSlideChangesUpdated) restartComSlideChangesDebounce(props.comw);
 
       const isComUpdated = !!comUpdates.m;
