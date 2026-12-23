@@ -4,7 +4,6 @@ import { pathToFileURL } from 'url';
 export const buildBackIndexFile = async () => {
   return Promise.all(
     [
-      'initializeBack.cjs',
       'back.index.cjs',
       'watchdog.index.cjs',
       'ssh-bridge.index.cjs',
@@ -28,7 +27,7 @@ export const buildBackIndexFile = async () => {
         minifySyntax: true,
 
         charset: 'utf8',
-        external: ['node-schedule', 'web-push', 'ws', 'postgres', 'drizzle-orm', 'drizzle-kit', 'ssh2', './.env.json'],
+        external: ['node-schedule', 'web-push', 'ws', 'postgres', 'drizzle-orm', 'drizzle-kit', 'ssh2', 'jsonwebtoken', './.env.json'],
         dropLabels: ['DEV', 'TEST'],
       });
 
