@@ -307,8 +307,9 @@ export const indexServerTsjrpcBase = new (class Index extends TsjrpcBaseServer<I
         },
 
         reqLocaleDynConfig: async ({ langi }, { client }) => {
-          const conf = (await langLocaleDynamicFileStoragesLazy()).getItem(langi);
-          const mod = (await langLocaleDynamicFileStoragesLazy()).getItemModTime(langi);
+          const dynStorage = langLocaleDynamicFileStoragesLazy()[langi];
+          const conf = dynStorage.getValue();
+          const mod = dynStorage.fileModifiedAt();
 
           if (!client) throw backLocaleError(BackLocaleKey.ClientNotFound);
           if (!conf || !mod) throw backLocaleError(BackLocaleKey.LangConfigNotFound);

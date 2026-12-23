@@ -1,4 +1,5 @@
 import { FileStore } from 'back/complect/FileStore';
+import md5 from 'md5';
 import { Langi } from 'shared/api';
 import { checkIsEq } from 'shared/utils/checkIsEq';
 import { lazyInit } from 'shared/utils/lazyInit';
@@ -11,16 +12,21 @@ export const takeLangLocaleFileStorages = <Ru, Ua, Kz, En>(
   [ru, ua, kz, en]: [Ru, Ua, Kz, En],
 ) =>
   lazyInit(() => {
-    const storages = {} as { [L in Langi]: FileStore<Ru | Ua | Kz | En> };
-    const dict = { [Langi.Ru]: ru, [Langi.Ua]: ua, [Langi.Kz]: kz, [Langi.En]: en };
+    const configs = { [Langi.Ru]: ru, [Langi.Ua]: ua, [Langi.Kz]: kz, [Langi.En]: en };
+    const storages = {} as {
+      [L in Langi]: { getValue: () => Ru | Ua | Kz | En; fileModifiedAt: () => number };
+    };
 
-    forEachObjectEntries(dict, (langi, config) => {
-      const fileStorage = (storages[langi] ??= new FileStore(`${dirPath}/${langi}.json`, {} as Ru | Ua | Kz | En));
+    forEachObjectEntries(configs, (langi, config) => {
+      const hash = md5(JSON.stringify(config));
+      const hashStorage = new FileStore<null | string>(`${dirPath}/${langi}.json`, null);
 
-      if (!checkIsEq(fileStorage.getValue(), config)) {
+      if (!checkIsEq(hashStorage.getValue(), hash)) {
         log(scope, langi);
-        fileStorage.setValue(config);
+        hashStorage.setValue(hash);
       }
+
+      storages[langi] = { getValue: () => config, fileModifiedAt: hashStorage.fileModifiedAt };
     });
 
     return storages;

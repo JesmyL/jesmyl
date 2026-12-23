@@ -34,16 +34,16 @@ export const indexTSJRPCBaseRequestFreshLocales = {
       );
 
     if (useLocConf && visitInfo.version >= localeGroupMinVersions[LocaleGroupKey.Dyn]) {
-      const dynStorage = await langLocaleDynamicFileStoragesLazy();
+      const dynStorage = langLocaleDynamicFileStoragesLazy();
 
       for (const dynLangi of langis) {
-        const dynMod = dynStorage.getItemModTime(dynLangi);
-        const item = dynStorage.getItem(dynLangi);
+        const dynItem = dynStorage[dynLangi];
+        const dynMod = dynItem.fileModifiedAt();
 
-        if (dynMod == null || item == null || dynMod <= (mods.dyn?.[dynLangi] ?? 0)) continue;
+        if (dynMod <= (mods.dyn?.[dynLangi] ?? 0)) continue;
 
         indexServerTsjrpcShareMethods.locConf(
-          { key: LocaleGroupKey.Dyn, value: item, mod: dynMod, langi: dynLangi },
+          { key: LocaleGroupKey.Dyn, value: dynItem.getValue(), mod: dynMod, langi: dynLangi },
           client,
         );
       }
