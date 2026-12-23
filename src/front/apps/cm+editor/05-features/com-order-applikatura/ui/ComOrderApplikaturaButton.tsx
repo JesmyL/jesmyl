@@ -1,8 +1,10 @@
-import { translateEditorBase } from '#basis/locale';
-import { useConfirm } from '#shared/ui/modal';
+import { currentLangiAtom, translateEditorBase } from '#basis/locale';
+import { makeToastKOMoodConfig, useConfirm } from '#shared/ui/modal';
 import { TheIconButton } from '#shared/ui/the-icon/TheIconButton';
 import { cmEditComOrderClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
+import { localizeBackLocaleErrorPayload } from 'shared/utils/locale/backLocaleError';
+import { toast } from 'sonner';
 import { takeCmEditorComOrderApplikaturaState } from '../lib/takeOrderApplikaturaState';
 import {
   CmEditorComOrderApplikaturaButtonProps,
@@ -30,8 +32,12 @@ export const CmEditorComOrderApplikaturaButton = ({ comw, ord }: CmEditorComOrde
 
         const args = { comw, ordw: ord.wid };
 
-        if (isUnlink) await cmEditComOrderClientTsjrpcMethods.copyOwnApplikatura(args);
-        else await cmEditComOrderClientTsjrpcMethods.removeOwnApplikatura(args);
+        try {
+          if (isUnlink) await cmEditComOrderClientTsjrpcMethods.copyOwnApplikatura(args);
+          else await cmEditComOrderClientTsjrpcMethods.removeOwnApplikatura(args);
+        } catch (error) {
+          toast(localizeBackLocaleErrorPayload('' + error, currentLangiAtom.get()), makeToastKOMoodConfig());
+        }
       }}
     />
   );

@@ -89,10 +89,12 @@ export class CmComOrder extends CmComOrderWidClass<CmComOrder> {
   }
 
   get positions(): (number[] | nil)[] | nil {
+    if (this.me.isAnchorInheritPlus) return this.me.source?.top.p ?? null;
+
     const leadOrd = this.me.leadOrd;
     const inhi = this.me.anchorInheritIndex;
 
-    if (checkIsNotNil(leadOrd) && checkIsNotNil(inhi)) {
+    if (this.me.isAnchorInherit && checkIsNotNil(leadOrd) && checkIsNotNil(inhi)) {
       const ownPositions = leadOrd.me.source?.top._p?.[inhi];
 
       if (checkIsNotNil(ownPositions)) return ownPositions;

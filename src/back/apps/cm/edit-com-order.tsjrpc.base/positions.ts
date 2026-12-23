@@ -11,18 +11,18 @@ export const cmEditComOrderServerTsjrpcPositions = {
   copyOwnApplikatura: modifyOrd(ModifyOrdParent.Self, AccessRightRule.CmComApplicatura, (_, getCmComOrd) => {
     const cmOrd = getCmComOrd();
     const inhi = cmOrd.me.anchorInheritIndex;
-    if (cmOrd.me.isAnchor) {
+    if (cmOrd.me.isAnchor || cmOrd.me.isAnchorInheritPlus) {
       const ownTop = cmOrd.me.source?.top;
       if (!ownTop) throw backLocaleError(BackLocaleKey.CmComOrderContinuationNotFound);
 
-      ownTop.p = copyPositions(cmOrd.positions);
-    } else if (checkIsNotNil(inhi)) {
+      ownTop.p = copyPositions(cmOrd.positions) ?? [];
+    } else if (cmOrd.me.isAnchorInherit && checkIsNotNil(inhi)) {
       const leadTop = cmOrd.me.leadOrd?.me.source?.top;
       if (!leadTop) throw backLocaleError(BackLocaleKey.CmComOrderContinuationNotFound);
 
       const pack = (leadTop._p ??= []);
-      pack[inhi] = copyPositions(cmOrd.positions);
-      clearEmptyPositionsPack(leadTop);
+      pack[inhi] = copyPositions(cmOrd.positions) ?? [];
+      clearEmptyPositionsPack(leadTop, true);
     } else throw backLocaleError(BackLocaleKey.CmComOrderContinuationNotFound);
 
     return null;
@@ -31,12 +31,12 @@ export const cmEditComOrderServerTsjrpcPositions = {
   removeOwnApplikatura: modifyOrd(ModifyOrdParent.Self, AccessRightRule.CmComApplicatura, (_, getCmComOrd) => {
     const cmOrd = getCmComOrd();
     const inhi = cmOrd.me.anchorInheritIndex;
-    if (cmOrd.me.isAnchor) {
+    if (cmOrd.me.isAnchor || cmOrd.me.isAnchorInheritPlus) {
       const ownTop = cmOrd.me.source?.top;
       if (!ownTop) throw backLocaleError(BackLocaleKey.CmComOrderContinuationNotFound);
 
       delete ownTop.p;
-    } else if (checkIsNotNil(inhi)) {
+    } else if (cmOrd.me.isAnchorInherit && checkIsNotNil(inhi)) {
       const leadTop = cmOrd.me.leadOrd?.me.source?.top;
       if (!leadTop) throw backLocaleError(BackLocaleKey.CmComOrderContinuationNotFound);
 

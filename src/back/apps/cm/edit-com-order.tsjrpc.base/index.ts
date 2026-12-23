@@ -164,10 +164,11 @@ export const cmEditComOrderServerTsjrpcBase =
             ModifyOrdParent.WatchOrSelf,
             AccessRightRule.CmComApplicatura,
             (ord, getCmComOrd, { linei, line, lineChangesText }) => {
-              const inhi = getCmComOrd().me.anchorInheritIndex;
+              const cmOrd = getCmComOrd();
+              const inhi = cmOrd.me.anchorInheritIndex;
               const sortedLine = Array.from(new Set(line)).sort((a, b) => a - b);
 
-              if (checkIsNotNil(inhi)) {
+              if (cmOrd.me.isAnchorInherit && checkIsNotNil(inhi)) {
                 const leadTop = getCmComOrd().me.leadOrd?.me.source?.top;
                 if (!leadTop) throw backLocaleError(BackLocaleKey.CmComOrderContinuationNotFound);
 
@@ -193,8 +194,10 @@ export const cmEditComOrderServerTsjrpcBase =
             (ord, getCmComOrd, _, __, com) => {
               if (checkIsNil(com.t)) throw backLocaleError(BackLocaleKey.CmComNoTexts);
 
-              const inhi = getCmComOrd().me.anchorInheritIndex;
-              const positions = checkIsNotNil(inhi) ? getCmComOrd().me.leadOrd?.me.source?.top._p?.[inhi] : ord.p;
+              const cmOrd = getCmComOrd();
+              const inhi = cmOrd.me.anchorInheritIndex;
+              const positions =
+                cmOrd.me.isAnchorInherit && checkIsNotNil(inhi) ? cmOrd.me.leadOrd?.me.source?.top._p?.[inhi] : ord.p;
 
               if (checkIsNil(ord.t) || !com.t[ord.t]) throw backLocaleError(BackLocaleKey.CmComTextMissing);
               if (checkIsNil(positions)) return null;
