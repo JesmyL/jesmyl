@@ -113,6 +113,8 @@ export class FileStore<Value> {
     return this.filePath;
   };
 
+  isFileExists = (): boolean => fs.existsSync(this.filePath);
+
   fileModifiedAt = (): number => {
     try {
       return fs.statSync(this.filePath).mtime.getTime();

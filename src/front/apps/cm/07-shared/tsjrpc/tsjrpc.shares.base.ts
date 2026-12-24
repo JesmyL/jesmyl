@@ -30,10 +30,10 @@ export const cmShareTsjrpcBaseClient = new (class CmShareTsjrpcBaseClient extend
         },
 
         refreshComList: async ({ coms, modifiedAt }) => {
-          updateMod(modifiedAt);
           coms.forEach(com => delete cmComChordsErrorDict[com.w]);
           await cmIDB.db.coms.bulkPut(coms);
           cmIDB.db.coms.where({ isRemoved: 1 }).delete();
+          updateMod(modifiedAt);
         },
 
         editedCat: async ({ cat }) => {

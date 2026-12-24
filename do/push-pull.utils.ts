@@ -8,6 +8,7 @@ import {
   CmComCommentBlockDict,
   CmComInSchDayEvWr,
   CmComWid,
+  CmComWidRefGroupDict,
   CmMp3Rule,
   ConstantsConfig,
   EeStorePack,
@@ -82,6 +83,7 @@ export const pullPushFileDirNameNet = {
 
   'apps/cm/': {
     audioLinkMap: T<AudioLinkMap, string>(),
+    comWidRefGroupDict: T<CmComWidRefGroupDict, string>(),
     comwVisits: T<PRecord<CmComWid, number>, string>(),
     chordTracks: T<ChordPack, string>(),
     eeStorage: T<EeStorePack, string>(),

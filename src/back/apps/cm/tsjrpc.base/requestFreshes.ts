@@ -43,196 +43,229 @@ export const cmServerTsjrpcBaseRequestFreshes = {
   requestFreshes: async ({ lastModfiedAt }, { client, auth, visitInfo }) => {
     lastModfiedAt = Math.trunc(lastModfiedAt);
 
-    if (
-      cmComWidRefGroupDictFileStore.fileModifiedAt() > lastModfiedAt &&
-      cmShareServerTsjrpcMethodsRefreshComWidRefDictClientSelector(visitInfo)
-    ) {
-      const refs = cmComWidRefGroupDictFileStore.getValue();
+    try {
+      if (
+        cmComWidRefGroupDictFileStore.isFileExists() &&
+        cmComWidRefGroupDictFileStore.fileModifiedAt() > lastModfiedAt &&
+        cmShareServerTsjrpcMethodsRefreshComWidRefDictClientSelector(visitInfo)
+      ) {
+        const refs = cmComWidRefGroupDictFileStore.getValue();
 
-      cmShareServerTsjrpcMethods.refreshComWidRefDict(
-        {
-          refs,
-          mod: cmComWidRefGroupDictFileStore.fileModifiedAt(),
-        },
-        client,
-      );
-    }
-
-    const freshComs = await db
-      .select({
-        c: makePgCheckedSelectExportableComSqlRaw({
-          am: PgCheckFieldMode.Remove,
-          amp: PgCheckFieldMode.Remove,
-          sc: PgCheckFieldMode.Remove,
-        }),
-      })
-      .from(comDB)
-      .where(and(gt(comDB.m, lastModfiedAt), eq(comDB.isRemoved, Bool.False)));
-
-    if (freshComs.length) {
-      let maxMod = 0;
-
-      const coms = freshComs.map(it => {
-        maxMod = Math.max(maxMod, it.c.m);
-        return it.c;
-      });
-
-      cmShareServerTsjrpcMethods.refreshComList({ coms, modifiedAt: maxMod }, client);
-    }
-
-    const freshCats = await db.select().from(catDB).where(gt(catDB.m, lastModfiedAt));
-
-    if (freshCats.length) {
-      let maxMod = 0;
-
-      const cats = freshCats.map(row => {
-        maxMod = Math.max(maxMod, row.m);
-        return exportableCatFromRow(row);
-      });
-
-      const existCatws = (await db.select({ w: catDB.w }).from(catDB).where(eq(catDB.isRemoved, Bool.False))).map(
-        it => it.w,
-      );
-
-      cmShareServerTsjrpcMethods.refreshCatList({ cats, modifiedAt: maxMod, existCatws }, client);
-    }
-
-    if (chordPackFileStore.fileModifiedAt() > lastModfiedAt) {
-      cmShareServerTsjrpcMethods.refreshChordPack(
-        {
-          modifiedAt: chordPackFileStore.fileModifiedAt(),
-          pack: chordPackFileStore.getValue(),
-        },
-        client,
-      );
-    }
-
-    if (visitInfo && visitInfo.version >= 1230) {
-      const freshComsInSchEvent = await db.select().from(sch2ComDB).where(gt(sch2ComDB.intpMod, lastModfiedAt));
-
-      if (objectLength(freshComsInSchEvent)) {
-        let mod = 0;
-        const intpsDict: Record<ScheduleWidgetWid, ComsInScheduleIntp> = {};
-
-        for (const { comId, intp, intpMod, schId } of freshComsInSchEvent) {
-          mod = Math.max(intpMod, mod);
-          const sch = await takeScheduleWidgetTiny({ id: schId }, false);
-          const com = await takeComwTiny({ id: comId }, false);
-
-          if (com && sch) {
-            ((intpsDict[sch.w] ??= { schw: sch.w, intp: {} }).intp ??= {})[com.w] = intp;
-          }
-        }
-
-        cmShareServerTsjrpcMethods.freshSchEvComIntp_v1({ intps: objectValues(intpsDict), mod }, client);
-      }
-
-      const allSchedules = await db.select({ id: scheduleDB.id }).from(scheduleDB);
-
-      const packDict: Record<
-        `${SchId}/${ScheduleWidgetDayi}/${ScheduleWidgetDayEventMi}`,
-        typeof schComHistoryDB.$inferSelect
-      > = {};
-
-      for (const { id } of allSchedules) {
-        const comwsPacks = await db
-          .select()
-          .from(schComHistoryDB)
-          .where(and(eq(schComHistoryDB.schId, id), gt(schComHistoryDB.w, lastModfiedAt as CmComInSchDayEvWr)))
-          .orderBy(desc(schComHistoryDB.w));
-
-        comwsPacks.forEach(pack => {
-          const key = `${pack.schId}/${pack.dayi}/${pack.eventMi}` as const;
-          if (!packDict[key] || packDict[key].w < pack.w) packDict[key] = pack;
-        });
-      }
-
-      const lastPacks = objectValues(packDict);
-
-      if (objectLength(lastPacks)) {
-        const packs: CmScheduleDayEventComwsPack[] = [];
-
-        for (const { schId, userId, ...packRest } of lastPacks) {
-          const user = await takeUserTiny({ id: userId }, false);
-          const sch = await takeScheduleWidgetTiny({ id: schId }, false);
-
-          if (!user || !sch) continue;
-
-          packs.push({ fio: takeUserAuthName(user.uauth) || '??', schw: sch.w, ...packRest });
-        }
-
-        cmShareServerTsjrpcMethods.freshSchDayEvComws({ packs }, null);
-      }
-    }
-
-    if (visitInfo && visitInfo.version > 1039)
-      if (constantsConfigFileStore.fileModifiedAt() > lastModfiedAt) {
-        cmShareServerTsjrpcMethods.refreshConstConfig(
+        cmShareServerTsjrpcMethods.refreshComWidRefDict(
           {
-            config: constantsConfigFileStore.getValue(),
-            mod: constantsConfigFileStore.fileModifiedAt(),
+            refs,
+            mod: cmComWidRefGroupDictFileStore.fileModifiedAt(),
           },
           client,
         );
       }
+    } catch (error) {
+      console.error('requestFreshes refsDict failed', error);
+    }
 
-    if (auth?.login != null) {
-      const login = auth.login;
-      const userExt = (await selectUserExt({ u: userExtDB }).where(eq(userDB.l, login)).limit(1)).at(0)?.u;
+    try {
+      const freshComs = await db
+        .select({
+          c: makePgCheckedSelectExportableComSqlRaw({
+            am: PgCheckFieldMode.Remove,
+            amp: PgCheckFieldMode.Remove,
+            sc: PgCheckFieldMode.Remove,
+          }),
+        })
+        .from(comDB)
+        .where(and(gt(comDB.m, lastModfiedAt), eq(comDB.isRemoved, Bool.False)));
 
-      do {
+      if (freshComs.length) {
         let maxMod = 0;
 
-        const commentHolders = await selectUser2Com({
-          dl: user2ComDB.comment,
-          mod: user2ComDB.commentMod,
-          comw: comDB.w,
-        }).where(and(eq(userDB.l, login), gt(user2ComDB.commentMod, lastModfiedAt)));
+        const coms = freshComs.map(it => {
+          maxMod = Math.max(maxMod, it.c.m);
+          return it.c;
+        });
 
-        if (commentHolders.length > 0) {
-          const comments: ICmComCommentBlock[] = [];
+        cmShareServerTsjrpcMethods.refreshComList({ coms, modifiedAt: maxMod }, client);
+      }
+    } catch (error) {
+      console.error('requestFreshes freshComs failed', error);
+    }
 
-          commentHolders.forEach(({ dl, mod, comw }) => {
-            if (!comw) return;
-            if (mod) maxMod = Math.max(maxMod, mod);
+    try {
+      const freshCats = await db.select().from(catDB).where(gt(catDB.m, lastModfiedAt));
 
-            return comments.push({ comw, m: 0, dl: dl || undefined });
+      if (freshCats.length) {
+        let maxMod = 0;
+
+        const cats = freshCats.map(row => {
+          maxMod = Math.max(maxMod, row.m);
+          return exportableCatFromRow(row);
+        });
+
+        const existCatws = (await db.select({ w: catDB.w }).from(catDB).where(eq(catDB.isRemoved, Bool.False))).map(
+          it => it.w,
+        );
+
+        cmShareServerTsjrpcMethods.refreshCatList({ cats, modifiedAt: maxMod, existCatws }, client);
+      }
+    } catch (error) {
+      console.error('requestFreshes freshCats failed', error);
+    }
+
+    try {
+      if (chordPackFileStore.fileModifiedAt() > lastModfiedAt) {
+        cmShareServerTsjrpcMethods.refreshChordPack(
+          {
+            modifiedAt: chordPackFileStore.fileModifiedAt(),
+            pack: chordPackFileStore.getValue(),
+          },
+          client,
+        );
+      }
+    } catch (error) {
+      console.error('requestFreshes chordPack failed', error);
+    }
+
+    if (visitInfo && visitInfo.version >= 1230) {
+      try {
+        const freshComsInSchEvent = await db.select().from(sch2ComDB).where(gt(sch2ComDB.intpMod, lastModfiedAt));
+
+        if (objectLength(freshComsInSchEvent)) {
+          let mod = 0;
+          const intpsDict: Record<ScheduleWidgetWid, ComsInScheduleIntp> = {};
+
+          for (const { comId, intp, intpMod, schId } of freshComsInSchEvent) {
+            mod = Math.max(intpMod, mod);
+            const sch = await takeScheduleWidgetTiny({ id: schId }, false);
+            const com = await takeComwTiny({ id: comId }, false);
+
+            if (com && sch) {
+              ((intpsDict[sch.w] ??= { schw: sch.w, intp: {} }).intp ??= {})[com.w] = intp;
+            }
+          }
+
+          cmShareServerTsjrpcMethods.freshSchEvComIntp_v1({ intps: objectValues(intpsDict), mod }, client);
+        }
+      } catch (error) {
+        console.error('requestFreshes schEvComIntp failed', error);
+      }
+
+      try {
+        const allSchedules = await db.select({ id: scheduleDB.id }).from(scheduleDB);
+
+        const packDict: Record<
+          `${SchId}/${ScheduleWidgetDayi}/${ScheduleWidgetDayEventMi}`,
+          typeof schComHistoryDB.$inferSelect
+        > = {};
+
+        for (const { id } of allSchedules) {
+          const comwsPacks = await db
+            .select()
+            .from(schComHistoryDB)
+            .where(and(eq(schComHistoryDB.schId, id), gt(schComHistoryDB.w, lastModfiedAt as CmComInSchDayEvWr)))
+            .orderBy(desc(schComHistoryDB.w));
+
+          comwsPacks.forEach(pack => {
+            const key = `${pack.schId}/${pack.dayi}/${pack.eventMi}` as const;
+            if (!packDict[key] || packDict[key].w < pack.w) packDict[key] = pack;
           });
-
-          cmShareServerTsjrpcMethods.refreshComComments({ comments, mod: maxMod, alts: userExt?.cmCommAlts }, client);
         }
-      } while (Do.Not);
 
-      if (userExt) {
-        if (userExt.cmFavComToolsMod > lastModfiedAt) {
-          cmShareServerTsjrpcMethods.favTools_v1(
+        const lastPacks = objectValues(packDict);
+
+        if (objectLength(lastPacks)) {
+          const packs: CmScheduleDayEventComwsPack[] = [];
+
+          for (const { schId, userId, ...packRest } of lastPacks) {
+            const user = await takeUserTiny({ id: userId }, false);
+            const sch = await takeScheduleWidgetTiny({ id: schId }, false);
+
+            if (!user || !sch) continue;
+
+            packs.push({ fio: takeUserAuthName(user.uauth) || '??', schw: sch.w, ...packRest });
+          }
+
+          cmShareServerTsjrpcMethods.freshSchDayEvComws({ packs }, null);
+        }
+      } catch (error) {
+        console.error('requestFreshes schDayEvComws failed', error);
+      }
+    }
+
+    try {
+      if (visitInfo && visitInfo.version > 1039)
+        if (constantsConfigFileStore.fileModifiedAt() > lastModfiedAt) {
+          cmShareServerTsjrpcMethods.refreshConstConfig(
             {
-              mod: userExt.cmFavComToolsMod,
-              tools: userExt.cmComTools,
+              config: constantsConfigFileStore.getValue(),
+              mod: constantsConfigFileStore.fileModifiedAt(),
             },
             client,
           );
         }
+    } catch (error) {
+      console.error('requestFreshes constantsConfig failed', error);
+    }
 
-        if (userExt.cmFavComMod > lastModfiedAt) {
-          cmShareServerTsjrpcMethods.refreshComFavs(
-            {
-              comws: (
-                await db
-                  .select({ w: comDB.w })
-                  .from(user2ComDB)
-                  .leftJoin(comDB, eq(comDB.id, user2ComDB.comId))
-                  .where(and(eq(user2ComDB.isFav, true), eq(user2ComDB.userId, userExt.userId)))
-                  .orderBy(comDB.w)
-              )
-                .map(it => it.w)
-                .filter(checkIsNotNil),
-              mod: userExt.cmFavComMod,
-            },
-            client,
-          );
+    try {
+      if (auth?.login != null) {
+        const login = auth.login;
+        const userExt = (await selectUserExt({ u: userExtDB }).where(eq(userDB.l, login)).limit(1)).at(0)?.u;
+
+        do {
+          let maxMod = 0;
+
+          const commentHolders = await selectUser2Com({
+            dl: user2ComDB.comment,
+            mod: user2ComDB.commentMod,
+            comw: comDB.w,
+          }).where(and(eq(userDB.l, login), gt(user2ComDB.commentMod, lastModfiedAt)));
+
+          if (commentHolders.length > 0) {
+            const comments: ICmComCommentBlock[] = [];
+
+            commentHolders.forEach(({ dl, mod, comw }) => {
+              if (!comw) return;
+              if (mod) maxMod = Math.max(maxMod, mod);
+
+              return comments.push({ comw, m: 0, dl: dl || undefined });
+            });
+
+            cmShareServerTsjrpcMethods.refreshComComments({ comments, mod: maxMod, alts: userExt?.cmCommAlts }, client);
+          }
+        } while (Do.Not);
+
+        if (userExt) {
+          if (userExt.cmFavComToolsMod > lastModfiedAt) {
+            cmShareServerTsjrpcMethods.favTools_v1(
+              {
+                mod: userExt.cmFavComToolsMod,
+                tools: userExt.cmComTools,
+              },
+              client,
+            );
+          }
+
+          if (userExt.cmFavComMod > lastModfiedAt) {
+            cmShareServerTsjrpcMethods.refreshComFavs(
+              {
+                comws: (
+                  await db
+                    .select({ w: comDB.w })
+                    .from(user2ComDB)
+                    .leftJoin(comDB, eq(comDB.id, user2ComDB.comId))
+                    .where(and(eq(user2ComDB.isFav, true), eq(user2ComDB.userId, userExt.userId)))
+                    .orderBy(comDB.w)
+                )
+                  .map(it => it.w)
+                  .filter(checkIsNotNil),
+                mod: userExt.cmFavComMod,
+              },
+              client,
+            );
+          }
         }
       }
+    } catch (error) {
+      console.error('requestFreshes authLogin failed', error);
     }
   },
 } satisfies ServerTsjrpcSatisfy<CmTsjrpcModel>;
