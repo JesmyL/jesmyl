@@ -101,7 +101,7 @@ Am            Dm
 
     const { com } = EditableCom.parseBlocks(value);
 
-    expect(com.c).toEqual(['Am Dm', 'A']);
+    expect(com.c).toEqual(['Am Dm']);
     expect(com.t).toEqual(['Первая строка куплета\nВторая строка куплета', 'Текст припева без аккордов']);
     expect(com.o.length).toBe(2);
   });
@@ -114,8 +114,90 @@ G C
 
     const { com } = EditableCom.parseBlocks(value);
 
-    expect(com.c).toEqual(['Am Dm\nG C', 'A']);
+    expect(com.c).toEqual(['Am Dm\nG C']);
     expect(com.t.length).toBe(1);
+    expect(com.o.length).toBe(2);
+  });
+
+  it('keeps a chordless block without a donor when another chord block exists', () => {
+    const value = `Куплет 1:
+Em H7 Em
+Первая строка текста
+Вторая строка текста
+
+Текст без заголовка
+Ещё строка текста`;
+
+    const { com, errors } = EditableCom.parseBlocks(value);
+
+    expect(errors.length).toBe(0);
+    expect(com.c).toEqual(['Em H7 Em']);
+    expect(com.t).toEqual(['Первая строка текста\nВторая строка текста', 'Текст без заголовка\nЕщё строка текста']);
+    expect(com.o.length).toBe(2);
+    expect(com.o[0].c).toBe(0);
+    expect(com.o[1].c).toBeUndefined();
+  });
+
+  it('keeps a chordless block before a chorded block without an A chord', () => {
+    const value = `Текст без заголовка
+Ещё строка текста
+
+Куплет 1:
+Em H7 Em
+Первая строка
+Вторая строка`;
+
+    const { com, errors } = EditableCom.parseBlocks(value);
+
+    expect(errors.length).toBe(0);
+    expect(com.c).toEqual(['Em H7 Em']);
+    expect(com.t.length).toBe(2);
+    expect(com.o.length).toBe(2);
+    expect(com.o[0].c).toBeUndefined();
+    expect(com.o[1].c).toBe(0);
+  });
+
+  it('keeps same-style inheritance for a chordless verse after a chorded verse', () => {
+    const value = `Куплет 1:
+Em H7 Em
+Первая строка
+
+Куплет 2:
+Вторая строка без аккордов`;
+
+    const { com } = EditableCom.parseBlocks(value);
+
+    expect(com.c).toEqual(['Em H7 Em']);
+    expect(com.t.length).toBe(2);
+    expect(com.o.length).toBe(2);
+    expect(com.o[0].c).toBe(0);
+    expect(com.o[1].c).toBe(0);
+  });
+
+  it('keeps an earlier chordless verse without inheritance from a later chorded verse', () => {
+    const value = `Куплет 2:
+Первая строка без аккордов
+
+Куплет 1:
+Em H7 Em
+Вторая строка`;
+
+    const { com } = EditableCom.parseBlocks(value);
+
+    expect(com.c).toEqual(['Em H7 Em']);
+    expect(com.t.length).toBe(2);
+    expect(com.o.length).toBe(2);
+    expect(com.o[0].c).toBeUndefined();
+    expect(com.o[1].c).toBe(0);
+  });
+
+  it('puts a single A chord when there are no chord blocks at all', () => {
+    const { com } = EditableCom.parseBlocks(`Первый текстовый блок
+
+Второй текстовый блок`);
+
+    expect(com.c).toEqual(['A']);
+    expect(com.t.length).toBe(2);
     expect(com.o.length).toBe(2);
   });
 

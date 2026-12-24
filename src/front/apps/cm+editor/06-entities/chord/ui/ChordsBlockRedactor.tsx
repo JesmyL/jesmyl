@@ -21,6 +21,12 @@ interface Props {
 
 export const CmEditorChordBlockRedactor = ({ text, texti, ccom, isDisabled, notEqLenInLine }: Props) => {
   const [value, setValue] = useState(text);
+  const [prevText, setPrevText] = useState(text);
+  if (text !== prevText) {
+    setPrevText(text);
+    setValue(text);
+  }
+
   const isHardChords = useAtomValue(cmComIsChordHardLevelAtom);
   const corrects = chordsBlockIncorrectMessage(value, isHardChords);
   const canReplaceBemoles = (corrects.errors?.length ?? 0) > 0 && includesBemoleChord(value);

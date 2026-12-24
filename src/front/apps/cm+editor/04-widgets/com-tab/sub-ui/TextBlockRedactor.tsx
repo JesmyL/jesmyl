@@ -11,6 +11,11 @@ interface Props {
 
 export const CmEditorComTabTextBlockRedactor = ({ texti, text, ccom, disabled }: Props) => {
   const [value, setValue] = useState(text);
+  const [prevText, setPrevText] = useState(text);
+  if (text !== prevText) {
+    setPrevText(text);
+    setValue(text);
+  }
 
   return (
     <CmEditorComTabRedactTextWithIncorrectMessage

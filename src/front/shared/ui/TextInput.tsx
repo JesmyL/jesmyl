@@ -35,10 +35,16 @@ export const TextInput = ({
 }: Props) => {
   const Comp = multiline ? Textarea : Input;
   const [firstValue, setFirstValue] = useState(`${props.defaultValue ?? props.value}`);
+  const [prevValue, setPrevValue] = useState(`${props.value}`);
+  const [isFocused, setIsFocused] = useState(false);
   const { onPaste, appActionNavNode } = usePastedLinkNavigation(props.onPaste, () => {
     onInput?.('');
     setFirstValue('');
   });
+  if (prevValue !== `${props.value}`) {
+    setPrevValue(`${props.value}`);
+    if (!isFocused) setFirstValue(`${props.value}`);
+  }
 
   const attrs: AllHTMLAttributes<HTMLInputElement & HTMLTextAreaElement> = {
     ...props,
@@ -54,23 +60,23 @@ export const TextInput = ({
           onInput(event.currentTarget.value);
         }
       : undefined,
-    onFocus: selectOnFocus
-      ? event => {
-          props.onFocus?.(event);
-          event.currentTarget.select();
-        }
-      : props.onFocus,
-    onBlur: onChanged
-      ? event => {
-          const value = event.currentTarget.value;
+    onFocus: event => {
+      setIsFocused(true);
+      props.onFocus?.(event);
+      if (selectOnFocus) event.currentTarget.select();
+    },
+    onBlur: event => {
+      setIsFocused(false);
+      if (onChanged) {
+        const value = event.currentTarget.value;
 
-          if (value !== firstValue) {
-            onChanged(value);
-            setFirstValue(value);
-          }
-          props.onBlur?.(event as never);
+        if (value !== firstValue) {
+          onChanged(value);
+          setFirstValue(value);
         }
-      : props.onBlur,
+      }
+      props.onBlur?.(event as never);
+    },
   };
 
   const node = strongDefaultValue ? (

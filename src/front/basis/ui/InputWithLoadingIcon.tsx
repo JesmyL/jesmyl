@@ -48,6 +48,12 @@ export const InputWithLoadingIcon = <ChangedValue,>({
 }: Props<ChangedValue>) => {
   const [isLoading, setIsLoading] = useState(false);
   const [firstValue, setFirstValue] = useState(attrs.defaultValue ?? attrs.value);
+  const [prevValue, setPrevValue] = useState(attrs.value);
+  const [isFocused, setIsFocused] = useState(false);
+  if (prevValue !== attrs.value) {
+    setPrevValue(attrs.value);
+    if (!isFocused) setFirstValue(attrs.value);
+  }
 
   return (
     <div className={twMerge('w-full flex gap-2 my-2', className)}>
@@ -79,6 +85,14 @@ export const InputWithLoadingIcon = <ChangedValue,>({
             strongDefaultValue={strongDefaultValue}
             type={type}
             disabled={disabled}
+            onFocus={event => {
+              setIsFocused(true);
+              attrs.onFocus?.(event);
+            }}
+            onBlur={event => {
+              setIsFocused(false);
+              attrs.onBlur?.(event);
+            }}
             onInput={onInput}
             onChanged={async value => {
               if (isError || firstValue === value) return;

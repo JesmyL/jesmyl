@@ -65,14 +65,9 @@ export class EditableComParseBlocks extends EditableComBlocks {
 
       if (chordLines.length) {
         chords = chordLines.join('\n');
-      } else if (textLines.length) {
-        if (unit.kind) {
-          const sameUnit = units.find(u => unit.kind === u.kind && unit !== u);
-          if (sameUnit) chords = sameUnit.chords;
-        }
-
-        // Если блоку без аккордных строк не от чего унаследовать аккорды, в аккорды записывается один аккорд `A`.
-        if (!chords) chords = 'A';
+      } else if (textLines.length && unit.kind) {
+        const sameUnit = units.find(u => unit.kind === u.kind && unit !== u);
+        if (sameUnit) chords = sameUnit.chords;
       }
 
       if (textLines.length) {
@@ -82,6 +77,13 @@ export class EditableComParseBlocks extends EditableComBlocks {
 
       unit.chords = chords;
     });
+
+    // Если во всём разборе нет ни одного аккордного блока, блокам без аккордных строк записывается один аккорд `A`.
+    if (units.every(unit => !unit.chords)) {
+      units.forEach(unit => {
+        if (unit.text) unit.chords = 'A';
+      });
+    }
 
     const texts: string[] = [];
     const chords: string[] = [];
