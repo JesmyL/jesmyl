@@ -23,7 +23,6 @@ export const accessRightRuleLocaleKeys: Record<AccessRightRule, BackLocaleKey> =
   [AccessRightRule.CmComInterpretation]: BackLocaleKey.AccessRightRuleCmComIntp,
   [AccessRightRule.CmChords]: BackLocaleKey.AccessRightRuleCmChord,
   [AccessRightRule.CmEvents]: BackLocaleKey.AccessRightRuleCmEvent,
-  [AccessRightRule.CmMp3Rules]: BackLocaleKey.AccessRightRuleCmMp3,
   [AccessRightRule.CmYoYeRules]: BackLocaleKey.AccessRightRuleCmEe,
   [AccessRightRule.CmConstants]: BackLocaleKey.AccessRightRuleCmConst,
   [AccessRightRule.SchSchedule]: BackLocaleKey.AccessRightRuleSchSch,

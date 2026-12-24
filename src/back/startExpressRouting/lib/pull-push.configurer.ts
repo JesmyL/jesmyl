@@ -1,7 +1,7 @@
 import { exportableCatFromRow } from 'back/apps/cm/cat.db';
 import { takeComwTiny } from 'back/apps/cm/com.tiny';
 import { makeCmComHttpLinkFromNumLead } from 'back/apps/cm/complect/com-http-links';
-import { chordPackFileStore, eePackFileStore, mp3ResourcesFileStorage } from 'back/apps/cm/file-stores';
+import { chordPackFileStore, eePackFileStore } from 'back/apps/cm/file-stores';
 import { nounsFileStorage, otherFooterIconFileStore, pronounsFileStorage } from 'back/apps/index/file-stores';
 import { constantsConfigFileStore } from 'back/apps/index/schedules/file-stores';
 import { takeScheduleWidgetTiny } from 'back/apps/index/schedules/schedule.tiny';
@@ -477,7 +477,6 @@ export const pullPushDirFilesDictLazy = lazyInit(
         },
         chordTracks: makeFileStoreConfig<'apps/cm/', 'chordTracks'>()(chordPackFileStore),
         eeStorage: makeFileStoreConfig<'apps/cm/', 'eeStorage'>()(eePackFileStore),
-        mp3Rules: makeFileStoreConfig<'apps/cm/', 'mp3Rules'>()(mp3ResourcesFileStorage),
       },
 
       'apps/index/': {

@@ -22,23 +22,6 @@ import {
   CmMeetingEventWid,
 } from './enums';
 
-export interface CmMp3Rule {
-  w: number;
-  url: string;
-  attr: string;
-  repReg: StrRegExp | '';
-  repText: string;
-  query: string;
-  rdir?: string;
-  textQuery?: string;
-  isHTML?: 1;
-}
-
-export interface CmMp3ContainsPageResult {
-  html: string;
-  rule: CmMp3Rule;
-}
-
 export interface CmComBindAttach {
   comws?: CmComWid[];
   eventw?: CmMeetingEventWid;

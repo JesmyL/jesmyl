@@ -12,7 +12,7 @@ import { CmComWid } from 'shared/api';
 import { CmTsjrpcModel } from 'shared/api/tsjrpc/cm/tsjrpc.model';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { checkIsNil } from 'shared/utils/checkIs';
-import { numLeadToHttpLinks } from '../complect/com-http-links';
+import { takeCmHttpLinkDataEntry, takeCmMp3SiteOrigins } from '../complect/com-http-links';
 import { cmEditCatServerTsjrpcBase } from '../edit-cat.tsjrpc.base';
 import { cmEditComExternalsTsjrpcBaseServer } from '../edit-com-externals.tsjrpc.base';
 import { cmEditComOrderServerTsjrpcBase } from '../edit-com-order.tsjrpc.base';
@@ -106,7 +106,8 @@ export const cmServerTsjrpcBase = new (class Cm extends TsjrpcBaseServer<CmTsjrp
           return { value: { mod: result?.w ?? 0 } };
         },
 
-        getLinkLeadNumHost: ({ num }) => ({ value: { host: numLeadToHttpLinks[`${num}~`]?.split('/')[2] } }),
+        getLinkLeadNumHost: ({ num }) => ({ value: { host: takeCmHttpLinkDataEntry(`${num}~`)?.host } }),
+        takeMp3SiteOrigins: () => ({ value: takeCmMp3SiteOrigins() }),
         getAudioTailHost: async ({ tail }) => ({ value: { host: await takeAudioLinkHostByTail(tail) } }),
       },
     });

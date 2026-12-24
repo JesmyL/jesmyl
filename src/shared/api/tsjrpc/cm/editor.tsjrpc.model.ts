@@ -1,7 +1,8 @@
-import { ChordPack, CmComWid, CmMp3ContainsPageResult, CmMp3Rule, EeStorePack } from 'shared/api/complect/apps';
+import { ChordPack, CmComWid, EeStorePack } from 'shared/api/complect/apps';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { CmEditorComTab } from 'shared/model/cm/cm-editor-com-tab.enum';
 import { IIncorrects } from 'shared/model/cm/Incorrects';
+import { CmMp3PageResource } from 'shared/model/cm/mp3.model';
 
 export type CmEditorTsjrpcModel = {
   requestFreshes: (args: { lastModfiedAt: number }) => void;
@@ -17,11 +18,7 @@ export type CmEditorTsjrpcModel = {
   takeEeWordsPage: (args: { page: number; pageSize: number; isCheckBible: boolean }) => { words: string[] };
   searchEEWords: (args: { query: string; limit: number }) => { words: EeStorePack; total: number };
   getIncorrectEeWords: () => { words: string[] };
-  getResourceHTMLString: (args: { src: string }) => CmMp3ContainsPageResult;
-
-  getMp3RulesList: () => CmMp3Rule[];
-  addMp3Rule: (args: { rule: CmMp3Rule }) => void;
-  setMp3Rule: (args: { rule: CmMp3Rule }) => void;
+  takeResourceMp3: (args: { src: string }) => CmMp3PageResource;
 
   getSmartSearchFilters: () => {
     filters: { id: BackLocaleKey; title: string; tab?: CmEditorComTab }[];

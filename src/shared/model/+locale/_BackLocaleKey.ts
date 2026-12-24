@@ -22,7 +22,6 @@ export const enum BackLocaleKey {
   CmComOrderOwnBlockNotFound = 20,
   CmComOrderParentNotFound = 21,
   CmSmartSearchUnknownFilter = 22,
-  CmEditorMp3RuleNotFound = 23,
   CmComUnknown = 24,
   CmComMustDeleteFirst = 25,
   CmCatNotList = 26,
@@ -359,8 +358,6 @@ export const enum BackLocaleKey {
   CmCatKindSet = 353,
   CmEditorChordsChanged = 354,
   CmEditorEEWordsChanged = 355,
-  CmEditorMp3RuleAdded = 356,
-  CmEditorMp3RuleChanged = 357,
   CmComRefGroupMerged = 358,
   CmComRefRemoved = 359,
   CmSchComsListUpdated = 360,
@@ -490,8 +487,6 @@ export const enum BackLocaleKey {
   AccessRightRuleCmChord = 458,
   /** события */
   AccessRightRuleCmEvent = 459,
-  /** MP3 правила */
-  AccessRightRuleCmMp3 = 460,
   /** Ё-Е правила */
   AccessRightRuleCmEe = 461,
   /** константы */
@@ -600,4 +595,6 @@ export const enum BackLocaleKey {
   CmSmartSearchSlideChangeMarks = 510,
   /** Любые ошибки */
   CmSmartSearchAnyErrors = 512,
+  /** Не удалось загрузить страницу с mp3 */
+  CmMp3PageFetchFailed = 513,
 }

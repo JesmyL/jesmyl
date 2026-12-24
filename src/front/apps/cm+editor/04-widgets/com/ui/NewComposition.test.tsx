@@ -51,11 +51,12 @@ vi.mock('$cm+editor/shared/classes/EditableCom', () => ({
 
 vi.mock('$cm+editor/shared/lib/cm-editor.tsjrpc.methods', () => ({
   cmEditComClientTsjrpcMethods: { newCom: vi.fn() },
-  cmEditorClientTsjrpcMethods: { getResourceHTMLString: vi.fn() },
+  cmEditorClientTsjrpcMethods: { takeResourceMp3: vi.fn() },
 }));
 
-vi.mock('$cm+editor/shared/lib/useCmExtractHrefsFromHTML', () => ({ useCmExtractHrefsFromHTML: () => {} }));
-vi.mock('$cm+editor/shared/lib/useCmMp3Rules', () => ({ useCmMp3Rules: () => ({ data: [] }) }));
+vi.mock('$cm+editor/shared/lib/useCmMp3SiteOrigins', () => ({
+  useCmMp3SiteOrigins: () => ['https://holychords.pro'],
+}));
 vi.mock('$cm+editor/shared/lib/useTextEeIncorrects', () => ({
   useTextEeIncorrects: () => ({}),
   useTextsEeIncorrects: () => [],

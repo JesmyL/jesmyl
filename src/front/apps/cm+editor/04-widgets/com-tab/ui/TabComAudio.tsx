@@ -5,24 +5,19 @@ import { translateEditorBase } from '#basis/locale';
 import { LazyIcon } from '#shared/ui/the-icon/LazyIcon';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { cmEditComClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
-import { useCmExtractHrefsFromHTML } from '$cm+editor/shared/lib/useCmExtractHrefsFromHTML';
 import { ObserveUrlResource } from '$cm+editor/shared/ui/ObserveUrlResource';
 import { CmEditorComAudioControlledList } from '$cm+editor/widgets/com-audio';
 import { useState } from 'react';
 import { makeRegExp } from 'regexpert';
-import { CmAudioSrc, CmMp3Rule, HttpNumLeadLink } from 'shared/api';
+import { CmAudioSrc, HttpNumLeadLink } from 'shared/api';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { CmComBlockKindKey } from 'shared/values/cm/block-kinds/BlockKind.model';
 
 export const CmEditorComTabAudio = ({ ccom }: { ccom: EditableCom }) => {
-  const [innerHTML, setInnerHTML] = useState('');
-  const [mp3Rule, setMp3Rule] = useState<CmMp3Rule | und>(undefined);
   const [hrefs, setHrefs] = useState<HttpNumLeadLink[]>([]);
   const [removedHrefs, setRemovedHrefs] = useState<CmAudioSrc[]>([]);
   const [openAddBlock, setOpenAddBlock] = useState(false);
   const checkAccess = useCheckUserAccessRights();
-
-  useCmExtractHrefsFromHTML(innerHTML, mp3Rule, setHrefs, ccom?.audio);
 
   if (!ccom) return null;
 
@@ -64,9 +59,8 @@ export const CmEditorComTabAudio = ({ ccom }: { ccom: EditableCom }) => {
             <h2>{translateEditorBase(EditorLocaleKey.CmEditAddAudio)}</h2>
             {
               <ObserveUrlResource
-                onSuccess={({ html, rule }) => {
-                  setInnerHTML(html);
-                  setMp3Rule(rule);
+                onSuccess={({ links }) => {
+                  setHrefs(links.filter(link => !ccom.audio?.some(audio => audio === link)) as HttpNumLeadLink[]);
                 }}
                 onGoogleSearch={[
                   () => {

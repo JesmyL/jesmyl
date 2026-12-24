@@ -1,7 +1,7 @@
 import { makeRegExp } from 'regexpert';
-import { CmMp3Rule } from 'shared/api';
+import { CmOrigin } from 'shared/model/cm/mp3.model';
 
-const takeOrigin = (link: string) => {
+const parseOrigin = (link: string) => {
   try {
     return new URL(link).origin;
   } catch {
@@ -9,15 +9,11 @@ const takeOrigin = (link: string) => {
   }
 };
 
-export const takeKnownSiteLink = (text: string, rules: CmMp3Rule[] | und): string | null => {
-  if (!rules?.length) return null;
-
-  const origins = rules.map(rule => takeOrigin(rule.url));
-
+export const takeKnownSiteLink = (text: string, origins: readonly CmOrigin[]): string | null => {
   return (
     text.match(makeRegExp('/https?:\\/\\/[^\\s]+/gi'))?.find(link => {
-      const origin = takeOrigin(link);
-      return origin !== '' && origins.includes(origin);
+      const origin = parseOrigin(link);
+      return origin !== '' && origins.some(knownOrigin => knownOrigin === origin);
     }) ?? null
   );
 };

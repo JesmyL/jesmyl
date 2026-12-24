@@ -75,7 +75,6 @@ const GamerIIndexLazyImport = createFileRoute('/gamer/i/')();
 const CmEditIndexLazyImport = createFileRoute('/cm/edit/')();
 const QRBlankLazyImport = createFileRoute('/q/r/$blank')();
 const QABlankLazyImport = createFileRoute('/q/a/$blank')();
-const CmEditMp3RulesLazyImport = createFileRoute('/cm/edit/mp3Rules')();
 const CmEditEventsLazyImport = createFileRoute('/cm/edit/events')();
 const CmEditEELazyImport = createFileRoute('/cm/edit/e-e')();
 const CmEditCategoriesLazyImport = createFileRoute('/cm/edit/categories')();
@@ -320,12 +319,6 @@ const QABlankLazyRoute = QABlankLazyImport.update({
   path: '/a/$blank',
   getParentRoute: () => QRouteLazyRoute,
 } as any).lazy(() => import('./tree/q/a/$blank.lazy').then(d => d.Route));
-
-const CmEditMp3RulesLazyRoute = CmEditMp3RulesLazyImport.update({
-  id: '/mp3Rules',
-  path: '/mp3Rules',
-  getParentRoute: () => CmEditRouteLazyRoute,
-} as any).lazy(() => import('./tree/cm/edit/mp3Rules.lazy').then(d => d.Route));
 
 const CmEditEventsLazyRoute = CmEditEventsLazyImport.update({
   id: '/events',
@@ -789,13 +782,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CmEditEventsLazyImport;
       parentRoute: typeof CmEditRouteLazyImport;
     };
-    '/cm/edit/mp3Rules': {
-      id: '/cm/edit/mp3Rules';
-      path: '/mp3Rules';
-      fullPath: '/cm/edit/mp3Rules';
-      preLoaderRoute: typeof CmEditMp3RulesLazyImport;
-      parentRoute: typeof CmEditRouteLazyImport;
-    };
     '/q/a/$blank': {
       id: '/q/a/$blank';
       path: '/a/$blank';
@@ -1095,7 +1081,6 @@ interface CmEditRouteLazyRouteChildren {
   CmEditCategoriesLazyRoute: typeof CmEditCategoriesLazyRoute;
   CmEditEELazyRoute: typeof CmEditEELazyRoute;
   CmEditEventsLazyRoute: typeof CmEditEventsLazyRoute;
-  CmEditMp3RulesLazyRoute: typeof CmEditMp3RulesLazyRoute;
   CmEditIndexLazyRoute: typeof CmEditIndexLazyRoute;
   CmEditComsIndexLazyRoute: typeof CmEditComsIndexLazyRoute;
   CmEditComsComwIndexLazyRoute: typeof CmEditComsComwIndexLazyRoute;
@@ -1107,7 +1092,6 @@ const CmEditRouteLazyRouteChildren: CmEditRouteLazyRouteChildren = {
   CmEditCategoriesLazyRoute: CmEditCategoriesLazyRoute,
   CmEditEELazyRoute: CmEditEELazyRoute,
   CmEditEventsLazyRoute: CmEditEventsLazyRoute,
-  CmEditMp3RulesLazyRoute: CmEditMp3RulesLazyRoute,
   CmEditIndexLazyRoute: CmEditIndexLazyRoute,
   CmEditComsIndexLazyRoute: CmEditComsIndexLazyRoute,
   CmEditComsComwIndexLazyRoute: CmEditComsComwIndexLazyRoute,
@@ -1327,7 +1311,6 @@ export interface FileRoutesByFullPath {
   '/cm/edit/categories': typeof CmEditCategoriesLazyRoute;
   '/cm/edit/e-e': typeof CmEditEELazyRoute;
   '/cm/edit/events': typeof CmEditEventsLazyRoute;
-  '/cm/edit/mp3Rules': typeof CmEditMp3RulesLazyRoute;
   '/q/a/$blank': typeof QABlankLazyRoute;
   '/q/r/$blank': typeof QRBlankLazyRoute;
   '/!other/$appName/': typeof otherAppNameIndexRoute;
@@ -1395,7 +1378,6 @@ export interface FileRoutesByTo {
   '/cm/edit/categories': typeof CmEditCategoriesLazyRoute;
   '/cm/edit/e-e': typeof CmEditEELazyRoute;
   '/cm/edit/events': typeof CmEditEventsLazyRoute;
-  '/cm/edit/mp3Rules': typeof CmEditMp3RulesLazyRoute;
   '/q/a/$blank': typeof QABlankLazyRoute;
   '/q/r/$blank': typeof QRBlankLazyRoute;
   '/!other/$appName': typeof otherAppNameIndexRoute;
@@ -1473,7 +1455,6 @@ export interface FileRoutesById {
   '/cm/edit/categories': typeof CmEditCategoriesLazyRoute;
   '/cm/edit/e-e': typeof CmEditEELazyRoute;
   '/cm/edit/events': typeof CmEditEventsLazyRoute;
-  '/cm/edit/mp3Rules': typeof CmEditMp3RulesLazyRoute;
   '/q/a/$blank': typeof QABlankLazyRoute;
   '/q/r/$blank': typeof QRBlankLazyRoute;
   '/!other/$appName/': typeof otherAppNameIndexRoute;
@@ -1552,7 +1533,6 @@ export interface FileRouteTypes {
     | '/cm/edit/categories'
     | '/cm/edit/e-e'
     | '/cm/edit/events'
-    | '/cm/edit/mp3Rules'
     | '/q/a/$blank'
     | '/q/r/$blank'
     | '/!other/$appName/'
@@ -1619,7 +1599,6 @@ export interface FileRouteTypes {
     | '/cm/edit/categories'
     | '/cm/edit/e-e'
     | '/cm/edit/events'
-    | '/cm/edit/mp3Rules'
     | '/q/a/$blank'
     | '/q/r/$blank'
     | '/!other/$appName'
@@ -1695,7 +1674,6 @@ export interface FileRouteTypes {
     | '/cm/edit/categories'
     | '/cm/edit/e-e'
     | '/cm/edit/events'
-    | '/cm/edit/mp3Rules'
     | '/q/a/$blank'
     | '/q/r/$blank'
     | '/!other/$appName/'
@@ -1924,7 +1902,6 @@ export const routeTree = rootRoute._addFileChildren(rootRouteChildren)._addFileT
         "/cm/edit/categories",
         "/cm/edit/e-e",
         "/cm/edit/events",
-        "/cm/edit/mp3Rules",
         "/cm/edit/",
         "/cm/edit/coms/",
         "/cm/edit/coms/$comw/",
@@ -1995,10 +1972,6 @@ export const routeTree = rootRoute._addFileChildren(rootRouteChildren)._addFileT
     },
     "/cm/edit/events": {
       "filePath": "cm/edit/events.lazy.tsx",
-      "parent": "/cm/edit"
-    },
-    "/cm/edit/mp3Rules": {
-      "filePath": "cm/edit/mp3Rules.lazy.tsx",
       "parent": "/cm/edit"
     },
     "/q/a/$blank": {

@@ -41,8 +41,6 @@ export const enum AccessRightRule {
   CmChords = 837,
   /** События */
   CmEvents = 569,
-  /** MP3 правила */
-  CmMp3Rules = 123,
   /** Ё-Е правила */
   CmYoYeRules = 748,
   /** Константы */

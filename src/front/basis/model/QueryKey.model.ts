@@ -10,7 +10,6 @@ export const enum QueryKey {
   QuestionerUserAnswerDetails,
   CmRatingSortedComListVisits,
   CmFreshComAudioMarksPack,
-  CmMp3Rules,
   AccessRightTitles,
   IndexNounPronsRedactorWordRedactor,
   PushTestUsers,
@@ -25,4 +24,5 @@ export const enum QueryKey {
   OtherFooterIcons,
   CmFreshComAudioMarkPlaceholders,
   CmMeetingEventComProblems,
+  CmMp3SiteOrigins,
 }

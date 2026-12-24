@@ -124,395 +124,365 @@ export const enum EditorLocaleKey {
   CmEditorStartFret = 60,
   /** Обзор URL */
   CmEditorObserveUrl = 61,
-  /** Известные ресурсы: */
-  CmEditorKnownResources = 62,
-  /** MP3 */
-  CmEditorMp3 = 63,
   /** Ё-Е правила */
-  CmEditorYoYeRules = 64,
+  CmEditorYoYeRules = 62,
   /** Ударов в минуту */
-  CmEditorBeatsPerMinute = 65,
-  /** Redirect */
-  CmEditorRedirect = 66,
-  /** Query (mp3): */
-  CmEditorQueryMp3 = 67,
-  /** Аттрибут с URL (mp3): */
-  CmEditorAttributeUrlMp3 = 68,
-  /** Аттрибут (текст): */
-  CmEditorAttributeText = 69,
-  /** Замена в строке URL (RegExp): */
-  CmEditorReplaceUrlRegExp = 70,
-  /** Заменить в строке URL (на текст): */
-  CmEditorReplaceUrlText = 71,
+  CmEditorBeatsPerMinute = 63,
   /** Песня не воспроизводилась */
-  CmEditorComNotPlayed = 72,
+  CmEditorComNotPlayed = 64,
   /** Не нашлось некорректного времени */
-  CmEditorNoIncorrectTime = 73,
-  /** Такой URL-адрес уже есть */
-  CmEditorUrlAlreadyExists = 74,
-  /** Ссылка должна начинаться с https:// */
-  CmEditorUrlMustBeHttps = 75,
-  /** Ссылка должна быть на корень сайта (без $u) */
-  CmEditorUrlMustBeRoot = 76,
+  CmEditorNoIncorrectTime = 65,
   /** Невалидный URL-адрес */
-  CmEditorInvalidUrl = 77,
-  /** Редирект должен быть на известный ресурс */
-  CmEditorRedirectKnown = 78,
+  CmEditorInvalidUrl = 66,
   /** Неизвестный источник */
-  CmEditorUnknownSource = 79,
-  /** Редактор MP3 правил */
-  CmEditorMp3RulesEditor = 80,
-  /** Новое правило */
-  CmEditorNewRule = 81,
+  CmEditorUnknownSource = 67,
   /** Проверить */
-  CmEditorCheck = 82,
+  CmEditorCheck = 68,
   /** Применить */
-  CmEditorApply = 83,
+  CmEditorApply = 69,
   /** Новое значение */
-  CmEditorNewValue = 84,
+  CmEditorNewValue = 70,
   /** Сброс */
-  CmEditorReset = 85,
+  CmEditorReset = 71,
   /** Сбросить повторения блока "$h"? */
-  CmEditorResetRepeats = 86,
+  CmEditorResetRepeats = 72,
   /** Очистить собственные правила повторения? */
-  CmEditorClearOwnRepeats = 87,
+  CmEditorClearOwnRepeats = 73,
   /** Удалить ссылку? */
-  CmEditorRemoveReference = 88,
+  CmEditorRemoveReference = 74,
   /** Переместить (удалить из этой группы) */
-  CmEditorMoveOutGroup = 89,
+  CmEditorMoveOutGroup = 75,
   /** Статистика использования */
-  CmEditorStatistics = 90,
+  CmEditorStatistics = 76,
   /** Этот список уже загружен */
-  CmEditorListLoaded = 91,
+  CmEditorListLoaded = 77,
   /** Удалить эту запись? */
-  CmEditorRemoveRecord = 92,
+  CmEditorRemoveRecord = 78,
   /** Обновил: */
-  CmEditorUpdatedBy = 93,
+  CmEditorUpdatedBy = 79,
   /** Следующий блок - продолжение */
-  CmEditorNextIsContinuation = 94,
+  CmEditorNextIsContinuation = 80,
   /** Удалить блок */
-  CmEditorDeleteBlock = 95,
+  CmEditorDeleteBlock = 81,
   /** Скрыть блок */
-  CmEditorHideBlock = 96,
+  CmEditorHideBlock = 82,
   /** Показать блок */
-  CmEditorShowBlock = 97,
+  CmEditorShowBlock = 83,
   /** Скрыть блок $h? */
-  CmEditorHideBlockConfirm = 98,
+  CmEditorHideBlockConfirm = 84,
   /** Ссылка на $h */
-  CmEditorLinkToBlock = 99,
+  CmEditorLinkToBlock = 85,
   /** Текстовый блок для блока */
-  CmEditorTextForBlock = 100,
+  CmEditorTextForBlock = 86,
   /** Скрывать в свёрнутом режиме */
-  CmEditorHideInCollapsed = 101,
+  CmEditorHideInCollapsed = 87,
   /** Показывать в свёрнутом режиме */
-  CmEditorShowInCollapsed = 102,
+  CmEditorShowInCollapsed = 88,
   /** $h будет тут */
-  CmEditorBlockWillBeHere = 103,
+  CmEditorBlockWillBeHere = 89,
   /** Убрать название блока */
-  CmEditorRemoveBlockName = 104,
+  CmEditorRemoveBlockName = 90,
   /** Вернуть название блока */
-  CmEditorRestoreBlockName = 105,
+  CmEditorRestoreBlockName = 91,
   /** Установить смену типа тональности */
-  CmEditorSetTonalitySwitch = 106,
+  CmEditorSetTonalitySwitch = 92,
   /** Снять смену типа тональности */
-  CmEditorRemoveTonalitySwitch = 107,
+  CmEditorRemoveTonalitySwitch = 93,
   /** В этом блоке и после него тип тональности будет */
-  CmEditorTonalityTypeWillBe = 108,
+  CmEditorTonalityTypeWillBe = 94,
   /** диезный */
-  CmEditorSharp = 109,
+  CmEditorSharp = 95,
   /** бемольный */
-  CmEditorFlat = 110,
+  CmEditorFlat = 96,
   /** Тип тональности - */
-  CmEditorTonalityTypeIs = 111,
+  CmEditorTonalityTypeIs = 97,
   /** Тональность — $t */
-  CmEditorComTonalityLabel = 112,
+  CmEditorComTonalityLabel = 98,
   /** Песня не проигрывается */
-  CmEditorComNotPlaying = 113,
+  CmEditorComNotPlaying = 99,
   /** При переименовании привязка к блоку будет утеряна */
-  CmEditorRenameUnbinds = 114,
+  CmEditorRenameUnbinds = 100,
   /** Удалить точку $t? */
-  CmEditorRemovePoint = 115,
+  CmEditorRemovePoint = 101,
   /** Новый блок */
-  CmEditorNewBlock = 116,
+  CmEditorNewBlock = 102,
   /** Следующий этап */
-  CmEditorNextStage = 117,
+  CmEditorNextStage = 103,
   /** Др. набор */
-  CmEditorOtherSet = 118,
+  CmEditorOtherSet = 104,
   /** Показывать другие метки */
-  CmEditorShowOtherMarks = 119,
+  CmEditorShowOtherMarks = 105,
   /** Лад $n */
-  CmEditorFretNumber = 120,
+  CmEditorFretNumber = 106,
   /** Редактирование интерпретации для мероприятия */
-  CmEditorInterpretationEdit = 121,
+  CmEditorInterpretationEdit = 107,
   /** включать библейские слова */
-  CmEditorIncludeBibleWords = 122,
+  CmEditorIncludeBibleWords = 108,
   /** Отправить $n слово */
-  CmEditorSendWords = 123,
+  CmEditorSendWords = 109,
   /** Это действие повлечёт за собой уничтожение аппликатуры в данном блоке. */
-  CmEditorAppliqueDestroyed = 124,
-  /** innerHTML (Не innerText): */
-  CmEditorHtmlMode = 125,
+  CmEditorAppliqueDestroyed = 110,
   /** Категории */
-  CmEditorCategories = 126,
+  CmEditorCategories = 111,
   /** Создать категорию */
-  CmEditorCategoryCreate = 127,
+  CmEditorCategoryCreate = 112,
   /** Вид категории */
-  CmEditorCategoryKind = 128,
+  CmEditorCategoryKind = 113,
   /** Название категории */
-  CmEditorCategoryTitle = 129,
+  CmEditorCategoryTitle = 114,
   /** Песен: $c */
-  CmEditorCategoryComsCount = 130,
+  CmEditorCategoryComsCount = 115,
   /** Редактировать категорию */
-  CmEditorCategoryEdit = 131,
+  CmEditorCategoryEdit = 116,
   /** Удалённые категории */
-  CmEditorRemovedCats = 132,
+  CmEditorRemovedCats = 117,
   /** Посмотреть JSON */
-  LookJSON = 133,
+  LookJSON = 118,
   /** Вернуться к редактированию */
-  BackToEdit = 134,
+  BackToEdit = 119,
 
   /** Вид нельзя изменить: в категории есть песни */
-  CmEditorCategoryKindLocked = 135,
+  CmEditorCategoryKindLocked = 120,
   /** Удалить $x */
-  DeleteX = 136,
+  DeleteX = 121,
   /** Изменений нет */
-  NoChanges = 137,
+  NoChanges = 122,
   /** Отправить $s */
-  ToSendSomething = 138,
+  ToSendSomething = 123,
   /** Некорректное название */
-  IncorrectName = 139,
+  IncorrectName = 124,
   /** Тексты */
-  Texts = 140,
+  Texts = 125,
   /** Много строк */
-  ManyLines = 141,
+  ManyLines = 126,
   /** Максимальное количество строк */
-  MaximumLinesCount = 142,
+  MaximumLinesCount = 127,
   /** Мало строк */
-  FewLines = 143,
+  FewLines = 128,
   /** Сборники */
-  Collections = 144,
+  Collections = 129,
   /** Запрещено */
-  Denied = 145,
+  Denied = 130,
   /** Язык */
-  Language = 146,
+  Language = 131,
 
   /** Дашборд */
-  VisitsDashboard = 147,
+  VisitsDashboard = 132,
   /** Онлайн */
-  VisitsOnline = 148,
+  VisitsOnline = 133,
   /** Визитов сегодня */
-  VisitsToday = 149,
+  VisitsToday = 134,
   /** Уникальных посетителей */
-  VisitsUnique = 150,
+  VisitsUnique = 135,
   /** Посещения за сегодня, по часам */
-  VisitsTodayByHour = 151,
+  VisitsTodayByHour = 136,
   /** Поддержка */
-  VisitsSupport = 152,
+  VisitsSupport = 137,
   /** Лог */
-  VisitsLog = 153,
+  VisitsLog = 138,
   /** Ошибки */
-  VisitsErrors = 154,
+  VisitsErrors = 139,
   /** аноним */
-  VisitsAnonymous = 155,
+  VisitsAnonymous = 140,
   /** Отметить прочитанным */
-  VisitsMarkAllRead = 156,
+  VisitsMarkAllRead = 141,
   /** Загрузить более старые */
-  VisitsOlderMessages = 157,
+  VisitsOlderMessages = 142,
   /** Система */
-  VisitsSystem = 158,
+  VisitsSystem = 143,
   /** $f-$t - $c посещений */
-  VisitsHourPeriod = 159,
+  VisitsHourPeriod = 144,
   /** История посещений */
-  VisitsHistory = 160,
+  VisitsHistory = 145,
   /** Дни */
-  VisitsPeriodDay = 161,
+  VisitsPeriodDay = 146,
   /** Недели */
-  VisitsPeriodWeek = 162,
+  VisitsPeriodWeek = 147,
   /** Месяцы */
-  VisitsPeriodMonth = 163,
+  VisitsPeriodMonth = 148,
   /** Годы */
-  VisitsPeriodYear = 164,
+  VisitsPeriodYear = 149,
   /** $l - $c посещений */
-  VisitsHistoryCount = 165,
+  VisitsHistoryCount = 150,
   /** Средние посещения */
-  VisitsAverage = 166,
+  VisitsAverage = 151,
   /** $l - $c в среднем в день */
-  VisitsAveragePeriod = 167,
+  VisitsAveragePeriod = 152,
   /** Визиты */
-  VisitsVisitErrors = 168,
+  VisitsVisitErrors = 153,
   /** $u уникальных, $v посещений */
-  VisitsAnonSummary = 169,
+  VisitsAnonSummary = 154,
   /** Визиты по версиям */
-  VisitsVersions = 170,
+  VisitsVersions = 155,
   /** Минимальные версии по дням */
-  VisitsMinVersions = 171,
+  VisitsMinVersions = 156,
   /** Отправить отчёт на e-mail */
-  VisitsSendReport = 172,
+  VisitsSendReport = 157,
   /** Отправлено на $e */
-  VisitsReportSent = 173,
+  VisitsReportSent = 158,
   /** Онлайн по часам */
-  VisitsOnlineByHour = 174,
+  VisitsOnlineByHour = 159,
   /** $f-$t - мин $n — макс $x */
-  VisitsOnlineHourPeriod = 175,
+  VisitsOnlineHourPeriod = 160,
   /** Изменения */
-  VisitsChanges = 176,
+  VisitsChanges = 161,
   /** Получатели отчёта */
-  VisitsReportRecipients = 177,
+  VisitsReportRecipients = 162,
   /** Список получателей сохранён */
-  VisitsRecipientsSaved = 178,
+  VisitsRecipientsSaved = 163,
   /** Не отправлено: $e */
-  VisitsReportNotSent = 179,
+  VisitsReportNotSent = 164,
   /** Удалить получателя $e из списка? */
-  VisitsReportRecipientRemoveConfirm = 180,
+  VisitsReportRecipientRemoveConfirm = 165,
   /** Проверка PUSH-уведомлений */
-  PushCheck = 181,
+  PushCheck = 166,
   /** Копировать из «$t» */
-  CmEditBroadcastCopyNl = 182,
+  CmEditBroadcastCopyNl = 167,
   /** Отчёт */
-  VisitsReportKindReport = 183,
+  VisitsReportKindReport = 168,
   /** Простой сервисов */
-  VisitsReportKindWatchdog = 184,
+  VisitsReportKindWatchdog = 169,
 
   /** Сделать $n-ю часть ссылки на $h видимой/невидимой? */
-  CmEditorLinkPartVisibility = 185,
+  CmEditorLinkPartVisibility = 170,
   /** URL-адрес или URL-адрес: */
-  CmEditorUrlText = 186,
+  CmEditorUrlText = 171,
   /** Вставить новый блок в самое начало/сюда? */
-  CmEditorInsertNewBlock = 187,
+  CmEditorInsertNewBlock = 172,
   /** Сделать песню бемольной/диезной? */
-  CmEditorComTone = 188,
+  CmEditorComTone = 173,
   /** Правило замены невалидно */
-  CmRpInvalidRule = 189,
+  CmRpInvalidRule = 174,
 
   /** @deprecated 1384 */
-  CmRpTextMode = 190,
+  CmRpTextMode = 175,
   /** @deprecated 1384 */
-  CmRpTrackTextMode = 191,
+  CmRpTrackTextMode = 176,
   /** Текст песни */
-  CmRpScopeSimpleText = 192,
+  CmRpScopeSimpleText = 177,
   /** @deprecated 1384 */
-  CmRpScopeTrackSlides = 193,
+  CmRpScopeTrackSlides = 178,
   /** Добавить правило */
-  CmRpAddRule = 194,
+  CmRpAddRule = 179,
   /** Удалить правило замены? */
-  CmRpRemoveRule = 195,
+  CmRpRemoveRule = 180,
   /** Трек */
-  CmRpTracks = 196,
+  CmRpTracks = 181,
   /** Регулярное выражение */
-  CmRpRegExp = 197,
+  CmRpRegExp = 182,
   /** Заменить на */
-  CmRpReplaceTo = 198,
+  CmRpReplaceTo = 183,
   /** Некорректная опция замены текста: $v */
-  CmRpInvalidOption = 199,
+  CmRpInvalidOption = 184,
   /** Правила замены текста сохранены */
-  CmRpRulesSaved = 200,
+  CmRpRulesSaved = 185,
   /** Не удалось загрузить предпросмотр */
-  CmRpPreviewError = 201,
+  CmRpPreviewError = 186,
   /** Блок $b */
-  CmRpBlock = 202,
+  CmRpBlock = 187,
   /** Выберите блоки песни, к которым применится правило */
-  CmRpSelectOrders = 203,
+  CmRpSelectOrders = 188,
   /** Замены */
-  CmRpPreviewStateDiff = 204,
+  CmRpPreviewStateDiff = 189,
   /** Итог */
-  CmRpPreviewStateText = 205,
+  CmRpPreviewStateText = 190,
   /** Оригинал */
-  CmRpPreviewStateOriginal = 206,
+  CmRpPreviewStateOriginal = 191,
   /** Отключить правило */
-  CmRpDisableRule = 207,
+  CmRpDisableRule = 192,
   /** Включить правило */
-  CmRpEnableRule = 208,
+  CmRpEnableRule = 193,
   /** Присутствуют ошибки */
-  CmRpHasErrors = 209,
+  CmRpHasErrors = 194,
   /** Изменений не происходит */
-  CmRpNoChanges = 210,
+  CmRpNoChanges = 195,
   /** Правило отключено */
-  CmRpRuleDisabled = 211,
+  CmRpRuleDisabled = 196,
   /** Блокирующих ошибок не осталось. Можно разблокировать это правило */
-  CmRpNoErrorsLeft = 212,
+  CmRpNoErrorsLeft = 197,
   /** Разблокировать */
-  CmRpUnlockRule = 213,
+  CmRpUnlockRule = 198,
   /** $n-й повтор / Не повторение */
-  CmEditorRepeatNumber = 214,
+  CmEditorRepeatNumber = 199,
   /** Основной */
-  CmRpMainLine = 215,
+  CmRpMainLine = 200,
   /** Переименовать */
-  CmEditorRenameMark = 216,
+  CmEditorRenameMark = 201,
   /** Закрепить */
-  CmEditorPinMark = 217,
+  CmEditorPinMark = 202,
   /** @deprecated 1386 */
-  CmEditorMakePlaceholder = 218,
+  CmEditorMakePlaceholder = 203,
   /** Добавить плейсхолдер к этому слайду */
-  CmEditorAddPlaceholderToSlide = 219,
+  CmEditorAddPlaceholderToSlide = 204,
   /** Не ссылка */
-  CmEditorUnsetAnchor = 220,
+  CmEditorUnsetAnchor = 205,
   /** Сделать ссылкой */
-  CmEditorMakeAnchor = 221,
+  CmEditorMakeAnchor = 206,
   /** Создать собственную аппликатуру? */
-  CmEditorCreateOwnApplikatura = 223,
+  CmEditorCreateOwnApplikatura = 207,
   /** Удалить собственную аппликатуру? */
-  CmEditorRemoveOwnApplikatura = 224,
+  CmEditorRemoveOwnApplikatura = 208,
   /** У ссылки нет собственной аппликатуры */
-  CmEditorLinkNoOwnApplikatura = 225,
+  CmEditorLinkNoOwnApplikatura = 209,
   /** Аппликатура полностью повторяет оригинальную. Собственную можно удалить */
-  CmEditorOwnApplikaturaRepeatsOriginal = 226,
+  CmEditorOwnApplikaturaRepeatsOriginal = 210,
   /** Индексы совпадений */
-  CmRpRegExpFlagD = 227,
+  CmRpRegExpFlagD = 211,
   /** Глобальная замена */
-  CmRpRegExpFlagG = 228,
+  CmRpRegExpFlagG = 212,
   /** Игнор высоты букв */
-  CmRpRegExpFlagI = 229,
+  CmRpRegExpFlagI = 213,
   /** Многострочность (^ и $ на каждой строке) */
-  CmRpRegExpFlagM = 230,
+  CmRpRegExpFlagM = 214,
   /** Точка захватывает переводы строк */
-  CmRpRegExpFlagS = 231,
+  CmRpRegExpFlagS = 215,
   /** Юникод-режим */
-  CmRpRegExpFlagU = 232,
+  CmRpRegExpFlagU = 216,
   /** Юникод-наборы */
-  CmRpRegExpFlagV = 233,
+  CmRpRegExpFlagV = 217,
   /** Совпадение только с текущей позиции */
-  CmRpRegExpFlagY = 234,
+  CmRpRegExpFlagY = 218,
   /** Флаги */
-  CmRpRegExpFlagsPlaceholder = 235,
+  CmRpRegExpFlagsPlaceholder = 219,
   /** В результатах совпадения доступны индексы: позиции начала и конца для всего совпадения и для каждой группы. */
-  CmRpRegExpFlagDDescription = 236,
+  CmRpRegExpFlagDDescription = 220,
   /** Глобальная замена: обрабатываются все совпадения в тексте, а не только первое. Без него заменится только первое вхождение шаблона. */
-  CmRpRegExpFlagGDescription = 237,
+  CmRpRegExpFlagGDescription = 221,
   /** Игнор регистра: "abc" совпадёт и с "ABC", и с "Abc" — высота букв не учитывается. */
-  CmRpRegExpFlagIDescription = 238,
+  CmRpRegExpFlagIDescription = 222,
   /** Многострочность: якоря ^ и $ срабатывают в начале и конце каждой строки текста, а не только всего текста целиком. */
-  CmRpRegExpFlagMDescription = 239,
+  CmRpRegExpFlagMDescription = 223,
   /** Точка захватывает переводы строк (dotAll): шаблон a.b совпадёт, даже если "a" и "b" разделены переводом строки. */
-  CmRpRegExpFlagSDescription = 240,
+  CmRpRegExpFlagSDescription = 224,
   /** Юникод-режим: регулярка обрабатывается по правилам юникода — корректно работают кодовые точки вида \u{1F600} и суррогатные пары. */
-  CmRpRegExpFlagUDescription = 241,
+  CmRpRegExpFlagUDescription = 225,
   /** Юникод-наборы: расширенные классы символов с пересечениями и вычитанием множеств. Несовместим с флагом u — вместе их выбрать нельзя. */
-  CmRpRegExpFlagVDescription = 242,
+  CmRpRegExpFlagVDescription = 226,
   /** Позиционный поиск: совпадение ищется строго с текущей позиции (lastIndex), без сканирования дальше по тексту. */
-  CmRpRegExpFlagYDescription = 243,
+  CmRpRegExpFlagYDescription = 227,
   /** Флаги u и v нельзя выбрать одновременно — JavaScript не допускает их вместе */
-  CmRpRegExpFlagsUVConflict = 244,
+  CmRpRegExpFlagsUVConflict = 228,
 
   /** Индекс */
-  CmRpLastIndex = 246,
+  CmRpLastIndex = 229,
   /** Флаг недоступен */
-  CmRpRegExpFlagUnavailable = 247,
+  CmRpRegExpFlagUnavailable = 230,
 
   /** Старый текст */
-  CmEditorSlideChangeOldText = 248,
+  CmEditorSlideChangeOldText = 231,
   /** Новый текст */
-  CmEditorSlideChangeNewText = 249,
+  CmEditorSlideChangeNewText = 232,
   /** Изменил: $u */
-  CmEditorSlideChangeAuthor = 250,
+  CmEditorSlideChangeAuthor = 233,
   /** Удалить эту пометку */
-  CmEditorSlideChangeRemove = 251,
+  CmEditorSlideChangeRemove = 234,
   /** Разница */
-  CmEditorSlideChangeDiff = 252,
+  CmEditorSlideChangeDiff = 235,
   /** Удалить эту пометку? */
-  CmEditorSlideChangeRemoveConfirm = 253,
+  CmEditorSlideChangeRemoveConfirm = 236,
   /** Было-стало */
-  CmEditorSlideChangeBeforeAfter = 254,
+  CmEditorSlideChangeBeforeAfter = 237,
 
   /** Служебный ключ сверки целостности словаря. */
-  CheckKey = 255,
+  CheckKey = 238,
 }

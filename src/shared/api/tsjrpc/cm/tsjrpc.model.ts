@@ -1,6 +1,7 @@
 import { CmAudioTail } from 'shared/api';
 import { CmComAudioMarkPack, CmComWid, ICmComCommentBlock } from 'shared/api/complect/apps';
 import { ScheduleWidgetDayi, ScheduleWidgetWid } from 'shared/api/complect/schedule-widget';
+import { CmOrigin } from 'shared/model/cm/mp3.model';
 
 export type CmTsjrpcModel = {
   /** TODO: lastModifiedAt - typo */
@@ -22,6 +23,7 @@ export type CmTsjrpcModel = {
     m: number;
   };
   getLinkLeadNumHost: (args: { num: number }) => { host: string | nil };
+  takeMp3SiteOrigins: () => CmOrigin[];
   getAudioTailHost: (args: { tail: CmAudioTail }) => { host: string | nil };
 
   /** @deprecated */

@@ -26,7 +26,6 @@ export const accessRightTitleGroups = [
       AccessRightRule.CmComInterpretation,
       AccessRightRule.CmChords,
       AccessRightRule.CmEvents,
-      AccessRightRule.CmMp3Rules,
       AccessRightRule.CmYoYeRules,
       AccessRightRule.CmConstants,
     ],

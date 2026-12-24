@@ -13,8 +13,7 @@ import {
 } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
 import { takeComNameFromText } from '$cm+editor/shared/lib/takeComNameFromText.utils';
 import { takeKnownSiteLink } from '$cm+editor/shared/lib/takeKnownSiteLink.utils';
-import { useCmExtractHrefsFromHTML } from '$cm+editor/shared/lib/useCmExtractHrefsFromHTML';
-import { useCmMp3Rules } from '$cm+editor/shared/lib/useCmMp3Rules';
+import { useCmMp3SiteOrigins } from '$cm+editor/shared/lib/useCmMp3SiteOrigins';
 import { useTextEeIncorrects, useTextsEeIncorrects } from '$cm+editor/shared/lib/useTextEeIncorrects';
 import { ObserveUrlResource } from '$cm+editor/shared/ui/ObserveUrlResource';
 import { CmEditorComAudioControlledList } from '$cm+editor/widgets/com-audio';
@@ -22,8 +21,7 @@ import { CmComOrderList } from '$cm/ext';
 import { useNavigate } from '@tanstack/react-router';
 import { Atom, useAtomValue } from 'atomaric';
 import { useMemo, useState } from 'react';
-import { makeRegExp } from 'regexpert';
-import { CmAudioSrc, CmMp3Rule, HttpNumLeadLink } from 'shared/api';
+import { CmAudioSrc, HttpNumLeadLink } from 'shared/api';
 import { CmCom } from 'shared/const/cm/Com';
 import { cmDefaultCom } from 'shared/const/cm/def.com';
 import { Bool } from 'shared/enums';
@@ -48,12 +46,11 @@ export const CmEditorComCreate = ({ openAtom }: { openAtom: Atom<boolean> }) => 
   const [externalText, setExternalText] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [parseVersion, setParseVersion] = useState(0);
-  const [innerHTML, setInnerHTML] = useState('');
-  const [mp3Rule, setMp3Rule] = useState<CmMp3Rule | und>();
+  const [hasResource, setHasResource] = useState(false);
   const [newICom, setNewICom] = useState(cmDefaultCom);
   const [parseErrors, setParseErrors] = useState<string[]>([]);
   const { maxAvailableComLineLength } = useAtomValue(constantsConfigAtom);
-  const { data: mp3Rules } = useCmMp3Rules();
+  const mp3SiteOrigins = useCmMp3SiteOrigins();
 
   const newCom = useMemo(() => new CmCom(newICom, null, null, Bool.False), [newICom]);
   const nameEeIncorrects = useTextEeIncorrects(newICom.n);
@@ -65,12 +62,16 @@ export const CmEditorComCreate = ({ openAtom }: { openAtom: Atom<boolean> }) => 
   const [bindedLinks, setBindedLinks] = useState<CmAudioSrc[]>([]);
   const [removedAudioHrefs, setRemovedAudioHrefs] = useState<string[]>([]);
 
-  useCmExtractHrefsFromHTML(innerHTML, mp3Rule, setHrefs, bindedLinks);
+  const applyResourceLinks = (links: string[]) => {
+    setHasResource(true);
+    setHrefs(links.filter(link => !bindedLinks.some(binded => binded === link)) as HttpNumLeadLink[]);
+  };
 
   const onTextInput = (nextValue: string) => {
     setValue(nextValue);
+    if (!mp3SiteOrigins) return;
 
-    const knownSiteLink = takeKnownSiteLink(nextValue, mp3Rules);
+    const knownSiteLink = takeKnownSiteLink(nextValue, mp3SiteOrigins);
     if (knownSiteLink) setUrl(knownSiteLink);
   };
 
@@ -80,7 +81,7 @@ export const CmEditorComCreate = ({ openAtom }: { openAtom: Atom<boolean> }) => 
   };
 
   const parseText = async () => {
-    const knownSiteLink = takeKnownSiteLink(value, mp3Rules);
+    const knownSiteLink = mp3SiteOrigins ? takeKnownSiteLink(value, mp3SiteOrigins) : null;
     const source = knownSiteLink ? value.replace(knownSiteLink, '') : value;
     const { com, errors } = EditableCom.parseBlocks(source);
 
@@ -101,10 +102,9 @@ export const CmEditorComCreate = ({ openAtom }: { openAtom: Atom<boolean> }) => 
     if (!knownSiteLink) return;
 
     try {
-      const { html, rule } = await cmEditorClientTsjrpcMethods.getResourceHTMLString({ src: knownSiteLink });
+      const { links } = await cmEditorClientTsjrpcMethods.takeResourceMp3({ src: knownSiteLink });
       // Текст кома всегда берётся из текстового поля и не должен перезаписываться текстом страницы при разборе по ссылке.
-      setInnerHTML(html);
-      setMp3Rule(rule);
+      applyResourceLinks(links);
     } catch (error) {
       toast(`${error}`, makeToastKOMoodConfig());
     }
@@ -114,7 +114,7 @@ export const CmEditorComCreate = ({ openAtom }: { openAtom: Atom<boolean> }) => 
   const errorNodes = mapObjectEntries(
     {
       [translateEditorBase(EditorLocaleKey.IncorrectName)]: newICom.n && !nameIncorrects.errors?.at(0)?.message,
-      [translateEditorBase(EditorLocaleKey.CmEditorNewNoAudio)]: !innerHTML || objectLength(bindedLinks),
+      [translateEditorBase(EditorLocaleKey.CmEditorNewNoAudio)]: !hasResource || objectLength(bindedLinks),
       [noTitlePrefix('t')]: objectLength(newICom.t?.filter(itIt)),
       [noTitlePrefix('c')]: objectLength(newICom.c?.filter(itIt)),
       [noTitlePrefix('o')]: objectLength(newICom.o),
@@ -157,23 +157,11 @@ export const CmEditorComCreate = ({ openAtom }: { openAtom: Atom<boolean> }) => 
         />
 
         <ObserveUrlResource
-          availableWithTextQuery
           url={url}
           onUrlChange={setUrl}
-          onSuccess={({ html, rule }) => {
-            const div = document.createElement('div');
-            div.innerHTML = html;
-            setInnerHTML(html);
-            setMp3Rule(rule);
-
-            if (rule.textQuery) {
-              const pre: HTMLPreElement | null = div.querySelector(rule.textQuery);
-              if (pre) {
-                if (rule.isHTML)
-                  setExternalTextAsValue(pre.innerHTML.replace(makeRegExp('/<(\\/ ?)?br( ?\\/)?>/g'), '\n'));
-                else setExternalTextAsValue(pre.innerText);
-              }
-            }
+          onSuccess={({ links, text }) => {
+            applyResourceLinks(links);
+            if (text) setExternalTextAsValue(text);
           }}
         />
 
@@ -195,7 +183,7 @@ export const CmEditorComCreate = ({ openAtom }: { openAtom: Atom<boolean> }) => 
           {translateEditorBase(EditorLocaleKey.CmEditorNewParseTextHeap)}
         </TheButton>
 
-        {innerHTML && (
+        {hasResource && (
           <>
             <h2>{translateEditorBase(EditorLocaleKey.CmEditorNewBoundAudio)}</h2>
             {bindedLinks.length ? (

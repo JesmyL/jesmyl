@@ -1,68 +1,34 @@
-import { backLocaleError } from 'back/locales/back';
-import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
-import { HttpLink, HttpNumLeadLink, HttpNumLeadLinkKey } from 'shared/api';
-import { checkIsStartsWith } from 'shared/utils/checkIs';
-import { objectEntries } from 'shared/utils/object.utils';
+import { numLeadToHttpLinkData } from './com-http-links.data';
+import { parseAlliluyaPage } from './mp3-parsers/alliluya';
+import { parseFonkiPage } from './mp3-parsers/fonki';
+import { parseHolyChordsPage } from './mp3-parsers/holychords/parseHolyChordsPage';
+import { parseHvalitePage } from './mp3-parsers/hvalite';
+import { parseKgMusicPage } from './mp3-parsers/kg-music';
+import { parseMailruPage } from './mp3-parsers/mailru';
+import { CmMp3PageParser } from './mp3-parsers/model';
+import { parseMp3xaPage } from './mp3-parsers/mp3xa';
+import { parseYouthsongsPage } from './mp3-parsers/youthsongs';
 
-export const numLeadToHttpLinks: Record<HttpNumLeadLinkKey, HttpLink> = {
-  '1~': 'https://holychords.pro/uploads/music/',
-  '2~': 'https://holychords.pro/storage/music/',
-  '3~': 'https://ps.vkuseraudio.net/audio/ee/',
-  '4~': 'https://fonki.pro/plugin/sounds/uploads/',
-  '5~': 'https://kg-music.club/wp-content/uploads/',
-  '6~': 'https://hvalite.com/uploads/audio/examples/',
-  '7~': 'https://alliluya.com/attachments/article/',
-  '8~': 'https://archive.org/download/songsofrevival/',
-  '9~': 'https://livepleer.com/uploaded/mp3/',
-  '10~': 'https://moosic.my.mail.ru/file/',
-};
+export type CmHttpLinkConfigKey = keyof typeof numLeadToHttpLinkData;
 
-const httpToNumLeadLinks: Record<HttpLink, HttpNumLeadLinkKey> = {};
-const timeSeparator = '~~';
+export const numLeadToHttpPages = {
+  '1~': parseHolyChordsPage,
+  '2~': parseHolyChordsPage,
+  '3~': null,
+  '4~': parseFonkiPage,
+  '5~': parseKgMusicPage,
+  '6~': parseHvalitePage,
+  '7~': parseAlliluyaPage,
+  '8~': null,
+  '9~': null,
+  '10~': parseMailruPage,
+  '11~': parseYouthsongsPage,
+  '12~': parseMp3xaPage,
+  '13~': null,
+  '14~': parseMailruPage,
+  '15~': parseMailruPage,
+} satisfies Record<CmHttpLinkConfigKey, CmMp3PageParser | null>;
 
-objectEntries(numLeadToHttpLinks)
-  .sort((a, b) => b[1].length - a[1].length)
-  .forEach(([key, value]) => (httpToNumLeadLinks[value] = key));
-
-export const makeCmComNumLeadLinkFromHttp = (httpLink: string): HttpNumLeadLink => {
-  let httpLinkPrefix: HttpLink;
-
-  for (httpLinkPrefix in httpToNumLeadLinks) {
-    if (checkIsStartsWith(httpLink, httpLinkPrefix)) {
-      const numLead = httpToNumLeadLinks[httpLinkPrefix];
-      let linkPostfix = httpLink.slice(httpLinkPrefix.length);
-
-      if (numLead === '1~') {
-        const [firstRoute, routePostfix] = linkPostfix.split('/', 2);
-
-        if (checkIsStartsWith(routePostfix, firstRoute)) {
-          linkPostfix = `${firstRoute}${timeSeparator}${linkPostfix.slice(firstRoute.length * 2 + 1)}`;
-        }
-      }
-
-      return `${numLead}${linkPostfix}`;
-    }
-  }
-
-  return httpLink as never;
-};
-
-export const makeCmComHttpLinkFromNumLead = (numLeadLink: HttpLink | HttpNumLeadLink): HttpLink => {
-  if (checkIsStartsWith(numLeadLink, 'http')) return numLeadLink;
-
-  const prefix = `${parseFloat(numLeadLink)}~` as const;
-  if (numLeadToHttpLinks[prefix] === undefined)
-    throw backLocaleError(BackLocaleKey.AudioLinkPrefixUnknown, { p: prefix });
-
-  let postfix = numLeadLink.slice(prefix.length);
-
-  if (prefix === '1~') {
-    const [firstRoute, routePostfix] = postfix.split(timeSeparator);
-
-    if (routePostfix != null) {
-      postfix = `${firstRoute}/${firstRoute}${routePostfix}`;
-    }
-  }
-
-  return `${numLeadToHttpLinks[prefix]}${postfix}`;
-};
+export * from './com-http-links.data';
+export * from './com-http-links.reverse.utils';
+export * from './com-http-links.utils';

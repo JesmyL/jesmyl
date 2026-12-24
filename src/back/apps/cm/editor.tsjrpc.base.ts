@@ -10,9 +10,9 @@ import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { eeTextIncorrects } from 'shared/utils/cm/com/eeTextIncorrects';
 import { forEachObjectEntries, mapObjectEntries, objectKeys } from 'shared/utils/object.utils';
 import { cmEditComBusyTsjrpcMethods } from './complect/edit-com-busy';
-import { cmGetResourceHTMLString } from './complect/mp3-rules';
+import { takeMp3Page } from './complect/mp3-parsers';
 import { cmShareEditorServerTsjrpcMethods } from './editor.tsjrpc.shares';
-import { chordPackFileStore, eePackFileStore, mp3ResourcesFileStorage } from './file-stores';
+import { chordPackFileStore, eePackFileStore } from './file-stores';
 import {
   cmSmartSearchFilterDict,
   cmSmartSearchFilterOrder,
@@ -119,8 +119,11 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
 
           return { value: { words } };
         },
-        getResourceHTMLString: cmGetResourceHTMLString,
-        getMp3RulesList: async () => ({ value: mp3ResourcesFileStorage.getValue() }),
+        takeResourceMp3: async ({ src }, { auth }) => {
+          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmEditor, CRUDOperation.R)) throw '';
+
+          return { value: await takeMp3Page(src) };
+        },
         getSmartSearchFilters: async (_, { auth, visitInfo }) => {
           if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmEditor, CRUDOperation.R)) throw '';
 
@@ -157,25 +160,6 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
 
           return { value: nlSmallWords };
         },
-        addMp3Rule: async ({ rule }, { auth }) => {
-          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmMp3Rules, CRUDOperation.U)) throw '';
-
-          mp3ResourcesFileStorage.modifyValueWithAutoSave(srcs => srcs.push(rule));
-
-          return { description: backLocaleError(BackLocaleKey.CmEditorMp3RuleAdded) };
-        },
-        setMp3Rule: async ({ rule }, { auth }) => {
-          if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmMp3Rules, CRUDOperation.U)) throw '';
-
-          mp3ResourcesFileStorage.modifyValueWithAutoSave(list => {
-            const index = list.findIndex(r => r.w === rule.w);
-            if (index < 0) throw backLocaleError(BackLocaleKey.CmEditorMp3RuleNotFound);
-            list.splice(index, 1, rule);
-          });
-
-          return { description: backLocaleError(BackLocaleKey.CmEditorMp3RuleChanged) };
-        },
-
         requestFreshes: async (_, { auth }) => {
           try {
             if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmEditor, CRUDOperation.R)) throw '';

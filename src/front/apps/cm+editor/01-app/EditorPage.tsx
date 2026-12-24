@@ -78,20 +78,6 @@ export const CmEditorPage = () => {
               />
             </Link>
           )}
-          {checkAccess(AccessRightRule.CmMp3Rules, CRUDOperation.R) && (
-            <Link to="/cm/edit/mp3Rules">
-              <BrutalItem
-                iconNode={
-                  <LazyIcon
-                    icon="Mp302"
-                    kind="TwotoneRounded"
-                  />
-                }
-                title={translateEditorBase(EditorLocaleKey.CmEditorMp3)}
-                idPostfix="mp3Rules"
-              />
-            </Link>
-          )}
           {checkAccess(AccessRightRule.CmYoYeRules, CRUDOperation.R) && (
             <Link to="/cm/edit/e-e">
               <BrutalItem
