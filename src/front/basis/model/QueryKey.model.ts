@@ -25,4 +25,7 @@ export const enum QueryKey {
   CmFreshComAudioMarkPlaceholders,
   CmMeetingEventComProblems,
   CmMp3SiteOrigins,
+  ScheduleUsersDisplayInfo,
+  CmUsersDisplayInfo,
+  StoragesUsersDisplayInfo,
 }

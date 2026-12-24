@@ -1,6 +1,6 @@
 import { contextCreator } from '#shared/lib/contextCreator';
 import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
-import { useAuth, useUserInfoDict } from '$index/shared/state';
+import { useAuth } from '$index/shared/state';
 import { useMemo } from 'react';
 import {
   IScheduleWidget,
@@ -12,13 +12,14 @@ import {
   scheduleWidgetUserRights,
   ScheduleWidgetUserRoleRight,
   UserId,
-  UserInfoUnsecure,
   UserLogin,
 } from 'shared/api';
 import { takeDefaultScheduleWidget } from 'shared/const/schedule-widget/const';
 import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { ScheduleUserDisplayInfo } from 'shared/model/index/user.model';
 import { takeUserAuthName } from 'shared/utils/user.utils';
 import { ScheduleWidgetAppAtts, ScheduleWidgetAttRefs } from './ScheduleWidget.model';
+import { useScheduleUsersDisplayInfo } from './state/useScheduleUsersDisplayInfo';
 
 export const [ScheduleWidgetAppAttsContext, useScheduleWidgetAppAttsContext] = contextCreator<
   [ScheduleWidgetAppAtts, ScheduleWidgetAttRefs]
@@ -30,8 +31,8 @@ export interface ScheduleWidgetRights extends ScheduleWidgetUserRights, Schedule
   isTopUser: boolean;
   schedule: IScheduleWidget;
   auth: LocalSokiAuth;
-  userInfoById: Map<UserId, UserInfoUnsecure>;
-  userInfoByLogin: Map<UserLogin, UserInfoUnsecure>;
+  userInfoById: Map<UserId, ScheduleUserDisplayInfo>;
+  userInfoByLogin: Map<UserLogin, ScheduleUserDisplayInfo>;
 }
 
 type ScheduleWidgetUserRights = Record<`isCan${Exclude<keyof typeof ScheduleWidgetUserRoleRight, 'Free'>}`, boolean>;
@@ -53,7 +54,7 @@ export const defScheduleWidgetUserRights: ScheduleWidgetUserRights = {
 
 export const useScheduleWidgetRights = (schedule: IScheduleWidget | nil, rights?: ScheduleWidgetRights) => {
   const auth = useAuth();
-  const userInfo = useUserInfoDict();
+  const userInfo = useScheduleUsersDisplayInfo(schedule);
   const checkAccess = useCheckUserAccessRights();
 
   return useMemo((): ScheduleWidgetRights => {

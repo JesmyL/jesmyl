@@ -4,6 +4,7 @@ import { backLocaleError } from 'back/locales/back';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import { takeUserLoginsByIds, takeUserTiny } from 'back/apps/index/tinies/userTiny';
+import { takeUsersDisplayInfo } from 'back/apps/index/tinies/usersDisplayInfo';
 import { ServerTSJRPCTool, TsjrpcBaseServer } from 'back/tsjrpc.base.server';
 import type { TSJRPCFeedbackDiff } from 'back/tsjrpc.model';
 import { takeLogginedAuthOrThrow } from 'back/utils';
@@ -48,11 +49,21 @@ import { storagesDirStorage } from './file-stores';
 import { takeMigratedRack } from './migrate-rack-team';
 import { storagesStoresSharesServerTsjrpcMethods } from './tsjrpc.shares';
 
+const storagesUsersDisplayInfoMinVersion = 1398;
+
 export const storagesServerTsjrpcBase = new (class Storages extends TsjrpcBaseServer<StoragesTsjrpcModel> {
   constructor() {
     super({
       scope: 'Storages',
+      beforeEachTools: {
+        getStoragesUsersDisplayInfo: { minVersion: storagesUsersDisplayInfoMinVersion },
+      },
       methods: {
+        getStoragesUsersDisplayInfo: async ({ userIds, logins }, { auth }) => {
+          if (await throwIfNoUserAccessRight(auth?.login, AccessRightRule.StoragesList)) throw '';
+
+          return { value: await takeUsersDisplayInfo({ userIds, logins }) };
+        },
         requestFreshes: async ({ lastModfiedAt }, tool) => {
           lastModfiedAt = Math.trunc(lastModfiedAt);
 

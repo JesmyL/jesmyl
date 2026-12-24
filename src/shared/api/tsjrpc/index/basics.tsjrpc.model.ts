@@ -5,7 +5,6 @@ import {
   LocalSokiAuth,
   SokiAuthLogin,
   TelegramNativeAuthUserData,
-  UserInfoUnsecure,
   UserLogin,
 } from 'shared/api/complect/soki.model';
 import { Bool } from 'shared/enums';
@@ -72,7 +71,7 @@ export type IndexTsjrpcModel = {
     login: SokiAuthLogin;
     rule: AccessRightRule;
     operation: CRUDOperation;
-  }) => PRecord<UserLogin, UserInfoUnsecure>;
+  }) => PRecord<UserLogin, UserInfoDictRow>;
 
   updateRoleAccessRight_1: (args: {
     role: UserAccessRole;
@@ -83,7 +82,7 @@ export type IndexTsjrpcModel = {
   updateUserAccessRole_1: (args: {
     login: SokiAuthLogin;
     role: UserAccessRole | nil;
-  }) => PRecord<UserLogin, UserInfoUnsecure> | null;
+  }) => PRecord<UserLogin, UserInfoDictRow> | null;
 
   addNewAccessRole_1: (args: { role: UserAccessRole }) => PRecord<UserAccessRole, UserAccessRoleInfo> | null;
 

@@ -18,6 +18,7 @@ import { checkIsArray } from 'shared/utils/checkIs';
 import { forEachObjectEntries } from 'shared/utils/object.utils';
 import { ScheduleWidgetTopicTitle } from '../complect/TopicTitle';
 import { useScheduleWidgetRightsContext } from '../contexts';
+import { useScheduleUsersDisplayInfo } from '../state/useScheduleUsersDisplayInfo';
 import { schGeneralTsjrpcClient } from '../tsjrpc/tsjrpc.methods';
 
 let isModalOpenAtom: Atom<boolean>;
@@ -29,6 +30,7 @@ export function ScheduleWidgetCopy(props: { schw: ScheduleWidgetWid }) {
   const schedules = useIndexSchedules();
   const rights = useScheduleWidgetRightsContext();
   const schedule = schw === 0 ? undefined : schedules?.find(sch => sch.w === schw);
+  const sourceUserInfo = useScheduleUsersDisplayInfo(schedule);
   const auth = useAuth();
 
   return (
@@ -51,7 +53,7 @@ export function ScheduleWidgetCopy(props: { schw: ScheduleWidgetWid }) {
               })}
               onSuccess={isModalOpenAtom.reset}
               onSend={() => {
-                const myUserId = auth.login ? rights.userInfoByLogin.get(auth.login)?.id : null;
+                const myUserId = auth.login ? sourceUserInfo.byLogin.get(auth.login)?.id : null;
                 const myUser = schedule.ctrl.users.find(user => user.id === myUserId);
                 if (auth == null || myUser == null) return;
 

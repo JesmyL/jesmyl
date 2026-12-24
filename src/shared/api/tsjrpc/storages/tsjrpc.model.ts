@@ -1,6 +1,7 @@
 import { SokiAuthLogin } from 'shared/api/complect/soki.model';
 import { storagesStylePropKeysMatrix } from 'shared/const/storages/styleProps.config';
 import { SortDirection } from 'shared/model/common';
+import { UsersDisplayInfo, UsersDisplayInfoQuery } from 'shared/model/index/user.model';
 import {
   StoragesRack,
   StoragesRackCard,
@@ -20,6 +21,7 @@ import { StoragesColumnUiDict, StoragesColumnUiListKey } from 'shared/model/stor
 
 export type StoragesTsjrpcModel = {
   requestFreshes: (args: { lastModfiedAt: number }) => void;
+  getStoragesUsersDisplayInfo: (args: UsersDisplayInfoQuery) => UsersDisplayInfo[];
 
   createRack: (args: { title: string }) => { rack: StoragesRack; lastModfiedAt: number };
   renameRack: (args: RackSelector & { title: string }) => void;

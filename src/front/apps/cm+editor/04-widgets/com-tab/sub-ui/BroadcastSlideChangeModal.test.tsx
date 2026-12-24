@@ -42,9 +42,9 @@ vi.mock('#shared/ui/modal', async () => {
     ModalFooter: ({ children }: { children?: ReactNode }) => createElement('footer', null, children),
   };
 });
-vi.mock('$index/shared/state', () => ({
-  useUserInfoDict: () => ({
-    byId: new Map([[7, { uauth: { fio: 'Иван' } }]]),
+vi.mock('$cm/shared/state', () => ({
+  useCmUsersDisplayInfo: () => ({
+    byId: new Map([[7, { id: 7, l: 'ivan', uauth: { fio: 'Иван' } }]]),
     byLogin: new Map(),
   }),
 }));

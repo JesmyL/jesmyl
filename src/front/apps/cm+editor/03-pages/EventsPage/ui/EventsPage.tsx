@@ -6,8 +6,9 @@ import { Dropdown } from '#shared/ui/dropdown/Dropdown';
 import { ExpandableContent } from '#shared/ui/expand/ExpandableContent';
 import { schGeneralTsjrpcClient } from '#widgets/schedule/tsjrpc/tsjrpc.methods';
 import { PageCmEditorContainer } from '$cm+editor/shared/ui/PageCmEditorContainer';
-import { useIndexSchedules, useUserInfoDict } from '$index/shared/state';
-import { useEffect, useRef, useState } from 'react';
+import { useCmUsersDisplayInfo } from '$cm/shared/state';
+import { useIndexSchedules } from '$index/shared/state';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   IScheduleWidget,
   IScheduleWidgetComsRights,
@@ -17,6 +18,7 @@ import {
 } from 'shared/api';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { makeCmEditorEventsComsRightsValue, takeCmEditorEventsDayi } from '../lib/coms-rights';
+import { takeCmEditorEventsComsRightsUserIds } from '../lib/takeComsRightsUserIds';
 import { CmEditorEventsComsRightsScope } from '../model';
 import { CmEditorEventsComsRightsUsersList } from './CmEditorEventsComsRightsUsersList';
 
@@ -37,8 +39,9 @@ export const CmEditorEventsPage = () => {
   const schedules = useIndexSchedules();
   const [schw, setSchw] = useState<ScheduleWidgetWid | nil>(null);
   const schedule = schedules?.find(sch => sch.w === schw) ?? schedules?.at(0);
-  const { byId } = useUserInfoDict();
   const [comsRights, setComsRights] = useState<IScheduleWidgetComsRights | nil>(null);
+  const comsRightsUserIds = useMemo(() => takeCmEditorEventsComsRightsUserIds(comsRights), [comsRights]);
+  const { byId } = useCmUsersDisplayInfo({ userIds: comsRightsUserIds });
   const comsRightsRef = useRef(comsRights);
   const sendingCountRef = useRef(0);
 

@@ -29,6 +29,7 @@ import {
   ScheduleAppInform,
   UserId,
 } from 'shared/api';
+import { ScheduleUserDisplayInfo } from 'shared/model/index/user.model';
 
 type Callback<Value> = (args: { props: ScheduleScopeProps; value: Value }) => IScheduleWidget;
 
@@ -53,6 +54,7 @@ export type SchGeneralTsjrpcModel = {
 };
 
 export type SchUsersTsjrpcMethods = {
+  getScheduleUsersDisplayInfo: (args: { userIds: UserId[] }) => ScheduleUserDisplayInfo[];
   addUsersByExcel: (args: { props: ScheduleScopeProps; users: { fio: string }[] }) => IScheduleWidget;
   addUserByQr: (args: { props: ScheduleScopeProps; login: string }) => IScheduleWidget;
   addMe: (args: { props: ScheduleScopeProps; place: string }) => IScheduleWidget;

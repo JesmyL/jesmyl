@@ -1,14 +1,15 @@
 import { translateBase } from '#basis/locale';
 import { LazyIcon } from '#shared/ui/the-icon/LazyIcon';
+import { useScheduleUsersDisplayInfo } from '#widgets/schedule/state/useScheduleUsersDisplayInfo';
 import { extractScheduleWidgetRoleUser } from '#widgets/schedule/useScheduleWidget';
-import { useAuth, useUserInfoDict } from '$index/shared/state';
+import { useAuth } from '$index/shared/state';
 import { IScheduleWidget, IScheduleWidgetRole } from 'shared/api';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { takeUserAuthName } from 'shared/utils/user.utils';
 
 export function ScheduleWidgetRoleFace({ role, schedule }: { role?: IScheduleWidgetRole; schedule: IScheduleWidget }) {
   const auth = useAuth();
-  const { byId, byLogin } = useUserInfoDict();
+  const { byId, byLogin } = useScheduleUsersDisplayInfo(schedule);
   const roleUser = role && extractScheduleWidgetRoleUser(schedule, role.mi);
   const myUserId = auth.login ? byLogin.get(auth.login)?.id : null;
   if (role === undefined) return <div className="text-xKO">{translateBase(BaseLocaleKey.ScheduleUnknownRole)}</div>;

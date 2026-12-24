@@ -24,7 +24,6 @@ import {
   indexDeviceIdAtom,
   indexIDB,
   lastUpdatedIconsMd5HashAtom,
-  loadUserInfoDict,
 } from '$index/shared/state';
 import {
   indexTsjrpcBaseClient,
@@ -205,12 +204,6 @@ const syncChordAccess = (rights: UserAccessRightRules) => {
   if (hasCmChordRight(rights)) runChordPageInvokes();
 };
 
-const loadUserInfoDictForAuthorizedUser = () =>
-  void authIDB.get.auth().then(({ login }) => {
-    if (!login) return;
-    void loadUserInfoDict().catch(() => null);
-  });
-
 const checkFreshAppVersion = async () => {
   try {
     const freshVersion = await indexTsjrpcClientMethods.getFreshAppVersion_1(undefined, {
@@ -249,7 +242,6 @@ export const appInitialInvokes = () => {
 
   preloadUngatedLazyModules();
 
-  loadUserInfoDictForAuthorizedUser();
   // Права могут прийти позже старта (свежий вход или push `refreshAccessRights_1`),
   // поэтому загрузка гейт-слайсов и очистка кэша следят за Dexie-значением прав.
   void liveQuery(() => indexIDB.get.myAccessRightRules()).subscribe(rights => {

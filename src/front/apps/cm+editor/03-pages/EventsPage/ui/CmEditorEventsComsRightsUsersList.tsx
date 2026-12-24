@@ -5,15 +5,16 @@ import { TheIconSendButton } from '#shared/ui/sends/the-icon-send-button/TheIcon
 import { LazyIcon } from '#shared/ui/the-icon/LazyIcon';
 import { atom, useAtomValue } from 'atomaric';
 import { ReactNode, useMemo, useState } from 'react';
-import { UserId, UserInfoUnsecure } from 'shared/api';
+import { UserId } from 'shared/api';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
+import { UsersDisplayInfo } from 'shared/model/index/user.model';
 import { searchRate, sortBySearchRate } from 'shared/utils/searchRate';
 import { takeUserAuthName } from 'shared/utils/user.utils';
 
 interface Props {
   title: ReactNode;
   userIds: UserId[];
-  userInfoById: Map<UserId, UserInfoUnsecure>;
+  userInfoById: Map<UserId, UsersDisplayInfo>;
   isCanUpdate: boolean;
   onChange: (userIds: UserId[]) => Promise<unknown>;
 }
@@ -21,7 +22,7 @@ interface Props {
 const searchPlaces = [['uauth', 'fio'], ['uauth', 'nick'], ['uauth', 'email'], 'l'];
 const resultLimit = 30;
 
-const takeUserName = (id: UserId, userInfoById: Map<UserId, UserInfoUnsecure>) => {
+const takeUserName = (id: UserId, userInfoById: Map<UserId, UsersDisplayInfo>) => {
   const userInfo = userInfoById.get(id);
 
   return takeUserAuthName(userInfo?.uauth) || userInfo?.l || `${id}`;
@@ -35,7 +36,7 @@ export function CmEditorEventsComsRightsUsersList({ title, userIds, userInfoById
   const candidates = useMemo(() => {
     const selectedIds = new Set(userIds);
     const list = [...userInfoById.values()].filter(userInfo => !selectedIds.has(userInfo.id));
-    const toCandidate = (userInfo: UserInfoUnsecure) => ({
+    const toCandidate = (userInfo: UsersDisplayInfo) => ({
       id: userInfo.id,
       title: takeUserName(userInfo.id, userInfoById),
     });

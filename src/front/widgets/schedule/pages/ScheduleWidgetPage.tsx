@@ -6,7 +6,7 @@ import { closeAllAppNotifications } from '#shared/sw-register';
 import { PageContainerConfigurer } from '#shared/ui/phase-container/PageContainerConfigurer';
 import { SendButton } from '#shared/ui/sends/send-button/SendButton';
 import { cmComLastOpenSchwAtom } from '$cm/entities/index';
-import { useAuth, useIndexSchedules, useUserInfoDict } from '$index/shared/state';
+import { useAuth, useIndexSchedules } from '$index/shared/state';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { ScheduleWidgetRegType, scheduleWidgetRegTypeRights } from 'shared/api';
@@ -28,8 +28,7 @@ export const ScheduleWidgetPage = ({ inviteHash }: { inviteHash?: string }) => {
   const connectionNode = useConnectionState();
   const auth = useAuth();
   const appName = useAppNameContext();
-  const { byLogin } = useUserInfoDict();
-  const myUserId = auth.login ? byLogin.get(auth.login)?.id : null;
+  const myUserId = auth.login ? rights.userInfoByLogin.get(auth.login)?.id : null;
   const isCanControl =
     rights.isCanRedact ||
     rights.isCanAddDays ||

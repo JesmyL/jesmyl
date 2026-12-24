@@ -2,6 +2,9 @@ import { backLocaleError, translateBackTexts } from 'back/locales/back';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { ServerTSJRPCTool, TsjrpcBaseServer } from 'back/tsjrpc.base.server';
 import { makeRegExp } from 'regexpert';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import {
   IScheduleWidget,
   IScheduleWidgetUser,
@@ -19,11 +22,12 @@ import { SchUsersTsjrpcMethods } from 'shared/api/tsjrpc/schedules/tsjrpc.model'
 import { takeNextMi } from 'shared/utils';
 import { objectLength } from 'shared/utils/object.utils';
 import { takeUserAuthName } from 'shared/utils/user.utils';
-import { takeAllUsersTiny, takeUserTiny } from '../../tinies/userTiny';
+import { takeAllUsersTiny, takeUserTiny, takeUsersDisplayInfoByIds } from '../../tinies/userTiny';
 import { modifySchedule, throwIfNoScheduleTotalRedact, throwIfNoScheduleUsersRedact } from '../schedule-modificators';
 import { scheduleTitleInBrackets } from './general.tsjrpc.base';
 
 const noteSuffixReg = makeRegExp('/\\s*\\([^)]*\\)\\s*$/');
+const scheduleUsersDisplayInfoMinVersion = 1399;
 
 const takeUserName = async (user: IScheduleWidgetUser) => {
   const tiny = await takeUserTiny({ id: user.id }, false);
@@ -51,7 +55,15 @@ export const schUsersTsjrpcBaseServer = new (class SchUsers extends TsjrpcBaseSe
 
     super({
       scope: 'SchUsers',
+      beforeEachTools: {
+        getScheduleUsersDisplayInfo: { minVersion: scheduleUsersDisplayInfoMinVersion },
+      },
       methods: {
+        getScheduleUsersDisplayInfo: async ({ userIds }, { auth }) => {
+          await throwIfNoUserAccessRight(auth, AccessRightRule.SchSchedule, CRUDOperation.R);
+
+          return { value: await takeUsersDisplayInfoByIds(userIds) };
+        },
         addUsersByExcel: modifySchedule(false, async (sch, { users }, tool) => {
           await throwIfNoScheduleUsersRedact(sch, tool.auth);
 

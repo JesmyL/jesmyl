@@ -5,6 +5,7 @@ import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { takeScheduleWidgetTiny } from 'back/apps/index/schedules/schedule.tiny';
 import { throwIfNoScheduleComsListRedact } from 'back/apps/index/schedules/schedule-modificators';
 import { takeUserTiny } from 'back/apps/index/tinies/userTiny';
+import { takeUsersDisplayInfo } from 'back/apps/index/tinies/usersDisplayInfo';
 import { takeUserLangi } from 'back/complect/userLangiFileStore';
 import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
 import { db, dbDelete, dbUpdate } from 'back/drizzle/drizzle.db';
@@ -36,11 +37,16 @@ import { takeCmSchEvComProblems } from './takeCmSchEvComProblems';
 import { takeCmSchEvComProblemPush } from './takeCmSchEvComProblemPush';
 import { takeCmSchEvProblemCheck } from './takeCmSchEvProblemCheck';
 
+const cmUsersDisplayInfoMinVersion = 1398;
+
 export const cmEditComExternalsTsjrpcBaseServer =
   new (class CmEditComExternals extends TsjrpcBaseServer<CmEditComExternalsTsjrpcModel> {
     constructor() {
       super({
         scope: 'CmEditComExt',
+        beforeEachTools: {
+          getCmUsersDisplayInfo: { minVersion: cmUsersDisplayInfoMinVersion },
+        },
         methods: {
           ...cmEditComExternalsTsjrpcInterpretations(),
           ...cmEditComExternalsTsjrpcAudioMarks,
@@ -120,6 +126,12 @@ export const cmEditComExternalsTsjrpcBaseServer =
                 }),
               ),
             };
+          },
+
+          getCmUsersDisplayInfo: async ({ userIds, logins }, { auth }) => {
+            if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmEvents, CRUDOperation.R)) throw '';
+
+            return { value: await takeUsersDisplayInfo({ userIds, logins }) };
           },
 
           getSchEvHistory: async ({ schw, dayi }, { auth }) => {

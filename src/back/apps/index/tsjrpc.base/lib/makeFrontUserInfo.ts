@@ -1,12 +1,22 @@
-import { UserInfoUnsecure } from 'shared/api';
 import { UserInfoUnsecureWithRole } from 'back/complect/model/user.model';
+import { UserInfoDictRow } from 'shared/model/index/user.model';
 import { makeUserAccessRightsByRole } from './makeUserAccessRights';
 
-export const makeFrontUserInfo = async (userInfo: UserInfoUnsecureWithRole): Promise<UserInfoUnsecure> => {
-  const { r, ...frontUserInfo } = userInfo;
+export const makeFrontUserInfo = async (userInfo: UserInfoUnsecureWithRole): Promise<UserInfoDictRow> => {
+  const { id, l, ls, rights, r, uauth } = userInfo;
 
   return {
-    ...frontUserInfo,
-    rights: await makeUserAccessRightsByRole(r, frontUserInfo.rights),
+    id,
+    l,
+    ...(ls && { ls }),
+    rights: await makeUserAccessRightsByRole(r, rights),
+    r,
+    uauth: {
+      login: uauth.login,
+      fio: uauth.fio,
+      nick: uauth.nick,
+      email: uauth.email,
+      tgId: uauth.tgId,
+    },
   };
 };

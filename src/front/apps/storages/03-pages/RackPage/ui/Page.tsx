@@ -4,16 +4,17 @@ import { PageContainerConfigurer } from '#shared/ui/phase-container/PageContaine
 import { BottomPopup } from '#shared/ui/popup/bottom-popup/BottomPopup';
 import { BottomPopupItem } from '#shared/ui/popup/bottom-popup/BottomPopupItem';
 import { QrReader } from '#shared/ui/qr-code/QrReader';
-import { useAuth, useUserInfoDict } from '$index/shared/state';
+import { useAuth } from '$index/shared/state';
 import { StoragesRackCardSearch } from '$storages/features/RackCardSearch';
 import { storagesIDB } from '$storages/shared/state/storagesIDB';
+import { useStoragesUsersDisplayInfo } from '$storages/shared/state/useStoragesUsersDisplayInfo';
 import { storagesTsjrpcClient } from '$storages/shared/tsjrpc/basic.tsjrpc.methods';
 import { StoragesRackCardListWidget } from '$storages/widgets/RackCardListWidget';
 import { StoragesRackCardSortAndGroupsModalInner } from '$storages/widgets/RackCardSortAndGroupsModalInner';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { Atom, atom } from 'atomaric';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { StoragesRackMemberRole, StoragesRackWid } from 'shared/model/storages/list.model';
 import { checkIsNotString, checkIsObject } from 'shared/utils/checkIs';
@@ -32,7 +33,8 @@ export const StoragesRackPage = ({ rackw }: { rackw: StoragesRackWid }) => {
   const rack = useLiveQuery(() => storagesIDB.tb.racks.get(rackw), [rackw]);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const auth = useAuth();
-  const { byLogin } = useUserInfoDict();
+  const usersInfoQuery = useMemo(() => ({ logins: auth.login ? [auth.login] : [] }), [auth.login]);
+  const { byLogin } = useStoragesUsersDisplayInfo(usersInfoQuery);
   const navigate = useNavigate();
 
   useEffect(() => {

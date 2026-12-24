@@ -1,8 +1,9 @@
 import { TsjrpcClient } from '#basis/tsjrpc/Tsjrpc.client';
 import { soki } from '#shared/soki';
-import { LocalSokiAuth, UserInfoUnsecure, UserLogin } from 'shared/api';
+import { LocalSokiAuth, UserLogin } from 'shared/api';
 import { IndexTsjrpcModel } from 'shared/api/tsjrpc/index/basics.tsjrpc.model';
 import { UserAccessRole, UserAccessRoleInfo } from 'shared/model/index/access-rights';
+import { UserInfoDictRow } from 'shared/model/index/user.model';
 import { authIDB } from '../state/auth-idb';
 import { indexAppUserInfoDictAtom, indexAppUserRoleInfoDictAtom } from '../state/atoms';
 import { indexIDB } from '../state/index-idb';
@@ -16,7 +17,7 @@ const tgAuthorize = async ({ auth, token }: { auth: LocalSokiAuth; token: string
 };
 
 const userUpdaters = {
-  onResponse: async (userDict: PRecord<UserLogin, UserInfoUnsecure> | null) => {
+  onResponse: async (userDict: PRecord<UserLogin, UserInfoDictRow> | null) => {
     if (!userDict) return;
     indexAppUserInfoDictAtom.set(prev => ({ ...prev, ...userDict }));
   },

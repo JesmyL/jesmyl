@@ -5,9 +5,10 @@ import { isMobileDevice } from '#shared/lib/device-differences';
 import { BottomPopup } from '#shared/ui/popup/bottom-popup/BottomPopup';
 import { TheIconButton } from '#shared/ui/the-icon/TheIconButton';
 import { CmComLocalListToolsPopup } from '$cm/entities/com';
-import { useAuth, useUserInfoDict } from '$index/shared/state';
+import { useCmUsersDisplayInfo } from '$cm/shared/state';
+import { useAuth } from '$index/shared/state';
 import { Link } from '@tanstack/react-router';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import {
   checkIsCanRedactScheduleComsList,
   CmComWid,
@@ -34,7 +35,8 @@ export const CmMeetingControls = ({
   comws: CmComWid[];
 }) => {
   const auth = useAuth();
-  const { byLogin } = useUserInfoDict();
+  const usersInfoQuery = useMemo(() => ({ logins: auth.login ? [auth.login] : [] }), [auth.login]);
+  const { byLogin } = useCmUsersDisplayInfo(usersInfoQuery);
   const checkAccess = useCheckUserAccessRights();
   const isCanReadHistory = checkAccess(AccessRightRule.CmEvents, CRUDOperation.R);
   const myUserId = auth.login ? byLogin.get(auth.login)?.id : null;
