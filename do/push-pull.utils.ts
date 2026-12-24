@@ -26,6 +26,7 @@ import { Bool } from 'shared/enums';
 import { UserAccessRoleStoraged } from 'shared/model/index/access-rights';
 import { QuestionerBlank, QuestionerBlankWid } from 'shared/model/q';
 import { QuestionerUserAnswer } from 'shared/model/q/answer';
+import { StoragesRackStorageSaved, StoragesRackWid } from 'shared/model/storages/list.model';
 import { StameskaIconName } from 'stameska-icon/pack';
 
 export * from '../src/shared/utils';
@@ -112,5 +113,9 @@ export const pullPushFileDirNameNet = {
   'apps/q/': {
     'blanks/': T<QuestionerBlank, `${QuestionerBlankWid}`>(),
     'answers/': T<QuestionerUserAnswer[], `${QuestionerBlankWid}`>(),
+  },
+
+  'apps/storages/': {
+    'list/': T<StoragesRackStorageSaved, `${StoragesRackWid}`>(),
   },
 } satisfies Record<string, Record<string, { F: unknown; T: unknown }>>;

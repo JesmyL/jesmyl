@@ -7,6 +7,7 @@ import { constantsConfigFileStore } from 'back/apps/index/schedules/file-stores'
 import { takeScheduleWidgetTiny } from 'back/apps/index/schedules/schedule.tiny';
 import { takeUserTiny } from 'back/apps/index/tinies/userTiny';
 import { mapBlankRow } from 'back/apps/q/db-stores';
+import { storagesDirStorage } from 'back/apps/storages/file-stores';
 import { audioSaveDir } from 'back/audio/lib/audio.const';
 import { takeAudioFileDuration, takeAudioFilePath } from 'back/audio/lib/takeAudioFileDuration';
 import { FileStore } from 'back/complect/FileStore';
@@ -690,6 +691,25 @@ export const pullPushDirFilesDictLazy = lazyInit(
                 a: answer.a,
               })),
             );
+          },
+        },
+      },
+
+      'apps/storages/': {
+        'list/': {
+          pull: async () =>
+            storagesDirStorage.getAllItems().map(rack => ({
+              data: rack,
+              file: `${rack.w}`,
+              name: rack.title || '???',
+            })),
+
+          PUSH: async (rack, rackw) => {
+            const w = extractNumber(rackw);
+
+            if (storagesDirStorage.getItem(w) == null) return storagesDirStorage.createItem(() => rack, w);
+
+            return storagesDirStorage.saveItem(w, { ...rack, w });
           },
         },
       },
