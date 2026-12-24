@@ -4,8 +4,8 @@ import { FileStore } from '../FileStore';
 
 export const tokenSecretFileStore = new FileStore<{ token: string }>('/.tokenSecret', { token: '' });
 
-if (!tokenSecretFileStore.getValue().token) {
-  throw 'need to init 918263655416215';
-} else if (!Do.It) {
+if (!Do.It) {
   tokenSecretFileStore.setValue({ token: randomBytes(60).toString('hex') });
+} else if (!tokenSecretFileStore.getValue().token) {
+  throw 'need to init 918263655416215';
 }

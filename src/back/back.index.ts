@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { Langi } from 'shared/api';
 import { CmComOrders } from 'shared/const/cm/Com/parents/20-Orders';
 import { Do } from 'shared/enums';
@@ -15,6 +16,8 @@ import { storagesServerTsjrpcBase } from './apps/storages/tsjrpc.base';
 import { sokiServer } from './complect/soki/SokiServer';
 import { initUserLangiFileStore } from './complect/userLangiFileStore';
 import { backConfig } from './config/backConfig';
+import { comDB, userDB } from './drizzle.schema';
+import { dbUpdate } from './drizzle/drizzle.db';
 import { localeDynamicEn } from './locales/dynamic/en';
 import { localeDynamicKz } from './locales/dynamic/kz';
 import { localeDynamicRu } from './locales/dynamic/ru';
@@ -28,6 +31,8 @@ iife(async () => {
 
   if (!Do.It) if (backConfig.isTest) await import('./drizzle/cloneDrizzleToLocal').then(m => m.cloneDrizzleToLocal());
 
+  if (!Do.It) await dbUpdate(userDB, { m: Date.now(), r: 'TOP' }, eq(userDB.id, 1 as never));
+  if (!Do.It) await dbUpdate(comDB, { visits: 0 }, 'ANYWHERE!');
 
   const ws = sokiServer.start();
   await import('./startExpressRouting').then(m => m.startExpressRouting(ws));

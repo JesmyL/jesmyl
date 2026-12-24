@@ -1,18 +1,13 @@
-import { electronAppName } from 'electron-app/src/lib';
 import fs from 'fs';
-import { hostConfig } from 'shared/api';
 import { Do } from 'shared/enums';
 import { checkIsStartsWith } from 'shared/utils/checkIs';
-import { checkIsEq } from 'shared/utils/checkIsEq';
 import { objectKeys } from 'shared/utils/object.utils';
 import { stameskaIconPack } from 'stameska-icon/pack';
 import { deployPathsBasicDict } from '../../paths.basic';
-import { indexStameskaIconsFileStore, valuesFileStore } from './apps/index/file-stores';
+import { indexStameskaIconsFileStore } from './apps/index/file-stores';
 import { backConfig } from './config/backConfig';
 import { hostCwdOptions, systemdPath } from './const';
 import { lazyEnvJson } from './envJson';
-import { emailerConfigFileStorage } from './sides/emailer/file-stores';
-import { makeCertBotFilePath } from './utils';
 import {
   makeCyanLogText,
   makeGreenLogText,
@@ -22,8 +17,8 @@ import {
   runCommand,
 } from './utils.exec';
 
-export const initBack = async (isInitialize = false) => {
-  const { DB_USER, DB_NAME, DB_PASSWORD, DB_PORT, hostRootDir, envFilePath, subHost } = lazyEnvJson();
+export const initBack = async () => {
+  const { DB_USER, DB_NAME, DB_PASSWORD, DB_PORT, hostRootDir, envFilePath } = lazyEnvJson();
 
   fs.mkdirSync(systemdPath, { recursive: true });
   fs.mkdirSync(hostRootDir, { recursive: true });
@@ -242,50 +237,5 @@ MemoryHigh=200M`,
       console.error(makeYellowLogText('[Ошибка] Не удалось автоматически настроить SWAP'));
     }
 
-  if (isInitialize) {
-    if (!fs.existsSync(`${hostRootDir}/node_modules`)) {
-      await runCommand(`npm i --prefix ${hostRootDir}/`);
-    }
-
-    if (indexStameskaIconsFileStore.getValue() == null) indexStameskaIconsFileStore.setValue(stameskaIconPack);
-
-    valuesFileStore.setValue(prev => {
-      const news = {
-        ...prev,
-        // chatUrl: '',
-        // iconSearchLink: '',
-        desktopLinuxDownLink: `${hostConfig.url}/down/${electronAppName}.AppImage`,
-        desktopWindowsDownLink: `${hostConfig.url}/down/${electronAppName}.exe`,
-      };
-
-      return checkIsEq(prev, news) ? prev : news;
-    });
-
-    // generate password in https://id.yandex.ru/security/app-passwords
-    // Некоторые хостинги блокируют 465 порт! Нужно разблочить!!!
-    emailerConfigFileStorage.setValue(prev => {
-      const news = {
-        ...prev,
-      };
-
-      return checkIsEq(prev, news) ? prev : news;
-    });
-
-    if (!fs.existsSync(makeCertBotFilePath('fullchain'))) {
-      await runCommand(`sudo apt update`);
-      await runCommand(`sudo apt install certbot`);
-      await runCommand(`sudo certbot certonly --standalone -d ${hostConfig.host}`);
-      await runCommand(
-        `(crontab -l 2>/dev/null; echo '0 3 * * 1 certbot renew --pre-hook "systemctl stop jesmyl_soki" --post-hook "systemctl start jesmyl_soki"') | crontab -`,
-      );
-    }
-
-    if (subHost && !fs.existsSync(makeCertBotFilePath('fullchain', subHost))) {
-      await runCommand(`sudo apt update`);
-      await runCommand(`sudo apt install certbot`);
-      await runCommand(`sudo certbot certonly --standalone -d ${subHost}`);
-    }
-
-    process.exit(1);
-  }
+  if (indexStameskaIconsFileStore.getValue() == null) indexStameskaIconsFileStore.setValue(stameskaIconPack);
 };

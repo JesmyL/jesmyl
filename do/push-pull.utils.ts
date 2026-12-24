@@ -9,7 +9,6 @@ import {
   CmComInSchDayEvWr,
   CmComWid,
   CmComWidRefGroupDict,
-  CmMp3Rule,
   ConstantsConfig,
   EeStorePack,
   IExportableCat,
@@ -87,7 +86,6 @@ export const pullPushFileDirNameNet = {
     comwVisits: T<PRecord<CmComWid, number>, string>(),
     chordTracks: T<ChordPack, string>(),
     eeStorage: T<EeStorePack, string>(),
-    mp3Rules: T<CmMp3Rule[], string>(),
 
     'cats/': T<IExportableCat, `${CmCatWid}`>(),
     'coms/': T<IExportableCom & { am?: CmComAudioMarkPack | nil }, `${CmComWid}`>(),

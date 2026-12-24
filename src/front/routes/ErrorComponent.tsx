@@ -26,7 +26,12 @@ export const ErrorComponent = ({ error }: { error: unknown }) => {
             icon="MessageQuestion"
             onClick={() => setIsDetailed(!isDetailed)}
           />
-          {isDetailed && <ErrorDetailsActions error={error} errorText={errorText} />}
+          {isDetailed && (
+            <ErrorDetailsActions
+              error={error}
+              errorText={errorText}
+            />
+          )}
         </b>
         <div>{translateBase(BaseLocaleKey.UpdateHint)}</div>
       </div>
