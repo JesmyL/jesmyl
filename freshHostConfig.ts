@@ -9,9 +9,9 @@ const __dirname = dirname(__filename);
 // ~/.ssh - для добавления быстрого доступа к ssh в терминале
 const envHost =
   //
-  'jesmyl.ru';
-// 'we-in.ru';
-// 'jesmyl-magnitogorsk.ru';
+  // 'jesmyl.ru';
+  // 'we-in.ru';
+  'jesmyl-magnitogorsk.ru';
 
 export const hostConfigFileName = 'host-config.json';
 const hostConfigFilePath = join(__dirname, hostConfigFileName);
