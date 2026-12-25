@@ -81,7 +81,7 @@ export const CmCatPage = (props: Props) => {
                   <>
                     {playComSrc && (
                       <CmComAudioPlayer
-                        className="fixed top-(--header-height) w-full z-20 -ml-2"
+                        className="fixed top-[calc(var(--header-height)+var(--safe-top))] w-full z-20 -ml-2"
                         links={playComSrc}
                       />
                     )}
