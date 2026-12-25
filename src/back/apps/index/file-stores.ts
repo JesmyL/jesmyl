@@ -1,5 +1,6 @@
 import { FileStore } from 'back/complect/FileStore';
 import { NounPronsType } from 'back/complect/model';
+import { backConfig } from 'back/config/backConfig';
 import { lazyEnvJson } from 'back/envJson';
 import { DeviceId, Langi, LocalSokiAuth } from 'shared/api';
 import { IndexValues } from 'shared/model/index/other';
@@ -17,17 +18,19 @@ export const appVersionFileStore = new FileStore<{ num: number }>('/+version.jso
 export const appVersionReleasesFileStore = new FileStore<PRecord<string, number>>('/+versionReleases.json', {});
 export const valuesFileStore = new FileStore<IndexValues>('/values', {});
 
-if (!valuesFileStore.getValue().desktopLinuxDownLink)
-  valuesFileStore.setValue(prev => ({
-    ...prev,
-    desktopLinuxDownLink: `https://${lazyEnvJson().host}/down/JESMYL_PRO.AppImage`,
-  }));
+if (!backConfig.isTest) {
+  if (!valuesFileStore.getValue().desktopLinuxDownLink)
+    valuesFileStore.setValue(prev => ({
+      ...prev,
+      desktopLinuxDownLink: `https://${lazyEnvJson().host}/down/JESMYL_PRO.AppImage`,
+    }));
 
-if (!valuesFileStore.getValue().desktopWindowsDownLink)
-  valuesFileStore.setValue(prev => ({
-    ...prev,
-    desktopWindowsDownLink: `https://${lazyEnvJson().host}/down/JESMYL_PRO.exe`,
-  }));
+  if (!valuesFileStore.getValue().desktopWindowsDownLink)
+    valuesFileStore.setValue(prev => ({
+      ...prev,
+      desktopWindowsDownLink: `https://${lazyEnvJson().host}/down/JESMYL_PRO.exe`,
+    }));
+}
 
 export const sentEmailOTPFileStorage = new FileStore<
   { otp: number; ts: number; deviceId: DeviceId | nil; auth: LocalSokiAuth }[]
