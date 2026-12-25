@@ -91,7 +91,7 @@ export const CmPlayerTextSlides = ({ com, src, className }: Props) => {
   return (
     <div
       className={twMerge(
-        'fixed inset-x-0 top-[calc(var(--header-height)+var(--cm-player-height,0px))] bottom-[calc(var(--footer-height)+var(--footer-bottom))] z-0 pointer-events-none',
+        'fixed inset-x-0 top-[calc(var(--header-height)+var(--cm-player-height,0px)+var(--safe-top))] bottom-[calc(var(--footer-height)+var(--footer-bottom))] z-0 pointer-events-none',
         className,
       )}
     >

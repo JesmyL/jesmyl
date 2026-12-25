@@ -20,7 +20,7 @@ export const CmComAudioPlayerWithMarks = (props: Props) => {
 
   return (
     <CmComAudioPlayer
-      className={twMerge('fixed top-(--header-height) left-0 w-full z-10', props.className)}
+      className={twMerge('fixed top-[calc(var(--header-height)+var(--safe-top))] left-0 w-full z-10', props.className)}
       links={props.links}
       addRender={src =>
         !props.hideMarksForce &&
