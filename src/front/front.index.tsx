@@ -14,6 +14,15 @@ logFrontErrors();
 
 document.getElementById('black-bg-style')?.remove();
 
+const htmlStyle = document.documentElement.style;
+htmlStyle.setProperty('background', 'var(--color--5, #000)', 'important');
+htmlStyle.setProperty('background-color', 'var(--color--5, #000)', 'important');
+document.body.style.removeProperty('background');
+document.body.style.removeProperty('background-color');
+const root = document.getElementById('root');
+root?.style.removeProperty('background');
+root?.style.removeProperty('background-color');
+
 renderApplication(
   <React.StrictMode>
     <App />

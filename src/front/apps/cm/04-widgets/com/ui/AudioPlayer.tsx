@@ -30,7 +30,7 @@ export const CmComAudioPlayerInCompositionPage = ({ ccom }: { ccom: CmCom }) => 
           <CmComAudioPlayerWithMarks
             links={ccom.audio}
             com={ccom}
-            className={isPlayOtherAudio ? 'top-[calc(var(--header-height)+31px)]' : ''}
+            className={isPlayOtherAudio ? 'top-[calc(var(--header-height)+31px+var(--safe-top))]' : ''}
           />
         )}
         {isPlayOtherAudio && isPlay && (
