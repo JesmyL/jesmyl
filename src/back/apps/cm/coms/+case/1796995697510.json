@@ -29,8 +29,8 @@
     "",
     "",
     "",
-    "F A# |F/A C |F A# |Dm C|\nF A# |F/A C |Dm A# |C |C|",
-    "F A# |F/A C |F A# |Dm C|\n|F A# |F/A C |Dm A# |C|\n|Dm A# |C|"
+    "|F A# |F/A C |F A# |Dm C|\n|F A# |F/A C |Dm A# |C |C|",
+    "|F A# |F/A C |F A# |Dm C|\n|F A# |F/A C |Dm A# |C|\n|Dm A# |C|"
   ],
   "o": [
     { "c": 0, "k": 15, "r": 2, "w": 10 },
