@@ -6,7 +6,6 @@ import { backLocaleError } from 'back/locales/back';
 import { eq } from 'drizzle-orm';
 import fs from 'node:fs';
 import { CmAudioTail, CmComWid } from 'shared/api';
-import { Bool } from 'shared/enums';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { emptyFunc } from 'shared/utils';
@@ -19,7 +18,7 @@ export const removeComAudio = modifyCom<{ comw: CmComWid; tail: CmAudioTail }>(
     if (prev.includes(tail)) com.al = prev.filter(pLink => pLink !== tail);
 
     const row = await takeAudioLinkRowByTail(tail);
-    if (row?.local === Bool.True) {
+    if (row?.local) {
       await dbDelete(audioLinkDB, eq(audioLinkDB.key, row.key));
       const filePath = takeAudioFilePath(row.md5);
       if (filePath) await fs.promises.unlink(filePath).catch(emptyFunc);

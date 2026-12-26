@@ -231,7 +231,7 @@ export const startExpressRouting = async (wsServer: WebSocketServer) => {
             continue;
           }
 
-          if (row.local === Bool.True) continue;
+          if (row.local) continue;
           if (!row.link) continue;
 
           audios[row.link] = n;
@@ -325,7 +325,7 @@ export const startExpressRouting = async (wsServer: WebSocketServer) => {
     const requestedValue = takeAudioTailFromRequestPath(req.url.slice(trackPathPrefix.length));
     const audioRow = await takeAudioLinkRowByTail(requestedValue);
 
-    if (audioRow?.local === Bool.True) {
+    if (audioRow?.local) {
       const filePath = takeAudioFilePath(audioRow.md5);
 
       if (!filePath) {
@@ -424,7 +424,7 @@ export const startExpressRouting = async (wsServer: WebSocketServer) => {
           const audioValue = [com.al].flat()[+num || 0];
           const audioRow = await takeAudioLinkRowByTail(audioValue);
 
-          if (audioRow?.local === Bool.True) {
+          if (audioRow?.local) {
             const filePath = takeAudioFilePath(audioRow.md5);
 
             if (!filePath) {

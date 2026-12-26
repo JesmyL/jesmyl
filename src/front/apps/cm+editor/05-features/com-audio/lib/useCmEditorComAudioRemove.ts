@@ -5,7 +5,6 @@ import { cmTsjrpcClient } from '$cm/shared/tsjrpc';
 import { cmEditComClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
 import { useQueryClient } from '@tanstack/react-query';
 import { CmAudioTail, CmComWid } from 'shared/api';
-import { Bool } from 'shared/enums';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { randomOf } from 'shared/randoms';
@@ -35,7 +34,7 @@ export const useCmEditorComAudioRemove = (comw: CmComWid | nil) => {
       staleTime: 0,
     });
 
-    if (isLocal !== Bool.True) {
+    if (!isLocal) {
       await cmEditComClientTsjrpcMethods.toggleAudioLink({ comw, link: tail });
       return true;
     }
