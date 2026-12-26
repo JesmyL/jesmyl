@@ -597,4 +597,10 @@ export const enum BackLocaleKey {
   CmSmartSearchAnyErrors = 512,
   /** Не удалось загрузить страницу с mp3 */
   CmMp3PageFetchFailed = 513,
+  /** Не удалось загрузить аудио */
+  AudioUploadFailed = 518,
+  /** Загруженный файл не является аудио */
+  AudioUploadNotAudio = 519,
+  /** Аудиофайл слишком большой */
+  AudioUploadTooLarge = 520,
 }

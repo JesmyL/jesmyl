@@ -24,7 +24,7 @@ export type CmTsjrpcModel = {
   };
   getLinkLeadNumHost: (args: { num: number }) => { host: string | nil };
   takeMp3SiteOrigins: () => CmOrigin[];
-  getAudioTailHost: (args: { tail: CmAudioTail }) => { host: string | nil };
+  getAudioTailHost: (args: { tail: CmAudioTail }) => { host: string | nil; isLocal?: Bool };
 
   /** @deprecated */
   getSchEventComPackMod: (args: { schw: ScheduleWidgetWid; dayi: ScheduleWidgetDayi }) => { mod: number };

@@ -1,42 +1,31 @@
-import { TheIconLoading } from '#shared/ui/the-icon/IconLoading';
-import { CmComAudioPlayer } from '$cm/ext';
-import { useState } from 'react';
 import { CmAudioSrc } from 'shared/api';
+import { useCmEditorComAudioTracksInProcess } from '../lib/useCmEditorComAudioTracksInProcess';
+import { CmEditorComAudioTrackRow } from './CmEditorComAudioTrackRow';
 
 interface Props {
   srcs: CmAudioSrc[];
-  onToggle: (link: CmAudioSrc) => Promise<unknown>;
+  onToggle: (link: CmAudioSrc, isLocal: boolean) => Promise<unknown>;
   icon: KnownStameskaIconName;
   isCanDelete?: boolean;
+  isTrashOnLocal?: boolean;
 }
 
-export const CmEditorComAudioControlledList = ({ srcs, onToggle, icon, isCanDelete }: Props) => {
-  const [tracksInProcess, setTracksInProcess] = useState<CmAudioSrc[]>([]);
+export const CmEditorComAudioControlledList = ({ srcs, onToggle, icon, isCanDelete, isTrashOnLocal }: Props) => {
+  const { tracksInProcess, toggle } = useCmEditorComAudioTracksInProcess();
 
   return (
     <>
-      {srcs.map(src => {
-        return (
-          <div
-            key={src}
-            className="com-audio-track flex gap-2 my-2 w-full"
-          >
-            <CmComAudioPlayer links={src} />
-            {isCanDelete !== false && (
-              <TheIconLoading
-                isLoading={tracksInProcess.includes(src)}
-                icon={icon}
-                className="add-com-audio-button pointer"
-                onClick={async () => {
-                  setTracksInProcess(tracksInProcess.concat(src));
-                  await onToggle(src);
-                  setTracksInProcess(tracksInProcess.filter(s => s !== src));
-                }}
-              />
-            )}
-          </div>
-        );
-      })}
+      {srcs.map(src => (
+        <CmEditorComAudioTrackRow
+          key={src}
+          src={src}
+          icon={icon}
+          isCanDelete={isCanDelete}
+          isTrashOnLocal={isTrashOnLocal}
+          isInProcess={tracksInProcess.includes(src)}
+          onToggle={isLocal => toggle(src, () => onToggle(src, isLocal))}
+        />
+      ))}
     </>
   );
 };

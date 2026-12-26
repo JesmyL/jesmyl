@@ -35,6 +35,7 @@ import { cmEditComServerTsjrpcTextReplacements } from './textReplacements';
 import { clearComSlideChangesDebounce, removeComSlideChangeMarkFromCom } from './lib/slideChanges';
 import { stripComSlideChanges } from './lib/stripComSlideChanges.utils';
 import { cmEditComServerTsjrpcTakeComSlideChanges } from './takeComSlideChanges';
+import { cmEditComServerTsjrpcAudioUpload } from './audioUpload';
 
 export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBaseServer<CmEditComTsjrpcModel> {
   constructor() {
@@ -46,6 +47,7 @@ export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBase
         ...cmEditComServerTsjrpcTextReplacements,
         ...cmEditComServerTsjrpcRpPreview,
         ...cmEditComServerTsjrpcTakeComSlideChanges,
+        ...cmEditComServerTsjrpcAudioUpload,
 
         removeComSlideChangeMark: modifyCom(
           [AccessRightRule.CmComCorrects, CRUDOperation.U],

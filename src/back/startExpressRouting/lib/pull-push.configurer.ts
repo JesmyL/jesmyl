@@ -117,6 +117,7 @@ export const pullPushDirFilesDictLazy = lazyInit(
 
             for (const row of rows) {
               if (row.duration != null) continue;
+              if (!row.link) continue;
 
               let md5 = row.md5;
 

@@ -272,5 +272,11 @@ export const localeEditorKz = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorSlideChangeDiff]: 'Айырмашылық',
   [EditorLocaleKey.CmEditorSlideChangeRemoveConfirm]: 'Бұл белгіні жою керек пе?',
   [EditorLocaleKey.CmEditorSlideChangeBeforeAfter]: 'Бұрын-кейін',
+  [EditorLocaleKey.CmEditorAudioRemoveCodePrompt]: 'Растау үшін $c кодын енгізіңіз',
+  [EditorLocaleKey.CmEditorAudioDetachConfirm]: 'Тректі әннен ажырату керек пе?',
+  [EditorLocaleKey.CmEditorAudioDeleteUsedConfirm]: 'Бұл трек басқа әндерде қолданылады. Қайтарымсыз жою керек пе?',
+  [EditorLocaleKey.CmEditorAudioUploadWrongExtension]: 'Аудиофайлдың рұқсат етілмеген форматы',
+  [EditorLocaleKey.CmEditorAudioUploadTooLarge]: 'Аудиофайл тым үлкен',
+  [EditorLocaleKey.CmEditorAudioUploadFailed]: 'Аудионы жүктеу мүмкін болмады',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

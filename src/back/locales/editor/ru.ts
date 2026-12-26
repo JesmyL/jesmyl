@@ -274,5 +274,11 @@ export const localeEditorRu = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorSlideChangeDiff]: 'Разница',
   [EditorLocaleKey.CmEditorSlideChangeRemoveConfirm]: 'Удалить эту пометку?',
   [EditorLocaleKey.CmEditorSlideChangeBeforeAfter]: 'Было-стало',
+  [EditorLocaleKey.CmEditorAudioRemoveCodePrompt]: 'Для подтверждения введите код $c',
+  [EditorLocaleKey.CmEditorAudioDetachConfirm]: 'Открепить трек от песни?',
+  [EditorLocaleKey.CmEditorAudioDeleteUsedConfirm]: 'Данный трек используется в других песнях. Удалить безвозвратно?',
+  [EditorLocaleKey.CmEditorAudioUploadWrongExtension]: 'Недопустимый формат аудиофайла',
+  [EditorLocaleKey.CmEditorAudioUploadTooLarge]: 'Аудиофайл слишком большой',
+  [EditorLocaleKey.CmEditorAudioUploadFailed]: 'Не удалось загрузить аудио',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

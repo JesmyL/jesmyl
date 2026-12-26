@@ -252,4 +252,10 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CmEditorSlideChangeDiff]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorSlideChangeRemoveConfirm]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorSlideChangeBeforeAfter]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorAudioRemoveCodePrompt]: StringTemplaterInterpolation<{ c: number }>;
+  [EditorLocaleKey.CmEditorAudioDetachConfirm]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorAudioDeleteUsedConfirm]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorAudioUploadWrongExtension]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorAudioUploadTooLarge]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorAudioUploadFailed]: LocaleSimpleString;
 };

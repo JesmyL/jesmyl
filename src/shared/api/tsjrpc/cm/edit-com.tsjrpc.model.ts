@@ -41,6 +41,9 @@ export type CmEditComTsjrpcModel = {
   makeBemoled: SimpleComValueSetter<TonType>;
 
   toggleAudioLink: (args: { comw: CmComWid; link: CmAudioSrc }) => void;
+  uploadComAudio: (args: { comw: CmComWid; name: string; data: string }) => { tail: CmAudioTail };
+  removeComAudio: (args: { comw: CmComWid; tail: CmAudioTail }) => void;
+  takeComAudioTailUsingComwsCount: (args: { tail: CmAudioTail }) => number;
 
   changeChordBlock: (args: { texti: number; comw: CmComWid; value: string; isHard: Bool }) => CmComWid;
   changeTextBlock: (args: { texti: number; comw: CmComWid; value: string }) => CmComWid;
