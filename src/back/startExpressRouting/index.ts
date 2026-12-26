@@ -35,13 +35,19 @@ import { WebSocketServer } from 'ws';
 import * as secret from '../../../do/secret.md5.json';
 import { vitePWAOptions } from '../../../vite-pwa.options';
 import { takeComwTiny } from '../apps/cm/com.tiny';
-import { takeAudioHttpLink, takeAudioLinkByTail, takeAudioTailFromRequestPath } from '../audio/lib/md5LinkRedirectDict';
+import {
+  takeAudioHttpLink,
+  takeAudioLinkRowByTail,
+  takeAudioTailFromRequestPath,
+} from '../audio/lib/md5LinkRedirectDict';
+import { takeAudioFilePath } from '../audio/lib/takeAudioFileDuration';
 import { backConfig } from '../config/backConfig';
 import { catDB, comDB } from '../drizzle.schema';
 import { db } from '../drizzle/drizzle.db';
 import { hostRootDir, lazyEnvJson } from '../envJson';
 import { pullFilesExpressRoute } from './pullFiles';
 import { pushFilesExpressRoute } from './pushFiles';
+import { streamLocalAudio } from './lib/streamLocalAudio';
 
 export const startExpressRouting = async (wsServer: WebSocketServer) => {
   const app = express();
@@ -218,14 +224,17 @@ export const startExpressRouting = async (wsServer: WebSocketServer) => {
 
       for (const { al, n } of coms) {
         for (const audioValue of al ?? []) {
-          const link = await takeAudioLinkByTail(audioValue);
+          const row = await takeAudioLinkRowByTail(audioValue);
 
-          if (!link) {
+          if (!row) {
             console.warn(`Пропущено аудио "${audioValue}" песни "${n}": ссылка не найдена в словаре`);
             continue;
           }
 
-          audios[link] = n;
+          if (row.local === Bool.True) continue;
+          if (!row.link) continue;
+
+          audios[row.link] = n;
         }
       }
 
@@ -314,6 +323,37 @@ export const startExpressRouting = async (wsServer: WebSocketServer) => {
   app.get(/^\/track\//, async (req: Request, res: Response) => {
     const langi = takeRequestLangi(req) ?? undefined;
     const requestedValue = takeAudioTailFromRequestPath(req.url.slice(trackPathPrefix.length));
+    const audioRow = await takeAudioLinkRowByTail(requestedValue);
+
+    if (audioRow?.local === Bool.True) {
+      const filePath = takeAudioFilePath(audioRow.md5);
+
+      if (!filePath) {
+        res.sendStatus(404);
+        return;
+      }
+
+      if (isRequestFromSearchBot(req)) {
+        res
+          .status(200)
+          .contentType('text/html')
+          .send(
+            makePage({
+              langi,
+              ogDescription: translateBackTexts(langi, BackLocaleKey.OgAudioTrack),
+              ogAudio: {
+                title: translateBackTexts(langi, BackLocaleKey.OgAudioTrack),
+                url: `${hostConfig.url}${trackPathPrefix}${requestedValue}`,
+              },
+            }),
+          );
+        return;
+      }
+
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      streamLocalAudio(res, filePath);
+      return;
+    }
 
     const upstreamUrl = await takeAudioHttpLink(requestedValue);
     if (!upstreamUrl) {
@@ -367,6 +407,7 @@ export const startExpressRouting = async (wsServer: WebSocketServer) => {
       try {
         let externalUrl = req.url;
         let ogDescription = translateBackTexts(langi, BackLocaleKey.OgAudioTrack);
+        let localFilePath: string | nil = null;
 
         if (req.url.startsWith(audioPathPrefix)) {
           const [comwStr, num] = req.url.slice(audioPathPrefix.length).split(makeRegExp('/\\.mp3|_/')) as [
@@ -381,14 +422,29 @@ export const startExpressRouting = async (wsServer: WebSocketServer) => {
           }
 
           const audioValue = [com.al].flat()[+num || 0];
-          const externalLink = await takeAudioHttpLink(audioValue);
+          const audioRow = await takeAudioLinkRowByTail(audioValue);
 
-          if (!externalLink) {
-            res.sendStatus(404);
-            return;
+          if (audioRow?.local === Bool.True) {
+            const filePath = takeAudioFilePath(audioRow.md5);
+
+            if (!filePath) {
+              res.sendStatus(404);
+              return;
+            }
+
+            localFilePath = filePath;
+            externalUrl = `${hostConfig.url}${trackPathPrefix}${audioValue}`;
+          } else {
+            const externalLink = await takeAudioHttpLink(audioValue);
+
+            if (!externalLink) {
+              res.sendStatus(404);
+              return;
+            }
+
+            externalUrl = externalLink;
           }
 
-          externalUrl = externalLink;
           ogDescription = `${com.i + 1}. ${com.n}\n`;
 
           const cats = await db.select().from(catDB).where(eq(catDB.isRemoved, Bool.False));
@@ -406,6 +462,11 @@ export const startExpressRouting = async (wsServer: WebSocketServer) => {
             ogAudio: { title: ogDescription, url: externalUrl },
           });
           return res.status(200).contentType('text/html').send(customPage);
+        }
+
+        if (localFilePath) {
+          streamLocalAudio(res, localFilePath);
+          return;
         }
 
         res.setHeader('Referrer-Policy', 'no-referrer');

@@ -253,6 +253,12 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CmEditorSlideChangeRemoveConfirm]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorSlideChangeBeforeAfter]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorComHidden]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorAudioRemoveCodePrompt]: StringTemplaterInterpolation<{ c: number }>;
+  [EditorLocaleKey.CmEditorAudioDetachConfirm]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorAudioDeleteUsedConfirm]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorAudioUploadWrongExtension]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorAudioUploadTooLarge]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorAudioUploadFailed]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorComHideConfirm]: StringTemplaterInterpolation<{ n: string }>;
   [EditorLocaleKey.CmEditorComUnhideConfirm]: StringTemplaterInterpolation<{ n: string }>;
 };

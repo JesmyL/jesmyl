@@ -484,6 +484,18 @@ export const enum EditorLocaleKey {
   CmEditorSlideChangeBeforeAfter = 237,
   /** Скрытая */
   CmEditorComHidden = 238,
+  /** Для подтверждения введите код $c */
+  CmEditorAudioRemoveCodePrompt = 239,
+  /** Открепить трек от песни? */
+  CmEditorAudioDetachConfirm = 240,
+  /** Данный трек используется в других песнях. Удалить безвозвратно? */
+  CmEditorAudioDeleteUsedConfirm = 241,
+  /** Недопустимый формат аудиофайла */
+  CmEditorAudioUploadWrongExtension = 242,
+  /** Аудиофайл слишком большой */
+  CmEditorAudioUploadTooLarge = 243,
+  /** Не удалось загрузить аудио */
+  CmEditorAudioUploadFailed = 244,
   /** Скрыть песню "$n"? */
   CmEditorComHideConfirm = 245,
   /** Вернуть песню "$n" в общий доступ? */

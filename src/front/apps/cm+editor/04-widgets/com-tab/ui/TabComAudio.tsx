@@ -1,89 +1,40 @@
 import { CRUDOperation } from 'shared/utils/index/utils';
 import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
-import { translateEditorBase } from '#basis/locale';
 import { LazyIcon } from '#shared/ui/the-icon/LazyIcon';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
-import { cmEditComClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
-import { ObserveUrlResource } from '$cm+editor/shared/ui/ObserveUrlResource';
-import { CmEditorComAudioControlledList } from '$cm+editor/widgets/com-audio';
+import { useCmEditorComAudioDetach, useCmEditorComAudioRemove } from '$cm+editor/features/com-audio';
 import { useState } from 'react';
-import { makeRegExp } from 'regexpert';
-import { CmAudioSrc, HttpNumLeadLink } from 'shared/api';
-import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
-import { CmComBlockKindKey } from 'shared/values/cm/block-kinds/BlockKind.model';
+import { CmAudioSrc } from 'shared/api';
+import { CmEditorComTabAudioAddBlock } from './TabComAudioAddBlock';
+import { CmEditorComTabAudioBoundList } from './TabComAudioBoundList';
+import { CmEditorComTabAudioRemovedList } from './TabComAudioRemovedList';
 
 export const CmEditorComTabAudio = ({ ccom }: { ccom: EditableCom }) => {
-  const [hrefs, setHrefs] = useState<HttpNumLeadLink[]>([]);
   const [removedHrefs, setRemovedHrefs] = useState<CmAudioSrc[]>([]);
   const [openAddBlock, setOpenAddBlock] = useState(false);
   const checkAccess = useCheckUserAccessRights();
+  const removeAudio = useCmEditorComAudioRemove(ccom?.wid);
+  const detachAudio = useCmEditorComAudioDetach(ccom?.wid);
 
   if (!ccom) return null;
 
-  const toggleLinkExistance = (link: CmAudioSrc) =>
-    cmEditComClientTsjrpcMethods.toggleAudioLink({ comw: ccom.wid, link });
-
   return (
     <>
-      <h2>{translateEditorBase(EditorLocaleKey.CmEditorNewBoundAudio)}</h2>
-      {ccom.audio?.length ? (
-        <CmEditorComAudioControlledList
-          srcs={ccom.audio}
-          icon="CancelCircle"
-          isCanDelete={ccom.isDayFromCreate() || checkAccess(AccessRightRule.CmComAudio, CRUDOperation.D)}
-          onToggle={async src => {
-            await toggleLinkExistance(src);
-            setRemovedHrefs(removedHrefs.concat(src));
-          }}
-        />
-      ) : (
-        <div>{translateEditorBase(EditorLocaleKey.CmEditorNewNoTracks)}</div>
-      )}
-      {!removedHrefs.length || (
-        <>
-          <h2>{translateEditorBase(EditorLocaleKey.CmEditRemovedAudios)}</h2>
-          <CmEditorComAudioControlledList
-            srcs={removedHrefs}
-            icon="PlusSignCircle"
-            onToggle={async src => {
-              await toggleLinkExistance(src);
-              setRemovedHrefs(removedHrefs.filter(href => href !== src));
-            }}
-          />
-        </>
-      )}
+      <CmEditorComTabAudioBoundList
+        ccom={ccom}
+        removeAudio={removeAudio}
+        detachAudio={detachAudio}
+        setRemovedHrefs={setRemovedHrefs}
+      />
+      <CmEditorComTabAudioRemovedList
+        ccom={ccom}
+        removedHrefs={removedHrefs}
+        setRemovedHrefs={setRemovedHrefs}
+      />
       {checkAccess(AccessRightRule.CmComAudio, CRUDOperation.C) &&
         (openAddBlock ? (
-          <>
-            <h2>{translateEditorBase(EditorLocaleKey.CmEditAddAudio)}</h2>
-            {
-              <ObserveUrlResource
-                onSuccess={({ links }) => {
-                  setHrefs(links.filter(link => !ccom.audio?.some(audio => audio === link)) as HttpNumLeadLink[]);
-                }}
-                onGoogleSearch={[
-                  () => {
-                    const ord = ccom.orders?.find(ord => ord.kind === CmComBlockKindKey.Two);
-                    return `"${ccom.name}" ${ord?.text.replace(makeRegExp('/\\n+/g'), ' ') ?? ''}`;
-                  },
-                  () => {
-                    const ord = ccom.orders?.find(ord => ord.kind === CmComBlockKindKey.One);
-                    return `"${ccom.name}" ${ord?.text.replace(makeRegExp('/\\n+/g'), ' ') ?? ''}`;
-                  },
-                  () => `"${ccom.name}"`,
-                ]}
-              />
-            }
-            <CmEditorComAudioControlledList
-              srcs={hrefs}
-              icon="PlusSignCircle"
-              onToggle={async src => {
-                await toggleLinkExistance(src);
-                setHrefs(hrefs.filter(href => href !== src));
-              }}
-            />
-          </>
+          <CmEditorComTabAudioAddBlock ccom={ccom} />
         ) : (
           <LazyIcon
             icon="PlusSignCircle"

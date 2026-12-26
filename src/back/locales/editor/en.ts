@@ -273,5 +273,11 @@ export const localeEditorEn = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorComHidden]: 'Hidden',
   [EditorLocaleKey.CmEditorComHideConfirm]: 'Hide the song "$n"?',
   [EditorLocaleKey.CmEditorComUnhideConfirm]: 'Return the song "$n" to public access?',
+  [EditorLocaleKey.CmEditorAudioRemoveCodePrompt]: 'Enter code $c to confirm',
+  [EditorLocaleKey.CmEditorAudioDetachConfirm]: 'Detach the track from the song?',
+  [EditorLocaleKey.CmEditorAudioDeleteUsedConfirm]: 'This track is used in other songs. Delete permanently?',
+  [EditorLocaleKey.CmEditorAudioUploadWrongExtension]: 'Unsupported audio file format',
+  [EditorLocaleKey.CmEditorAudioUploadTooLarge]: 'The audio file is too large',
+  [EditorLocaleKey.CmEditorAudioUploadFailed]: 'Failed to upload audio',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

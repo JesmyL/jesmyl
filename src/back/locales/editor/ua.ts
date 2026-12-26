@@ -274,5 +274,11 @@ export const localeEditorUa = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorComHidden]: 'Прихована',
   [EditorLocaleKey.CmEditorComHideConfirm]: 'Приховати пісню "$n"?',
   [EditorLocaleKey.CmEditorComUnhideConfirm]: 'Повернути пісню "$n" у загальний доступ?',
+  [EditorLocaleKey.CmEditorAudioRemoveCodePrompt]: 'Для підтвердження введіть код $c',
+  [EditorLocaleKey.CmEditorAudioDetachConfirm]: 'Відкріпити трек від пісні?',
+  [EditorLocaleKey.CmEditorAudioDeleteUsedConfirm]: 'Цей трек використовується в інших піснях. Видалити безповоротно?',
+  [EditorLocaleKey.CmEditorAudioUploadWrongExtension]: 'Недопустимий формат аудіофайлу',
+  [EditorLocaleKey.CmEditorAudioUploadTooLarge]: 'Аудіофайл занадто великий',
+  [EditorLocaleKey.CmEditorAudioUploadFailed]: 'Не вдалося завантажити аудіо',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

@@ -108,7 +108,7 @@ export const cmServerTsjrpcBase = new (class Cm extends TsjrpcBaseServer<CmTsjrp
 
         getLinkLeadNumHost: ({ num }) => ({ value: { host: takeCmHttpLinkDataEntry(`${num}~`)?.host } }),
         takeMp3SiteOrigins: () => ({ value: takeCmMp3SiteOrigins() }),
-        getAudioTailHost: async ({ tail }) => ({ value: { host: await takeAudioLinkHostByTail(tail) } }),
+        getAudioTailHost: async ({ tail }) => ({ value: await takeAudioLinkHostByTail(tail) }),
       },
     });
   }

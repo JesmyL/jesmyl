@@ -607,4 +607,10 @@ export const enum BackLocaleKey {
   CmComMadePublic = 516,
   /** Скрытые песни */
   AccessRightRuleCmHiddenComs = 517,
+  /** Не удалось загрузить аудио */
+  AudioUploadFailed = 518,
+  /** Загруженный файл не является аудио */
+  AudioUploadNotAudio = 519,
+  /** Аудиофайл слишком большой */
+  AudioUploadTooLarge = 520,
 }
