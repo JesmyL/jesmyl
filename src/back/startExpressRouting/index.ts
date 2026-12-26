@@ -45,9 +45,9 @@ import { backConfig } from '../config/backConfig';
 import { catDB, comDB } from '../drizzle.schema';
 import { db } from '../drizzle/drizzle.db';
 import { hostRootDir, lazyEnvJson } from '../envJson';
+import { streamLocalAudio } from './lib/streamLocalAudio';
 import { pullFilesExpressRoute } from './pullFiles';
 import { pushFilesExpressRoute } from './pushFiles';
-import { streamLocalAudio } from './lib/streamLocalAudio';
 
 export const startExpressRouting = async (wsServer: WebSocketServer) => {
   const app = express();
@@ -231,7 +231,7 @@ export const startExpressRouting = async (wsServer: WebSocketServer) => {
             continue;
           }
 
-          if (row.local === Bool.True) continue;
+          if (row.local) continue;
           if (!row.link) continue;
 
           audios[row.link] = n;
@@ -325,7 +325,7 @@ export const startExpressRouting = async (wsServer: WebSocketServer) => {
     const requestedValue = takeAudioTailFromRequestPath(req.url.slice(trackPathPrefix.length));
     const audioRow = await takeAudioLinkRowByTail(requestedValue);
 
-    if (audioRow?.local === Bool.True) {
+    if (audioRow?.local) {
       const filePath = takeAudioFilePath(audioRow.md5);
 
       if (!filePath) {
@@ -424,7 +424,7 @@ export const startExpressRouting = async (wsServer: WebSocketServer) => {
           const audioValue = [com.al].flat()[+num || 0];
           const audioRow = await takeAudioLinkRowByTail(audioValue);
 
-          if (audioRow?.local === Bool.True) {
+          if (audioRow?.local) {
             const filePath = takeAudioFilePath(audioRow.md5);
 
             if (!filePath) {

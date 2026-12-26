@@ -2,7 +2,6 @@ import { QueryKey } from '#basis/model/QueryKey.model';
 import { cmTsjrpcClient } from '$cm/shared/tsjrpc';
 import { useQuery } from '@tanstack/react-query';
 import { CmAudioSrc, parseCmAudioTail } from 'shared/api';
-import { Bool } from 'shared/enums';
 import { checkIsNotNil } from 'shared/utils/checkIs';
 
 export const useCmEditorComAudioTailIsLocal = (src: CmAudioSrc, isEnabled?: boolean) => {
@@ -18,5 +17,5 @@ export const useCmEditorComAudioTailIsLocal = (src: CmAudioSrc, isEnabled?: bool
     staleTime: 0,
   });
 
-  return data?.isLocal === Bool.True;
+  return Boolean(data?.isLocal);
 };
