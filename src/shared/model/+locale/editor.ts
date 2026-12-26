@@ -252,4 +252,7 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CmEditorSlideChangeDiff]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorSlideChangeRemoveConfirm]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorSlideChangeBeforeAfter]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorComHidden]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorComHideConfirm]: StringTemplaterInterpolation<{ n: string }>;
+  [EditorLocaleKey.CmEditorComUnhideConfirm]: StringTemplaterInterpolation<{ n: string }>;
 };

@@ -9,7 +9,7 @@ import { useMemo } from 'react';
 import { makeRegExp } from 'regexpert';
 import { CmComOrderWid, CmComWid } from 'shared/api';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
-import { itNNil } from 'shared/utils';
+import { itIt, itNNil } from 'shared/utils';
 import { checkIsNaN } from 'shared/utils/checkIs';
 import { takeCorrectComIndex, takeCorrectComNumber } from 'shared/utils/cm/com/takeCorrectComNumber';
 import { objectLength } from 'shared/utils/object.utils';
@@ -23,6 +23,7 @@ export const CmComWithComListSearchFilterInput = (props: {
   termAtom: Atom<string>;
   withSmartSearch?: boolean;
   smartNode?: React.ReactNode;
+  isHidden?: boolean;
   children: (props: {
     term: string;
     inputNode: React.ReactNode;
@@ -60,17 +61,19 @@ export const CmComWithComListSearchFilterInput = (props: {
 
       cat.comws.forEach(comw => {
         if (catDict[comw] !== termNumber) return;
+        if (props.isHidden && !props.comws.includes(comw)) return;
         comws.push(comw);
         descriptions[comw] = `${termNumber} ${cat.name}`;
       });
     });
 
     return result;
-  }, [cats, term]);
+  }, [cats, props.comws, props.isHidden, term]);
 
   const icoms = useLiveQuery(
-    async () => (term ? cmIDB.tb.coms.where('w').anyOf(props.comws).toArray() : []),
-    [props.comws, term],
+    async () =>
+      term ? (props.isHidden ? cmIDB.tb.hiddenComs : cmIDB.tb.coms).where('w').anyOf(props.comws).toArray() : [],
+    [props.comws, props.isHidden, term],
   );
 
   const searchedComs = useMemo(() => {
@@ -88,7 +91,7 @@ export const CmComWithComListSearchFilterInput = (props: {
       return result;
     }
 
-    const numCheckedTerm = isNumberSearch || isNaN(+term) ? term : `${takeCorrectComIndex(+term)}`;
+    const numCheckedTerm = props.isHidden || isNumberSearch || isNaN(+term) ? term : `${takeCorrectComIndex(+term)}`;
 
     if (!isNumberSearch) {
       const multiNums = term.split(makeRegExp('/[ ,]+/'));
@@ -116,7 +119,7 @@ export const CmComWithComListSearchFilterInput = (props: {
       numCheckedTerm,
       ['n', searchConstants.POSITION, ['t', searchConstants.INDEX]],
       isNumberSearch,
-      takeCorrectComNumber,
+      props.isHidden ? itIt : takeCorrectComNumber,
     );
 
     const replacementSearchs = takeCmComTextReplacementSearchs(icoms ?? [], numCheckedTerm, isNumberSearch, rawSearchs);
@@ -160,7 +163,7 @@ export const CmComWithComListSearchFilterInput = (props: {
     }, result.founds);
 
     return result;
-  }, [comwNumberDict, icoms, isNumberSearch, isSmartSearch, props.comws, term]);
+  }, [comwNumberDict, icoms, isNumberSearch, isSmartSearch, props.comws, props.isHidden, term]);
 
   const limitedComs = useMemo(() => {
     if (!term.length) return searchedComs.comws;

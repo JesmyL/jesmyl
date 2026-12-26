@@ -482,7 +482,13 @@ export const enum EditorLocaleKey {
   CmEditorSlideChangeRemoveConfirm = 236,
   /** Было-стало */
   CmEditorSlideChangeBeforeAfter = 237,
+  /** Скрытая */
+  CmEditorComHidden = 238,
+  /** Скрыть песню "$n"? */
+  CmEditorComHideConfirm = 245,
+  /** Вернуть песню "$n" в общий доступ? */
+  CmEditorComUnhideConfirm = 246,
 
   /** Служебный ключ сверки целостности словаря. */
-  CheckKey = 238,
+  CheckKey = 247,
 }

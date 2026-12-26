@@ -13,6 +13,7 @@ import { WithAtom } from '#shared/ui/WithAtom';
 import { CmEditorTextCorrectMessages } from '$cm+editor/entities/text';
 import { CmEditorComEditBemoled } from '$cm+editor/features/ComEditBemoled';
 import { CmEditorComEditBpm } from '$cm+editor/features/ComEditBpm';
+import { CmEditorComEditHidden } from '$cm+editor/features/ComEditHidden';
 import { CmEditorComEditTransposition } from '$cm+editor/features/ComEditTransposition';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { cmEditComClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
@@ -23,6 +24,7 @@ import { useState } from 'react';
 import { makeRegExp } from 'regexpert';
 import { CmComIntensityLevel } from 'shared/api';
 import { cmComMetricNumTitles } from 'shared/const/cm/com-metric-nums';
+import { Bool } from 'shared/enums';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { CmComMetricNum } from 'shared/model/cm/com-metric-nums';
@@ -122,6 +124,18 @@ export const CmEditorComTabMain = ({ ccom }: { ccom: EditableCom }) => {
             onChange={value => cmEditComClientTsjrpcMethods.makeBemoled({ comw: ccom.wid, value })}
           />
         </>
+      )}
+      {checkAccess(AccessRightRule.CmHiddenComs, CRUDOperation.C) && (
+        <CmEditorComEditHidden
+          checked={ccom.isHidden}
+          name={ccom.name}
+          onChange={isHidden =>
+            cmEditComClientTsjrpcMethods.changeHidden({
+              comw: ccom.wid,
+              value: isHidden ? Bool.True : Bool.False,
+            })
+          }
+        />
       )}
       {checkAccess(AccessRightRule.CmCom, CRUDOperation.D) && (
         <>

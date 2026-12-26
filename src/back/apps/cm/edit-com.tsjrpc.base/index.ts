@@ -114,6 +114,13 @@ export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBase
           ),
         ),
 
+        changeHidden: modifyCom([AccessRightRule.CmHiddenComs, CRUDOperation.C], (com, { value }) =>
+          simpleUpdate(
+            (com.hidden = value),
+            backLocaleError(value === Bool.True ? BackLocaleKey.CmComHidden : BackLocaleKey.CmComMadePublic),
+          ),
+        ),
+
         toggleAudioLink: modifyCom(AccessRightRule.CmComAudio, async (com, { link }) => {
           const prev = com.al ?? [];
 

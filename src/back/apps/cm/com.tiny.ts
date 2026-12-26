@@ -9,16 +9,24 @@ import { Bool } from 'shared/enums';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { takeCorrectComNumber } from 'shared/utils/cm/com/takeCorrectComNumber';
 
-const selectDict = { n: comDB.n, al: comDB.al, w: comDB.w, id: comDB.id };
+const selectDict = { n: comDB.n, al: comDB.al, w: comDB.w, hidden: comDB.hidden, id: comDB.id };
 
 export const [takeComwTiny, resetComwTiny] = tinyMakerGenerator(
   0 as never as Pick<IExportableCom, keyof OmitOwn<typeof selectDict, 'id'>> & { i: number; id: ComId },
   'w',
   backLocaleError(BackLocaleKey.CmComNotFound),
   async mkSimpleWhere => (await db.select(selectDict).from(comDB).where(mkSimpleWhere(comDB)).limit(1)).at(0),
-  async (tiny, comw) => ({
-    ...tiny,
-    i: takeCorrectComNumber(await db.$count(comDB, and(eq(comDB.isRemoved, Bool.False), lt(comDB.w, comw)))),
-  }),
+  async (tiny, comw) => {
+    const hidden = tiny.hidden ?? Bool.False;
+    const count = await db.$count(
+      comDB,
+      and(eq(comDB.isRemoved, Bool.False), eq(comDB.hidden, hidden), lt(comDB.w, comw)),
+    );
+
+    return {
+      ...tiny,
+      i: hidden === Bool.True ? count : takeCorrectComNumber(count),
+    };
+  },
   key => key in selectDict,
 );

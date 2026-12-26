@@ -81,6 +81,7 @@ export const localeBaseKz = convertObjectToArray<LocaleBase<Langi.Kz>>({
     [CmAdditionalCatKind.langUa]: 'Украин тіліндегі',
     [CmAdditionalCatKind.langKz]: 'Қазақ тіліндегі',
     [CmAdditionalCatKind.langEn]: 'Ағылшын тіліндегі',
+    [CmAdditionalCatKind.hidden]: 'Скрытые песни',
   },
   [BaseLocaleKey.CmListsAll]: 'Барлығы',
   [BaseLocaleKey.CmListsPlayer]: 'Ойнатқыш',

@@ -9,6 +9,7 @@ export const enum CmAdditionalCatKind {
   langUa = 7,
   langKz = 8,
   langEn = 9,
+  hidden = 10,
 }
 
 /** тип тональности */

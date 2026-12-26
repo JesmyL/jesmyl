@@ -12,14 +12,18 @@ export const useCmCatMapComws = (cat: CmCat | nil) =>
 
 export const useCmCatComws = (cat: CmCat | nil) => {
   const catComws = useCmCatMapComws(cat);
-  const coms = useLiveQuery(async () => (catComws ? undefined : cmIDB.db.coms.toArray()), [catComws]);
+  const isHidden = cat?.isHidden ?? false;
+  const coms = useLiveQuery(
+    async () => (catComws ? undefined : (isHidden ? cmIDB.db.hiddenComs : cmIDB.db.coms).toArray()),
+    [catComws, isHidden],
+  );
 
   return useMemo(() => {
     if (catComws) return catComws;
     if (!coms || !cat) return [];
 
-    return coms.filter(icom => cat.hasCom(icom)).map(com => com.w);
-  }, [catComws, coms, cat]);
+    return isHidden ? coms.map(com => com.w) : coms.filter(icom => cat.hasCom(icom)).map(com => com.w);
+  }, [catComws, coms, cat, isHidden]);
 };
 
 export const useCmCatICcat = (catw?: number) => {

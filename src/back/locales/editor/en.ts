@@ -270,5 +270,8 @@ export const localeEditorEn = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorSlideChangeDiff]: 'Difference',
   [EditorLocaleKey.CmEditorSlideChangeRemoveConfirm]: 'Delete this mark?',
   [EditorLocaleKey.CmEditorSlideChangeBeforeAfter]: 'Before/after',
+  [EditorLocaleKey.CmEditorComHidden]: 'Hidden',
+  [EditorLocaleKey.CmEditorComHideConfirm]: 'Hide the song "$n"?',
+  [EditorLocaleKey.CmEditorComUnhideConfirm]: 'Return the song "$n" to public access?',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

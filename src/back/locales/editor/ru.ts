@@ -274,5 +274,8 @@ export const localeEditorRu = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorSlideChangeDiff]: 'Разница',
   [EditorLocaleKey.CmEditorSlideChangeRemoveConfirm]: 'Удалить эту пометку?',
   [EditorLocaleKey.CmEditorSlideChangeBeforeAfter]: 'Было-стало',
+  [EditorLocaleKey.CmEditorComHidden]: 'Скрытая',
+  [EditorLocaleKey.CmEditorComHideConfirm]: 'Скрыть песню "$n"?',
+  [EditorLocaleKey.CmEditorComUnhideConfirm]: 'Вернуть песню "$n" в общий доступ?',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

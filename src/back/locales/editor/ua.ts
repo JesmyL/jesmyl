@@ -271,5 +271,8 @@ export const localeEditorUa = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorSlideChangeDiff]: 'Різниця',
   [EditorLocaleKey.CmEditorSlideChangeRemoveConfirm]: 'Видалити цю позначку?',
   [EditorLocaleKey.CmEditorSlideChangeBeforeAfter]: 'Було-стало',
+  [EditorLocaleKey.CmEditorComHidden]: 'Прихована',
+  [EditorLocaleKey.CmEditorComHideConfirm]: 'Приховати пісню "$n"?',
+  [EditorLocaleKey.CmEditorComUnhideConfirm]: 'Повернути пісню "$n" у загальний доступ?',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

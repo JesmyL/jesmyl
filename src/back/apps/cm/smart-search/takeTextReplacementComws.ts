@@ -14,7 +14,13 @@ export const takeTextReplacementComws = async (visitInfo: SokiVisit | nil) => {
     await db
       .select({ w: comDB.w })
       .from(comDB)
-      .where(and(eq(comDB.isRemoved, Bool.False), sql`(jsonb_path_exists(${comDB.rp}, '$[*] ? (@ != null)'))`))
+      .where(
+        and(
+          eq(comDB.isRemoved, Bool.False),
+          eq(comDB.hidden, Bool.False),
+          sql`(jsonb_path_exists(${comDB.rp}, '$[*] ? (@ != null)'))`,
+        ),
+      )
       .orderBy(asc(comDB.w))
   )
     .map(it => it.w)

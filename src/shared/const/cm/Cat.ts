@@ -2,6 +2,7 @@ import { SourceBased } from '#shared/const/SourceBased';
 import type { CmAdditionalCategory } from '#shared/model/cm/cat/Cat.model';
 import { CmCatKind, CmCatWid, CmComWid, IExportableCat, IExportableCom } from 'shared/api';
 import { cmAdditionalCategoryName } from 'shared/const/cm/additionalCategories';
+import { CmAdditionalCatKind } from 'shared/const/cm/enums';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { extractNumber } from 'shared/utils';
 import { translateBase } from 'shared/utils/locale/base';
@@ -37,6 +38,10 @@ export class CmCat extends SourceBased<IExportableCat> {
 
   get wid() {
     return this.additional?.w ?? this.top.w;
+  }
+
+  get isHidden() {
+    return this.additional?.num === CmAdditionalCatKind.hidden;
   }
 
   private _stackSet: Set<CmComWid> | null = null;

@@ -1,6 +1,6 @@
 import { comDB } from 'back/drizzle.schema';
 import { db } from 'back/drizzle/drizzle.db';
-import { asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import { CmComWid } from 'shared/api';
 import { Bool } from 'shared/enums';
 import { takeFlatCmComAudioMarkPack } from 'shared/utils/cm/com/takeFlatCmComAudioMarkPack.utils';
@@ -12,7 +12,7 @@ export const takeTooFewSlidesComws = async () => {
   const comRows = await db
     .select({ w: comDB.w, nl: comDB.nl, al: comDB.al, am: comDB.am })
     .from(comDB)
-    .where(eq(comDB.isRemoved, Bool.False))
+    .where(and(eq(comDB.isRemoved, Bool.False), eq(comDB.hidden, Bool.False)))
     .orderBy(asc(comDB.w));
   const candidateWids = comRows
     .filter(({ nl, al, am }) => {

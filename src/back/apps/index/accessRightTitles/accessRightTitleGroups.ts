@@ -28,6 +28,7 @@ export const accessRightTitleGroups = [
       AccessRightRule.CmEvents,
       AccessRightRule.CmYoYeRules,
       AccessRightRule.CmConstants,
+      AccessRightRule.CmHiddenComs,
     ],
   },
   { title: BackLocaleKey.AccessRightScopeSchTitle, rules: [AccessRightRule.SchSchedule] },

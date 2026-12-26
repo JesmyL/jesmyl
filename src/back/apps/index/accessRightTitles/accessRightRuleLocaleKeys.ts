@@ -29,4 +29,5 @@ export const accessRightRuleLocaleKeys: Record<AccessRightRule, BackLocaleKey> =
   [AccessRightRule.QEditor]: BackLocaleKey.AccessRightRuleQEdit,
   [AccessRightRule.StoragesList]: BackLocaleKey.AccessRightRuleStoragesList,
   [AccessRightRule.DashVisitsDashboard]: BackLocaleKey.AccessRightRuleDashDash,
+  [AccessRightRule.CmHiddenComs]: BackLocaleKey.AccessRightRuleCmHiddenComs,
 };
