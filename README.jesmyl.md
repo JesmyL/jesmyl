@@ -14,7 +14,8 @@
 
 - `npm run start` — vite-dev-сервер, порт **3627**, режим `test` (запускается с `--host`)
 - `npm run lint` — `tsc --noEmit` + `eslint . --fix` (это И ЕСТЬ проверка типов; отдельного скрипта проверки типов нет)
-- `npm run test` / `npm run test:watch` — vitest (jsdom, globals включены; исключает `src/electron-app/**`)
+- `npm run test` / `npm run test:watch` — vitest (jsdom, globals включены; исключает `src/electron-app/**`); live-тесты парсеров (`*.live.test.ts`) в этот прогон не входят — для них есть отдельная линия `test:sites`
+- `npm run test:sites` — отдельная ручная линия vitest для live-тестов определения треков на url-источниках (все файлы `*.live.test.ts` парсеров mp3 в `src/back/apps/cm/complect/mp3-parsers/`); конфиг отдельной линии — `vitest.sites.config.ts` (переиспользует `vite.config.ts`, меняя только `test.include` на `**/*.live.test.ts`); в обычном прогоне эти тесты исключены — глоб `'**/*.live.test.ts'` добавлен в `test.exclude` в `vite.config.ts`, поэтому `npm run test`, `npm run test:watch` и деплой-пайплайн `lint → test → build` их не запускают; линия запускается ТОЛЬКО вручную (падения `fonki`/`kg-music` из-за изменившейся вёрстки сайтов не блокируют основную линию).
 - `npm run build` — собирает в **`build/`**, а не в `dist/`. Вызовы `console.log` вырезаются в сборках (`esbuild.pure`).
 - Пайплайн деплоя выполняет `lint → test → build` именно в таком порядке (см. `do/deploy-the-code.ts`); делай так же перед коммитом.
 

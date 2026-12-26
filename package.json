@@ -14,6 +14,7 @@
     "postinstall": "patch-package",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:sites": "vitest run --config vitest.sites.config.ts",
     "/////////////////////////////////////// ELECTRON": "////////////////////////////////////////",
     "el-install": "npm install --prefix src/electron-app",
     "el-bump": "tsx src/electron-app/src/set-date-version.ts",
