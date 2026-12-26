@@ -197,6 +197,8 @@ export type IExportableCom = NullifyOptionals<
 
     isRemoved?: Bool;
 
+    hidden?: Bool;
+
     am?: CmComAudioMarkPack;
 
     amp?: CmComAudioMarkPlaceholders;

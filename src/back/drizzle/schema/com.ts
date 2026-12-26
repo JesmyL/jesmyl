@@ -66,6 +66,8 @@ export const comDB = pgTable('coms', {
 
   isRemoved: smallint('isRemoved').default(Bool.False).$type<Bool>(),
 
+  hidden: smallint('hidden').default(Bool.False).$type<Bool>(),
+
   // external
 
   visits: integer('visits').notNull().default(0),

@@ -30,7 +30,7 @@ const computeEeWords = async (isCheckBible: boolean) => {
     db
       .select({ n: comDB.n, t: comDB.t })
       .from(comDB)
-      .where(and(eq(comDB.isRemoved, Bool.False), eq(comDB.l, Langi.Ru))),
+      .where(and(eq(comDB.isRemoved, Bool.False), eq(comDB.l, Langi.Ru), eq(comDB.hidden, Bool.False))),
   ]);
   const texts = [
     ...catRows.map(row => row.n),

@@ -6,9 +6,11 @@ import { cmComFavoriteComwsAtom, cmComTopToolsAtom } from '$cm/entities/index';
 import { ComsInSchEventComwsPack, ScheduleWidgetWid } from 'shared/api';
 import { CmShareTsjrpcModel } from 'shared/api/tsjrpc/cm/share.tsjrpc.model';
 import { cmComChordsErrorDict } from 'shared/model/cm/chords';
+import { Bool } from 'shared/enums';
 import { extractNumber, itInvokeIt, itNumSort } from 'shared/utils';
 import { mapObjectEntries, objectValues } from 'shared/utils/object.utils';
 import { cmIDB } from '../state/cmIDB';
+import { refreshCmComwNumberDict } from '../state/cmComwNumberDict';
 
 const updateMod = (mod: number) => cmIDB.updateLastModifiedAt(mod);
 
@@ -20,19 +22,52 @@ export const cmShareTsjrpcBaseClient = new (class CmShareTsjrpcBaseClient extend
         editedCom: async ({ com, mod }) => {
           delete cmComChordsErrorDict[com.w];
 
+          let isMoved = false;
+
           if (com.isRemoved) {
             await cmIDB.db.coms.where('w').equals(com.w).delete();
+            await cmIDB.db.hiddenComs.where('w').equals(com.w).delete();
+          } else if (com.hidden === Bool.True) {
+            await cmIDB.db.hiddenComs.put(com);
+            isMoved = (await cmIDB.db.coms.where('w').equals(com.w).delete()) > 0;
           } else {
             await cmIDB.db.coms.put(com);
+            isMoved = (await cmIDB.db.hiddenComs.where('w').equals(com.w).delete()) > 0;
           }
 
+          if (isMoved) await refreshCmComwNumberDict();
           updateMod(mod);
         },
 
         refreshComList: async ({ coms, modifiedAt }) => {
+          const hiddenComs = coms.filter(com => com.hidden === Bool.True);
+          const normalComs = coms.filter(com => com.hidden !== Bool.True);
+
           coms.forEach(com => delete cmComChordsErrorDict[com.w]);
-          await cmIDB.db.coms.bulkPut(coms);
+
+          let hasMoved = false;
+
+          if (normalComs.length) {
+            await cmIDB.db.coms.bulkPut(normalComs);
+            hasMoved =
+              (await cmIDB.db.hiddenComs
+                .where('w')
+                .anyOf(normalComs.map(com => com.w))
+                .delete()) > 0;
+          }
+
+          if (hiddenComs.length) {
+            await cmIDB.db.hiddenComs.bulkPut(hiddenComs);
+            hasMoved =
+              (await cmIDB.db.coms
+                .where('w')
+                .anyOf(hiddenComs.map(com => com.w))
+                .delete()) > 0 || hasMoved;
+          }
+
           cmIDB.db.coms.where({ isRemoved: 1 }).delete();
+          cmIDB.db.hiddenComs.where({ isRemoved: 1 }).delete();
+          if (hasMoved) await refreshCmComwNumberDict();
           updateMod(modifiedAt);
         },
 

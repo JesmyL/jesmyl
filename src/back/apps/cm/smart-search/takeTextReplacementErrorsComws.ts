@@ -1,6 +1,6 @@
 import { comDB } from 'back/drizzle.schema';
 import { db } from 'back/drizzle/drizzle.db';
-import { asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import { Bool } from 'shared/enums';
 import { hasTextReplacementErrors } from './hasTextReplacementErrors';
 
@@ -9,7 +9,7 @@ export const takeTextReplacementErrorsComws = async () => {
     await db
       .select({ w: comDB.w, rp: comDB.rp })
       .from(comDB)
-      .where(eq(comDB.isRemoved, Bool.False))
+      .where(and(eq(comDB.isRemoved, Bool.False), eq(comDB.hidden, Bool.False)))
       .orderBy(asc(comDB.w))
   ).filter(({ rp }) => rp?.length);
 

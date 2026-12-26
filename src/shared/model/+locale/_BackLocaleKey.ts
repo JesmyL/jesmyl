@@ -325,6 +325,7 @@ export const enum BackLocaleKey {
   SchAttTypeUserReadRemoved = 320,
   SchAttTypeUserRedactAdded = 321,
   SchAttTypeUserRedactRemoved = 322,
+  /** Песня $i. "$n" — */
   CmComChanged = 323,
   CmComRenamed = 324,
   CmComBpmSet = 325,
@@ -336,6 +337,7 @@ export const enum BackLocaleKey {
   CmComMadeSharp = 331,
   CmComAudioLinkRemoved = 332,
   CmComAudioLinkAdded = 333,
+  /** создана новая песня "$v" */
   CmComCreated = 334,
   CmComDeleted = 335,
   CmComRestored = 336,
@@ -597,6 +599,14 @@ export const enum BackLocaleKey {
   CmSmartSearchAnyErrors = 512,
   /** Не удалось загрузить страницу с mp3 */
   CmMp3PageFetchFailed = 513,
+  /** Скрытая песня $i. "$n" — */
+  CmHiddenComChanged = 514,
+  /** Скрыта */
+  CmComHidden = 515,
+  /** В общем доступе */
+  CmComMadePublic = 516,
+  /** Скрытые песни */
+  AccessRightRuleCmHiddenComs = 517,
   /** Не удалось загрузить аудио */
   AudioUploadFailed = 518,
   /** Загруженный файл не является аудио */

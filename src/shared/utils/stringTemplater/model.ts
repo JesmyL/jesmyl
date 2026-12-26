@@ -1,4 +1,4 @@
-type DefEnd = ';' | ' ' | '{' | '}' | '-';
+type DefEnd = ';' | ' ' | '{' | '}' | '-' | '"';
 
 export type VarKey = `$${string}${string}`;
 

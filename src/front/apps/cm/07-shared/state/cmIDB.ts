@@ -1,6 +1,5 @@
 import { DexieDB } from '#shared/lib/DexieDB';
 import { ChordVisibleVariant } from '#shared/model/cm/Cm.model';
-import { cmComWidNumberDictAtom } from '$cm/entities/index';
 import type { Transaction } from 'dexie';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo } from 'react';
@@ -23,9 +22,7 @@ import {
 import { CmBroadcastScreenConfig } from 'shared/model/cm/broadcast';
 import { checkIsNil, checkIsNotNil, checkIsObject } from 'shared/utils/checkIs';
 import { takeFlatCmComAudioMarkPack } from 'shared/utils/cm/com/takeFlatCmComAudioMarkPack.utils';
-import { takeCorrectComNumber } from 'shared/utils/cm/com/takeCorrectComNumber';
 import { parseLegacyICat } from 'shared/utils/cm/cat/parseLegacyICat';
-import { lazyInit } from 'shared/utils/lazyInit';
 import { objectLength } from 'shared/utils/object.utils';
 import { cmBroadcastDefaultConfig } from '../const/broadcast';
 import type { CmRandomListRow } from '../model/random-list';
@@ -112,6 +109,7 @@ export interface CmIDBStorage {
   localComCommentBlocks: ICmComCommentBlock[];
 
   coms: IExportableCom[];
+  hiddenComs: IExportableCom[];
   /** user com interpretation */
   fixedComs: IFixedCom[];
   cats: IExportableCat[];
@@ -158,6 +156,10 @@ class CmIDB extends DexieDB<CmIDBStorage> {
           w: '++',
           isRemoved: true,
         },
+        hiddenComs: {
+          w: '++',
+          isRemoved: true,
+        },
         fixedComs: {
           w: '++',
         },
@@ -200,11 +202,16 @@ class CmIDB extends DexieDB<CmIDBStorage> {
         [7, { [randomListStore]: '++i', [randomListRepairStore]: null }, restoreRandomListStore],
         [9, { comAudioMarkPlaceholders: '++comw' }],
         [10, { comAudioTrackMarks_v3: '++comw', comAudioMarkPlaceholders: '++comw' }, purgeStaleAudioMarkStores],
+        [11, { hiddenComs: '++w, isRemoved' }],
       ],
     );
 
     this.db.coms.hook('creating', (_primKey, com) => cleanComAudioMarks(com));
     this.db.coms.hook('updating', modifications => {
+      if (checkIsObject(modifications)) cleanComAudioMarks(modifications as ComWithAudioMarks);
+    });
+    this.db.hiddenComs.hook('creating', (_primKey, com) => cleanComAudioMarks(com));
+    this.db.hiddenComs.hook('updating', modifications => {
       if (checkIsObject(modifications)) cleanComAudioMarks(modifications as ComWithAudioMarks);
     });
 
@@ -243,31 +250,3 @@ class CmIDB extends DexieDB<CmIDBStorage> {
 const justUseLiveQuery = useLiveQuery;
 
 export const cmIDB = new CmIDB();
-
-export const cmComwListLazyInit = lazyInit(() => {
-  cmIDB.tb.coms.toArray().then(coms => {
-    const comwNumberDict: PRecord<CmComWid, { i: number; n: string }> = {};
-    const numberComwDict: PRecord<number, CmComWid> = {};
-
-    let index = 0;
-    const chunkSize = 100;
-
-    function processChunk() {
-      const end = Math.min(index + chunkSize, coms.length);
-
-      for (let i = index; i < end; i++) {
-        const com = coms[i];
-        const comNumber = takeCorrectComNumber(i + 1);
-        comwNumberDict[com.w] = { i: comNumber, n: com.n };
-        numberComwDict[comNumber] = com.w;
-      }
-
-      index = end;
-
-      if (index < coms.length) requestAnimationFrame(processChunk);
-      else cmComWidNumberDictAtom.set(comwNumberDict);
-    }
-
-    processChunk();
-  });
-});

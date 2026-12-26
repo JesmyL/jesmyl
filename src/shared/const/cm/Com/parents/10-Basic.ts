@@ -1,5 +1,6 @@
 import { CmComBracketLevelHolder, IExportableCom, IExportableComInterpretation, IFixedCom, Langi } from 'shared/api';
 import { checkIsNowInCurrentDay } from 'shared/const/ms';
+import { Bool } from 'shared/enums';
 import { takeCorrectMetronomeBpm } from 'shared/utils/cm';
 import { cmComLanguages } from 'shared/utils/cm/com/const';
 import { BaseNamed } from '../../BaseNamed';
@@ -35,6 +36,10 @@ export class CmComBasic extends BaseNamed<IExportableCom> {
 
   get isBemoled() {
     return this.fix?.b ?? this.intp?.b ?? this.top.b ?? TonType.Diezed;
+  }
+
+  get isHidden() {
+    return this.top.hidden === Bool.True;
   }
 
   get texts() {

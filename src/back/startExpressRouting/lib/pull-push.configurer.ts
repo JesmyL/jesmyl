@@ -180,6 +180,7 @@ export const pullPushDirFilesDictLazy = lazyInit(
               c1: und,
               o: und,
               isRemoved: und,
+              hidden: und,
               amp: und,
               am: und,
               sc: und,

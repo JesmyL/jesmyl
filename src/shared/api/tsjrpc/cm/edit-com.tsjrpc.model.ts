@@ -39,6 +39,7 @@ export type CmEditComTsjrpcModel = {
   changeDrive: SimpleComValueSetter<CmComIntensityLevel>;
   changeTon: SimpleComValueSetter<number>;
   makeBemoled: SimpleComValueSetter<TonType>;
+  changeHidden: SimpleComValueSetter<Bool>;
 
   toggleAudioLink: (args: { comw: CmComWid; link: CmAudioSrc }) => void;
   uploadComAudio: (args: { comw: CmComWid; name: string; data: string }) => { tail: CmAudioTail };
