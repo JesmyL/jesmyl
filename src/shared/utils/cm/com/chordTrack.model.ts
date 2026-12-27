@@ -1,3 +1,5 @@
+import type { ChordTrack } from 'shared/api';
+
 export const enum ChordInstrument {
   Guitar = 0,
   Ukulele = 1,
@@ -14,6 +16,7 @@ export interface ParsedChordName {
   rootPc: number;
   intervals: number[];
   bassPc: number;
+  quality: string;
 }
 
 export interface ChordFingering {
@@ -21,3 +24,27 @@ export interface ChordFingering {
   mutes: number[];
   frets: number[];
 }
+
+export type ChordTrackVariant = { score: number; track: ChordTrack; fingers: number };
+
+export type FingeringScoring = { allMask: number; weights: Float64Array; vector: Float32Array };
+
+export type FingeringMetrics = {
+  sounding: number;
+  muted: number;
+  minPressed: number;
+  maxPressed: number;
+  isBarre: boolean;
+  fingers: number;
+  fretMasks: number[];
+};
+
+export type FingeringScan = {
+  sounding: number;
+  muted: number;
+  lowestMidi: number;
+  pcMask: number;
+  minPressed: number;
+  maxPressed: number;
+  fretMasks: number[];
+};

@@ -11,14 +11,11 @@ import { MenuComToolName } from 'shared/api';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { normalizeChordName, parseChordName } from 'shared/utils/cm/com/chordTrack';
 import { ChordInstrument } from 'shared/utils/cm/com/chordTrack.model';
-import { correctBemoleChordRegsLazy } from 'shared/utils/cm/com/const';
 import { CmComTool } from '../ComTool';
 
 let isOpenAtom: Atom<boolean>;
 
 const checkIsChordName = (chordName: string) => {
-  if (!correctBemoleChordRegsLazy().regExp.test(chordName)) return false;
-
   try {
     parseChordName(chordName);
     return true;

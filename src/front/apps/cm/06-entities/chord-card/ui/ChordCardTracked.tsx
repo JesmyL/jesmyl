@@ -146,14 +146,28 @@ export const CmChordCardTracked = ({
           const [startStr, finishStr] = ('' + -trace).split('');
           const start = finishStr ? +startStr : 1;
           const finish = trace === -1 ? stringsCount : finishStr ? +finishStr : +startStr;
+          const runs: number[][] = [];
 
-          return (
-            <polyline
-              key={tracei}
-              className="chord-point"
-              points={`${x},${betweenStr / 2 + betweenStr * (start - 1)} ${x},${betweenStr * finish - betweenStr / 2}`}
-            />
-          );
+          for (let string = start; string <= finish; string++) {
+            if (mutes.includes(string)) continue;
+
+            const lastRun = runs[runs.length - 1];
+            if (lastRun && lastRun[lastRun.length - 1] === string - 1) lastRun.push(string);
+            else runs.push([string]);
+          }
+
+          return runs.map(run => {
+            const first = run[0];
+            const last = run[run.length - 1];
+
+            return (
+              <polyline
+                key={`${tracei}-${first}`}
+                className="chord-point"
+                points={`${x},${betweenStr / 2 + betweenStr * (first - 1)} ${x},${betweenStr * last - betweenStr / 2}`}
+              />
+            );
+          });
         }
 
         return [('' + trace).split('')].flat().map(pos => {

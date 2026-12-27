@@ -7,11 +7,13 @@ import { ChordInstrument } from 'shared/utils/cm/com/chordTrack.model';
 import { twMerge } from 'tailwind-merge';
 import '../style/ChordCard.scss';
 import { CmChordCardTracked } from './ChordCardTracked';
+import { takeCmChordCardTracks } from './takeCmChordCardTracks.utils';
 
 type CarouselSize = { width: number; height: number; offsets: number[] };
 
 const swipeThresholdRatio = 0.2;
 const edgeTapRatio = 0.4;
+const emptyChordTrack: ChordTrack = [0];
 
 export const CmChordCard = ({
   chordName,
@@ -26,25 +28,35 @@ export const CmChordCard = ({
   bottomPadding?: number;
   instrument?: ChordInstrument;
 }) => {
+  const slidesCount = 3;
+  const defaultVariantIndex = 1;
   const tracks = useMemo(() => {
-    if (resource) return null;
+    if (resource) {
+      const resourceTrack = resource[chordName];
+
+      return resourceTrack ? [resourceTrack] : [];
+    }
 
     try {
-      return chordNameToTracks(chordName, undefined, instrument);
+      return chordNameToTracks(chordName, instrument);
     } catch {
       return [];
     }
   }, [chordName, resource, instrument]);
 
-  const variantsCount = tracks?.length ?? 0;
-  // Карусель открывается на среднем варианте; при малом их числе старт с первого, чтобы не «перепрыгивать» на последний.
-  const defaultVariantIndex = instrument === ChordInstrument.Guitar && variantsCount >= 3 ? 2 : 0;
-
   const [selected, setSelected] = useState({ chordName, instrument, index: defaultVariantIndex });
   const cursor =
     selected.chordName === chordName && selected.instrument === instrument ? selected.index : defaultVariantIndex;
-  const variantIndex = variantsCount ? ((cursor % variantsCount) + variantsCount) % variantsCount : 0;
-  const track = resource ? resource[chordName] : tracks?.[variantIndex];
+  const variantIndex = tracks.length ? ((cursor % slidesCount) + slidesCount) % slidesCount : 0;
+  const slides = useMemo(
+    () =>
+      takeCmChordCardTracks(
+        Array.from({ length: slidesCount }, (_, index) => tracks[index] ?? emptyChordTrack),
+        chordName,
+        instrument,
+      ),
+    [tracks, chordName, instrument],
+  );
 
   const [size, setSize] = useState<nil | CarouselSize>(null);
   const [isResizeAnimated, setIsResizeAnimated] = useState(false);
@@ -55,7 +67,7 @@ export const CmChordCard = ({
 
   useLayoutEffect(() => {
     const trackNode = trackRef.current;
-    const cells = cellRefs.current.slice(0, variantsCount);
+    const cells = cellRefs.current.slice(0, slidesCount);
     const activeCell = cells[variantIndex];
     if (!trackNode || !activeCell) return;
 
@@ -83,7 +95,7 @@ export const CmChordCard = ({
     measure();
 
     return () => observer.disconnect();
-  }, [tracks, variantsCount, variantIndex]);
+  }, [tracks, variantIndex]);
 
   useLayoutEffect(() => {
     if (!size || isResizeAnimated) return;
@@ -94,17 +106,11 @@ export const CmChordCard = ({
     return () => cancelAnimationFrame(frame);
   }, [size, isResizeAnimated]);
 
-  if (!track) return customContent ? customContent(null) : null;
+  if (!tracks.length) {
+    if (customContent) return customContent(null);
 
-  const card = (
-    <CmChordCardTracked
-      {...props}
-      instrument={instrument}
-      track={track}
-    />
-  );
-
-  if (!tracks || variantsCount < 2) return customContent ? customContent(card) : card;
+    return;
+  }
 
   const offset = size?.offsets[variantIndex] ?? 0;
 
@@ -182,7 +188,7 @@ export const CmChordCard = ({
           className="relative flex custom-align-items items-start [transition:transform_.26s_ease]"
           style={{ transform: `translateX(${-offset}px)` }}
         >
-          {tracks.map((variantTrack, index) => (
+          {slides.map((variantTrack, index) => (
             <div
               key={index}
               ref={node => {
@@ -201,7 +207,7 @@ export const CmChordCard = ({
         </div>
       </div>
       <div className="flex items-center">
-        {tracks.map((_, index) => (
+        {slides.map((_, index) => (
           <button
             key={index}
             type="button"
