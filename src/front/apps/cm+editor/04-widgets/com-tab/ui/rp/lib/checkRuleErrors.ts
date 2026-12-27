@@ -2,6 +2,7 @@ import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { CmComTextReplacementRule } from 'shared/api';
 import {
   hasCmComTextReplacementRuleEmptyOrders,
+  hasCmComTextReplacementRuleInvalidSymbols,
   hasCmComTextReplacementRuleNoChangeBlocks,
   hasCmComTextReplacementRuleNoLines,
   hasCmComTextReplacementRuleUnknownTails,
@@ -27,6 +28,7 @@ export const checkCmEditorComTabRpRuleHasErrors = (
   if (hasCmComTextReplacementRuleNoLines(options)) return true;
   if (!parseCmComTextReplacementRegExp(rule[0])) return true;
   if (hasCmComTextReplacementRuleUnknownTails(options, new Set(ccom.audio ?? []))) return true;
+  if (hasCmComTextReplacementRuleInvalidSymbols(rule, options)) return true;
 
   const checkRules = options.disabled
     ? makeCmEditorComTabRpReplacedRule(rules, rulei, makeCmEditorComTabRpRuleWithOptions(rule, { disabled: false }))

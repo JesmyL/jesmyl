@@ -4,6 +4,7 @@ import { PgTable } from 'drizzle-orm/pg-core';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { checkIsNil } from 'shared/utils/checkIs';
+import { iife } from 'shared/utils';
 import { objectKeys } from 'shared/utils/object.utils';
 import * as schema from '../drizzle.schema';
 import { lazyEnvJson } from '../envJson';
@@ -72,3 +73,7 @@ export const dbUpsert = async <TTable extends PgTable, TInsert extends TTable['$
     .onConflictDoUpdate({ target, set: updateSet })
     .returning();
 };
+
+iife(async () => {
+  await db.execute(sql`SELECT setval(pg_get_serial_sequence('users','id'),COALESCE(MAX(id),0)+1,false)FROM users;`);
+});

@@ -10,45 +10,47 @@ const persist = (rules: CmComTextReplacementRule[], audio: string[] = []) =>
 describe('rp persist auto-disable', () => {
   it('forces the disabled flag into errored rules', () => {
     const rules: CmComTextReplacementRule[] = [
-      ['/a/g', 'A', 's'],
-      ['/a/g', 'A', 'o=1&s&t=aaa'],
+      ['/a/g', 'б', 's'],
+      ['/a/g', 'б', 'o=1&s&t=aaa'],
     ];
     expect(persist(rules).map(rule => rule[2])).toEqual(['D&s', 'D&o=1&s&t=aaa']);
   });
   it('keeps valid and already disabled rules unchanged', () => {
     const rules: CmComTextReplacementRule[] = [
-      ['/a/g', 'A', 'o=1&s'],
-      ['/a/g', 'A', 'D&s'],
+      ['/a/g', 'б', 'o=1&s'],
+      ['/a/g', 'б', 'D&s'],
     ];
     expect(persist(rules)).toEqual(rules);
   });
   it('keeps tails valid regardless of the simple flag', () => {
-    const rules: CmComTextReplacementRule[] = [['/a/g', 'A', 'o=1&s&t=aaa']];
+    const rules: CmComTextReplacementRule[] = [['/a/g', 'б', 'o=1&s&t=aaa']];
     expect(persist(rules, ['aaa'])).toEqual(rules);
   });
   it('forces mixed tails when an unknown tail is present next to a valid one', () => {
-    expect(persist([['/a/g', 'A', 'o=1&s&t=aaa;bbb']], ['aaa'])[0][2]).toBe('D&o=1&s&t=aaa;bbb');
+    expect(persist([['/a/g', 'б', 'o=1&s&t=aaa;bbb']], ['aaa'])[0][2]).toBe('D&o=1&s&t=aaa;bbb');
   });
   it('forces unknown tails, empty orders and bindings without changes', () => {
-    expect(persist([['/a/g', 'A', 'o=1&s=3&t=bbb']], ['aaa'])[0][2]).toBe('D&o=1&s&t=bbb');
-    expect(persist([['/a/g', 'A', 's=1']])[0][2]).toBe('D&s');
-    expect(persist([['/z/g', 'Z', 'o=1&s=1']])[0][2]).toBe('D&o=1&s');
+    expect(persist([['/a/g', 'б', 'o=1&s=3&t=bbb']], ['aaa'])[0][2]).toBe('D&o=1&s&t=bbb');
+    expect(persist([['/a/g', 'б', 's=1']])[0][2]).toBe('D&s');
+    expect(persist([['/z/g', 'я', 'o=1&s=1']])[0][2]).toBe('D&o=1&s');
   });
   it('forces lineless rules through the no-changes path', () => {
-    expect(persist([['/a/g', 'A', 'o=1']])[0][2]).toBe('D&o=1');
-    expect(persist([['/a/g', 'A', 'o=1&s=3']])).toEqual([['/a/g', 'A', 'o=1&s=3']]);
+    expect(persist([['/a/g', 'б', 'o=1']])[0][2]).toBe('D&o=1');
+    expect(persist([['/a/g', 'б', 'o=1&s=3']])).toEqual([['/a/g', 'б', 'o=1&s=3']]);
   });
   it('does not force a track rule that changes at least one of its lines', () => {
     const rules: CmComTextReplacementRule[] = [
-      ['/foo/g', 'foobar', 'o=1&s=2&t=aaa'],
-      ['/foobar/g', 'я', 'o=1&s=2&t=aaa;bbb'],
+      ['/фу/g', 'фубар', 'o=1&s=2&t=aaa'],
+      ['/фубар/g', 'я', 'o=1&s=2&t=aaa;bbb'],
     ];
-    expect(makeCmEditorComTabRpRulesWithDisabledErrors(makeCcom([ord(1, 'foo')], ['aaa', 'bbb']), rules)).toEqual(
-      rules,
-    );
+    expect(makeCmEditorComTabRpRulesWithDisabledErrors(makeCcom([ord(1, 'фу')], ['aaa', 'bbb']), rules)).toEqual(rules);
   });
   it('does not force an invalid regexp', () => {
-    const rules: CmComTextReplacementRule[] = [['/[/g', 'A', 'o=1&s=1']];
+    const rules: CmComTextReplacementRule[] = [['/[/g', 'б', 'o=1&s=1']];
     expect(persist(rules)).toEqual(rules);
+  });
+  it('forces rules with invalid replace symbols unless the allow-symbols flag is set', () => {
+    expect(persist([['/a/g', 'Бог&', 'o=1&s']])[0][2]).toBe('D&o=1&s');
+    expect(persist([['/a/g', 'Бог&', 'S&o=1&s']])).toEqual([['/a/g', 'Бог&', 'S&o=1&s']]);
   });
 });

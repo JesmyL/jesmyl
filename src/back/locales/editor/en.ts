@@ -77,6 +77,7 @@ export const localeEditorEn = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorStartFret]: 'Start fret',
   ...editorLocaleTemplate(EditorLocaleKey.CmEditorUrlText)`URL${IF('$v').THEN`:`}`,
   [EditorLocaleKey.CmEditorObserveUrl]: 'Observe URL',
+  [EditorLocaleKey.CmEditorDeepSearch]: 'Deep search',
   [EditorLocaleKey.CmEditorYoYeRules]: 'Ё-Е rules',
   [EditorLocaleKey.CmEditorBeatsPerMinute]: 'Beats per minute',
   [EditorLocaleKey.CmEditorComNotPlayed]: 'The song was not playing',
@@ -279,5 +280,6 @@ export const localeEditorEn = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorAudioUploadWrongExtension]: 'Unsupported audio file format',
   [EditorLocaleKey.CmEditorAudioUploadTooLarge]: 'The audio file is too large',
   [EditorLocaleKey.CmEditorAudioUploadFailed]: 'Failed to upload audio',
+  [EditorLocaleKey.CmRpAllowSymbols]: 'Allow symbols in text',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

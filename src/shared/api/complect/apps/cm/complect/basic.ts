@@ -254,6 +254,8 @@ export const enum CmComTextReplacementOptionKey {
   Orders = 'o',
   /** правило отключено */
   Disabled = 'D',
+  /** разрешены символы в тексте замены (голый флаг) */
+  AllowSymbols = 'S',
 }
 
 export const enum CmComTextReplacementScope {

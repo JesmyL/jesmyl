@@ -76,6 +76,7 @@ export const localeEditorUa = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorStartFret]: 'Початковий лад',
   ...editorLocaleTemplate(EditorLocaleKey.CmEditorUrlText)`URL-адреса${IF('$v').THEN`:`}`,
   [EditorLocaleKey.CmEditorObserveUrl]: 'Огляд URL',
+  [EditorLocaleKey.CmEditorDeepSearch]: 'Глибокий пошук',
   [EditorLocaleKey.CmEditorYoYeRules]: 'Ї-Е правила',
   [EditorLocaleKey.CmEditorBeatsPerMinute]: 'Ударів за хвилину',
   [EditorLocaleKey.CmEditorComNotPlayed]: 'Пісня не відтворювалася',
@@ -280,5 +281,6 @@ export const localeEditorUa = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorAudioUploadWrongExtension]: 'Недопустимий формат аудіофайлу',
   [EditorLocaleKey.CmEditorAudioUploadTooLarge]: 'Аудіофайл занадто великий',
   [EditorLocaleKey.CmEditorAudioUploadFailed]: 'Не вдалося завантажити аудіо',
+  [EditorLocaleKey.CmRpAllowSymbols]: 'Дозволяти символи в тексті',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

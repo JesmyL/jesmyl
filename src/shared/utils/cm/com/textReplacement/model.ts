@@ -2,9 +2,15 @@ import { CmAudioTail, CmComOrderWid, CmComTextReplacementScope } from 'shared/ap
 
 export type CmComTextReplacementOptions = {
   disabled: boolean;
+  allowSymbols: boolean;
   hasSimple: boolean;
   tails: CmAudioTail[];
   orderWids: Map<CmComOrderWid, number>;
+};
+
+export type CmComTextReplacementInvalidSymbols = {
+  mistakes: string;
+  textWithIncorrects: string;
 };
 
 export type CmComTextReplacementParsedRule = {

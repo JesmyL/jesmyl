@@ -7,6 +7,7 @@ import { LazyIcon } from '#shared/ui/the-icon/LazyIcon';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 
 export function IndexDownloadsPage() {
+  const desktopDownUrlBase = `https://${window.location.host}/down/JESMYL_PRO.`;
   const valuesQuery = useIndexValuesQuery();
 
   return (
@@ -20,7 +21,7 @@ export function IndexDownloadsPage() {
           ) : (
             <>
               <a
-                href={valuesQuery.data?.desktopWindowsDownLink}
+                href={valuesQuery.data?.desktopWindowsDownLink || `${desktopDownUrlBase}exe`}
                 download=""
               >
                 <BrutalItem
@@ -29,7 +30,7 @@ export function IndexDownloadsPage() {
                 />
               </a>
               <a
-                href={valuesQuery.data?.desktopLinuxDownLink}
+                href={valuesQuery.data?.desktopLinuxDownLink || `${desktopDownUrlBase}AppImage`}
                 download=""
               >
                 <BrutalItem

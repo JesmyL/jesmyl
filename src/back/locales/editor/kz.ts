@@ -79,6 +79,7 @@ export const localeEditorKz = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorStartFret]: 'Бастапқы лад',
   ...editorLocaleTemplate(EditorLocaleKey.CmEditorUrlText)`URL мекенжайы${IF('$v').THEN`:`}`,
   [EditorLocaleKey.CmEditorObserveUrl]: 'URL шолу',
+  [EditorLocaleKey.CmEditorDeepSearch]: 'Терең іздеу',
   [EditorLocaleKey.CmEditorYoYeRules]: 'Ё-Е ережелері',
   [EditorLocaleKey.CmEditorBeatsPerMinute]: 'Минутына соққы',
   [EditorLocaleKey.CmEditorComNotPlayed]: 'Ән ойнатылмады',
@@ -281,5 +282,6 @@ export const localeEditorKz = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorAudioUploadWrongExtension]: 'Аудиофайлдың рұқсат етілмеген форматы',
   [EditorLocaleKey.CmEditorAudioUploadTooLarge]: 'Аудиофайл тым үлкен',
   [EditorLocaleKey.CmEditorAudioUploadFailed]: 'Аудионы жүктеу мүмкін болмады',
+  [EditorLocaleKey.CmRpAllowSymbols]: 'Мәтіндегі таңбаларға рұқсат ету',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

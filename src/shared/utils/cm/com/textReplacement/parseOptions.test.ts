@@ -23,6 +23,11 @@ describe('parseCmComTextReplacementOptions', () => {
     expect(parseCmComTextReplacementOptions('s=2').hasSimple).toBe(false);
     expect(parseCmComTextReplacementOptions('s=3').hasSimple).toBe(true);
   });
+  it('decodes the bare allow-symbols flag', () => {
+    expect(parseCmComTextReplacementOptions('S').allowSymbols).toBe(true);
+    expect(parseCmComTextReplacementOptions('S&o=1').allowSymbols).toBe(true);
+    expect(parseCmComTextReplacementOptions('').allowSymbols).toBe(false);
+  });
 
   it('decodes order wids into a set', () => {
     expect(parseCmComTextReplacementOptions('o=2;10').orderWids).toEqual(
@@ -47,6 +52,7 @@ describe('parseCmComTextReplacementOptions', () => {
     expect(parseCmComTextReplacementOptions('D').disabled).toBe(true);
     expect(parseCmComTextReplacementOptions('o=1&D&t=aaa')).toEqual({
       disabled: true,
+      allowSymbols: false,
       hasSimple: false,
       orderWids: new Map([[1, 0]]),
       tails: ['aaa'],
@@ -71,6 +77,10 @@ describe('parseCmComTextReplacementOptions', () => {
     'o=1:1.5',
     'o=1:abc',
     'o=1:',
+    'S=1',
+    'S=',
+    'S=1=2',
+    'S&S',
   ])('rejects %s with a plain string', expectPlainStringThrow);
 
   it.each(['D&D', 'D=1', 'D=', 'D=1=2', 'x', 'd', 'o=1&d'])(
