@@ -9,16 +9,22 @@ describe('rp block errors', () => {
     expect(errors.some(error => error.includes('недопустимые символы'))).toBe(false);
   });
 
-  it('lists only invalid symbols without repeating the block text', () => {
+  it('does not report invalid symbols in the resulting text', () => {
     const errors = takeCmComRpBlockErrors('кто же я, что Божий% свет', Langi.Ru);
 
-    expect(errors).toContain('Присутствуют недопустимые символы: %');
+    expect(errors.some(error => error.includes('недопустимые символы'))).toBe(false);
   });
 
   it('keeps only the line number in line-length errors', () => {
     const errors = takeCmComRpBlockErrors('а'.repeat(61), Langi.Ru);
 
     expect(errors).toContain('Строка 1 слишком длинная:');
+  });
+
+  it('keeps quote-pairing warnings', () => {
+    const errors = takeCmComRpBlockErrors('он сказал "привет', Langi.Ru);
+
+    expect(errors).toContain('В тексте присутствует непарное количество кавычек.');
   });
 
   it('returns single-line messages', () => {

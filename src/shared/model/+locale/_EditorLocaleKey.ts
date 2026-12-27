@@ -502,7 +502,9 @@ export const enum EditorLocaleKey {
   CmEditorComUnhideConfirm = 246,
   /** Глубокий поиск */
   CmEditorDeepSearch = 247,
+  /** Разрешать символы в тексте */
+  CmRpAllowSymbols = 248,
 
   /** Служебный ключ сверки целостности словаря. */
-  CheckKey = 248,
+  CheckKey = 249,
 }

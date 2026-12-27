@@ -282,5 +282,6 @@ export const localeEditorKz = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorAudioUploadWrongExtension]: 'Аудиофайлдың рұқсат етілмеген форматы',
   [EditorLocaleKey.CmEditorAudioUploadTooLarge]: 'Аудиофайл тым үлкен',
   [EditorLocaleKey.CmEditorAudioUploadFailed]: 'Аудионы жүктеу мүмкін болмады',
+  [EditorLocaleKey.CmRpAllowSymbols]: 'Мәтіндегі таңбаларға рұқсат ету',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

@@ -3,6 +3,7 @@ import { CmComTextReplacementRule } from 'shared/api';
 import {
   hasCmComTextReplacementRuleChanges,
   hasCmComTextReplacementRuleDForcing,
+  hasCmComTextReplacementRuleInvalidSymbols,
   parseCmComTextReplacementOptions,
   parseCmComTextReplacementRegExp,
 } from 'shared/utils/cm/com/textReplacement';
@@ -28,8 +29,9 @@ const checkDForcing = (ccom: EditableCom, rules: CmComTextReplacementRule[], rul
   if (options.disabled || !parseCmComTextReplacementRegExp(rule[0])) return false;
 
   const hasNoChanges = !hasCmComTextReplacementRuleChanges(ccom.orders ?? [], rules, rulei, options);
+  const hasInvalidSymbols = hasCmComTextReplacementRuleInvalidSymbols(rule, options);
 
-  return hasCmComTextReplacementRuleDForcing(options, new Set(ccom.audio ?? []), hasNoChanges);
+  return hasCmComTextReplacementRuleDForcing(options, new Set(ccom.audio ?? []), hasNoChanges, hasInvalidSymbols);
 };
 
 export const makeCmEditorComTabRpRulesWithDisabledErrors = (ccom: EditableCom, rules: CmComTextReplacementRule[]) =>

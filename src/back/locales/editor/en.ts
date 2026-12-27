@@ -280,5 +280,6 @@ export const localeEditorEn = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorAudioUploadWrongExtension]: 'Unsupported audio file format',
   [EditorLocaleKey.CmEditorAudioUploadTooLarge]: 'The audio file is too large',
   [EditorLocaleKey.CmEditorAudioUploadFailed]: 'Failed to upload audio',
+  [EditorLocaleKey.CmRpAllowSymbols]: 'Allow symbols in text',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

@@ -242,6 +242,7 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CmEditorMakeAnchor]: LocaleSimpleString;
   [EditorLocaleKey.CheckKey]: number;
   [EditorLocaleKey.CmRpLastIndex]: LocaleSimpleString;
+  [EditorLocaleKey.CmRpAllowSymbols]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorCreateOwnApplikatura]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorRemoveOwnApplikatura]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorLinkNoOwnApplikatura]: LocaleSimpleString;

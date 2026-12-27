@@ -28,4 +28,9 @@ describe('serializeCmComTextReplacementOptions', () => {
     expect(reserialize('D&o=2;10&s=1&t=aaa;bbb')).toBe('D&o=2;10&s&t=aaa;bbb');
     expect(reserialize('D')).toBe('D');
   });
+
+  it('serializes the allow-symbols flag between the disabled and order keys', () => {
+    expect(reserialize('t=aaa&o=1&S')).toBe('S&o=1&t=aaa');
+    expect(reserialize('s&D&o=1&S')).toBe('D&S&o=1&s');
+  });
 });

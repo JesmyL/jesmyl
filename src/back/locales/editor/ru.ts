@@ -284,5 +284,6 @@ export const localeEditorRu = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorAudioUploadWrongExtension]: 'Недопустимый формат аудиофайла',
   [EditorLocaleKey.CmEditorAudioUploadTooLarge]: 'Аудиофайл слишком большой',
   [EditorLocaleKey.CmEditorAudioUploadFailed]: 'Не удалось загрузить аудио',
+  [EditorLocaleKey.CmRpAllowSymbols]: 'Разрешать символы в тексте',
   [EditorLocaleKey.CheckKey]: 3.16,
 });
