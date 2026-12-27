@@ -1,8 +1,5 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { eq } from 'drizzle-orm';
-import { bigint, integer, PgSelectBase, pgTable, SelectedFields, text } from 'drizzle-orm/pg-core';
+import { bigint, integer, pgTable, text } from 'drizzle-orm/pg-core';
 import { MenuComToolName, SokiAppName } from 'shared/api';
-import { db } from '../drizzle.db';
 import { emptyTextArraySQL } from './lib/const';
 import { userDB, UserId } from './user';
 
@@ -26,7 +23,3 @@ export const userExtDB = pgTable('userExt', {
 
   cmCommAlts: text('cmCommAlts').array().notNull().default(emptyTextArraySQL),
 });
-
-export const selectUserExt = <const Sel extends SelectedFields, Ret extends PgSelectBase<any, Sel, 'multiple', any>>(
-  sel: Sel,
-) => db.select(sel).from(userExtDB).leftJoin(userDB, eq(userExtDB.userId, userDB.id)) as unknown as Ret;
