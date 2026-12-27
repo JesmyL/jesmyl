@@ -8,6 +8,7 @@ import { takeUserTiny } from 'back/apps/index/tinies/userTiny';
 import { takeUsersDisplayInfo } from 'back/apps/index/tinies/usersDisplayInfo';
 import { takeUserLangi } from 'back/complect/userLangiFileStore';
 import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
+import { checkAuthUserAccessRight } from 'back/complect/userAccessRights.utils';
 import { db, dbDelete, dbUpdate } from 'back/drizzle/drizzle.db';
 import { schComHistoryDB } from 'back/drizzle/schema/schComHistory';
 import { TsjrpcBaseServer } from 'back/tsjrpc.base.server';
@@ -129,9 +130,10 @@ export const cmEditComExternalsTsjrpcBaseServer =
           },
 
           getCmUsersDisplayInfo: async ({ userIds, logins }, { auth }) => {
-            if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmEvents, CRUDOperation.R)) throw '';
+            const rows = await takeUsersDisplayInfo({ userIds, logins });
+            if (await checkAuthUserAccessRight(auth, AccessRightRule.CmEvents, CRUDOperation.R)) return { value: rows };
 
-            return { value: await takeUsersDisplayInfo({ userIds, logins }) };
+            return { value: rows.filter(row => row.l === auth?.login) };
           },
 
           getSchEvHistory: async ({ schw, dayi }, { auth }) => {

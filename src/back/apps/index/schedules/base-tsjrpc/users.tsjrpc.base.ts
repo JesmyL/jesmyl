@@ -4,7 +4,7 @@ import { ServerTSJRPCTool, TsjrpcBaseServer } from 'back/tsjrpc.base.server';
 import { makeRegExp } from 'regexpert';
 import { CRUDOperation } from 'shared/utils/index/utils';
 import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
-import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
+import { checkAuthUserAccessRight } from 'back/complect/userAccessRights.utils';
 import {
   IScheduleWidget,
   IScheduleWidgetUser,
@@ -60,9 +60,11 @@ export const schUsersTsjrpcBaseServer = new (class SchUsers extends TsjrpcBaseSe
       },
       methods: {
         getScheduleUsersDisplayInfo: async ({ userIds }, { auth }) => {
-          await throwIfNoUserAccessRight(auth, AccessRightRule.SchSchedule, CRUDOperation.R);
+          const rows = await takeUsersDisplayInfoByIds(userIds);
+          if (await checkAuthUserAccessRight(auth, AccessRightRule.SchSchedule, CRUDOperation.R))
+            return { value: rows };
 
-          return { value: await takeUsersDisplayInfoByIds(userIds) };
+          return { value: rows.filter(row => row.l === auth?.login) };
         },
         addUsersByExcel: modifySchedule(false, async (sch, { users }, tool) => {
           await throwIfNoScheduleUsersRedact(sch, tool.auth);

@@ -3,6 +3,7 @@ import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { backLocaleError } from 'back/locales/back';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { throwIfNoUserAccessRight } from 'back/complect/throwIfNoUserAccessRight';
+import { checkAuthUserAccessRight } from 'back/complect/userAccessRights.utils';
 import { takeUserLoginsByIds, takeUserTiny } from 'back/apps/index/tinies/userTiny';
 import { takeUsersDisplayInfo } from 'back/apps/index/tinies/usersDisplayInfo';
 import { ServerTSJRPCTool, TsjrpcBaseServer } from 'back/tsjrpc.base.server';
@@ -60,9 +61,10 @@ export const storagesServerTsjrpcBase = new (class Storages extends TsjrpcBaseSe
       },
       methods: {
         getStoragesUsersDisplayInfo: async ({ userIds, logins }, { auth }) => {
-          if (await throwIfNoUserAccessRight(auth?.login, AccessRightRule.StoragesList)) throw '';
+          const rows = await takeUsersDisplayInfo({ userIds, logins });
+          if (await checkAuthUserAccessRight(auth?.login, AccessRightRule.StoragesList)) return { value: rows };
 
-          return { value: await takeUsersDisplayInfo({ userIds, logins }) };
+          return { value: rows.filter(row => row.l === auth?.login) };
         },
         requestFreshes: async ({ lastModfiedAt }, tool) => {
           lastModfiedAt = Math.trunc(lastModfiedAt);
