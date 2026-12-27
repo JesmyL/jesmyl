@@ -66,6 +66,7 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CmEditorResetBounds]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorStartFret]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorObserveUrl]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorDeepSearch]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorYoYeRules]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorBeatsPerMinute]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorComNotPlayed]: LocaleSimpleString;

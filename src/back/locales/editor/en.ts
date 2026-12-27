@@ -77,6 +77,7 @@ export const localeEditorEn = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorStartFret]: 'Start fret',
   ...editorLocaleTemplate(EditorLocaleKey.CmEditorUrlText)`URL${IF('$v').THEN`:`}`,
   [EditorLocaleKey.CmEditorObserveUrl]: 'Observe URL',
+  [EditorLocaleKey.CmEditorDeepSearch]: 'Deep search',
   [EditorLocaleKey.CmEditorYoYeRules]: 'Ё-Е rules',
   [EditorLocaleKey.CmEditorBeatsPerMinute]: 'Beats per minute',
   [EditorLocaleKey.CmEditorComNotPlayed]: 'The song was not playing',

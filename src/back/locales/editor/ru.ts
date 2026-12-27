@@ -81,6 +81,7 @@ export const localeEditorRu = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorStartFret]: 'Начальный лад',
   ...editorLocaleTemplate(EditorLocaleKey.CmEditorUrlText)`URL-адрес${IF('$v').THEN`:`}`,
   [EditorLocaleKey.CmEditorObserveUrl]: 'Обзор URL',
+  [EditorLocaleKey.CmEditorDeepSearch]: 'Глубокий поиск',
   [EditorLocaleKey.CmEditorYoYeRules]: 'Ё-Е правила',
   [EditorLocaleKey.CmEditorBeatsPerMinute]: 'Ударов в минуту',
   [EditorLocaleKey.CmEditorComNotPlayed]: 'Песня не воспроизводилась',

@@ -79,6 +79,7 @@ export const localeEditorKz = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorStartFret]: 'Бастапқы лад',
   ...editorLocaleTemplate(EditorLocaleKey.CmEditorUrlText)`URL мекенжайы${IF('$v').THEN`:`}`,
   [EditorLocaleKey.CmEditorObserveUrl]: 'URL шолу',
+  [EditorLocaleKey.CmEditorDeepSearch]: 'Терең іздеу',
   [EditorLocaleKey.CmEditorYoYeRules]: 'Ё-Е ережелері',
   [EditorLocaleKey.CmEditorBeatsPerMinute]: 'Минутына соққы',
   [EditorLocaleKey.CmEditorComNotPlayed]: 'Ән ойнатылмады',

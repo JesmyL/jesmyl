@@ -18,7 +18,7 @@ export type CmEditorTsjrpcModel = {
   takeEeWordsPage: (args: { page: number; pageSize: number; isCheckBible: boolean }) => { words: string[] };
   searchEEWords: (args: { query: string; limit: number }) => { words: EeStorePack; total: number };
   getIncorrectEeWords: () => { words: string[] };
-  takeResourceMp3: (args: { src: string }) => CmMp3PageResource;
+  takeResourceMp3: (args: { src: string; deep?: boolean }) => CmMp3PageResource;
 
   getSmartSearchFilters: () => {
     filters: { id: BackLocaleKey; title: string; tab?: CmEditorComTab }[];

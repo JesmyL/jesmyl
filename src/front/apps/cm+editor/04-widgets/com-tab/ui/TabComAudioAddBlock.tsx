@@ -16,7 +16,7 @@ export const CmEditorComTabAudioAddBlock = ({ ccom }: { ccom: EditableCom }) => 
     <>
       <h2>{translateEditorBase(EditorLocaleKey.CmEditAddAudio)}</h2>
       <div className="flex flex-wrap items-start gap-2">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-60 flex-1">
           <ObserveUrlResource
             onSuccess={({ links }) => {
               setHrefs(links.filter(link => !ccom.audio?.some(audio => audio === link)) as HttpNumLeadLink[]);

@@ -500,7 +500,9 @@ export const enum EditorLocaleKey {
   CmEditorComHideConfirm = 245,
   /** Вернуть песню "$n" в общий доступ? */
   CmEditorComUnhideConfirm = 246,
+  /** Глубокий поиск */
+  CmEditorDeepSearch = 247,
 
   /** Служебный ключ сверки целостности словаря. */
-  CheckKey = 247,
+  CheckKey = 248,
 }

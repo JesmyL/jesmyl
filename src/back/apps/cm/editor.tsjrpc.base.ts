@@ -119,10 +119,10 @@ export const cmEditorTsjrpcBaseServer = new (class CmEditor extends TsjrpcBaseSe
 
           return { value: { words } };
         },
-        takeResourceMp3: async ({ src }, { auth }) => {
+        takeResourceMp3: async ({ src, deep }, { auth }) => {
           if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmEditor, CRUDOperation.R)) throw '';
 
-          return { value: await takeMp3Page(src) };
+          return { value: await takeMp3Page(src, deep) };
         },
         getSmartSearchFilters: async (_, { auth, visitInfo }) => {
           if (await throwIfNoUserAccessRight(auth, AccessRightRule.CmEditor, CRUDOperation.R)) throw '';
