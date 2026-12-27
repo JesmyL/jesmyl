@@ -13,8 +13,7 @@ const toTrack = (values: (number | null)[]) => values.map(value => value ?? 0) a
 describe('chord track roadmap', () => {
   it('stores only groups 0 and 2 with normalized names', () => {
     expect(Object.keys(chordTrackRoadmap).map(Number).sort()).toEqual([0, 2]);
-    for (const name of [...chordTrackRoadmap[0], ...chordTrackRoadmap[2]])
-      expect(parseChordName(name).name).toBe(name);
+    for (const name of [...chordTrackRoadmap[0], ...chordTrackRoadmap[2]]) expect(parseChordName(name).name).toBe(name);
   });
 
   it('matches a fresh derivation from the real pack and covers every pack chord', () => {

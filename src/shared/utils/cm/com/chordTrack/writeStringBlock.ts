@@ -1,9 +1,4 @@
-export const writeStringBlock = (
-  out: Float32Array,
-  frets: number[],
-  rootPc: number,
-  openPcs: readonly number[],
-) => {
+export const writeStringBlock = (out: Float32Array, frets: number[], rootPc: number, openPcs: readonly number[]) => {
   for (let stringIndex = 0; stringIndex < frets.length; stringIndex++) {
     const base = stringIndex * 29;
     const fret = frets[stringIndex];

@@ -18,11 +18,7 @@ export const takeCmChordCardTracks = (
     return tracks;
   }
 
-  const defaultIndex = chordTrackRoadmap[0].has(normalizedName)
-    ? 0
-    : chordTrackRoadmap[2].has(normalizedName)
-      ? 2
-      : 1;
+  const defaultIndex = chordTrackRoadmap[0].has(normalizedName) ? 0 : chordTrackRoadmap[2].has(normalizedName) ? 2 : 1;
   if (defaultIndex === 1) return tracks;
 
   const center = tracks[defaultIndex];

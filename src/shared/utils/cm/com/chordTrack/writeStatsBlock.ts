@@ -23,7 +23,8 @@ export const writeStatsBlock = (
     const fret = frets[stringIndex];
     if (fret === 0) open++;
     if (fret > 0) sum += fret;
-    if (lowestStringIndex === -1 && fret >= 0 && openMidis[stringIndex] + fret === lowestMidi) lowestStringIndex = stringIndex;
+    if (lowestStringIndex === -1 && fret >= 0 && openMidis[stringIndex] + fret === lowestMidi)
+      lowestStringIndex = stringIndex;
   }
 
   const { isBarre } = takeBarre(frets, fretMasks, minPressed, frets.length);
@@ -39,9 +40,22 @@ export const writeStatsBlock = (
   const missing = popcount(allMask) - popcount(pcMask & allMask);
 
   out.set(
-    [fingers, muted, frets.length - sounding, maxPressed - minPressed, minPressed, maxPressed, baseFret, Number(isBarre), open, distinct, missing, sum / 10],
+    [
+      fingers,
+      muted,
+      frets.length - sounding,
+      maxPressed - minPressed,
+      minPressed,
+      maxPressed,
+      baseFret,
+      Number(isBarre),
+      open,
+      distinct,
+      missing,
+      sum / 10,
+    ],
     174,
   );
-  out[186 + ((lowestMidi % 12 - parsed.rootPc + 12) % 12)] = 1;
+  out[186 + (((lowestMidi % 12) - parsed.rootPc + 12) % 12)] = 1;
   out[244 + lowestStringIndex] = 1;
 };
