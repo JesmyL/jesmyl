@@ -1,7 +1,9 @@
 import React, { JSX, ReactNode } from 'react';
 import { ChordTrack } from 'shared/api';
+import { decodeChordTrack } from 'shared/utils/cm/com/chordTrack';
 import { ChordInstrument, chordInstrumentOpenMidis } from 'shared/utils/cm/com/chordTrack.model';
 import '../style/ChordCard.scss';
+import { takeCmChordCardTrackWindow } from './takeChordTrackWindow.utils';
 
 const leftMargin = 8;
 // Базовая линия подписей ладов выше низа сетки на 3px, а цифры не имеют выносных элементов ниже неё,
@@ -14,12 +16,14 @@ export const CmChordCardTracked = ({
   bottomPadding = 0,
   track,
   instrument = ChordInstrument.Guitar,
+  fullGrid = false,
   additions,
 }: {
   track?: ChordTrack | null;
   customContent?: (card: JSX.Element | null) => JSX.Element;
   bottomPadding?: number;
   instrument?: ChordInstrument;
+  fullGrid?: boolean;
   additions?: (
     lads: number[],
     strings: number[],
@@ -42,18 +46,25 @@ export const CmChordCardTracked = ({
   const baseLad = +baseLadStr;
   const betweenStr = 20 + baseLad * 0.3;
   const betweenLad = 80 - baseLad * 0.7;
-  const isFLad = baseLad === 0;
 
   const mutes = !mutesStr ? [] : (mutesStr.split('').map(Number) ?? []);
 
+  const { startCol, endCol } = fullGrid
+    ? { startCol: 1, endCol: track.length > 4 ? track.length - 1 : 3 }
+    : takeCmChordCardTrackWindow(track);
+
   const lads: number[] = [];
-  for (let i = 1; i <= (track.length > 4 ? track.length - 1 : 3); i++) {
-    const trace = track[i];
-    if (trace && trace > 0 && trace < 1) continue;
-    lads.push(i);
+  for (let col = startCol; col <= endCol; col++) {
+    if (fullGrid) {
+      const trace = track[col];
+      if (trace && trace > 0 && trace < 1) continue;
+    }
+    lads.push(col);
   }
 
   const stringLength = betweenLad * lads.length + 17;
+  const showZeroLine = baseLad === 0 && (fullGrid || startCol === 1);
+  const openStringFrets = fullGrid || showZeroLine ? [] : decodeChordTrack(track, instrument).frets;
 
   const card = (
     <svg
@@ -63,7 +74,7 @@ export const CmChordCardTracked = ({
         height: betweenStr * stringsCount + Math.max(bottomPadding, ladNumberBand),
       }}
     >
-      {isFLad ? (
+      {showZeroLine ? (
         <polyline
           // zero line
           points={`2,0 2,${betweenStr * stringsCount}`}
@@ -75,14 +86,14 @@ export const CmChordCardTracked = ({
           className="chord-lad"
         />
       )}
-      {lads.map((ladPos, ladPosi) => {
-        const x = leftMargin + betweenLad * ladPos;
-        const ladNum = ladPosi + baseLad + 1;
+      {lads.map((col, ladPosi) => {
+        const x = leftMargin + (col - startCol + 1) * betweenLad;
+        const ladNum = fullGrid ? ladPosi + baseLad + 1 : col + baseLad;
         const markDotX = x - betweenLad / 2;
         const markDotY = betweenStr * stringsCount;
 
         return (
-          <React.Fragment key={ladPos}>
+          <React.Fragment key={col}>
             <polyline
               points={`${x},0 ${x},${betweenStr * stringsCount}`}
               className="chord-lad"
@@ -135,13 +146,21 @@ export const CmChordCardTracked = ({
                 &times;
               </text>
             )}
+            {openStringFrets[stringPos - 1] === 0 && (
+              <circle
+                className="chord-open-marker"
+                cx={leftMargin - 5}
+                cy={y}
+                r={3}
+              />
+            )}
           </React.Fragment>
         );
       })}
 
       {track.map((trace, tracei) => {
         if (tracei === 0 || !trace || (trace > 0 && trace < 1)) return null;
-        const x = leftMargin + (tracei * betweenLad - betweenLad / 2);
+        const x = leftMargin + ((tracei - startCol) * betweenLad + betweenLad / 2);
         if (trace < 0) {
           const [startStr, finishStr] = ('' + -trace).split('');
           const start = finishStr ? +startStr : 1;

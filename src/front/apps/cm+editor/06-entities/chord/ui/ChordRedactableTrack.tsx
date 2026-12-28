@@ -35,6 +35,7 @@ export const CmEditorChordRedactableTrack = ({
         <CmChordCardTracked
           track={redactableChord}
           bottomPadding={20}
+          fullGrid
           additions={(lads, strings, stringsCount, leftMargin, betweenStr, betweenLad, track, mutes, baseLad) => {
             const ladHeight = stringsCount * betweenStr;
 

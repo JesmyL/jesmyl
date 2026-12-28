@@ -48,6 +48,12 @@
     stroke: var(--color--7);
   }
 
+  .chord-open-marker {
+    fill: none;
+    stroke: var(--color--7);
+    stroke-width: 2px;
+  }
+
   .first-lad-counter {
     display: inline-block;
     vertical-align: middle;
