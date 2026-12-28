@@ -36,10 +36,6 @@ body {
     }
   }
 
-  .footer-menu {
-    bottom: calc(var(--footer-bottom) - var(--screen-band, 0px));
-  }
-
   .application-container {
     position: absolute;
     top: 0;

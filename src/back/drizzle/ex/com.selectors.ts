@@ -19,6 +19,7 @@ export const exportableComDefaults = {
   nl: [],
   c1: [],
   b: Bool.False,
+  hidden: Bool.False,
   bpm: 0,
   p: 0,
 } as const;
@@ -36,6 +37,7 @@ export const makePgCheckedSelectExportableComSqlRaw = <Adds extends Parameters<t
     c1: `len=0`,
     amp: `len=0`,
     b: `=${Bool.False}`,
+    hidden: `=${Bool.False}`,
     bpm: `=0`,
     p: `=0`,
 

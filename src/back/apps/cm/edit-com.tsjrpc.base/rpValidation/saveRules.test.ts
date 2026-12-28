@@ -15,13 +15,21 @@ const makeCom = (audio: string[] = []) =>
 const save = (rules: CmComTextReplacementRule[], audio: string[] = []) => takeCmComRpSaveRules(makeCom(audio), rules);
 
 describe('rp save rules', () => {
-  it('forces the disabled flag for rules that introduce text errors', () => {
+  it('forces the disabled flag for rules with invalid replacement symbols', () => {
     const rules = save([
       ['/а/g', 'о', 'o=1&s'],
       ['/о/g', '~', 'o=1&s'],
     ]);
     expect(rules[0][2]).toBe('o=1&s');
     expect(rules[1][2]).toBe('D&o=1&s');
+  });
+  it('does not force invalid replacement symbols when the allow-symbols flag is set', () => {
+    expect(save([['/а/g', '~', 'o=1&s']])[0][2]).toBe('D&o=1&s');
+    expect(save([['/а/g', '~', 'S&o=1&s']])[0][2]).toBe('S&o=1&s');
+  });
+  it('checks numbered backreferences against the rule regexp groups', () => {
+    expect(save([['/(а)/g', '$1$1', 'o=1&s']])[0][2]).toBe('o=1&s');
+    expect(save([['/(а)/g', '$2', 'o=1&s']])[0][2]).toBe('D&o=1&s');
   });
   it('keeps clean rules enabled', () => {
     expect(save([['/а/g', 'о', 'o=1&s']])[0][2]).toBe('o=1&s');

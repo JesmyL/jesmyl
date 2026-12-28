@@ -66,6 +66,7 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CmEditorResetBounds]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorStartFret]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorObserveUrl]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorDeepSearch]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorYoYeRules]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorBeatsPerMinute]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorComNotPlayed]: LocaleSimpleString;
@@ -241,6 +242,7 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CmEditorMakeAnchor]: LocaleSimpleString;
   [EditorLocaleKey.CheckKey]: number;
   [EditorLocaleKey.CmRpLastIndex]: LocaleSimpleString;
+  [EditorLocaleKey.CmRpAllowSymbols]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorCreateOwnApplikatura]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorRemoveOwnApplikatura]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorLinkNoOwnApplikatura]: LocaleSimpleString;
@@ -252,4 +254,13 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CmEditorSlideChangeDiff]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorSlideChangeRemoveConfirm]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorSlideChangeBeforeAfter]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorComHidden]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorAudioRemoveCodePrompt]: StringTemplaterInterpolation<{ c: number }>;
+  [EditorLocaleKey.CmEditorAudioDetachConfirm]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorAudioDeleteUsedConfirm]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorAudioUploadWrongExtension]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorAudioUploadTooLarge]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorAudioUploadFailed]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorComHideConfirm]: StringTemplaterInterpolation<{ n: string }>;
+  [EditorLocaleKey.CmEditorComUnhideConfirm]: StringTemplaterInterpolation<{ n: string }>;
 };

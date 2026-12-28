@@ -7,6 +7,7 @@ const tail = (value: string) => parseCmAudioTail(value)!;
 
 const options = (hasSimple: boolean, tails: string[]): CmComTextReplacementOptions => ({
   disabled: false,
+  allowSymbols: false,
   hasSimple,
   tails: tails.map(tail),
   orderWids: new Map(),

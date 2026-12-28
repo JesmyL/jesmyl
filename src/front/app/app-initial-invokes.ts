@@ -43,7 +43,6 @@ import { jversion } from 'shared/values';
 import { liveQuery } from 'dexie';
 import { toast } from 'sonner';
 import { preloadUngatedLazyModules } from './lazy-preloads';
-import { trackFooterScreenBand } from './footerScreenBand';
 import { appInitEvent } from './store/triggers';
 
 const hasCmEditRight = (rights: UserAccessRightRules) => checkUserAccessRight(null, rights, AccessRightRule.CmEditor);
@@ -242,7 +241,6 @@ export const appInitialInvokes = () => {
   bibleInitialInvokes();
 
   preloadUngatedLazyModules();
-  trackFooterScreenBand();
 
   // Права могут прийти позже старта (свежий вход или push `refreshAccessRights_1`),
   // поэтому загрузка гейт-слайсов и очистка кэша следят за Dexie-значением прав.

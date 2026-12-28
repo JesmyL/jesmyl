@@ -17,7 +17,7 @@ import { PgCheckFieldMode } from 'back/drizzle/ex';
 import { makePgCheckedSelectExportableComSqlRaw } from 'back/drizzle/ex/com.selectors';
 import { selectUser2Com } from 'back/drizzle/ex/user2Com.utils';
 import { SchId } from 'back/drizzle/schema/schedule';
-import { selectUserExt } from 'back/drizzle/schema/userExt';
+import { selectUserExt } from 'back/drizzle/selectUserExt';
 import { and, desc, eq, gt } from 'drizzle-orm';
 import {
   CmComInSchDayEvWr,

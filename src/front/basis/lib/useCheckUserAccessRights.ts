@@ -1,13 +1,14 @@
 import { indexIDB } from '$index/shared/state/index-idb';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback } from 'react';
 import { howMillisecondsInDay } from 'shared/const/ms';
 import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { checkUserAccessRight, CRUDOperation } from 'shared/utils/index/utils';
 
-export const useCheckUserAccessRights = () => {
-  const rights = indexIDB.useValue.myAccessRightRules();
+export const useCheckUserAccessRightsState = () => {
+  const rights = useLiveQuery(() => indexIDB.get.myAccessRightRules());
 
-  return useCallback(
+  const checkAccess = useCallback(
     (
       rule: AccessRightRule | AccessRightRule[],
       operation?: CRUDOperation | CRUDOperation[],
@@ -20,4 +21,8 @@ export const useCheckUserAccessRights = () => {
     },
     [rights],
   );
+
+  return { checkAccess, isPending: rights === undefined };
 };
+
+export const useCheckUserAccessRights = () => useCheckUserAccessRightsState().checkAccess;

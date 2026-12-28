@@ -214,7 +214,7 @@ export default defineConfig(({ mode, command }) => {
           inline: ['html-encoding-sniffer', 'jsdom'],
         },
       },
-      exclude: [...configDefaults.exclude, 'src/electron-app/**'],
+      exclude: [...configDefaults.exclude, 'src/electron-app/**', '**/*.live.test.ts'],
     },
     plugins: [
       constEnumVitePlugin(),

@@ -19,6 +19,7 @@ export const CmEditorComTabRpRuleEditorSettings = ({
   <>
     <CmEditorComTabRpRuleInputs
       rule={rule}
+      options={options}
       onChange={onChange}
     />
     <CmEditorComTabRpSimpleTextCheckbox

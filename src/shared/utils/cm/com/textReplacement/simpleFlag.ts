@@ -13,7 +13,13 @@ export const parseCmComTextReplacementFlag = (part: string): boolean => {
   const [key, value] = segments;
 
   if (segments.length === 1) return true;
-  if (key === CmComTextReplacementOptionKey.Disabled || segments.length !== 2 || !value) throw part;
+  if (
+    key === CmComTextReplacementOptionKey.Disabled ||
+    key === CmComTextReplacementOptionKey.AllowSymbols ||
+    segments.length !== 2 ||
+    !value
+  )
+    throw part;
 
   return parseCmComTextReplacementSimpleFlag(value);
 };

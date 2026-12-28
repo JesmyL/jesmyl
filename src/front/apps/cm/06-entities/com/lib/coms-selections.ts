@@ -1,11 +1,13 @@
+import { useCheckUserAccessRightsState } from '#basis/lib/useCheckUserAccessRights';
 import { contextCreator } from '#shared/lib/contextCreator';
 import { cmIDB } from '$cm/shared/state';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo } from 'react';
-import { CmComWid, IExportableCom } from 'shared/api';
+import { CmComWid } from 'shared/api';
 import { CmCom } from 'shared/const/cm/Com';
-import { cmDefaultCom } from 'shared/const/cm/def.com';
-import { itNNull } from 'shared/utils';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
+import { CRUDOperation } from 'shared/utils/index/utils';
+import { takeCmComIComList } from './coms-selections.utils';
 
 export const useCmComAllIComList = () => useLiveQuery(() => cmIDB.db.coms.toArray());
 export const useCmComAllWidList = () => {
@@ -13,41 +15,31 @@ export const useCmComAllWidList = () => {
   return useMemo(() => icoms?.map(it => it.w) ?? [], [icoms]);
 };
 
-export const useCmComIComList = (comwsList?: CmComWid[] | nil, excludeComwsList?: CmComWid[]) => {
-  const icoms = useLiveQuery(
-    () =>
-      (excludeComwsList == null
-        ? comwsList == null
-          ? cmIDB.db.coms
-          : cmIDB.db.coms.where('w').anyOf(comwsList)
-        : cmIDB.db.coms.where('w').noneOf(excludeComwsList)
-      ).toArray(),
-    [comwsList, excludeComwsList],
+export const useCmComIComList = (comwsList?: CmComWid[] | nil) => {
+  const { checkAccess, isPending: isAccessRightsPending } = useCheckUserAccessRightsState();
+  const canReadHidden = checkAccess(AccessRightRule.CmHiddenComs, CRUDOperation.R);
+
+  const icoms = useLiveQuery(() => {
+    const comsTable = cmIDB.db.coms;
+
+    return (comwsList == null ? comsTable : comsTable.where('w').anyOf(comwsList)).toArray();
+  }, [comwsList]);
+
+  const hiddenIcoms = useLiveQuery(
+    async () =>
+      canReadHidden && comwsList != null ? cmIDB.tb.hiddenComs.where('w').anyOf(comwsList).toArray() : undefined,
+    [comwsList, canReadHidden],
   );
 
-  return useMemo(() => {
-    if (icoms == null) return [];
+  const shouldTakeUnknownComs = !isAccessRightsPending && !(canReadHidden && comwsList != null && hiddenIcoms == null);
 
-    const comwIndexDict = {} as Record<CmComWid, number>;
-    const unknownComwSet = new Set<CmComWid>(comwsList);
-
-    if (comwsList) {
-      comwsList.forEach((comw, comwi) => (comwIndexDict[comw] = comwi));
-      icoms.forEach(com => unknownComwSet.delete(com.w));
-    } else {
-      icoms.forEach((com, comwi) => {
-        comwIndexDict[com.w] = comwi;
-        unknownComwSet.delete(com.w);
-      });
-    }
-
-    const unknownComs =
-      comwsList
-        ?.map((comw): IExportableCom | null => (unknownComwSet.has(comw) ? cmDefaultCom(comw) : null))
-        .filter(itNNull) ?? [];
-
-    return icoms.concat(unknownComs).sort((a, b) => comwIndexDict[a.w] - comwIndexDict[b.w]);
-  }, [comwsList, icoms]);
+  return useMemo(
+    () =>
+      icoms == null
+        ? []
+        : takeCmComIComList(comwsList, icoms, canReadHidden ? hiddenIcoms : undefined, shouldTakeUnknownComs),
+    [comwsList, icoms, hiddenIcoms, canReadHidden, shouldTakeUnknownComs],
+  );
 };
 
 export const [CmComListContext, useCmComListContext] = contextCreator<CmCom[]>([]);

@@ -3,6 +3,7 @@ import { CmCom } from 'shared/const/cm/Com';
 import { Bool } from 'shared/enums';
 import {
   hasCmComTextReplacementRuleEmptyOrders,
+  hasCmComTextReplacementRuleInvalidSymbols,
   hasCmComTextReplacementRuleNoLines,
   hasCmComTextReplacementRuleUnknownTails,
 } from 'shared/utils/cm/com/textReplacement';
@@ -22,7 +23,8 @@ export const hasTextReplacementErrors = (comRow: IExportableCom): boolean => {
     return (
       hasCmComTextReplacementRuleEmptyOrders(options) ||
       hasCmComTextReplacementRuleNoLines(options) ||
-      hasCmComTextReplacementRuleUnknownTails(options, knownTails)
+      hasCmComTextReplacementRuleUnknownTails(options, knownTails) ||
+      hasCmComTextReplacementRuleInvalidSymbols(rule, options)
     );
   });
   if (hasOptionError) return true;

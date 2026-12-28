@@ -1,6 +1,7 @@
 import { CmComIntensityLevel, Langi } from 'shared/api';
 import type { CmAdditionalCategory } from '#shared/model/cm/cat/Cat.model';
 import { CmAdditionalCatKind } from 'shared/const/cm/enums';
+import { Bool } from 'shared/enums';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { checkIsNil } from 'shared/utils/checkIs';
 import { translateBase } from 'shared/utils/locale/base';
@@ -35,6 +36,7 @@ export const cmAdditionalCategories: CmAdditionalCategory[] = [
   { num: CmAdditionalCatKind.langUa, w: -8, track: com => com.l === Langi.Ua },
   { num: CmAdditionalCatKind.langKz, w: -9, track: com => com.l === Langi.Kz },
   { num: CmAdditionalCatKind.langEn, w: -10, track: com => com.l === Langi.En },
+  { num: CmAdditionalCatKind.hidden, w: -11, track: com => com.hidden === Bool.True },
 ];
 
 export const cmAdditionalCategoryName = (num: CmAdditionalCatKind) =>

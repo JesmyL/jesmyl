@@ -81,6 +81,7 @@ export const localeBaseRu = convertObjectToArray<LocaleBase<Langi.Ru>>({
     [CmAdditionalCatKind.langUa]: 'Украиноязычные',
     [CmAdditionalCatKind.langKz]: 'Казахоязычные',
     [CmAdditionalCatKind.langEn]: 'Англоязычные',
+    [CmAdditionalCatKind.hidden]: 'Скрытые песни',
   },
   [BaseLocaleKey.CmListsAll]: 'Все',
   [BaseLocaleKey.CmListsPlayer]: 'Плеер',

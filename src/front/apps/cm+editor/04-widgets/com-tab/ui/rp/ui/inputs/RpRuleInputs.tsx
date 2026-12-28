@@ -2,15 +2,19 @@ import { translateEditorBase } from '#basis/locale';
 import { TextInput } from '#shared/ui/TextInput';
 import { CmComTextReplacementRule } from 'shared/api';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
+import { CmComTextReplacementOptions } from 'shared/utils/cm/com/textReplacement';
 import { useCmEditorComTabRpRuleInputs } from '../../lib/useRpRuleInputs';
 import { CmEditorComTabRpRegExpError } from './RpRegExpError';
 import { CmEditorComTabRpRegExpFlagsDropdown } from './RpRegExpFlagsDropdown';
+import { CmEditorComTabRpReplaceToInput } from './RpReplaceToInput';
 
 export const CmEditorComTabRpRuleInputs = ({
   rule,
+  options,
   onChange,
 }: {
   rule: CmComTextReplacementRule;
+  options: CmComTextReplacementOptions;
   onChange: (rule: CmComTextReplacementRule) => void;
 }) => {
   const { defaultPattern, flags, error, setPattern, onPatternChanged, onFlagToggle } = useCmEditorComTabRpRuleInputs(
@@ -35,13 +39,11 @@ export const CmEditorComTabRpRuleInputs = ({
         />
       </div>
       {error && <CmEditorComTabRpRegExpError error={error} />}
-      <TextInput
-        label={translateEditorBase(EditorLocaleKey.CmRpReplaceTo)}
-        defaultValue={rule[1]}
-        onChanged={value => {
-          if (error) return;
-          onChange([rule[0], value, rule[2]]);
-        }}
+      <CmEditorComTabRpReplaceToInput
+        rule={rule}
+        options={options}
+        isRegExpError={error !== null}
+        onChange={onChange}
       />
     </div>
   );

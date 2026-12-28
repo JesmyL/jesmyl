@@ -45,6 +45,7 @@ export const CmCatPage = (props: Props) => {
   const termAtom = takeCatTermAtom(props.icat?.wid ?? CmCatWid.all);
   const term = useAtomValue(termAtom);
   const debouncedTerm = useDebounceValue(term);
+  const isHidden = props.icat?.isHidden ?? false;
 
   const setComListLimitsExtracterRef = useRef<(start: number | nil, finish: number | nil) => void>(emptyFunc);
   const listRef = useRef<HTMLDivElement>(null);
@@ -65,6 +66,7 @@ export const CmCatPage = (props: Props) => {
       <CmComWithComListSearchFilterInput
         comws={props.comws}
         termAtom={termAtom}
+        isHidden={isHidden}
       >
         {({ inputNode, catNumberSearch, limitedComs, foundComsLength }) => {
           return (

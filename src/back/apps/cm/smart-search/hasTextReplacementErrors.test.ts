@@ -28,6 +28,9 @@ describe('smart search text replacement errors', () => {
     expect(hasTextReplacementErrors(makeCom([['/а/g', 'б', 'o=1;2&s=1']], [], ['абв', 'где']))).toBe(true);
     expect(hasTextReplacementErrors(makeCom([['/а/g', '~', 'o=1&s=1']]))).toBe(true);
   });
+  it('skips invalid replace symbols when the allow-symbols flag is set', () => {
+    expect(hasTextReplacementErrors(makeCom([['/а/g', '~', 'S&o=1&s=1']]))).toBe(false);
+  });
   it('does not match a clean disabled rule', () => {
     expect(hasTextReplacementErrors(makeCom([['/а/g', 'б', 'D&o=1&s=1']]))).toBe(false);
   });

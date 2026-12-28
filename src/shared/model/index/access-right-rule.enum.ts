@@ -53,4 +53,6 @@ export const enum AccessRightRule {
   StoragesList = 930,
   /** Дашборд визитов */
   DashVisitsDashboard = 146,
+  /** Скрытые песни */
+  CmHiddenComs = 823,
 }

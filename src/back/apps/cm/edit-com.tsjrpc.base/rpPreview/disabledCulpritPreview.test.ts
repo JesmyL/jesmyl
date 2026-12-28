@@ -16,8 +16,8 @@ const com = new CmCom(
 );
 const preview = (rules: CmComTextReplacementRule[]) =>
   makeRpPreview(com, { comw, rules, isTrack: false, tail: null }, Langi.Ru)[0];
-const rule = (options: string): CmComTextReplacementRule => ['/(Божий)/g', '$1#', options];
-const error = 'Присутствуют недопустимые символы: #';
+const rule = (options: string): CmComTextReplacementRule => ['/(Божий)/g', 'а'.repeat(70), options];
+const error = 'Строка 1 слишком длинная:';
 
 describe('rp disabled culprit preview', () => {
   it('adds disabled rule text errors with its rulei and no diff', () => {

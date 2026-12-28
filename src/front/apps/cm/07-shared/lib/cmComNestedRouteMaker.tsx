@@ -1,8 +1,10 @@
+import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { metronomeCurrentBpmAtom, metronomeCurrentMeterSizeAtom } from '#widgets/metronome/lib/atoms';
 import { CmBroadcast } from '$cm/entities/broadcast';
 import {
   CmComCurrentComPackContext,
   CmComInterpretationSchwContext,
+  CmComNotFoundPage,
   cmComLastOpenComwAtom,
   cmComLastOpenSchwAtom,
   cmComOpenedFromEventSchwAtom,
@@ -17,8 +19,12 @@ import { atom, useAtomValue } from 'atomaric';
 import { JSX, useEffect } from 'react';
 import { CmCatWid, CmComWid } from 'shared/api';
 import { CmComMetricNum } from 'shared/model/cm/com-metric-nums';
+import { takeCmAdditionalCategory } from 'shared/const/cm/additionalCategories';
+import { CmAdditionalCatKind } from 'shared/const/cm/enums';
+import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { checkIsNotNil } from 'shared/utils/checkIs';
 import { takeCorrectMetronomeBpm } from 'shared/utils/cm';
+import { CRUDOperation } from 'shared/utils/index/utils';
 import { takeCatTermAtom } from './Cat';
 
 interface Props<Path extends keyof FileRoutesByPath> {
@@ -43,6 +49,8 @@ export const makeCmComNestedRoute = <Path extends keyof FileRoutesByPath>({
   const ComRouteComponent = () => {
     const { comw, tran, schw } = useSearch({ from: path }) as CmComOpenRouteProps;
     const { catw } = useParams({ from: path }) as { catw?: string };
+    const isHidden = takeCmAdditionalCategory(catw ? +catw : null)?.num === CmAdditionalCatKind.hidden;
+    const checkAccess = useCheckUserAccessRights();
     const com = useCmCom(comw, schw);
     const comws = useComwList();
     const termAtom = isIgnoreSearch ? takeCatTermAtom(catw ? +catw : CmCatWid.all) : (emptyTextAtom ??= atom(''));
@@ -60,11 +68,15 @@ export const makeCmComNestedRoute = <Path extends keyof FileRoutesByPath>({
       metronomeCurrentBpmAtom.set(beatsPerMinute);
     }, [beatsPerMinute, comw, meterSize, schw]);
 
+    if (isHidden && !checkAccess(AccessRightRule.CmHiddenComs, CRUDOperation.R))
+      return <CmComNotFoundPage backButtonPath="/cm/li/" />;
+
     const render = (node: React.ReactNode) =>
       comw != null && term && !schw ? (
         <CmComWithComListSearchFilterInput
           comws={comws}
           termAtom={termAtom}
+          isHidden={isHidden}
         >
           {({ searchedComs, wordFounds }) => (
             <CmComCurrentComPackContext value={{ comws: searchedComs }}>

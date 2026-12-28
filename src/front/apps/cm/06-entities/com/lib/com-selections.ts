@@ -14,7 +14,10 @@ export const useCmComOrCurrent = (comw: CmComWid | und, interpretationSchw?: Sch
 };
 
 export const useCmCom = (comw: CmComWid | und, interpretationSchw?: ScheduleWidgetWid | nil): CmCom | und => {
-  const icom = useLiveQuery(() => (comw ? cmIDB.tb.coms.get(comw) : und), [comw]);
+  const icom = useLiveQuery(
+    async () => (comw ? ((await cmIDB.tb.coms.get(comw)) ?? (await cmIDB.tb.hiddenComs.get(comw))) : und),
+    [comw],
+  );
   return useCmComMapFromICom(icom, interpretationSchw);
 };
 
@@ -31,7 +34,10 @@ const useCmComMapFromICom = (icom: IExportableCom | und, interpretationSchw?: Sc
 
 export const useCmComCurrentParts = () => {
   const comw = useCmComLastOpenComw();
-  const icom = useLiveQuery(() => (comw ? cmIDB.tb.coms.get(comw) : und), [comw]);
+  const icom = useLiveQuery(
+    async () => (comw ? ((await cmIDB.tb.coms.get(comw)) ?? (await cmIDB.tb.hiddenComs.get(comw))) : und),
+    [comw],
+  );
   const schIntp = useCurrentSchIntps();
   const fix = useComFixes(icom?.w);
 

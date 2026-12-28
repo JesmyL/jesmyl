@@ -17,6 +17,7 @@ import type { TSJRPCFeedbackEntry } from 'back/tsjrpc.model';
 import { eq } from 'drizzle-orm';
 import { CmComWid, IExportableCom } from 'shared/api';
 import { checkIsNowInCurrentDay } from 'shared/const/ms';
+import { Bool } from 'shared/enums';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { checkIsString } from 'shared/utils/checkIs';
 import { checkIsEq } from 'shared/utils/checkIsEq';
@@ -48,6 +49,7 @@ export const modifyCom =
     if (!com) throw backLocaleError(BackLocaleKey.CmComNotFound);
     const comName = com.n;
     const comClone = deepClone(com);
+    const wasHidden = com.hidden === Bool.True;
 
     const feedback = await mapper(com, props, tool);
     const description = checkIsString(feedback) ? feedback : feedback?.description;
@@ -105,7 +107,10 @@ export const modifyCom =
       description: description
         ? backLocalePayload(
             langi =>
-              `${translateBackTexts(langi, BackLocaleKey.CmComChanged, { i: comNumber, n: comName })} ${localizeBackLocaleErrorPayload(description, langi)}`,
+              `${translateBackTexts(langi, wasHidden ? BackLocaleKey.CmHiddenComChanged : BackLocaleKey.CmComChanged, {
+                i: comNumber,
+                n: comName,
+              })} ${localizeBackLocaleErrorPayload(description, langi)}`,
           )
         : null,
     };

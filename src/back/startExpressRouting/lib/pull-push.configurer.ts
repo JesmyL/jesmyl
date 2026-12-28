@@ -105,7 +105,7 @@ export const pullPushDirFilesDictLazy = lazyInit(
             const rows = await db.select().from(audioLinkDB).orderBy(audioLinkDB.key);
             const data: typeof _type = {};
 
-            for (const { key, ...row } of rows) data[key] = row;
+            for (const { key, local, ...row } of rows) data[key] = local ? { ...row, local } : row;
 
             return { data, file, name: file };
           },
@@ -117,6 +117,7 @@ export const pullPushDirFilesDictLazy = lazyInit(
 
             for (const row of rows) {
               if (row.duration != null) continue;
+              if (!row.link) continue;
 
               let md5 = row.md5;
 
@@ -179,6 +180,7 @@ export const pullPushDirFilesDictLazy = lazyInit(
               c1: und,
               o: und,
               isRemoved: und,
+              hidden: und,
               amp: und,
               am: und,
               sc: und,

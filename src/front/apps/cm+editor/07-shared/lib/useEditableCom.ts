@@ -7,7 +7,11 @@ import { CmComWid } from 'shared/api';
 import { EditableCom } from '../classes/EditableCom';
 
 export const useEditableCcom = (comw: CmComWid): EditableCom | und => {
-  const icom = useLiveQuery(() => cmIDB.db.coms.where({ w: comw }).first(), [comw]);
+  const icom = useLiveQuery(
+    async () =>
+      (await cmIDB.db.coms.where({ w: comw }).first()) ?? (await cmIDB.db.hiddenComs.where({ w: comw }).first()),
+    [comw],
+  );
   const isHardChords = useAtomValue(cmComIsChordHardLevelAtom);
 
   return useMemo(() => icom && new EditableCom(icom, null, null, isHardChords), [icom, isHardChords]);

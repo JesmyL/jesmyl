@@ -482,7 +482,29 @@ export const enum EditorLocaleKey {
   CmEditorSlideChangeRemoveConfirm = 236,
   /** Было-стало */
   CmEditorSlideChangeBeforeAfter = 237,
+  /** Скрытая */
+  CmEditorComHidden = 238,
+  /** Для подтверждения введите код $c */
+  CmEditorAudioRemoveCodePrompt = 239,
+  /** Открепить трек от песни? */
+  CmEditorAudioDetachConfirm = 240,
+  /** Данный трек используется в других песнях. Удалить безвозвратно? */
+  CmEditorAudioDeleteUsedConfirm = 241,
+  /** Недопустимый формат аудиофайла */
+  CmEditorAudioUploadWrongExtension = 242,
+  /** Аудиофайл слишком большой */
+  CmEditorAudioUploadTooLarge = 243,
+  /** Не удалось загрузить аудио */
+  CmEditorAudioUploadFailed = 244,
+  /** Скрыть песню "$n"? */
+  CmEditorComHideConfirm = 245,
+  /** Вернуть песню "$n" в общий доступ? */
+  CmEditorComUnhideConfirm = 246,
+  /** Глубокий поиск */
+  CmEditorDeepSearch = 247,
+  /** Разрешать символы в тексте */
+  CmRpAllowSymbols = 248,
 
   /** Служебный ключ сверки целостности словаря. */
-  CheckKey = 238,
+  CheckKey = 249,
 }
