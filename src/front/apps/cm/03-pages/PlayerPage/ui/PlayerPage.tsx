@@ -20,7 +20,6 @@ import {
 import {
   CmComAudioPlayerAdjacentDirection,
   cmComAudioPlayerCachedSrcsAtom,
-  cmComAudioPlayerCachedSrcsLoadedAtom,
   cmComAudioPlayerCurrentComwAtom,
   cmComAudioPlayerFilteredComsAtom,
   cmComAudioPlayerFindNextCom,
@@ -38,7 +37,6 @@ import {
   cmComAudioPlayerUpdatePlaybackRate,
   isCmComAudioPlayerComCached,
   StyledCmComAudioPlayerPlayButton,
-  useCmComAudioPlayerCachedSrcs,
   useCmComAudioPlayerCurrentTime,
   useCmComAudioPlayerDuration,
 } from '$cm/entities/com-audio-player';
@@ -295,8 +293,7 @@ export const CmPlayerPage = () => {
   const selComws = useCmComIComList(selWids);
   const allIComs = useCmComAllIComList();
   const debouncedOpenComListMode = useDebounceValue(useAtomValue(cmOpenComListModeAtom));
-  const cachedSrcs = useCmComAudioPlayerCachedSrcs();
-  const cachedSrcsLoaded = useAtomValue(cmComAudioPlayerCachedSrcsLoadedAtom);
+  const cachedSrcs = useAtomValue(cmComAudioPlayerCachedSrcsAtom);
 
   const baseIComs = useMemo(
     () =>
@@ -323,11 +320,11 @@ export const CmPlayerPage = () => {
       case 'sel':
         return selWids.length === 0 || selComws.length > 0;
       case 'cached':
-        return allIComs !== undefined && cachedSrcsLoaded;
+        return allIComs !== undefined;
       default:
         return allIComs !== undefined;
     }
-  }, [allIComs, cachedSrcsLoaded, debouncedOpenComListMode, favComws, favWids, selComws, selWids]);
+  }, [allIComs, debouncedOpenComListMode, favComws, favWids, selComws, selWids]);
 
   return (
     <CmComWithComListSearchFilterInput
@@ -348,16 +345,11 @@ export const CmPlayerPage = () => {
   );
 };
 
-/**
- * Выбор трека больше не ждёт проверки кэша — воспроизведение стартует сразу с первого трека;
- * приоритет закэшированного применяется только когда состояние кэша уже загружено.
- */
+/** Выбор трека не ждёт проверки кэша: приоритет закэшированного берётся из персистентного списка src, иначе играет первый трек. */
 const takeCmPlayerIncomingComl = (audio: CmAudioSrc[]) => {
-  if (!cmComAudioPlayerCachedSrcsLoadedAtom.get()) return audio[0];
-
   const cachedSrcs = cmComAudioPlayerCachedSrcsAtom.get();
 
-  return audio.find(src => cachedSrcs.has(src)) ?? audio[0];
+  return audio.find(src => cachedSrcs.includes(src)) ?? audio[0];
 };
 
 const startCmPlayerIncomingPlayback = async (icom: IExportableCom | nil) => {

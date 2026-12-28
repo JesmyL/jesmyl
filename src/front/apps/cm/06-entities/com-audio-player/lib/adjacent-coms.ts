@@ -21,7 +21,7 @@ import {
 } from '../state/current-play-com';
 import { cmComAudioPlayerCurrentComwAtom, cmComAudioPlayerIsFromPlayerPageAtom } from '../state/atoms';
 import { CmComAudioPlayerAdjacentDirection, CmComAudioPlayerPickKind } from '../model';
-import { isCmComAudioPlayerComCached, takeCmComAudioPlayerCachedSrcs } from './audioCache';
+import { cmComAudioPlayerCachedSrcsAtom, isCmComAudioPlayerComCached } from './audioCache';
 import {
   cmComAudioPlayerCancelManualRandomPick,
   cmComAudioPlayerDropRandomListCom,
@@ -68,9 +68,9 @@ export const takeCmComAudioPlayerTracklistComs = async () => {
   if (mode === 'all') return (await cmIDB.db.coms.toArray()).filter(hasAudio);
 
   if (mode === 'cached') {
-    const [cachedSrcs, coms] = await Promise.all([takeCmComAudioPlayerCachedSrcs(), cmIDB.db.coms.toArray()]);
+    const cachedSrcs = cmComAudioPlayerCachedSrcsAtom.get();
 
-    return coms.filter(com => isCmComAudioPlayerComCached(com, cachedSrcs));
+    return (await cmIDB.db.coms.toArray()).filter(com => isCmComAudioPlayerComCached(com, cachedSrcs));
   }
 
   const comws = mode === 'fav' ? cmComFavoriteComwsAtom.get() : cmComSelectedComwsAtom.get();

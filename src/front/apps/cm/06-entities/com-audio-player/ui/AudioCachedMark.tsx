@@ -13,7 +13,6 @@ import {
   cmComAudioPlayerUncacheSrc,
   cmComAudioPlayerCacheToast,
   cmComAudioPlayerCachedSrcsAtom,
-  cmComAudioPlayerCachedSrcsLoadedAtom,
   cmComAudioPlayerSrcStatesAtom,
 } from '../lib/audioCache';
 
@@ -29,11 +28,10 @@ interface ButtonProps {
 export const CmComAudioPlayerCacheButton = ({ src, comName, className }: ButtonProps) => {
   const cachedSrcs = useAtomValue(cmComAudioPlayerCachedSrcsAtom);
   const states = useAtomValue(cmComAudioPlayerSrcStatesAtom);
-  const cachedSrcsLoaded = useAtomValue(cmComAudioPlayerCachedSrcsLoadedAtom);
   const confirm = useConfirm();
   const [isLoading, setIsLoading] = useState(false);
 
-  const isCached = cachedSrcs.has(src);
+  const isCached = cachedSrcs.includes(src);
   const isError = states[src] === CmComAudioPlayerSrcState.Error;
 
   return (
@@ -41,7 +39,7 @@ export const CmComAudioPlayerCacheButton = ({ src, comName, className }: ButtonP
       isLoading={isLoading}
       icon="CloudDownload"
       iconKind={isCached ? 'SolidRounded' : undefined}
-      className={twMerge('pointer', !cachedSrcsLoaded && 'opacity-60', isError && 'text-xKO', className)}
+      className={twMerge('pointer', isError && 'text-xKO', className)}
       onClick={async event => {
         event.stopPropagation();
         if (isLoading) return;

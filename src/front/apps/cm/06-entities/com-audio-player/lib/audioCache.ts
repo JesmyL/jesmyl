@@ -2,8 +2,7 @@ import { cmIDB } from '$cm/shared/state';
 import { translateBase } from '#basis/locale';
 import { environment } from '#shared/environment';
 import { makeToastOKMoodConfig } from '#shared/ui/modal';
-import { atom, useAtomValue } from 'atomaric';
-import { useEffect } from 'react';
+import { atom } from 'atomaric';
 import { CmComWid, CmAudioSrc, IExportableCom, parseCmAudioTail, parseHttpNumLeadLink } from 'shared/api';
 import { Bool } from 'shared/enums';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
@@ -22,10 +21,7 @@ export const cmComAudioPlayerCacheName = 'audio-cache';
 export const cmComAudioPlayerSrcStatesAtom = atom<PRecord<CmAudioSrc, CmComAudioPlayerSrcState>>({});
 
 /** Srcs present in Cache Storage, mirrored reactively so the "cached" tracklist reacts to cache/uncache actions. */
-export const cmComAudioPlayerCachedSrcsAtom = atom<Set<CmAudioSrc>>(new Set());
-
-/** Whether the whole bucket was read once this session: an empty srcs set before that means "unknown", not "nothing cached". */
-export const cmComAudioPlayerCachedSrcsLoadedAtom = atom(false);
+export const cmComAudioPlayerCachedSrcsAtom = atom<CmAudioSrc[]>([], 'cm:cachedSrcs');
 
 const trackUrlPrefix = `${environment.backHttpUrl}/track/`;
 const mp3Extension = '.mp3';
@@ -61,7 +57,7 @@ const takeSrcFromCacheUrl = (url: string): CmAudioSrc | nil => {
   const src = url.slice(trackUrlPrefix.length);
   const extensionlessSrc = src.endsWith(mp3Extension) ? src.slice(0, -mp3Extension.length) : src;
 
-  return parseCmAudioTail(src) ?? parseCmAudioTail(extensionlessSrc) ?? parseHttpNumLeadLink(src);
+  return parseCmAudioTail(src) ?? parseCmAudioTail(extensionlessSrc) ?? parseHttpNumLeadLink(extensionlessSrc);
 };
 
 const takeCmComAudioPlayerCachedResponse = async (src: CmAudioSrc) => {
@@ -77,38 +73,54 @@ const takeCmComAudioPlayerCachedResponse = async (src: CmAudioSrc) => {
 
 /** Mirrors one src into the cached-srcs atom, reconciling cache writes the SW performed outside it. */
 export const cmComAudioPlayerAddCachedSrc = (src: CmAudioSrc) =>
-  cmComAudioPlayerCachedSrcsAtom.set(prev => (prev.has(src) ? prev : new Set(prev).add(src)));
+  cmComAudioPlayerCachedSrcsAtom.set(prev => (prev.includes(src) ? prev : [...prev, src]));
 
-const deleteCmComAudioPlayerCachedSrcs = (srcs: CmAudioSrc[]) =>
+/** Удаляет треки из бакета и списка закэшированных src, чтобы атом и кэш не расходились. */
+export const cmComAudioPlayerRemoveCachedSrcs = async (srcs: CmAudioSrc[]) => {
+  if (typeof caches !== 'undefined') {
+    try {
+      const cache = await caches.open(cmComAudioPlayerCacheName);
+      await Promise.all(srcs.flatMap(src => takeCmComAudioPlayerCacheUrls(src).map(url => cache.delete(url))));
+    } catch (error) {
+      console.error('[cm audio cache]', error);
+    }
+  }
+
   cmComAudioPlayerCachedSrcsAtom.set(prev => {
-    if (srcs.every(src => !prev.has(src))) return prev;
+    if (srcs.every(src => !prev.includes(src))) return prev;
 
-    const next = new Set(prev);
-    srcs.forEach(src => next.delete(src));
-
-    return next;
+    return prev.filter(src => !srcs.includes(src));
   });
+};
 
-/**
- * Reads every src currently present in Cache Storage; the reactive counterpart is {@link useCmComAudioPlayerCachedSrcs}.
- * Manual caching and service-worker playback both store tracks under the same `/track/` URLs.
- */
-export const takeCmComAudioPlayerCachedSrcs = async () => {
-  if (typeof caches === 'undefined') return new Set<CmAudioSrc>();
+/** Reads every src currently present in Cache Storage; manual caching and service-worker playback store tracks under the same `/track/` URLs. */
+const takeCmComAudioPlayerCachedSrcs = async () => {
+  if (typeof caches === 'undefined') return [];
 
   const keys = await (await caches.open(cmComAudioPlayerCacheName)).keys();
 
-  return new Set(
-    keys
-      .filter(key => key.url.startsWith(trackUrlPrefix))
-      .map(key => takeSrcFromCacheUrl(key.url))
-      .filter((src): src is CmAudioSrc => src != null),
-  );
+  return keys
+    .filter(key => key.url.startsWith(trackUrlPrefix))
+    .map(key => takeSrcFromCacheUrl(key.url))
+    .filter((src): src is CmAudioSrc => src != null);
 };
 
+// При пустом списке один раз читаем весь бакет, чтобы восстановить закэшированные src после перезапуска;
+// непустой список восстанавливается из хранилища атома, поэтому бакет не опрашивается.
+if (typeof caches !== 'undefined' && !cmComAudioPlayerCachedSrcsAtom.get().length)
+  void takeCmComAudioPlayerCachedSrcs().then(
+    srcs =>
+      cmComAudioPlayerCachedSrcsAtom.set(prev => {
+        const missing = srcs.filter(src => !prev.includes(src));
+
+        return missing.length ? [...prev, ...missing] : prev;
+      }),
+    error => console.error('[cm audio cache]', error),
+  );
+
 /** Whether a com has at least one audio src present in Cache Storage. */
-export const isCmComAudioPlayerComCached = (com: IExportableCom, cachedSrcs: Set<CmAudioSrc>) =>
-  !!com.al?.some(src => cachedSrcs.has(src));
+export const isCmComAudioPlayerComCached = (com: IExportableCom, cachedSrcs: readonly CmAudioSrc[]) =>
+  !!com.al?.some(src => cachedSrcs.includes(src));
 
 /** Pure single-track probe: only reports whether the body is in Cache Storage, without touching any atom. */
 export const isCmComAudioPlayerSrcCached = async (src: CmAudioSrc): Promise<Bool> => {
@@ -152,9 +164,8 @@ const evictOldestCmComAudioPlayerCacheSrcs = async (cache: Cache) => {
   const evicted = keys.slice(0, Math.max(1, Math.ceil(keys.length / 10)));
   const evictedSrcs = evicted.map(key => takeSrcFromCacheUrl(key.url)).filter((src): src is CmAudioSrc => src != null);
 
-  await Promise.all(evicted.map(key => cache.delete(key)));
+  await cmComAudioPlayerRemoveCachedSrcs(evictedSrcs);
   clearCmComAudioPlayerSrcStates(evictedSrcs);
-  deleteCmComAudioPlayerCachedSrcs(evictedSrcs);
 };
 
 /** Opens the cache, downloads the track and stores it; a full quota frees the oldest entries and retries once. */
@@ -327,12 +338,11 @@ export const cmComAudioPlayerUncacheSrc = async (src: CmAudioSrc, comName: strin
   try {
     const cache = await caches.open(cmComAudioPlayerCacheName);
     removedBytes = await takeCmComAudioPlayerSrcsBytes(cache, [src]);
-    await Promise.all(takeCmComAudioPlayerCacheUrls(src).map(url => cache.delete(url)));
   } catch (error) {
     console.error('[cm audio cache]', src, error);
   } finally {
     clearCmComAudioPlayerSrcStates([src]);
-    deleteCmComAudioPlayerCachedSrcs([src]);
+    await cmComAudioPlayerRemoveCachedSrcs([src]);
   }
 
   if (removedBytes) {
@@ -357,9 +367,8 @@ export const cmComAudioPlayerUncacheCom = async (comw: CmComWid) => {
 
     const cache = await caches.open(cmComAudioPlayerCacheName);
     const removedBytes = await takeCmComAudioPlayerSrcsBytes(cache, srcs);
-    await Promise.all(srcs.flatMap(src => takeCmComAudioPlayerCacheUrls(src).map(url => cache.delete(url))));
+    await cmComAudioPlayerRemoveCachedSrcs(srcs);
     clearCmComAudioPlayerSrcStates(srcs);
-    deleteCmComAudioPlayerCachedSrcs(srcs);
 
     if (removedBytes) {
       await showCmComAudioPlayerCacheSizeToast(
@@ -374,23 +383,3 @@ export const cmComAudioPlayerUncacheCom = async (comw: CmComWid) => {
   }
 };
 
-/** Whether the whole bucket was already reconciled in this session, so remounts don't re-read it. */
-let cachedSrcsHydrated = false;
-
-/** Reactive set of srcs present in Cache Storage; the full bucket is read once on mount, then kept fresh by cache/uncache actions. */
-export const useCmComAudioPlayerCachedSrcs = () => {
-  useEffect(() => {
-    if (cachedSrcsHydrated) return;
-
-    cachedSrcsHydrated = true;
-    void takeCmComAudioPlayerCachedSrcs().then(
-      srcs => {
-        cmComAudioPlayerCachedSrcsAtom.set(srcs);
-        cmComAudioPlayerCachedSrcsLoadedAtom.set(true);
-      },
-      error => console.error('[cm audio cache]', error),
-    );
-  }, []);
-
-  return useAtomValue(cmComAudioPlayerCachedSrcsAtom);
-};

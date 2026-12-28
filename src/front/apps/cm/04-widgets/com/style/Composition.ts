@@ -3,7 +3,8 @@ import {
   StyledPhaseContainerConfigurerHead,
   StyledPhaseContainerConfigurerHeadTitle,
 } from '#shared/ui/phase-container/PageContainerConfigurer';
-import { cmComAudioPlayerHeaderStickyCss } from '$cm/entities/com-audio-player';
+// eslint-disable-next-line cm_entities_import-deep-checker/check
+import { cmComAudioPlayerHeaderStickyCss } from '$cm/entities/com-audio-player/style/com-player';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 

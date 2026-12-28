@@ -7,11 +7,9 @@ import {
   StyledPhaseContainerConfigurerContent,
   StyledPhaseContainerConfigurerHead,
 } from '#shared/ui/phase-container/PageContainerConfigurer';
-import {
-  CmComAudioPlayer,
-  cmComAudioPlayerHeaderStickyCss,
-  cmComAudioPlayerPlaySrcAtom,
-} from '$cm/entities/com-audio-player';
+import { CmComAudioPlayer, cmComAudioPlayerPlaySrcAtom } from '$cm/entities/com-audio-player';
+// eslint-disable-next-line cm_entities_import-deep-checker/check
+import { cmComAudioPlayerHeaderStickyCss } from '$cm/entities/com-audio-player/style/com-player';
 import { CmComFaceBottomCaption, CmComFaceList } from '$cm/entities/com-face';
 import { CmComSetListLimitsExtracterContext } from '$cm/entities/index';
 import { CmComWithComListSearchFilterInput } from '$cm/ext';

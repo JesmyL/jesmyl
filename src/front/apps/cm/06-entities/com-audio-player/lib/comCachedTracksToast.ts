@@ -4,12 +4,7 @@ import { cmIDB } from '$cm/shared/state';
 import { CmComWid } from 'shared/api';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { toast } from 'sonner';
-import {
-  cmComAudioPlayerCachedSrcsAtom,
-  cmComAudioPlayerCachedSrcsLoadedAtom,
-  cmComAudioPlayerUncacheCom,
-  takeCmComAudioPlayerCachedSrcs,
-} from './audioCache';
+import { cmComAudioPlayerCachedSrcsAtom, cmComAudioPlayerUncacheCom } from './audioCache';
 
 /** Offers to drop a com's cached tracks after its like removal; dismissing keeps them cached. */
 export const cmComAudioPlayerShowCachedTracksToast = async (comw: CmComWid) => {
@@ -20,10 +15,8 @@ export const cmComAudioPlayerShowCachedTracksToast = async (comw: CmComWid) => {
     const srcs = com?.al;
     if (!com || !srcs?.length) return;
 
-    const cachedSet = cmComAudioPlayerCachedSrcsLoadedAtom.get()
-      ? cmComAudioPlayerCachedSrcsAtom.get()
-      : await takeCmComAudioPlayerCachedSrcs();
-    const count = srcs.filter(src => cachedSet.has(src)).length;
+    const cachedSrcs = cmComAudioPlayerCachedSrcsAtom.get();
+    const count = srcs.filter(src => cachedSrcs.includes(src)).length;
     if (!count) return;
 
     const i = cmComWidNumberDictAtom.get()[comw]?.i;

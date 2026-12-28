@@ -6,7 +6,7 @@ import {
   useCmComCurrent,
   useCmComCurrentComPackContext,
 } from '$cm/entities/com';
-import { isCmComAudioPlayerComCached, useCmComAudioPlayerCachedSrcs } from '$cm/entities/com-audio-player';
+import { cmComAudioPlayerCachedSrcsAtom, isCmComAudioPlayerComCached } from '$cm/entities/com-audio-player';
 import { cmComFaceCurrentComwIdPrefix } from '$cm/entities/com-face';
 import { cmOpenComListModeAtom } from '$cm/shared/state';
 import { useAtomValue } from 'atomaric';
@@ -18,7 +18,7 @@ export const useCmBroadcastScreenComNavigationComws = () => {
   const favComws = useAtomValue(cmComFavoriteComwsAtom);
   const selComws = useAtomValue(cmComSelectedComwsAtom);
   const openListMode = useAtomValue(cmOpenComListModeAtom);
-  const cachedSrcs = useCmComAudioPlayerCachedSrcs();
+  const cachedSrcs = useAtomValue(cmComAudioPlayerCachedSrcsAtom);
   const allIComs = useCmComAllIComList();
 
   const comPack = useCmComCurrentComPackContext();

@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import {
   cmComAudioPlayerAddCachedSrc,
   cmComAudioPlayerCachedSrcsAtom,
+  cmComAudioPlayerRemoveCachedSrcs,
   takeCmComAudioPlayerCachedBlob,
   takeCmComAudioPlayerTrackUrl,
 } from '../lib/audioCache';
@@ -65,9 +66,13 @@ audioElement.addEventListener('ended', () => {
 });
 
 audioElement.addEventListener('canplay', () => cmComAudioPlayerIsSrcLoadingAtom.set(false));
-audioElement.addEventListener('playing', () => cmComAudioPlayerIsSrcLoadingAtom.set(false));
+audioElement.addEventListener('playing', () => {
+  isCmComAudioPlayerPlaybackBegun = true;
+  cmComAudioPlayerIsSrcLoadingAtom.set(false);
+});
+// Спиннер показываем только при затыке уже начавшегося воспроизведения, а не на старте трека
 audioElement.addEventListener('waiting', () => {
-  if (cmComAudioPlayerIsPlayAtom.get()) cmComAudioPlayerIsSrcLoadingAtom.set(true);
+  if (cmComAudioPlayerIsPlayAtom.get() && isCmComAudioPlayerPlaybackBegun) cmComAudioPlayerIsSrcLoadingAtom.set(true);
 });
 audioElement.addEventListener('pause', () => {
   if (!isCmComAudioPlayerSrcApplying) cmComAudioPlayerIsSrcLoadingAtom.set(false);
@@ -138,10 +143,11 @@ export const cmComAudioPlayerSetMediaTitle = (title: string | nil) => cmComAudio
 
 let trackObjectUrl: string | nil = null;
 let isCmComAudioPlayerSrcApplying = false;
+let isCmComAudioPlayerPlaybackBegun = false;
 let cmComAudioPlayerPendingSeekTime: number | nil = null;
 /** Monotonic id of the latest `cmComAudioPlayerSetSrc` call; a slower in-flight apply with an older id must not win. */
 let cmComAudioPlayerSrcApplyId = 0;
-let cmComAudioPlayerBlobPendingApplyId: number | null = null;
+let cmComAudioPlayerBlobPendingApplyId: number | nil = null;
 
 const revokeCmComAudioPlayerTrackUrl = () => {
   if (!trackObjectUrl) return;
@@ -173,6 +179,17 @@ const finishCmComAudioPlayerSrcApply = () => {
     });
 };
 
+const announceCmComAudioPlayerError = () => {
+  if (!audioElement.error) return;
+
+  cmComAudioPlayerIsSrcLoadingAtom.set(false);
+
+  if (!cmComAudioPlayerIsPlayAtom.get()) return;
+
+  cmComAudioPlayerErrorTickAtom.set(true);
+  toast(translateBase(BaseLocaleKey.CmAudioPlaybackError), makeToastKOMoodConfig());
+};
+
 const applyCmComAudioPlayerSeekableSrc = (src: CmAudioSrc, applyId: number) => {
   void takeCmComAudioPlayerSeekableBlob(src)
     .catch(error => {
@@ -198,46 +215,30 @@ const applyCmComAudioPlayerSeekableSrc = (src: CmAudioSrc, applyId: number) => {
 };
 
 /**
- * Известный закэшированный трек играется сразу из локального blob — без ожидания сети и без долгого спиннера
- * на кнопке play. Неизвестный трек стартует сразу с сетевого URL (service worker отдаёт /track/ по CacheFirst),
- * а фоновая проверка кэша подменяет src на blob, пока звук ещё не начался (currentTime === 0), не перебивая уже
- * играющий поток. Устаревший apply (id не совпал) отбрасываем, чтобы не перебить более новый выбор. В сетевом
- * пути, пока проверка кэша в полёте, оба error-листенера молчат: исход ошибки (тик и тост) сообщит её колбэк.
+ * Любой трек стартует сразу с сетевого URL (service worker отдаёт `/track/` по CacheFirst): src ставится
+ * и play() вызывается в тот же момент, а проверка кэша уходит в фон. Фоновая проверка подменяет src
+ * на локальный blob, только пока звук ещё не начался (currentTime === 0 и нет ошибки), и добавляет
+ * src в список закэшированных; если успешное чтение не нашло blob у числящегося в списке трека, src
+ * убирается из списка вместе с записями кэша, а ошибка чтения список не трогает. Устаревший apply
+ * (id не совпал) отбрасываем, чтобы не перебить более новый выбор. Пока проверка кэша в полёте, оба
+ * error-листенера молчат: исход ошибки (тик и тост) сообщит её колбэк.
  */
 const applyCmComAudioPlayerSrc = (src: CmAudioSrc, applyId: number) => {
   revokeCmComAudioPlayerTrackUrl();
 
-  if (cmComAudioPlayerCachedSrcsAtom.get().has(src)) {
-    void takeCmComAudioPlayerCachedBlob(src)
-      .catch(retNull)
-      .then(blob => {
-        if (applyId !== cmComAudioPlayerSrcApplyId) return;
-
-        if (blob?.size) {
-          trackObjectUrl = URL.createObjectURL(blob);
-          audioElement.src = trackObjectUrl;
-        } else {
-          audioElement.src = takeCmComAudioPlayerTrackUrl(src);
-        }
-
-        finishCmComAudioPlayerSrcApply();
-      });
-
-    return;
-  }
-
   audioElement.src = takeCmComAudioPlayerTrackUrl(src);
-
   finishCmComAudioPlayerSrcApply();
 
   cmComAudioPlayerBlobPendingApplyId = applyId;
-  void takeCmComAudioPlayerCachedBlob(src)
-    .catch(retNull)
-    .then(blob => {
+  void takeCmComAudioPlayerCachedBlob(src).then(
+    blob => {
       if (cmComAudioPlayerBlobPendingApplyId === applyId) cmComAudioPlayerBlobPendingApplyId = null;
       if (applyId !== cmComAudioPlayerSrcApplyId) return;
 
-      if (blob?.size && !audioElement.error && audioElement.currentTime === 0) {
+      if (!blob?.size) {
+        if (cmComAudioPlayerCachedSrcsAtom.get().includes(src))
+          void cmComAudioPlayerRemoveCachedSrcs([src]).catch(retNull);
+      } else if (!audioElement.error && audioElement.currentTime === 0) {
         cmComAudioPlayerAddCachedSrc(src);
         revokeCmComAudioPlayerTrackUrl();
         trackObjectUrl = URL.createObjectURL(blob);
@@ -247,15 +248,16 @@ const applyCmComAudioPlayerSrc = (src: CmAudioSrc, applyId: number) => {
         return;
       }
 
-      if (!audioElement.error) return;
+      announceCmComAudioPlayerError();
+    },
+    error => {
+      console.error('[cm audio cache]', error);
+      if (cmComAudioPlayerBlobPendingApplyId === applyId) cmComAudioPlayerBlobPendingApplyId = null;
+      if (applyId !== cmComAudioPlayerSrcApplyId) return;
 
-      cmComAudioPlayerIsSrcLoadingAtom.set(false);
-
-      if (!cmComAudioPlayerIsPlayAtom.get()) return;
-
-      cmComAudioPlayerErrorTickAtom.set(true);
-      toast(translateBase(BaseLocaleKey.CmAudioPlaybackError), makeToastKOMoodConfig());
-    });
+      announceCmComAudioPlayerError();
+    },
+  );
 };
 
 export const cmComAudioPlayerSetSrc = (src: CmAudioSrc | null) => {
@@ -269,15 +271,16 @@ export const cmComAudioPlayerSetSrc = (src: CmAudioSrc | null) => {
 
   const applyId = ++cmComAudioPlayerSrcApplyId;
 
+  isCmComAudioPlayerPlaybackBegun = false;
+  cmComAudioPlayerIsSrcLoadingAtom.set(false);
+
   if (src == null) {
     isCmComAudioPlayerSrcApplying = false;
-    cmComAudioPlayerIsSrcLoadingAtom.set(false);
     audioElement.removeAttribute('src');
     return;
   }
 
   isCmComAudioPlayerSrcApplying = true;
-  cmComAudioPlayerIsSrcLoadingAtom.set(true);
   applyCmComAudioPlayerSrc(src, applyId);
 };
 
@@ -301,7 +304,7 @@ export const cmComAudioPlayerSwitchIsPlay = (isPlay: boolean = audioElement.paus
     if (src == null) return;
 
     isCmComAudioPlayerSrcApplying = true;
-    cmComAudioPlayerIsSrcLoadingAtom.set(true);
+    isCmComAudioPlayerPlaybackBegun = false;
     applyCmComAudioPlayerSrc(src, ++cmComAudioPlayerSrcApplyId);
     return;
   }

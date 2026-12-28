@@ -11,7 +11,7 @@ configureAtomaric({
   storage: new AtomaricLocalStorage(),
 });
 
-const { audio, seekableBlobMock } = vi.hoisted(() => ({
+const { audio, seekableBlobMock, cachedBlobMock, addCachedSrcMock, removeCachedSrcsMock, cachedSrcs } = vi.hoisted(() => ({
   audio: {
     src: '',
     currentTime: 0,
@@ -27,6 +27,10 @@ const { audio, seekableBlobMock } = vi.hoisted(() => ({
     pause: vi.fn(),
   },
   seekableBlobMock: vi.fn(async () => new Blob(['audio'])),
+  cachedBlobMock: vi.fn(async (): Promise<Blob | nil> => null),
+  addCachedSrcMock: vi.fn(),
+  removeCachedSrcsMock: vi.fn(async () => {}),
+  cachedSrcs: [] as CmAudioSrc[],
 }));
 
 vi.mock('#basis/locale', () => ({ translateBase: () => '' }));
@@ -35,9 +39,10 @@ vi.mock('sonner', () => ({ toast: vi.fn() }));
 vi.mock('shared/utils', async importOriginal => ({ ...(await importOriginal()), retNull: () => null }));
 vi.mock('../lib/seek', () => ({ takeCmComAudioPlayerSeekableBlob: seekableBlobMock }));
 vi.mock('../lib/audioCache', () => ({
-  cmComAudioPlayerAddCachedSrc: vi.fn(),
-  cmComAudioPlayerCachedSrcsAtom: { get: () => new Set() },
-  takeCmComAudioPlayerCachedBlob: vi.fn(async () => null),
+  cmComAudioPlayerAddCachedSrc: addCachedSrcMock,
+  cmComAudioPlayerRemoveCachedSrcs: removeCachedSrcsMock,
+  cmComAudioPlayerCachedSrcsAtom: { get: () => cachedSrcs },
+  takeCmComAudioPlayerCachedBlob: cachedBlobMock,
   takeCmComAudioPlayerTrackUrl: (src: string) => `track/${src}`,
 }));
 
@@ -99,5 +104,98 @@ describe('cmComAudioPlayerUpdateCurrentTime', () => {
 
     expect(seekableBlobMock).not.toHaveBeenCalled();
     expect(audio.currentTime).toBe(0);
+  });
+});
+
+describe('cmComAudioPlayerSetSrc background cache check', () => {
+  beforeEach(() => {
+    audio.src = '';
+    audio.currentTime = 0;
+    audio.paused = true;
+    audio.error = null;
+    cachedSrcs.length = 0;
+    cachedBlobMock.mockReset();
+    cachedBlobMock.mockResolvedValue(null);
+    addCachedSrcMock.mockClear();
+    removeCachedSrcsMock.mockClear();
+    audio.play.mockClear();
+    player.cmComAudioPlayerIsPlayAtom.set(false);
+    player.cmComAudioPlayerSetSrc(null);
+  });
+
+  afterEach(() => {
+    player.cmComAudioPlayerSetSrc(null);
+    player.cmComAudioPlayerIsPlayAtom.set(false);
+  });
+
+  it('starts a listed cached src from the network URL and calls play synchronously', () => {
+    cachedSrcs.push(srcA);
+    cachedBlobMock.mockImplementation(() => new Promise<Blob | nil>(() => {}));
+
+    player.cmComAudioPlayerSetSrc(srcA);
+    player.cmComAudioPlayerSwitchIsPlay(true);
+
+    expect(audio.src).toBe('track/abc');
+    expect(audio.play).toHaveBeenCalled();
+  });
+
+  it('swaps to the blob and adds the src to the list when the background check finds it before sound starts', async () => {
+    cachedBlobMock.mockResolvedValue(new Blob(['audio']));
+
+    player.cmComAudioPlayerSetSrc(srcA);
+    await flush();
+
+    expect(audio.src.startsWith('blob:')).toBe(true);
+    expect(addCachedSrcMock).toHaveBeenCalledWith(srcA);
+  });
+
+  it('drops a listed src from the list when the background check finds no blob', async () => {
+    cachedSrcs.push(srcA);
+    cachedBlobMock.mockResolvedValue(null);
+
+    player.cmComAudioPlayerSetSrc(srcA);
+    await flush();
+
+    expect(removeCachedSrcsMock).toHaveBeenCalledWith([srcA]);
+    expect(addCachedSrcMock).not.toHaveBeenCalled();
+  });
+
+  it('does not drop a listed src when the cache read rejects', async () => {
+    cachedSrcs.push(srcA);
+    cachedBlobMock.mockRejectedValue('cache read failed');
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    try {
+      player.cmComAudioPlayerSetSrc(srcA);
+      await flush();
+
+      expect(removeCachedSrcsMock).not.toHaveBeenCalled();
+      expect(addCachedSrcMock).not.toHaveBeenCalled();
+      expect(consoleError).toHaveBeenCalledWith('[cm audio cache]', 'cache read failed');
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
+
+  it('shows loading only for a waiting stall after playback has begun', () => {
+    const waitingListener = audio.addEventListener.mock.calls.find(([eventName]) => eventName === 'waiting')?.[1];
+    const playingListener = audio.addEventListener.mock.calls.find(([eventName]) => eventName === 'playing')?.[1];
+
+    player.cmComAudioPlayerSetSrc(srcA);
+    player.cmComAudioPlayerSwitchIsPlay(true);
+
+    waitingListener();
+    expect(player.cmComAudioPlayerIsSrcLoadingAtom.get()).toBe(false);
+
+    playingListener();
+    waitingListener();
+    expect(player.cmComAudioPlayerIsSrcLoadingAtom.get()).toBe(true);
+
+    player.cmComAudioPlayerSetSrc(null);
+    player.cmComAudioPlayerSetSrc(srcA);
+    player.cmComAudioPlayerSwitchIsPlay(true);
+
+    waitingListener();
+    expect(player.cmComAudioPlayerIsSrcLoadingAtom.get()).toBe(false);
   });
 });
