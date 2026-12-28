@@ -42,8 +42,9 @@ import { chordPackFileStore, cmComWidRefGroupDictFileStore } from '../file-store
 import { cmShareServerTsjrpcMethods } from '../tsjrpc.shares';
 
 export const cmServerTsjrpcBaseRequestFreshes = {
-  requestFreshes: async ({ lastModfiedAt }, { client, auth, visitInfo }) => {
+  requestFreshes: async ({ lastModfiedAt, hiddenModifiedAt }, { client, auth, visitInfo }) => {
     lastModfiedAt = Math.trunc(lastModfiedAt);
+    const hiddenMod = hiddenModifiedAt == null ? lastModfiedAt : Math.trunc(hiddenModifiedAt);
 
     try {
       if (
@@ -75,32 +76,49 @@ export const cmServerTsjrpcBaseRequestFreshes = {
       const freshComs = await db
         .select({ c: comSelector })
         .from(comDB)
-        .where(and(gt(comDB.m, lastModfiedAt), eq(comDB.isRemoved, Bool.False)));
+        .where(
+          and(gt(comDB.m, lastModfiedAt), eq(comDB.isRemoved, Bool.False), eq(comDB.hidden, Bool.False)),
+        );
 
-      const freshHiddenRemovedComs = await db
+      const freshHiddenComs = await db
         .select({ c: comSelector })
         .from(comDB)
-        .where(and(gt(comDB.m, lastModfiedAt), eq(comDB.isRemoved, Bool.True), eq(comDB.hidden, Bool.True)));
+        .where(and(gt(comDB.m, hiddenMod), eq(comDB.hidden, Bool.True)));
 
       const freshNormalRemovedComs = await db
         .select({ w: comDB.w, m: comDB.m })
         .from(comDB)
         .where(and(gt(comDB.m, lastModfiedAt), eq(comDB.isRemoved, Bool.True), eq(comDB.hidden, Bool.False)));
 
-      if (freshComs.length || freshHiddenRemovedComs.length || freshNormalRemovedComs.length) {
-        let maxMod = 0;
+      if (freshComs.length || freshHiddenComs.length || freshNormalRemovedComs.length) {
+        let normalMaxMod = 0;
+        let hiddenMaxMod = 0;
 
-        const coms: (IExportableCom | CmRemovedComStub)[] = [...freshComs, ...freshHiddenRemovedComs].map(it => {
-          maxMod = Math.max(maxMod, it.c.m);
+        const coms: (IExportableCom | CmRemovedComStub)[] = freshComs.map(it => {
+          normalMaxMod = Math.max(normalMaxMod, it.c.m);
           return it.c;
         });
 
+        freshHiddenComs.forEach(it => {
+          hiddenMaxMod = Math.max(hiddenMaxMod, it.c.m);
+          coms.push(it.c);
+        });
+
         freshNormalRemovedComs.forEach(({ w, m }) => {
-          maxMod = Math.max(maxMod, m);
+          normalMaxMod = Math.max(normalMaxMod, m);
           coms.push({ w, isRemoved: Bool.True });
         });
 
-        cmShareServerTsjrpcMethods.refreshComList({ coms, modifiedAt: maxMod }, client);
+        const maxMod = Math.max(normalMaxMod, hiddenMaxMod);
+
+        cmShareServerTsjrpcMethods.refreshComList(
+          {
+            coms,
+            modifiedAt: hiddenModifiedAt == null ? maxMod : normalMaxMod,
+            hiddenModifiedAt: hiddenModifiedAt == null ? maxMod : hiddenMaxMod,
+          },
+          client,
+        );
       }
     } catch (error) {
       console.error('requestFreshes freshComs failed', error);

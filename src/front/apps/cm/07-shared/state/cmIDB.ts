@@ -104,6 +104,7 @@ export interface CmIDBStorage {
   chordPack: ChordPack;
 
   lastModifiedAt: number;
+  hiddenLastModifiedAt: number;
 
   comCommentBlocks: ICmComCommentBlock[];
   localComCommentBlocks: ICmComCommentBlock[];
@@ -133,12 +134,16 @@ export interface CmIDBStorage {
 }
 
 class CmIDB extends DexieDB<CmIDBStorage> {
+  updateHiddenLastModifiedAt!: (modifiedAt: number) => Promise<void>;
+  resetHiddenLastModifiedAt!: () => Promise<void>;
+
   constructor() {
     super(
       'cm',
       {
         chordPack: [{}],
         lastModifiedAt: [0],
+        hiddenLastModifiedAt: [0],
         broadcastScreenConfigs: [() => [cmBroadcastDefaultConfig]],
 
         selectedComws: [null],
@@ -219,6 +224,33 @@ class CmIDB extends DexieDB<CmIDBStorage> {
     this.db.comAudioTrackMarks_v3.hook('updating', modifications => {
       if (checkIsObject(modifications)) cleanMarksHolder(modifications as MarksWithAudioPack);
     });
+
+    (async () => {
+      let hiddenModifiedLocal = await this.get.hiddenLastModifiedAt().catch(() => 0);
+      let timeout: TimeOut;
+
+      const update = (modifiedAt: number) => {
+        const { promise, resolve } = Promise.withResolvers<void>();
+        hiddenModifiedLocal = modifiedAt;
+
+        clearTimeout(timeout);
+        timeout = setTimeout(() => {
+          this.set
+            .hiddenLastModifiedAt(modifiedAt)
+            .then(() => resolve(undefined))
+            .catch(() => resolve(undefined));
+        }, 100);
+
+        return promise;
+      };
+
+      this.updateHiddenLastModifiedAt = async (modifiedAt: number) => {
+        if (!modifiedAt || hiddenModifiedLocal >= modifiedAt) return;
+        return update(modifiedAt);
+      };
+
+      this.resetHiddenLastModifiedAt = () => update(0);
+    })();
   }
 
   useAudioTrackMarks = (comw: CmComWid | nil) => {

@@ -5,10 +5,14 @@ import { cmTsjrpcClient } from './basic.tsjrpc.methods';
 export const cmInitialInvokes = () => {
   const getFreshes = async () => {
     const lastModfiedAt = await cmIDB.get.lastModifiedAt();
-    await cmTsjrpcClient.requestFreshes({ lastModfiedAt });
+    const hiddenModifiedAt = await cmIDB.get.hiddenLastModifiedAt();
+    await cmTsjrpcClient.requestFreshes({ lastModfiedAt, hiddenModifiedAt });
   };
 
-  soki.onBeforeAuthorizeEvent.listen(() => cmIDB.remove.lastModifiedAt());
+  soki.onBeforeAuthorizeEvent.listen(() => {
+    cmIDB.remove.lastModifiedAt();
+    cmIDB.remove.hiddenLastModifiedAt();
+  });
   soki.onAuthorizeEvent.listen(getFreshes);
 
   soki.listenOnConnectionOpenEvent(getFreshes);

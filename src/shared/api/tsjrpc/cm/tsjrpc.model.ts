@@ -5,7 +5,7 @@ import { CmOrigin } from 'shared/model/cm/mp3.model';
 
 export type CmTsjrpcModel = {
   /** TODO: lastModifiedAt - typo */
-  requestFreshes: (args: { lastModfiedAt: number }) => void;
+  requestFreshes: (args: { lastModfiedAt: number; hiddenModifiedAt?: number }) => void;
 
   exchangeFreshComCommentBlocks: (args: {
     modifiedComments: ICmComCommentBlock[];

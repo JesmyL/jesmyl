@@ -50,10 +50,12 @@ export const cmShareTsjrpcBaseClient = new (class CmShareTsjrpcBaseClient extend
           }
 
           if (isNumberingChanged) await refreshCmComwNumberDict();
-          updateMod(mod);
+
+          if (com.hidden) cmIDB.updateHiddenLastModifiedAt(mod);
+          else updateMod(mod);
         },
 
-        refreshComList: async ({ coms, modifiedAt }) => {
+        refreshComList: async ({ coms, modifiedAt, hiddenModifiedAt }) => {
           const removedComws = coms.filter(isRemovedComStub).map(com => com.w);
           const fullComs = coms.filter((com): com is IExportableCom => !isRemovedComStub(com));
           const hiddenComs = fullComs.filter(com => com.hidden === Bool.True);
@@ -91,6 +93,7 @@ export const cmShareTsjrpcBaseClient = new (class CmShareTsjrpcBaseClient extend
           cmIDB.db.coms.where({ isRemoved: 1 }).delete();
           if (hasMoved || hiddenComs.length) await refreshCmComwNumberDict();
           updateMod(modifiedAt);
+          cmIDB.updateHiddenLastModifiedAt(hiddenModifiedAt);
         },
 
         editedCat: async ({ cat }) => {

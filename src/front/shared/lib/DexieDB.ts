@@ -9,6 +9,8 @@ import { forEachObjectEntries, mapObjectEntries } from 'shared/utils/object.util
 
 const keyvalues = '%keyvalues%';
 
+export const wipeReloadGuard = { isActive: false };
+
 export type DexiedValueSetter<Store, K extends keyof Store, RetVal = void> = (
   value: Store[K] | ((val: Store[K]) => Store[K]),
 ) => RetVal;
@@ -57,7 +59,7 @@ export class DexieDB<Store> {
 
     this.db.on('versionchange', () => {
       this.db.close();
-      if (typeof window !== 'undefined') {
+      if (typeof window !== 'undefined' && !wipeReloadGuard.isActive) {
         window.location.reload();
       }
     });

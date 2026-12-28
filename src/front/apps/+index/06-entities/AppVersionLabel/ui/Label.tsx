@@ -15,6 +15,7 @@ import { randomOf } from 'shared/randoms';
 import { jversion } from 'shared/values';
 import { toast } from 'sonner';
 import { twMerge } from 'tailwind-merge';
+import { indexAppVersionLabelWipeAppData } from '../lib/wipe-app-data';
 
 const extVersionAtom = atom('', 'index:extVersion');
 
@@ -99,17 +100,17 @@ export const IndexAppVersionLabel = ({ className }: { className?: string }) => {
 
                 const clearCache = async () => {
                   try {
-                    await Promise.all(cacheNames.map(cacheName => caches.delete(cacheName)));
+                    await indexAppVersionLabelWipeAppData(cacheNames);
+                    await reloadSW();
                     window.location.reload();
-                  } catch (_error) {
-                    //
+                  } catch (error) {
+                    console.error('wipe app data failed', error);
                   }
 
                   setIsRefreshProcess(false);
                 };
 
                 clearCache();
-                reloadSW();
               }}
             />
           </>

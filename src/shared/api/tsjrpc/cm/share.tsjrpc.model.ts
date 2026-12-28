@@ -15,7 +15,11 @@ import { CmRemovedComStub } from 'shared/model/cm/com.model';
 
 export type CmShareTsjrpcModel = {
   editedCom: (args: { com: IExportableCom; mod: number }) => unknown;
-  refreshComList: (args: { coms: (IExportableCom | CmRemovedComStub)[]; modifiedAt: number }) => unknown;
+  refreshComList: (args: {
+    coms: (IExportableCom | CmRemovedComStub)[];
+    modifiedAt: number;
+    hiddenModifiedAt: number;
+  }) => unknown;
 
   editedCat: (args: { cat: IExportableCat }) => unknown;
   refreshCatList: (args: { cats: IExportableCat[]; modifiedAt: number; existCatws: CmCatWid[] }) => unknown;
