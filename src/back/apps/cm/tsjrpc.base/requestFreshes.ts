@@ -24,12 +24,14 @@ import {
   CmScheduleDayEventComwsPack,
   ComsInScheduleIntp,
   ICmComCommentBlock,
+  IExportableCom,
   ScheduleWidgetDayEventMi,
   ScheduleWidgetDayi,
   ScheduleWidgetWid,
 } from 'shared/api';
 import { CmTsjrpcModel } from 'shared/api/tsjrpc/cm/tsjrpc.model';
 import { Bool, Do } from 'shared/enums';
+import { CmRemovedComStub } from 'shared/model/cm/com.model';
 import { checkIsNotNil } from 'shared/utils/checkIs';
 import { objectLength, objectValues } from 'shared/utils/object.utils';
 import { takeUserAuthName } from 'shared/utils/user.utils';
@@ -64,23 +66,38 @@ export const cmServerTsjrpcBaseRequestFreshes = {
     }
 
     try {
+      const comSelector = makePgCheckedSelectExportableComSqlRaw({
+        am: PgCheckFieldMode.Remove,
+        amp: PgCheckFieldMode.Remove,
+        sc: PgCheckFieldMode.Remove,
+      });
+
       const freshComs = await db
-        .select({
-          c: makePgCheckedSelectExportableComSqlRaw({
-            am: PgCheckFieldMode.Remove,
-            amp: PgCheckFieldMode.Remove,
-            sc: PgCheckFieldMode.Remove,
-          }),
-        })
+        .select({ c: comSelector })
         .from(comDB)
         .where(and(gt(comDB.m, lastModfiedAt), eq(comDB.isRemoved, Bool.False)));
 
-      if (freshComs.length) {
+      const freshHiddenRemovedComs = await db
+        .select({ c: comSelector })
+        .from(comDB)
+        .where(and(gt(comDB.m, lastModfiedAt), eq(comDB.isRemoved, Bool.True), eq(comDB.hidden, Bool.True)));
+
+      const freshNormalRemovedComs = await db
+        .select({ w: comDB.w, m: comDB.m })
+        .from(comDB)
+        .where(and(gt(comDB.m, lastModfiedAt), eq(comDB.isRemoved, Bool.True), eq(comDB.hidden, Bool.False)));
+
+      if (freshComs.length || freshHiddenRemovedComs.length || freshNormalRemovedComs.length) {
         let maxMod = 0;
 
-        const coms = freshComs.map(it => {
+        const coms: (IExportableCom | CmRemovedComStub)[] = [...freshComs, ...freshHiddenRemovedComs].map(it => {
           maxMod = Math.max(maxMod, it.c.m);
           return it.c;
+        });
+
+        freshNormalRemovedComs.forEach(({ w, m }) => {
+          maxMod = Math.max(maxMod, m);
+          coms.push({ w, isRemoved: Bool.True });
         });
 
         cmShareServerTsjrpcMethods.refreshComList({ coms, modifiedAt: maxMod }, client);

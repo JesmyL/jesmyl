@@ -42,6 +42,10 @@ export class CmComBasic extends BaseNamed<IExportableCom> {
     return this.top.hidden === Bool.True;
   }
 
+  get isRemoved() {
+    return this.top.isRemoved === Bool.True;
+  }
+
   get texts() {
     return this.top.t;
   }

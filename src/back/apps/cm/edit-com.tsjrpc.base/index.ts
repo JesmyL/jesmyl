@@ -209,13 +209,28 @@ export const cmEditComServerTsjrpcBase = new (class CmEditCom extends TsjrpcBase
 
           const whereComw = eq(comDB.w, comw);
 
-          const [com] = await db.select({ n: comDB.n, is: comDB.isRemoved }).from(comDB).where(whereComw);
+          const [com] = await db.select({ n: comDB.n, m: comDB.m, is: comDB.isRemoved }).from(comDB).where(whereComw);
 
           if (!com) throw backLocaleError(BackLocaleKey.CmComUnknown);
           if (!com.is) throw backLocaleError(BackLocaleKey.CmComMustDeleteFirst);
 
           await dbDelete(comDB, whereComw);
           clearComSlideChangesDebounce(comw);
+          cmShareServerTsjrpcMethods.editedCom(
+            {
+              com: {
+                w: comw,
+                m: com.m,
+                n: com.n,
+                l: Langi.Ru,
+                t: [],
+                c: [],
+                isRemoved: Bool.True,
+              },
+              mod: com.m,
+            },
+            null,
+          );
 
           return { value: com.n, description: backLocaleError(BackLocaleKey.CmComDestroyed, { v: com.n }) };
         },

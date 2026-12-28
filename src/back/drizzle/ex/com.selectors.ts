@@ -41,7 +41,7 @@ export const makePgCheckedSelectExportableComSqlRaw = <Adds extends Parameters<t
     bpm: `=0`,
     p: `=0`,
 
-    isRemoved: PgCheckFieldMode.Remove,
+    isRemoved: `=${Bool.False}`,
     id: PgCheckFieldMode.Remove,
     visits: PgCheckFieldMode.Remove,
 

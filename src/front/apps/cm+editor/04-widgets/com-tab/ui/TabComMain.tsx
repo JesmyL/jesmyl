@@ -8,17 +8,16 @@ import { ChordVisibleVariant } from '#shared/model/cm/Cm.model';
 import { Dropdown } from '#shared/ui/dropdown/Dropdown';
 import { FullContent } from '#shared/ui/fullscreen-content/FullContent';
 import { LazyIcon } from '#shared/ui/the-icon/LazyIcon';
-import { TheIconButton } from '#shared/ui/the-icon/TheIconButton';
 import { WithAtom } from '#shared/ui/WithAtom';
 import { CmEditorTextCorrectMessages } from '$cm+editor/entities/text';
 import { CmEditorComEditBemoled } from '$cm+editor/features/ComEditBemoled';
 import { CmEditorComEditBpm } from '$cm+editor/features/ComEditBpm';
 import { CmEditorComEditHidden } from '$cm+editor/features/ComEditHidden';
 import { CmEditorComEditTransposition } from '$cm+editor/features/ComEditTransposition';
+import { CmEditorComRemove } from '$cm+editor/features/ComRemove';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { cmEditComClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
 import { useTextEeIncorrects } from '$cm+editor/shared/lib/useTextEeIncorrects';
-import { removedCompositionsAtom } from '$cm+editor/shared/state/com';
 import { TheCmCom } from '$cm/ext';
 import { useState } from 'react';
 import { makeRegExp } from 'regexpert';
@@ -137,58 +136,52 @@ export const CmEditorComTabMain = ({ ccom }: { ccom: EditableCom }) => {
           }
         />
       )}
+      <CmEditorComRemove
+        comw={ccom.wid}
+        name={ccom.name}
+        isHidden={ccom.isHidden}
+        isRemoved={ccom.isRemoved}
+      />
       {checkAccess(AccessRightRule.CmCom, CRUDOperation.D) && (
-        <>
-          <TheIconButton
-            icon="Delete01"
-            className="text-xKO"
-            confirm={<>{translateEditorBase(EditorLocaleKey.DeleteX, { x: ccom.name })}</>}
-            postfix={translateBase(BaseLocaleKey.Delete)}
-            onClick={() => {
-              removedCompositionsAtom.set(prev => ({ ...prev, [ccom.wid]: ccom.name }));
-              return cmEditComClientTsjrpcMethods.remove({ comw: ccom.wid });
-            }}
-          />
-          <WithAtom init={false}>
-            {openAtom => (
-              <>
-                <Button
-                  icon="Code"
-                  onClick={openAtom.do.toggle}
-                >
-                  {translateEditorBase(EditorLocaleKey.LookJSON)}
-                </Button>
-                <FullContent openAtom={openAtom}>
-                  {isOpen =>
-                    isOpen && (
-                      <>
-                        <div className="my-3">
-                          {translateBase(BaseLocaleKey.NumberSymbols, { n: JSON.stringify(ccom.top).length })}
-                        </div>
-                        <textarea
-                          className="size-full bg-x2!"
-                          onChange={emptyFunc}
-                          value={JSON
+        <WithAtom init={false}>
+          {openAtom => (
+            <>
+              <Button
+                icon="Code"
+                onClick={openAtom.do.toggle}
+              >
+                {translateEditorBase(EditorLocaleKey.LookJSON)}
+              </Button>
+              <FullContent openAtom={openAtom}>
+                {isOpen =>
+                  isOpen && (
+                    <>
+                      <div className="my-3">
+                        {translateBase(BaseLocaleKey.NumberSymbols, { n: JSON.stringify(ccom.top).length })}
+                      </div>
+                      <textarea
+                        className="size-full bg-x2!"
+                        onChange={emptyFunc}
+                        value={JSON
+                          //
+                          .stringify(
+                            ccom.top,
+                            (key, value) => (isNaN(+key) || !Array.isArray(value) ? value : JSON.stringify(value)),
+                            2,
+                          )
+                          .replace(
+                            makeRegExp('/\\[\\s*((?:[-"\\d,.[\\]]*|null|,|\\s)*)\\s*\\]/g'),
                             //
-                            .stringify(
-                              ccom.top,
-                              (key, value) => (isNaN(+key) || !Array.isArray(value) ? value : JSON.stringify(value)),
-                              2,
-                            )
-                            .replace(
-                              makeRegExp('/\\[\\s*((?:[-"\\d,.[\\]]*|null|,|\\s)*)\\s*\\]/g'),
-                              //
-                              all => all.replace(makeRegExp('/"/g'), ''),
-                            )}
-                        />
-                      </>
-                    )
-                  }
-                </FullContent>
-              </>
-            )}
-          </WithAtom>
-        </>
+                            all => all.replace(makeRegExp('/"/g'), ''),
+                          )}
+                      />
+                    </>
+                  )
+                }
+              </FullContent>
+            </>
+          )}
+        </WithAtom>
       )}
 
       {comNode}

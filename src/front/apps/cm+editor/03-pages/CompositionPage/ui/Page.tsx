@@ -20,6 +20,7 @@ import { cmEditorComTabScopes } from 'shared/const/cm/cmEditorComTabScopes';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { checkIsNaN } from 'shared/utils/checkIs';
 import { objectEntries } from 'shared/utils/object.utils';
+import { twMerge } from 'tailwind-merge';
 import { useCmEditorCompositionTrySendAudioMarks } from '../api/useCmComEditorTrySendAudioMarks';
 import { CmEditorCompositionBusyInfo } from './EditCompositionBusyInfo';
 
@@ -77,7 +78,7 @@ export const CmEditorCompositionPage = ({
 
   return (
     <StyledContainer
-      className="edit-composition"
+      className={twMerge('edit-composition', ccom.isRemoved && 'com-removed')}
       headTitle={
         <>
           #{<CmComNumber comw={ccom.wid} />} {ccom.name}
@@ -157,6 +158,10 @@ export const CmEditorCompositionPage = ({
 const StyledOutlet = styled.div``;
 
 const StyledContainer = styled(PageCmEditorContainer)`
+  &.com-removed .header > a .pointer {
+    color: var(--color-xKO);
+  }
+
   &:has(.com-editors-busy) ${StyledOutlet} {
     opacity: 0.3;
   }

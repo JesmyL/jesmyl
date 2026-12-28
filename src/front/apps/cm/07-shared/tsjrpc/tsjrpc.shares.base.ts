@@ -3,9 +3,10 @@ import { TsjrpcBaseClient } from '#basis/tsjrpc/TsjrpcBase.client';
 import { cmComAudioPlayerShowCachedTracksToast } from '$cm/entities/com-audio-player';
 import { cmComCommentRegisteredAltKeysAtom } from '$cm/entities/com-comment';
 import { cmComFavoriteComwsAtom, cmComTopToolsAtom } from '$cm/entities/index';
-import { ComsInSchEventComwsPack, ScheduleWidgetWid } from 'shared/api';
+import { ComsInSchEventComwsPack, IExportableCom, ScheduleWidgetWid } from 'shared/api';
 import { CmShareTsjrpcModel } from 'shared/api/tsjrpc/cm/share.tsjrpc.model';
 import { cmComChordsErrorDict } from 'shared/model/cm/chords';
+import { CmRemovedComStub } from 'shared/model/cm/com.model';
 import { Bool } from 'shared/enums';
 import { extractNumber, itInvokeIt, itNumSort } from 'shared/utils';
 import { mapObjectEntries, objectValues } from 'shared/utils/object.utils';
@@ -13,6 +14,9 @@ import { cmIDB } from '../state/cmIDB';
 import { refreshCmComwNumberDict } from '../state/cmComwNumberDict';
 
 const updateMod = (mod: number) => cmIDB.updateLastModifiedAt(mod);
+
+const isRemovedComStub = (com: IExportableCom | CmRemovedComStub): com is CmRemovedComStub =>
+  com.isRemoved === Bool.True && com.hidden !== Bool.True;
 
 export const cmShareTsjrpcBaseClient = new (class CmShareTsjrpcBaseClient extends TsjrpcBaseClient<CmShareTsjrpcModel> {
   constructor() {
@@ -22,30 +26,49 @@ export const cmShareTsjrpcBaseClient = new (class CmShareTsjrpcBaseClient extend
         editedCom: async ({ com, mod }) => {
           delete cmComChordsErrorDict[com.w];
 
-          let isMoved = false;
+          let isNumberingChanged = false;
 
           if (com.isRemoved) {
-            await cmIDB.db.coms.where('w').equals(com.w).delete();
-            await cmIDB.db.hiddenComs.where('w').equals(com.w).delete();
+            if (com.hidden === Bool.True) {
+              await cmIDB.db.hiddenComs.put(com);
+              await cmIDB.db.coms.where('w').equals(com.w).delete();
+            } else {
+              await cmIDB.db.coms.where('w').equals(com.w).delete();
+              await cmIDB.db.hiddenComs.where('w').equals(com.w).delete();
+            }
+
+            isNumberingChanged = true;
           } else if (com.hidden === Bool.True) {
             await cmIDB.db.hiddenComs.put(com);
-            isMoved = (await cmIDB.db.coms.where('w').equals(com.w).delete()) > 0;
+            isNumberingChanged =
+              (await cmIDB.db.coms.where('w').equals(com.w).delete()) > 0 || com.isRemoved === Bool.False;
           } else {
+            const isNewCom = (await cmIDB.db.coms.where('w').equals(com.w).count()) === 0;
+
             await cmIDB.db.coms.put(com);
-            isMoved = (await cmIDB.db.hiddenComs.where('w').equals(com.w).delete()) > 0;
+            isNumberingChanged = isNewCom || (await cmIDB.db.hiddenComs.where('w').equals(com.w).delete()) > 0;
           }
 
-          if (isMoved) await refreshCmComwNumberDict();
+          if (isNumberingChanged) await refreshCmComwNumberDict();
           updateMod(mod);
         },
 
         refreshComList: async ({ coms, modifiedAt }) => {
-          const hiddenComs = coms.filter(com => com.hidden === Bool.True);
-          const normalComs = coms.filter(com => com.hidden !== Bool.True);
+          const removedComws = coms.filter(isRemovedComStub).map(com => com.w);
+          const fullComs = coms.filter((com): com is IExportableCom => !isRemovedComStub(com));
+          const hiddenComs = fullComs.filter(com => com.hidden === Bool.True);
+          const normalComs = fullComs.filter(com => com.hidden !== Bool.True);
 
           coms.forEach(com => delete cmComChordsErrorDict[com.w]);
 
           let hasMoved = false;
+
+          if (removedComws.length) {
+            const isComsDeleted = (await cmIDB.db.coms.where('w').anyOf(removedComws).delete()) > 0;
+            const isHiddenComsDeleted = (await cmIDB.db.hiddenComs.where('w').anyOf(removedComws).delete()) > 0;
+
+            hasMoved = isComsDeleted || isHiddenComsDeleted;
+          }
 
           if (normalComs.length) {
             await cmIDB.db.coms.bulkPut(normalComs);
@@ -53,7 +76,7 @@ export const cmShareTsjrpcBaseClient = new (class CmShareTsjrpcBaseClient extend
               (await cmIDB.db.hiddenComs
                 .where('w')
                 .anyOf(normalComs.map(com => com.w))
-                .delete()) > 0;
+                .delete()) > 0 || hasMoved;
           }
 
           if (hiddenComs.length) {
@@ -66,8 +89,7 @@ export const cmShareTsjrpcBaseClient = new (class CmShareTsjrpcBaseClient extend
           }
 
           cmIDB.db.coms.where({ isRemoved: 1 }).delete();
-          cmIDB.db.hiddenComs.where({ isRemoved: 1 }).delete();
-          if (hasMoved) await refreshCmComwNumberDict();
+          if (hasMoved || hiddenComs.length) await refreshCmComwNumberDict();
           updateMod(modifiedAt);
         },
 

@@ -7,7 +7,10 @@
 
 - Колонка `hidden` (`smallint`, как `isRemoved`, по умолчанию `Bool.False`) в Drizzle-таблице `coms` (`src/back/drizzle/schema/com.ts`); миграция `0041_gifted_doorman.sql`.
 - На фронте скрытые песни (`com.hidden === Bool.True`) направляются в ОТДЕЛЬНУЮ Dexie-таблицу `hiddenComs` базы `cmIDB` (`src/front/apps/cm/07-shared/state/cmIDB.ts`, версия 11: `hiddenComs: '++w, isRemoved'`).
-- Маршрутизация — в `refreshComList` и `editedCom` (`src/front/apps/cm/07-shared/tsjrpc/tsjrpc.shares.base.ts`): `put`/`bulkPut` в нужную таблицу плюс кросс-удаление того же `w` из другой; чистка `isRemoved` идёт в обеих таблицах (`coms` и `hiddenComs`). Песня никогда не существует в обеих таблицах одновременно.
+- Маршрутизация — в `refreshComList` и `editedCom` (`src/front/apps/cm/07-shared/tsjrpc/tsjrpc.shares.base.ts`): `put`/`bulkPut` в нужную таблицу плюс кросс-удаление того же `w` из другой; песня никогда не существует в обеих таблицах одновременно.
+- Скрытая песня с `isRemoved` (`hidden === Bool.True` и `isRemoved === Bool.True`) НЕ исчезает: она остаётся в `hiddenComs` с `isRemoved = 1`, не удаляется из таблицы `hiddenComs` при чистке `isRemoved` (чистка идёт только в `coms` в `refreshComList`) и остаётся видимой/редактируемой. Обычная (не скрытая) песня с `isRemoved` удаляется из обеих таблиц (`coms` и `hiddenComs`).
+- Сервер доставляет свежие комы (`requestFreshes`, `src/back/apps/cm/tsjrpc.base/requestFreshes.ts`) по трём выборкам: обычные не удалённые (`isRemoved = False`) — полными; скрытые удалённые (`isRemoved = True` и `hidden = True`) — полными (в `hiddenComs`); обычные удалённые (`isRemoved = True` и `hidden = False`) — минимальными заглушками `{ w, isRemoved: 1 }`. Экспортируемые комы (`src/back/drizzle/ex/com.selectors.ts`) включают `isRemoved` только при `True` (как и `hidden`); поэтому и свежие доставки, и broadcasts `editedCom` несут `isRemoved` для удалённых песен. В `refreshComList` заглушка обычного удалённого удаляет свой `w` из обеих таблиц (`coms` и `hiddenComs`), не записываясь в них; скрытые удалённые приходят полными и попадают в `hiddenComs`. Офлайн-клиент сходится к серверу за счёт доставки удалённых.
+- `destroy` (`src/back/apps/cm/edit-com.tsjrpc.base/index.ts`) после физического удаления строки шлёт фронту `editedCom`-заглушку с `isRemoved = True` без `hidden`, чтобы фронт удалил строку из обеих таблиц (`coms` и `hiddenComs`).
 - Данные скрытых песен приходят на ВСЕ устройства в общем обновлении — это осознанное решение; гейтится только UI, а не доставка данных.
 
 ## Право доступа
@@ -23,6 +26,9 @@
 - Переключение — RPC `changeHidden` (`modifyCom` с гейтом `[AccessRightRule.CmHiddenComs, CRUDOperation.C]` на сервере, `src/back/apps/cm/edit-com.tsjrpc.base/index.ts`).
 - При клике по checkbox «Скрытая» значение не меняется сразу — открывается диалог подтверждения; только после подтверждения отправляется RPC `changeHidden`, «Отмена»/закрытие оставляет значение прежним.
 - Тексты подтверждения по направлению: «Скрыть песню "$n"?» при скрытии и «Вернуть песню "$n" в общий доступ?» при возврате в общий доступ (ключи локалей редактора, все 4 языка).
+- Удалённая песня (`isRemoved === Bool.True`) остаётся доступной для редактирования; в редакторе вместо кнопки «Удалить» показывается кнопка «Восстановить» (ключ `EditorLocaleKey.CmComeBack`, иконка `MapsRefresh`), гейт `AccessRightRule.CmCom` + `CRUDOperation.C`, RPC `bringBackToLife` (`src/front/apps/cm+editor/05-features/ComRemove/`).
+- Удаление скрытой песни не открывает полноэкранное состояние «Удалена» (`removedCompositionsAtom` не заполняется для скрытых песен): редактор остаётся открытым, а кнопка после прихода `editedCom` переключается на «Восстановить». Для обычных (не скрытых) песен полноэкранное «Удалена» с кнопкой «Вернуть» работает как прежде.
+- У удалённой (на практике скрытой) песни в хедере страницы редактора красным (гамма xKO) выделены стрелка назад и заголовок (#номер + название).
 
 ## Список «Скрытые песни»
 
@@ -31,6 +37,7 @@
 - Видимость: только держателям `R` и только при наличии скрытых песен (`useCmCatList` в `src/front/apps/cm/06-entities/cat/state/useCats.ts`: `cat.isHidden ? canViewHidden && hiddenComs.length > 0 : ...`).
 - Страница гейтится правом `R`: прямая навигация на `-11` без `R`-права отдаёт заглушку (гейт добавляется отдельной задачей, Phase 3).
 - `comws` списка читаются из `hiddenComs` (`useCmCatComws`), имена/тексты/поиск на странице — тоже из `hiddenComs` (`useCmComIComList`, `CmComListSearchFilterInput` с `isHidden`).
+- Скрытые удалённые песни (`hidden` + `isRemoved`) остаются в `hiddenComs` и видны на `/cm/li/cat/-11` как обычные скрытые (без особой визуальной пометки).
 
 ## Обычные списки и хуки
 
@@ -42,7 +49,8 @@
 
 - У скрытых песен СВОЯ нумерация — позиция среди скрытых по `w`, с 1, БЕЗ легаси-поправки песенника (`takeCorrectComNumber` +1 после 403/665 не применяется).
 - Обычная нумерация исключает скрытые.
-- Реализация: `takeComwTiny` (`src/back/apps/cm/com.tiny.ts`, `eq(comDB.hidden, hidden)`; для скрытых `i = count`, для обычных `takeCorrectComNumber(count)`), `cmComwListLazyInit` (`cmIDB.ts`, номера обычных с поправкой, скрытых — `i + 1`) и `useComNumber` (`src/front/apps/cm/07-shared/lib/useComNumbers.ts`).
+- Нумерация скрытых исключает удалённые (`isRemoved`): сервер `takeComwTiny` считает только строки с `isRemoved = False` и `hidden = hidden` при `w < comw`, и фронт совпадает с ним — в `cmComwNumberDict` (`src/front/apps/cm/07-shared/state/cmComwNumberDict.ts`) счётчик скрытых не увеличивается на удалённых строках, а `useComNumber` (`src/front/apps/cm/07-shared/lib/useComNumbers.ts`) считает не-удалённые скрытые строки с `w < comw` плюс 1.
+- Реализация: `takeComwTiny` (`src/back/apps/cm/com.tiny.ts`, `eq(comDB.hidden, hidden)`; для скрытых `i = count`, для обычных `takeCorrectComNumber(count)`), `cmComwListLazyInit` (`src/front/apps/cm/07-shared/state/cmComwNumberDict.ts`, номера обычных с поправкой, скрытых — `i + 1`) и `useComNumber` (`src/front/apps/cm/07-shared/lib/useComNumbers.ts`).
 - Номер скрытой песни везде выводится ПОДЧЁРКНУТЫМ: `CmComNumber` (`src/front/apps/cm/06-entities/com/ui/ComNumber.tsx`) проверяет `cmIDB.tb.hiddenComs` и оборачивает номер в `<span className="underline">` (строки лиц, страница песни).
 
 ## Поиск
@@ -62,7 +70,12 @@
 ## Проверка
 
 - [ ] Песня с `hidden` лежит только в `hiddenComs`; одновременного нахождения в `coms` и `hiddenComs` нет (кросс-удаление в `refreshComList`/`editedCom`).
-- [ ] Удалённые (`isRemoved`) чистятся в обеих таблицах.
+- [ ] Скрытая удалённая песня (`hidden` + `isRemoved`) остаётся в `hiddenComs` с `isRemoved = 1` и видна в списке `/cm/li/cat/-11`; чистка `isRemoved` при `refreshComList` идёт только в `coms`.
+- [ ] Обычная (не скрытая) удалённая песня удаляется из обеих таблиц (`coms` и `hiddenComs`).
+- [ ] Сервер в свежих данных (`requestFreshes`) доставляет обычные удалённые песни заглушками `{ w, isRemoved: 1 }` (фронт в `refreshComList` удаляет их `w` из обеих таблиц), а скрытые удалённые — полными (`hidden` + `isRemoved`) в `hiddenComs`; экспортируемые комы несут `isRemoved` только при `True`; `destroy` шлёт `editedCom`-заглушку без `hidden`, удаляющую строку из обеих таблиц.
+- [ ] Пересборка нумерации (`refreshCmComwNumberDict`) срабатывает при удалении/восстановлении как обычных (включая вставку ранее отсутствующего `w`), так и скрытых песен.
+- [ ] В редакторе у удалённой песни вместо «Удалить» кнопка «Восстановить» (`AccessRightRule.CmCom` + `CRUDOperation.C`); удаление скрытой песни не открывает полноэкранное «Удалена».
+- [ ] Нумерация скрытых на фронте исключает удалённые и совпадает с `takeComwTiny`.
 - [ ] `changeHidden` на сервере гейтится `CmHiddenComs` + `CRUDOperation.C`; checkbox виден только при том же праве.
 - [ ] Категория «Скрытые песни» (`w = -11`) видна только при праве `R` и наличии скрытых песен, последняя в списке.
 - [ ] Страница `/cm/li/cat/-11` без `R`-права недоступна (заглушка гейта).
