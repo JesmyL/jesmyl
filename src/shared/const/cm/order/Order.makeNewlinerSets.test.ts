@@ -67,7 +67,7 @@ describe('CmComOrder.makeNewlinerSets with rp', () => {
     expect(blockB[0].lines).toEqual(['Общая', 'строка текст']);
   });
 
-  it('pins an rp-replaced line with an empty own split under both clean keys', () => {
+  it('carries the configured original-text split to rp-replaced lines under both clean keys', () => {
     const com = makeCom(
       ['общая строка текст', 'общая строка текст', 'общая строка текст'],
       [['/строка/', 'фраза', 'o=2;3&t=12d']],
@@ -79,9 +79,9 @@ describe('CmComOrder.makeNewlinerSets with rp', () => {
     const blockC = slidesOf(slides, 3);
 
     expect(blockB).toHaveLength(1);
-    expect(blockB[0].lines).toEqual(['Общая фраза текст']);
+    expect(blockB[0].lines).toEqual(['Общая', 'фраза текст']);
     expect(blockC).toHaveLength(1);
-    expect(blockC[0].lines).toEqual(['Общая фраза текст']);
+    expect(blockC[0].lines).toEqual(['Общая', 'фраза текст']);
   });
 
   it('pins the original clean key with the empty split of a replaced line without own config', () => {
@@ -120,7 +120,7 @@ describe('CmComOrder.makeNewlinerSets with rp', () => {
     expect(slidesOf(slides, 3)[0].lines).toEqual(['Общая строка текст']);
   });
 
-  it('keeps an rp-replaced line without own split unsplit when its words change', () => {
+  it('carries the original split to an rp-replaced line even when its word count changes', () => {
     const com = makeCom(
       ['общая строка текст', 'общая строка текст'],
       [['/строка/', 'строка новая', 'o=2&t=12d']],
@@ -134,7 +134,31 @@ describe('CmComOrder.makeNewlinerSets with rp', () => {
     expect(blockA).toHaveLength(1);
     expect(blockA[0].lines).toEqual(['Общая', 'строка текст']);
     expect(blockB).toHaveLength(1);
-    expect(blockB[0].lines).toEqual(['Общая строка новая текст']);
+    expect(blockB[0].lines).toEqual(['Общая', 'строка новая текст']);
+  });
+
+  it('matches the original line by totalLinei when the coordinate lookup misses', () => {
+    const com = makeCom(
+      ['общая строка текст', 'общая строка текст'],
+      [['/строка/', 'фраза', 'o=2&t=12d']],
+      [{ 1: '2' }],
+    );
+    const lines = com.makeExpandLines(TextCase.AsIs, { scope: CmComTextReplacementScope.TrackSlides, tail: tail12d });
+    const originalLines = com
+      .makeExpandLines(TextCase.AsIs)
+      .map(originalLine =>
+        (originalLine.ord.wid as number) === 2 ? { ...originalLine, ord: lines[0].ord } : originalLine,
+      );
+    const lineSets = takeCmComNewlinerLineSets(com, [0], lines, originalLines);
+
+    const setsOf = (ordw: number) => {
+      const line = lines.find(line => (line.ord.wid as number) === ordw);
+      if (!line) throw 'line not found';
+      return lineSets.get(line)?.currentSet;
+    };
+
+    expect(setsOf(2)?.size).toBeGreaterThan(0);
+    expect(setsOf(2)).toEqual(setsOf(1));
   });
 });
 

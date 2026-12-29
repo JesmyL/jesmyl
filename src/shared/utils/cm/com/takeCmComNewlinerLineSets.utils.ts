@@ -1,4 +1,4 @@
-import type { CmComLineText, CmComNewlinerLineTextSetHolder } from 'shared/api';
+import type { CmComNewlinerLineTextSetHolder } from 'shared/api';
 import type { CmComOrder } from 'shared/const/cm/order/Order';
 import type { CmBroadcastSlideLine } from 'shared/model/cm/broadcast';
 
@@ -14,9 +14,12 @@ export const takeCmComNewlinerLineSets = (
   com.newlinerSetHolder = {};
 
   try {
-    const originalLineByKey = new Map<string, CmComLineText>();
-    originalExpandLines?.forEach(({ ord, linei, repeati, line }) => {
-      originalLineByKey.set(`${ord.wid}:${linei}:${repeati}`, line);
+    const originalLineByKey = new Map<string, CmBroadcastSlideLine>();
+    const originalLineByTotalLinei = new Map<number, CmBroadcastSlideLine>();
+    originalExpandLines?.forEach(originalLine => {
+      const { ord, linei, repeati, totalLinei } = originalLine;
+      originalLineByKey.set(`${ord.wid}:${linei}:${repeati}`, originalLine);
+      originalLineByTotalLinei.set(totalLinei, originalLine);
     });
 
     const lineSets = new Map<CmBroadcastSlideLine, CmComNewlinerLineSets>();
@@ -33,7 +36,8 @@ export const takeCmComNewlinerLineSets = (
           expandLine.line,
           linei,
           repeati,
-          originalLineByKey.get(`${ord.wid}:${linei}:${repeati}`),
+          originalLineByKey.get(`${ord.wid}:${linei}:${repeati}`) ??
+            originalLineByTotalLinei.get(expandLine.totalLinei),
         ),
       );
     });

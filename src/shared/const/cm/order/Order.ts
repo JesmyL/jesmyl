@@ -12,6 +12,7 @@ import {
   SpecialOrderRepeats,
 } from 'shared/api';
 import { defaultTextCase } from 'shared/const/textCase';
+import type { CmBroadcastSlideLine } from 'shared/model/cm/broadcast';
 import { TextCase } from 'shared/model/common';
 import { checkIsNil, checkIsNotNil, checkIsNumber, checkIsObject } from 'shared/utils/checkIs';
 import { makeCmComClearLineText } from 'shared/utils/cm/com/const';
@@ -312,22 +313,33 @@ export class CmComOrder extends CmComOrderWidClass<CmComOrder> {
     line: CmComLineText,
     linei: CmComLinei,
     repeati: CmComNewlinerRepeati,
-    originalLine?: CmComLineText | nil,
+    originalLine?: CmBroadcastSlideLine | nil,
   ) => {
     const setHolder = this.com.newlinerSetHolder;
-    const ownSet = cmComNewlinerLineConfigToSet(
-      (this.com.top.nl?.[nameSpaceiVariants[0]] ?? this.com.top.nl?.[nameSpaceiVariants[1]])?.[this.wid],
-      linei,
-      repeati,
-    );
+    const configSpace = this.com.top.nl?.[nameSpaceiVariants[0]] ?? this.com.top.nl?.[nameSpaceiVariants[1]];
+    const ownSet = cmComNewlinerLineConfigToSet(configSpace?.[this.wid], linei, repeati);
     let firstSet;
     let currentSet = ownSet;
 
     const upperLine = makeCmComClearLineText(line);
-    const origUpperLine = originalLine == null ? null : makeCmComClearLineText(originalLine);
+    const origUpperLine = originalLine == null ? null : makeCmComClearLineText(originalLine.line);
 
-    setHolder[upperLine] ??= ownSet;
-    if (origUpperLine != null) setHolder[origUpperLine] ??= ownSet;
+    // Разбивка оригинальной строки считается до записей в держатель, чтобы не закрепить за ключами пустой набор (уточнение пользователя, 2026-12-28).
+    const origOwnSet =
+      originalLine == null
+        ? null
+        : cmComNewlinerLineConfigToSet(configSpace?.[originalLine.ord.wid], originalLine.linei, originalLine.repeati);
+    const sharedOrigSet = origUpperLine == null ? null : setHolder[origUpperLine];
+    const carriedSet = ownSet.size
+      ? ownSet
+      : origOwnSet?.size
+        ? origOwnSet
+        : sharedOrigSet instanceof Set && sharedOrigSet.size
+          ? sharedOrigSet
+          : ownSet;
+
+    setHolder[upperLine] ??= carriedSet;
+    if (origUpperLine != null) setHolder[origUpperLine] ??= carriedSet;
 
     if (!ownSet.size) {
       const holdSet = setHolder[upperLine];
