@@ -1,3 +1,4 @@
+import { Skeleton } from '#shared/components';
 import { FullContent } from '#shared/ui/fullscreen-content/FullContent';
 import { BottomPopup } from '#shared/ui/popup/bottom-popup/BottomPopup';
 import { DocTitle } from '#shared/ui/tags/DocTitle';
@@ -10,6 +11,7 @@ import {
   useCmComCurrentComPackContext,
   useCmComInterpretationSchw,
   useCmComLastOpenComw,
+  useCmComNotFoundShown,
 } from '$cm/entities/com';
 import { cmComAudioPlayerPlaySrcAtom, isCmComAudioPlayerOpenMoversAtom } from '$cm/entities/com-audio-player';
 import { cmComCommentRedactOrdSelectorIdAtom } from '$cm/entities/com-comment';
@@ -34,6 +36,7 @@ export function TheCmComComposition() {
   const [isOpenTools, setIsOpenTools] = useState(false);
 
   const comw = useCmComLastOpenComw();
+  const isNotFoundShown = useCmComNotFoundShown(comw);
   const ccom = useCmCom(comw, useCmComInterpretationSchw());
   const { laterComws, comListRef } = useCmComCompositionControls(ccom);
   const chordVisibleVariant = useAtomValue(cmComChordVisibleVariantAtom);
@@ -44,7 +47,7 @@ export function TheCmComComposition() {
 
   useCmComCommentConstructorListenChanges();
 
-  if (checkIsNil(ccom)) return <CmComNotFoundPage />;
+  if (checkIsNil(ccom)) return isNotFoundShown ? <CmComNotFoundPage /> : <Skeleton className="full-size" />;
 
   return (
     <StyledCmComCompositionContainer
