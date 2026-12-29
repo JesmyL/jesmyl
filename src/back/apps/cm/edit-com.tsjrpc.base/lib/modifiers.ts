@@ -19,7 +19,7 @@ import { CmComWid, IExportableCom } from 'shared/api';
 import { checkIsNowInCurrentDay } from 'shared/const/ms';
 import { Bool } from 'shared/enums';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
-import { checkIsString } from 'shared/utils/checkIs';
+import { checkIsNotNil, checkIsString } from 'shared/utils/checkIs';
 import { checkIsEq } from 'shared/utils/checkIsEq';
 import { deepClone } from 'shared/utils/clone';
 import { makeStoredCmComSlideChanges } from 'shared/utils/cm/com/makeStoredCmComSlideChanges.utils';
@@ -83,6 +83,8 @@ export const modifyCom =
       comUpdates[key as never] = value as never;
       resetComwTiny({ w: props.comw }, key);
     });
+
+    if (checkIsNotNil(comUpdates.m)) com.m = comUpdates.m;
 
     delete comUpdates.amp;
     if (comUpdates.sc) comUpdates.sc = makeStoredCmComSlideChanges(comUpdates.sc);

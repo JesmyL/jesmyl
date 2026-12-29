@@ -14,6 +14,10 @@ export const useCmComAllWidList = () => {
   const icoms = useCmComAllIComList();
   return useMemo(() => icoms?.map(it => it.w) ?? [], [icoms]);
 };
+export const useCmComAllWidListByMod = () => {
+  const icoms = useCmComAllIComList();
+  return useMemo(() => [...(icoms ?? [])].sort((a, b) => b.m - a.m).map(it => it.w), [icoms]);
+};
 
 export const useCmComIComList = (comwsList?: CmComWid[] | nil) => {
   const { checkAccess, isPending: isAccessRightsPending } = useCheckUserAccessRightsState();

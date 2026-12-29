@@ -1,7 +1,8 @@
 import { BottomPopup } from '#shared/ui/popup/bottom-popup/BottomPopup';
 import { CmEditorComListEditMore } from '$cm+editor/features/com';
 import { CmEditorSmartSearchFilterSelector } from '$cm+editor/shared/ui/CmEditorSmartSearchFilterSelector';
-import { CmComWithComListSearchFilterInput, useCmComAllWidList } from '$cm/ext';
+import { CmComWithComListSearchFilterInput } from '$cm/ext';
+import { useCmComAllWidListByMod } from '$cm/entities/com';
 import { Atom, atom } from 'atomaric';
 import { useRef, useState } from 'react';
 import { CmEditorCompositionsPageContent } from './CompositionsPageContent';
@@ -11,7 +12,7 @@ let termAtom: Atom<string>;
 export const CmEditorCompositionsPage = () => {
   termAtom ??= atom('');
 
-  const comws = useCmComAllWidList();
+  const comws = useCmComAllWidListByMod();
   const [isOpenMorePopup, setIsOpenMorePopup] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
 

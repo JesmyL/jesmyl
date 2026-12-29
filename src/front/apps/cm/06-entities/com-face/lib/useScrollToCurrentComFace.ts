@@ -1,5 +1,7 @@
+import { addEventListenerPipe, hookEffectPipe } from '#shared/lib/hookEffectPipe';
 import { findElementScrollParent } from '#shared/lib/utils';
 import { RefObject, useEffect } from 'react';
+import { emptyFunc } from 'shared/utils';
 import { cmComFaceCurrentComwIdPrefix } from '../const/ids';
 import { CmComFaceListProps } from '../model/model';
 import { useCmComFaceCurrentComw } from './useCurrentComw';
@@ -28,11 +30,13 @@ export const useCmComFaceScrollToCurrentComFace = (
     const comwi = props.list.findIndex(com => com.w === currentComw);
     if (comwi < 0) return;
 
+    let onUnmount = emptyFunc;
+
     /**
      * The slice is empty until the limits effect re-renders it, so before the rows mount the only differing ancestor
      * may be a non-scrollable wrapper: the scroll parent is resolved below, once the real scroller overflows.
      */
-    let container: Element | nil = null;
+    let container: HTMLElement | nil = null;
     /** The pre-position is a one-shot: it waits until both the scroll parent and the mounted rows are known. */
     let isPrePositioned = false;
 
@@ -60,11 +64,31 @@ export const useCmComFaceScrollToCurrentComFace = (
     let stableFrames = 0;
     let frameId = 0;
     let centredNode: Element | nil = null;
+    let isCancelled = false;
+
+    const cancelOnUserIntent = () => {
+      isCancelled = true;
+      cancelAnimationFrame(frameId);
+    };
 
     const confirmScroll = () => {
+      if (isCancelled) return;
+
       frame++;
 
-      if (!container && listNode.firstElementChild) container = findElementScrollParent(listNode);
+      if (!container && listNode.firstElementChild) {
+        container = findElementScrollParent(listNode);
+
+        if (container) {
+          onUnmount = hookEffectPipe()
+            .pipe(
+              addEventListenerPipe(container, 'wheel', cancelOnUserIntent),
+              addEventListenerPipe(container, 'touchstart', cancelOnUserIntent),
+              addEventListenerPipe(container, 'pointerdown', cancelOnUserIntent),
+            )
+            .effect();
+        }
+      }
 
       /**
        * Phase 1: pre-position instantly to the estimated offset, so the virtualized window mounts the target row.
@@ -141,7 +165,10 @@ export const useCmComFaceScrollToCurrentComFace = (
 
     frameId = requestAnimationFrame(confirmScroll);
 
-    return () => cancelAnimationFrame(frameId);
+    return () => {
+      cancelAnimationFrame(frameId);
+      onUnmount();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listRef, currentComw, props.isPutCcomFaceOff, props.titles, ...deps]);
 };
