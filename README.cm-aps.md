@@ -1,6 +1,6 @@
 # README.cm-aps.md
 
-Аппликатура в табе `/aps` редактора комов (`/cm/edit/coms/$comw/aps`, компонент `CmEditorTabChordApplications` в `src/front/apps/cm+editor/04-widgets/com-tab/ui/TabComChordApplications.tsx`): собственная аппликатура блока-ссылки, её разрыв и восстановление наследования.
+Аппликатура в табе `/aps` редактора песен (`/cm/edit/coms/$comw/aps`, компонент `CmEditorTabChordApplications` в `src/front/apps/cm+editor/04-widgets/com-tab/ui/TabComChordApplications.tsx`): собственная аппликатура блока-ссылки, её разрыв и восстановление наследования.
 Читай этот файл перед изменением кнопки у заголовка блока-ссылки, геттера `positions` (`src/shared/const/cm/order/Order.ts`) или методов `copyOwnApplikatura` / `removeOwnApplikatura` / `setPositionsLine` / `trimOverPositions`.
 
 ## Термины

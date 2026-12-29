@@ -1,6 +1,6 @@
 # README.cm-repeats.md
 
-Правила вкладки «Повторения» ком-редактора: выбор границ повтора по словам текста, флажок старт-повторений и повторение аккордных блоков.
+Правила вкладки «Повторения» редактора песен: выбор границ повтора по словам текста, флажок старт-повторений и повторение аккордных блоков.
 Читай этот файл перед изменением `src/front/apps/cm+editor/04-widgets/TabComRepeats/` — в первую очередь `ui/Tab.tsx`, `lib/takeCmEditorTabComRepeatsWordClass.utils.ts` и `lib/takeCmEditorTabComRepeatsBlockedPositions.utils.ts`.
 
 ## Выбор конечного слова

@@ -5,11 +5,11 @@
 
 ## Поверхность
 
-- Инструмент меню кома `MenuComToolName.ChordImages` («Аппликатура аккордов») — `CmComToolChordImages` (`src/front/apps/cm/06-entities/com-tool/ui/ChordImagesComTool.tsx`), открывается в `FullContent`.
-- Внутри: кнопка поиска (`TheIconButton` с иконкой `SearchFocus`) с полем `TextInput` для имени аккорда — при валидном имени сразу показывается `CmChordCard`; ниже `CmChordCardImageList` — список аппликатур всех использованных аккордов текущего кома (`useCmComLastOpenComw`, `useCmCom`).
-- Переключатель инструмента — `Dropdown` со значениями `ChordInstrument.Guitar` («Гитара», по умолчанию) и `ChordInstrument.Ukulele` («Укулеле»); выбранный инструмент передаётся и в карточку поиска, и в список кома.
+- Инструмент меню песни `MenuComToolName.ChordImages` («Аппликатура аккордов») — `CmComToolChordImages` (`src/front/apps/cm/06-entities/com-tool/ui/ChordImagesComTool.tsx`), открывается в `FullContent`.
+- Внутри: кнопка поиска (`TheIconButton` с иконкой `SearchFocus`) с полем `TextInput` для имени аккорда — при валидном имени сразу показывается `CmChordCard`; ниже `CmChordCardImageList` — список аппликатур всех использованных аккордов текущей песни (`useCmComLastOpenComw`, `useCmCom`).
+- Переключатель инструмента — `Dropdown` со значениями `ChordInstrument.Guitar` («Гитара», по умолчанию) и `ChordInstrument.Ukulele` («Укулеле»); выбранный инструмент передаётся и в карточку поиска, и в список песни.
 - Валидация имени аккорда в пикере — только `parseChordName` в try/catch (`checkIsChordName`): при ошибке парсинга выводится `BaseLocaleKey.InvalidChordName` с нормализованным именем. Regexp-предфильтр `correctBemoleChords` убран; `correctBemoleChordRegsLazy` (`src/shared/utils/cm/com/const.ts`) не тронут — им пользуется `checkIsChordLine` в `src/shared/utils/cm/com/chordLine.utils.ts`.
-- Пока пикер открыт, список аппликатур кома скрыт.
+- Пока пикер открыт, список аппликатур песни скрыт.
 
 ## Генерация
 
@@ -20,8 +20,8 @@
 - 45 джазовых псевдонимов в словаре качеств: `M7`, `Maj7`, `ma7`, `Δ`, `Δ7`, `M9`, `Δ9`, `^9`, `Maj9`, `M13`, `Δ13`, `^13`, `Maj13`, `Madd9`, `mi`, `mi7`, `°`, `o`, `°7`, `o7`, `ø`, `ø7`, `h`, `h7`, `ø9`, `h9`, `+5`, `+7`, `7+`, `aug7`, `mMaj7`, `mM7`, `mΔ`, `mΔ7`, `m/ma7`, `m/maj7`, `minMaj7`, `mMaj9`, `mM9`, `mΔ9`, `9+4`, `9#4`, `13+4`, `13#4`, `7#4`.
 - Регистр ключей качества чувствителен: `m` — минор, `M` — мажор (`Cm7` и `CM7` дают разные наборы интервалов).
 - Дефисные имена невалидны: дефис разделяет два разных аккорда, поэтому `D-7` парсер отклоняет.
-- Unicode-псевдонимы (`Δ`, `^`, `°`, `ø`) и `o`/`h`-сокращения понимает только парсер (`parseChordName`), но не regex валидации строк кома.
-- Regex строк кома (`const.ts`) принимает только проектную нотацию ключевого словаря: добавлены `alt7`/`7alt`, `maj7sus4`/`maj9sus4`, `mb6`/`m7b6`/`m9b6`, `7no5`/`9no5`/`13no5`, `add6`, `sus4/6`, `sus24`, `sus4add9`; `madd6` валиден через ключ словаря; голый `alt` и дефис остаются невалидными.
+- Unicode-псевдонимы (`Δ`, `^`, `°`, `ø`) и `o`/`h`-сокращения понимает только парсер (`parseChordName`), но не regex валидации строк песни.
+- Regex строк песни (`const.ts`) принимает только проектную нотацию ключевого словаря: добавлены `alt7`/`7alt`, `maj7sus4`/`maj9sus4`, `mb6`/`m7b6`/`m9b6`, `7no5`/`9no5`/`13no5`, `add6`, `sus4/6`, `sus24`, `sus4add9`; `madd6` валиден через ключ словаря; голый `alt` и дефис остаются невалидными.
 - Прежний захардкоженный `classicChordTracks` и параметр `classicTrack` удалены: курируемые аппликатуры больше не попадают в бандл.
 
 ## Дорожная карта дефолтных вариантов (`roadmap`)

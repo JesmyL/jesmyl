@@ -1,6 +1,6 @@
 # README.cm-editor-com-page.md
 
-Страница композиции редактора комов `/cm/edit/coms/$comw/$tab` — компонент `CmEditorCompositionPage` (`src/front/apps/cm+editor/03-pages/CompositionPage/ui/Page.tsx`).
+Страница композиции редактора песен `/cm/edit/coms/$comw/$tab` — компонент `CmEditorCompositionPage` (`src/front/apps/cm+editor/03-pages/CompositionPage/ui/Page.tsx`).
 Читай этот файл перед изменением поведения страницы при неизвестном id композиции.
 
 ## Неизвестный id композиции

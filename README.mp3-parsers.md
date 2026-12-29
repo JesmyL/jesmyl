@@ -1,6 +1,6 @@
 # README.mp3-parsers.md
 
-Разбор страниц mp3-сайтов для редактора комов: по ссылке на страницу бэкенд достаёт аудиоссылки и текст песни.
+Разбор страниц mp3-сайтов для редактора песен: по ссылке на страницу бэкенд достаёт аудиоссылки и текст песни.
 
 ## Конфигурация ссылок (`com-http-links.ts`)
 
@@ -74,7 +74,7 @@
 ## RPC `takeResourceMp3`
 
 - Метод объявлен в `src/back/apps/cm/editor.tsjrpc.base.ts` и принимает `{ src, deep? }`, возвращая `CmMp3PageResource` — `{ links, text }` из `src/shared/model/cm/mp3.model.ts`. Добавление необязательного поля `deep` в запрос не подняло версию RPC (правило версионирования TSJRPC: необязательное поле не ломает старые фронты).
-- Требует право чтения редактора комов: `throwIfNoUserAccessRight(auth, AccessRightRule.CmEditor, CRUDOperation.R)`.
+- Требует право чтения редактора песен: `throwIfNoUserAccessRight(auth, AccessRightRule.CmEditor, CRUDOperation.R)`.
 - Внутри вызывает `takeMp3Page(src, deep)`. Неизвестный или некорректный адрес, прямая аудио-ссылка, а также известный origin без парсера (`numLeadToHttpPages[key] = null`) дают `BackLocaleKey.CmMp3ResourceUnknown`, сбой загрузки/разбора — `BackLocaleKey.CmMp3PageFetchFailed`, ответ не `200` — `BackLocaleKey.ErrorWithNumber` с кодом ответа. Неизвестный origin (`src` с origin-ом вне `numLeadToHttpLinkData`) ошибкой не является — для него выполняется универсальный скан.
 
 ## Проверка
