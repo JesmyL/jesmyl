@@ -4,6 +4,7 @@ import { CmComTextReplacementRule } from 'shared/api';
 import { twMerge } from 'tailwind-merge';
 import { checkCmEditorComTabRpRuleHasErrors } from '../lib/checkRuleErrors';
 import { checkCmEditorComTabRpRuleParticipatesLine } from '../lib/checkRuleParticipatesLine';
+import { makeCmEditorComTabRpRuleDisplayView } from '../lib/namedRuleView';
 import { makeCmEditorComTabRpOptionsTitle } from '../lib/optionsTitle';
 import { makeCmEditorComTabRpOptions } from '../lib/parseOptions';
 import { CmEditorComTabRpLine } from '../lib/option.model';
@@ -18,9 +19,9 @@ type Props = {
   isCulprit: boolean;
   style: CSSProperties;
 };
-
 export const CmEditorComTabRpRuleRow = ({ ccom, rules, line, rule, rulei, isCulprit, style }: Props) => {
   const options = makeCmEditorComTabRpOptions(rule[2]);
+  const displayView = makeCmEditorComTabRpRuleDisplayView(rule, options);
   const isDisabled = typeof options !== 'string' && options.disabled;
   const isParticipating = checkCmEditorComTabRpRuleParticipatesLine(options, line);
   const hasErrors = isCulprit || checkCmEditorComTabRpRuleHasErrors(ccom, rules, rulei);
@@ -40,8 +41,8 @@ export const CmEditorComTabRpRuleRow = ({ ccom, rules, line, rule, rulei, isCulp
         className="min-w-0 pointer"
         onClick={() => cmEditorComTabRpOpenedRuleiAtom.set(rulei)}
       >
-        <div className="truncate">{rule[0]}</div>
-        <div className={twMerge('truncate', mutedClass)}>{rule[1]}</div>
+        <div className="truncate">{displayView.regExp}</div>
+        <div className={twMerge('truncate', mutedClass)}>{displayView.replaceTo}</div>
         <div className={twMerge('truncate text-[0.8em]', mutedClass)}>{makeCmEditorComTabRpOptionsTitle(options)}</div>
       </div>
     </div>

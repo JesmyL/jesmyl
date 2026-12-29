@@ -1,52 +1,50 @@
-import { translateEditorBase } from '#basis/locale';
-import { makeToastKOMoodConfig } from '#shared/ui/modal';
-import { StrRegExpFlag } from 'regexpert';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CmComTextReplacementRule } from 'shared/api';
-import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import {
   buildCmComTextReplacementRegExp,
+  insertCmComTextReplacementNamedGroups,
   makeCmComTextReplacementRegExp,
   orderCmComTextReplacementRegExpFlags,
+  parseCmComTextReplacementNamedPattern,
   splitCmComTextReplacementRegExp,
+  takeCmComTextReplacementBareNumericBackrefs,
+  takeCmComTextReplacementNamedBackrefsError,
+  takeCmComTextReplacementNamedGroups,
+  takeCmComTextReplacementUnusedNamedGroups,
 } from 'shared/utils/cm/com/textReplacement';
-import { toast } from 'sonner';
+import { makeCmEditorComTabRpRegExpRule } from './regExpRule';
+import { useCmEditorComTabRpRuleFlagToggle } from './useRpRuleFlagToggle';
 
 export const useCmEditorComTabRpRuleInputs = (
   rule: CmComTextReplacementRule,
+  namedGroupsRaw: string | null,
   onChange: (rule: CmComTextReplacementRule) => void,
 ) => {
-  const { pattern: defaultPattern, flags: rawFlags } = splitCmComTextReplacementRegExp(rule[0]);
+  const { pattern: storedPattern, flags: rawFlags } = splitCmComTextReplacementRegExp(rule[0]);
   const flags = orderCmComTextReplacementRegExpFlags(rawFlags);
-  const [pattern, setPattern] = useState(defaultPattern);
-  const error = makeCmComTextReplacementRegExp(buildCmComTextReplacementRegExp(pattern, flags)).error;
+  const namedGroups = takeCmComTextReplacementNamedGroups(namedGroupsRaw);
+  const displayPattern = insertCmComTextReplacementNamedGroups(storedPattern, namedGroups);
+  const [pattern, setPattern] = useState(displayPattern);
+  useEffect(() => setPattern(displayPattern), [displayPattern]);
+  const error =
+    makeCmComTextReplacementRegExp(buildCmComTextReplacementRegExp(pattern, flags)).error ??
+    takeCmComTextReplacementNamedBackrefsError(pattern, parseCmComTextReplacementNamedPattern(pattern).namedGroups);
 
-  const save = (nextPattern: string, nextFlags: string) => {
-    const { reg } = makeCmComTextReplacementRegExp(buildCmComTextReplacementRegExp(nextPattern, nextFlags));
-    if (reg) onChange([reg, rule[1], rule[2]]);
+  const onPatternChanged = (value: string) => {
+    const nextRule = makeCmEditorComTabRpRegExpRule(rule, value, flags);
+    if (nextRule) onChange(nextRule);
   };
-
+  const onFlagToggle = useCmEditorComTabRpRuleFlagToggle(rule, storedPattern, flags, onChange);
+  const bareNumericBackrefs = takeCmComTextReplacementBareNumericBackrefs(pattern, namedGroups);
+  const unusedNamedGroups = takeCmComTextReplacementUnusedNamedGroups(rule[1], namedGroups);
   return {
-    defaultPattern,
+    pattern,
     flags,
     error,
+    bareNumericBackrefs,
+    unusedNamedGroups,
     setPattern,
-    onPatternChanged: (value: string) => save(value, flags),
-    onFlagToggle: (flag: StrRegExpFlag) => {
-      if (flag === 'd') {
-        toast(translateEditorBase(EditorLocaleKey.CmRpRegExpFlagUnavailable), makeToastKOMoodConfig());
-        return;
-      }
-
-      const isSelect = !flags.includes(flag);
-      const conflictFlag = flag === 'u' ? 'v' : flag === 'v' ? 'u' : null;
-
-      if (isSelect && conflictFlag && flags.includes(conflictFlag)) {
-        toast(translateEditorBase(EditorLocaleKey.CmRpRegExpFlagsUVConflict), makeToastKOMoodConfig());
-        return;
-      }
-
-      save(defaultPattern, isSelect ? flags + flag : flags.replace(flag, ''));
-    },
+    onPatternChanged,
+    onFlagToggle,
   };
 };

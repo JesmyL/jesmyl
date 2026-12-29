@@ -80,6 +80,13 @@ describe('TheCmComOrder text replacement default', () => {
     expect(container.textContent).not.toContain('кот');
   });
 
+  it('applies rp rules to the raw text before the readable-text converter', () => {
+    const { container } = renderOrder(makeCom([rule('/^мой/g', 'твой', `o=${ordw}&s`)]));
+
+    expect(container.textContent).toContain('Твой');
+    expect(container.textContent).not.toContain('мой');
+  });
+
   it('renders raw text when the com has no rp rules', () => {
     const { container } = renderOrder(makeCom(null));
 

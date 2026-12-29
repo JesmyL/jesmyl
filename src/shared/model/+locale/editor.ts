@@ -243,6 +243,10 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CheckKey]: number;
   [EditorLocaleKey.CmRpLastIndex]: LocaleSimpleString;
   [EditorLocaleKey.CmRpAllowSymbols]: LocaleSimpleString;
+  [EditorLocaleKey.CmRpReplaceToHelpTitle]: LocaleSimpleString;
+  [EditorLocaleKey.CmRpRegExpHelpTitle]: LocaleSimpleString;
+  [EditorLocaleKey.CmRpBareNamedGroupRef]: StringTemplaterInterpolation<{ r: string; n: string }>;
+  [EditorLocaleKey.CmRpUnusedNamedGroupError]: StringTemplaterInterpolation<{ n: string }>;
   [EditorLocaleKey.CmEditorCreateOwnApplikatura]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorRemoveOwnApplikatura]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorLinkNoOwnApplikatura]: LocaleSimpleString;

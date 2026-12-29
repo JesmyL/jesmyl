@@ -56,7 +56,14 @@ describe('parseCmComTextReplacementOptions', () => {
       hasSimple: false,
       orderWids: new Map([[1, 0]]),
       tails: ['aaa'],
+      namedGroups: null,
     });
+  });
+
+  it('keeps the raw named groups value', () => {
+    expect(parseCmComTextReplacementOptions('o=1&ng=b;;a&s').namedGroups).toBe('b;;a');
+    expect(parseCmComTextReplacementOptions('ng=').namedGroups).toBe('');
+    expect(parseCmComTextReplacementOptions('o=1').namedGroups).toBe(null);
   });
 
   it.each([

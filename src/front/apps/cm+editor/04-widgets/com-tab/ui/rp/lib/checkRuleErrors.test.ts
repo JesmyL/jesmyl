@@ -1,7 +1,18 @@
+import { defaultQueryClient } from '#basis/config/queryClient';
+import { QueryKey } from '#basis/model/QueryKey.model';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { CmComOrderWid, CmComTextReplacementRule } from 'shared/api';
-import { describe, expect, it } from 'vitest';
+import { displayableTextBlockCharsStr, textBlockAvailSymbolsStr } from 'shared/utils/cm/com/const';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { checkCmEditorComTabRpRuleHasErrors } from './checkRuleErrors';
+beforeEach(() =>
+  defaultQueryClient.setQueryData([QueryKey.CmEditorRpValidationConfig], {
+    placeholdersPattern: "\\$\\d+|\\$[&$`']|\\$<[^>]*>|\\\\k<[^>]*>",
+    allowedSymbolsPattern: `${displayableTextBlockCharsStr}${textBlockAvailSymbolsStr}`,
+    replaceToHelpText: '',
+    regExpHelpText: '',
+  }),
+);
 type TestOrd = { wid: CmComOrderWid; isVisible: boolean; text: string };
 const makeCcom = (orders: TestOrd[], audio: string[] = []) => ({ audio, orders }) as unknown as EditableCom;
 const ord = (wid: number, text: string, isVisible = true): TestOrd => ({ wid: wid as CmComOrderWid, isVisible, text });
@@ -70,5 +81,24 @@ describe('rp rule error check', () => {
     expect(check([ord(1, 'abc')], ['/(a)/g', '$1$1', 'o=1&s'])).toBe(false);
     expect(check([ord(1, 'abc')], ['/(a)/g', '$2', 'o=1&s'])).toBe(true);
     expect(check([ord(1, 'abc')], ['/(a)/g', '$2', 'S&o=1&s'])).toBe(false);
+    expect(check([ord(1, 'abc')], ['/(a)/g', '$$$&', 'o=1&s'])).toBe(true);
+    expect(check([ord(1, 'abc')], ['/(a)/g', "$&$`$'", 'o=1&s'])).toBe(false);
+    expect(check([ord(1, 'abc')], ['/(a)/g', '$$', 'o=1&s'])).toBe(true);
+    expect(check([ord(1, 'abc')], ['/(a)/g', '$$', 'S&o=1&s'])).toBe(false);
+    expect(check([ord(1, 'abc')], ['/(a)/g', '$0', 'o=1&s'])).toBe(true);
+    expect(check([ord(1, 'abc')], ['/(a)/g', '$<x>-$1', 'o=1&s&ng=x'])).toBe(false);
+  });
+  it('flags malformed or inconsistent named groups', () => {
+    expect(check([ord(1, 'abc')], ['/a/g', 'б', 'o=1&s&ng=bad:1'])).toBe(true);
+    expect(check([ord(1, 'abc')], ['/a/g', 'б', 'o=1&s&ng=a;a'])).toBe(true);
+    expect(check([ord(1, 'abc')], ['/(a)/g', 'б', 'o=1&s&ng=;a'])).toBe(true);
+    expect(check([ord(1, 'abc')], ['/(a)/g', 'б', 'o=1&s&ng=a b'])).toBe(true);
+    expect(check([ord(1, 'abc')], ['/(a)/g', '$<a>!', 'o=1&s&ng=a;;'])).toBe(false);
+  });
+  it('flags unused named groups as a blocking error', () => {
+    expect(check([ord(1, 'abc')], ['/(a)/g', 'б', 'o=1&s&ng=x'])).toBe(true);
+    expect(check([ord(1, 'abc')], ['/(a)/g', 'б', 'D&o=1&s&ng=x'])).toBe(true);
+    expect(check([ord(1, 'abc')], ['/(a)/g', '$<x>!', 'o=1&s&ng=x'])).toBe(false);
+    expect(check([ord(1, 'abc')], ['/(a)/g', '$1!', 'o=1&s&ng=x'])).toBe(false);
   });
 });

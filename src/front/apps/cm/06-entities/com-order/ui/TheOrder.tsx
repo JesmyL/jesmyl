@@ -7,7 +7,7 @@ import { CmComLinei, CmComLineiNe, CmComTextSquareBracketsMode } from 'shared/ap
 import { CmCom } from 'shared/const/cm/Com';
 import { commentHolderNodes } from 'shared/const/cm/commentHolderNodes';
 import { CmComOrder } from 'shared/const/cm/order/Order';
-import { applyCmComTextReplacements } from 'shared/utils/cm/com/textReplacement';
+import { applyCmComTextReplacementsToRawLines } from 'shared/utils/cm/com/textReplacement';
 import { twJoin, twMerge } from 'tailwind-merge';
 import { useCmComOrderTextReplacementOrDefault } from '../lib/textReplacement';
 
@@ -130,10 +130,15 @@ export function TheCmComOrder(props: Props) {
     );
   }
 
-  const lines = (props.isHideRepeats ? ord.text : ord.repeatedText(CmComTextSquareBracketsMode.AsIs) || '').split(
-    makeRegExp('/\\n/'),
-  );
-  let lineOffset = 0;
+  const hasRpRules = !!rp?.rules?.length;
+  // замена текста в песне должна делаться до вычисления позиций аккордов
+  const replacedRawText = hasRpRules ? applyCmComTextReplacementsToRawLines(ord.text, ord.wid, rp) : ord.text;
+  const text = props.isHideRepeats
+    ? replacedRawText
+    : hasRpRules
+      ? ord.repeatedText(CmComTextSquareBracketsMode.AsIs, undefined, undefined, replacedRawText) || ''
+      : ord.repeatedText(CmComTextSquareBracketsMode.AsIs) || '';
+  const lines = text.split(makeRegExp('/\\n/'));
 
   return (
     <div
@@ -151,22 +156,8 @@ export function TheCmComOrder(props: Props) {
       }}
     >
       {header}
-      {lines.map((rawTextLine, textLinei, textLinea) => {
-        const currentLineOffset = lineOffset;
-        lineOffset += rawTextLine.length + 1;
-        // замена текста в песне должна делаться до вычисления позиций аккордов
-        const textLine =
-          rp && rawTextLine
-            ? applyCmComTextReplacements(rawTextLine, rp.rules, {
-                comw: rp.comw,
-                m: rp.m,
-                scope: rp.scope,
-                tail: rp.tail,
-                ordw: ord.wid,
-                offset: currentLineOffset,
-              })
-            : rawTextLine;
-        const words = textLine?.split(makeRegExp('/ +/'));
+      {lines.map((textLine, textLinei, textLinea) => {
+        const words = textLine.split(makeRegExp('/ +/'));
 
         const lineProps: ICmComOrderLineAsComponentProps = {
           chordedOrd,

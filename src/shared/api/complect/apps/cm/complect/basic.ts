@@ -256,6 +256,8 @@ export const enum CmComTextReplacementOptionKey {
   Disabled = 'D',
   /** разрешены символы в тексте замены (голый флаг) */
   AllowSymbols = 'S',
+  /** именованные группы: пары имя:номер через `;` */
+  NamedGroups = 'ng',
 }
 
 export const enum CmComTextReplacementScope {

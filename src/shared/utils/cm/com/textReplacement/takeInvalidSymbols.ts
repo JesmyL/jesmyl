@@ -1,12 +1,15 @@
 import { makeRegExp, StrRegExp } from 'regexpert';
-import { displayableTextBlockCharsStr, textBlockAvailSymbolsStr } from '../const';
+import { CmComTextReplacementValidationPatterns } from 'shared/api/tsjrpc/cm/edit-com.rp.model';
 import { makeCmComTextReplacementRegExp, splitCmComTextReplacementRegExp } from './checkRegExp';
 import { countCmComTextReplacementCapturingGroups } from './countCapturingGroups';
+import { isAcceptedCmComTextReplacementPlaceholder } from './isAcceptedPlaceholder';
 import { CmComTextReplacementInvalidSymbols } from './model';
 
 export const takeCmComTextReplacementInvalidSymbols = (
   replaceTo: string,
   regExp: StrRegExp | nil,
+  patterns: CmComTextReplacementValidationPatterns,
+  namedGroups: Map<string, number> = new Map(),
 ): CmComTextReplacementInvalidSymbols | null => {
   let groupCount: number | null = null;
 
@@ -17,11 +20,13 @@ export const takeCmComTextReplacementInvalidSymbols = (
 
   let mistakes = '';
   const textWithIncorrects = replaceTo.replace(
-    makeRegExp(`/(\\$\\d+|\\$[&$\`'])|[^${displayableTextBlockCharsStr}${textBlockAvailSymbolsStr}]+/gi`),
-    (all, dollarToken: string | und) => {
-      if (dollarToken !== undefined) {
-        const groupi = Number(dollarToken.slice(1));
-        if (groupCount !== null && Number.isInteger(groupi) && groupi >= 1 && groupi <= groupCount) return all;
+    makeRegExp(`/(${patterns.placeholdersPattern})|[^${patterns.allowedSymbolsPattern}]+/gi`),
+    (all, placeholder: string | und) => {
+      if (
+        placeholder !== undefined &&
+        isAcceptedCmComTextReplacementPlaceholder(placeholder, groupCount, namedGroups)
+      ) {
+        return all;
       }
 
       mistakes += all;

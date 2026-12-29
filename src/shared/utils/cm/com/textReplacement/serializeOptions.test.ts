@@ -33,4 +33,17 @@ describe('serializeCmComTextReplacementOptions', () => {
     expect(reserialize('t=aaa&o=1&S')).toBe('S&o=1&t=aaa');
     expect(reserialize('s&D&o=1&S')).toBe('D&S&o=1&s');
   });
+
+  it('sorts the named groups key between S and o and canonicalizes positional lists', () => {
+    expect(reserialize('t=aaa&o=1&s&ng=;b&S&D')).toBe('D&S&ng=;b&o=1&s&t=aaa');
+    expect(reserialize('ng=n;;n1')).toBe('ng=n;;n1');
+    expect(reserialize('ng=n;;')).toBe('ng=n');
+    expect(reserialize('ng=;;')).toBe('');
+  });
+
+  it('keeps malformed named groups raw and omits empty ng', () => {
+    expect(reserialize('o=1&ng=bad:1')).toBe('ng=bad:1&o=1');
+    expect(reserialize('ng=')).toBe('');
+    expect(reserialize('ng=a;a')).toBe('ng=a;a');
+  });
 });

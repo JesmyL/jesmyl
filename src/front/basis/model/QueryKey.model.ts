@@ -28,4 +28,5 @@ export const enum QueryKey {
   ScheduleUsersDisplayInfo,
   CmUsersDisplayInfo,
   StoragesUsersDisplayInfo,
+  CmEditorRpValidationConfig,
 }

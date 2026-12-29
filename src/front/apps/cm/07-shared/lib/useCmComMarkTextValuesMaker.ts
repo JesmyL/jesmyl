@@ -17,7 +17,7 @@ export const useCmComMarkTextValuesMaker = (
   src: CmAudioSrc | nil,
   _textCase: TextCase | nil,
   nameSpaceiVariants?: number[],
-  _rpScope?: CmComTextReplacementScope | 3,
+  rpScope?: CmComTextReplacementScope | 3,
   rpTail?: CmAudioTail | nil,
 ) => {
   const marks = cmIDB.useAudioTrackMarks(com?.wid);
@@ -29,9 +29,10 @@ export const useCmComMarkTextValuesMaker = (
       com
         ? takeCmComNamespaceSlides(com, nameSpaceiVariants?.[0] ?? nameSpacei, rpTail ?? null, {
             textCase: _textCase ?? TextCase.AsIs,
+            scope: rpScope,
           })
         : [],
-    [com, _textCase, nameSpacei, nameSpaceiVariants, rpTail],
+    [com, _textCase, nameSpacei, nameSpaceiVariants, rpScope, rpTail],
   );
 
   const { timeSlideDict, slideIdTimeSetDict } = useMemo(() => {

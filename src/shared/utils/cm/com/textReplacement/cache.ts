@@ -18,6 +18,7 @@ export const makeCmComTextReplacementCacheKey = (
     context.ordw,
     context.offset ?? 0,
     rules,
+    ...(context.extraRules?.length ? [context.extraRules] : []),
     text,
   ]);
 

@@ -13,3 +13,8 @@ export type CmEditorComTabRpLinesUnion = {
   hasSimple: boolean;
   tails: CmAudioTail[];
 };
+
+export type CmEditorComTabRpRuleDisplayView = {
+  regExp: string;
+  replaceTo: string;
+};

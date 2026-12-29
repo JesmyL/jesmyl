@@ -283,5 +283,9 @@ export const localeEditorKz = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorAudioUploadTooLarge]: 'Аудиофайл тым үлкен',
   [EditorLocaleKey.CmEditorAudioUploadFailed]: 'Аудионы жүктеу мүмкін болмады',
   [EditorLocaleKey.CmRpAllowSymbols]: 'Мәтіндегі таңбаларға рұқсат ету',
+  [EditorLocaleKey.CmRpReplaceToHelpTitle]: 'Мәтін ауыстыру бойынша көмек',
+  [EditorLocaleKey.CmRpRegExpHelpTitle]: 'Тұрақты өрнек бойынша көмек',
+  [EditorLocaleKey.CmRpBareNamedGroupRef]: '$r - $n',
+  [EditorLocaleKey.CmRpUnusedNamedGroupError]: 'Пайдаланылмаған топ (?<$n;>',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

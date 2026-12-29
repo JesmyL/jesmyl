@@ -51,4 +51,17 @@ describe('smart search text replacement errors', () => {
     expect(hasTextReplacementErrors(makeCom([['/а\\nб/g', 'аб', 'o=1&s=3']], [], 'а\nб'))).toBe(true);
     expect(hasTextReplacementErrors(makeCom([['/а/g', 'б', 'o=1&s=3']], [], 'абв'))).toBe(false);
   });
+  it('includes malformed and inconsistent named groups', () => {
+    expect(hasTextReplacementErrors(makeCom([['/а/g', 'б', 'o=1&s&ng=bad:1']]))).toBe(true);
+    expect(hasTextReplacementErrors(makeCom([['/(а)/g', 'б', 'o=1&s&ng=a;a']]))).toBe(true);
+    expect(hasTextReplacementErrors(makeCom([['/(а)/g', 'б', 'o=1&s&ng=;a']]))).toBe(true);
+  });
+  it('accepts valid positional named groups and named placeholders', () => {
+    expect(hasTextReplacementErrors(makeCom([['/(а)/g', '$<a>$<a>', 'o=1&s&ng=a']]))).toBe(false);
+    expect(hasTextReplacementErrors(makeCom([['/(а)(б)/g', '$<x>$<y>!', 'o=1&s&ng=x;y']], [], 'аб'))).toBe(false);
+  });
+  it('includes unused named groups with full D parity', () => {
+    expect(hasTextReplacementErrors(makeCom([['/(а)/g', 'б', 'o=1&s&ng=a']]))).toBe(true);
+    expect(hasTextReplacementErrors(makeCom([['/(а)/g', 'б', 'D&o=1&s&ng=a']]))).toBe(true);
+  });
 });

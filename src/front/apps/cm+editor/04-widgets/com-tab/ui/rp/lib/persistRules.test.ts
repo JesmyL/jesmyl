@@ -1,7 +1,18 @@
+import { defaultQueryClient } from '#basis/config/queryClient';
+import { QueryKey } from '#basis/model/QueryKey.model';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { CmComOrderWid, CmComTextReplacementRule } from 'shared/api';
-import { describe, expect, it } from 'vitest';
+import { displayableTextBlockCharsStr, textBlockAvailSymbolsStr } from 'shared/utils/cm/com/const';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { makeCmEditorComTabRpRulesWithDisabledErrors } from './persistRules';
+beforeEach(() =>
+  defaultQueryClient.setQueryData([QueryKey.CmEditorRpValidationConfig], {
+    placeholdersPattern: "\\$\\d+|\\$[&$`']|\\$<[^>]*>|\\\\k<[^>]*>",
+    allowedSymbolsPattern: `${displayableTextBlockCharsStr}${textBlockAvailSymbolsStr}`,
+    replaceToHelpText: '',
+    regExpHelpText: '',
+  }),
+);
 const makeCcom = (orders: { wid: number; isVisible: boolean; text: string }[], audio: string[] = []) =>
   ({ audio, orders }) as unknown as EditableCom;
 const ord = (wid: number, text: string) => ({ wid: wid as CmComOrderWid, isVisible: true, text });
@@ -52,5 +63,14 @@ describe('rp persist auto-disable', () => {
   it('forces rules with invalid replace symbols unless the allow-symbols flag is set', () => {
     expect(persist([['/a/g', 'Бог&', 'o=1&s']])[0][2]).toBe('D&o=1&s');
     expect(persist([['/a/g', 'Бог&', 'S&o=1&s']])).toEqual([['/a/g', 'Бог&', 'S&o=1&s']]);
+  });
+  it('forces rules with malformed named groups', () => {
+    expect(persist([['/a/g', 'б', 'o=1&s&ng=a:1']])[0][2]).toBe('D&ng=a:1&o=1&s');
+    expect(persist([['/a/g', 'б', 'o=1&s&ng=a;a']])[0][2]).toBe('D&ng=a;a&o=1&s');
+    expect(persist([['/a/g', 'б', 'o=1&s&ng=;a']])[0][2]).toBe('D&ng=;a&o=1&s');
+  });
+  it('forces rules with unused named groups', () => {
+    expect(persist([['/(a)(b)/g', '$1!', 'o=1&s&ng=x;y']])[0][2]).toBe('D&ng=x;y&o=1&s');
+    expect(persist([['/(a)(b)/g', '$1$2!', 'o=1&s&ng=x;y']])[0][2]).toBe('o=1&s&ng=x;y');
   });
 });

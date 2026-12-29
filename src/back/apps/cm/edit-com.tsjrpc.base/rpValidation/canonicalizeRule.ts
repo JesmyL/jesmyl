@@ -7,21 +7,22 @@ import {
   serializeCmComTextReplacementOptions,
 } from 'shared/utils/cm/com/textReplacement';
 import { editorLocales } from './editorLocales';
+import { normalizeCmComRpNamedRule } from './normalizeNamedRule';
 
 const throwInvalid = (key: EditorLocaleKey.CmRpInvalidRule): never => {
   throw backLocalePayload(langi => editorLocales[langi][key]);
 };
 
-export const canonicalizeCmComRpRule = ([
-  regExp,
-  replaceTo,
-  options,
-]: CmComTextReplacementRule): CmComTextReplacementRule | null => {
-  const parsedRegExp = parseCmComTextReplacementRegExp(regExp);
+export const canonicalizeCmComRpRule = (rule: CmComTextReplacementRule): CmComTextReplacementRule | null => {
+  const parsedRegExp = parseCmComTextReplacementRegExp(rule[0]);
   if (!parsedRegExp) return throwInvalid(EditorLocaleKey.CmRpInvalidRule);
 
   try {
-    return [parsedRegExp, replaceTo, serializeCmComTextReplacementOptions(parseCmComTextReplacementOptions(options))];
+    const parsedOptions = parseCmComTextReplacementOptions(rule[2]);
+    const normalized = normalizeCmComRpNamedRule(rule, parsedOptions.namedGroups);
+    parsedOptions.namedGroups = normalized.namedGroups;
+
+    return [normalized.regExp, normalized.replaceTo, serializeCmComTextReplacementOptions(parsedOptions)];
   } catch {
     return null;
   }

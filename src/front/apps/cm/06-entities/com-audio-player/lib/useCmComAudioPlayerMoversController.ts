@@ -5,7 +5,13 @@ import { takeCmComTrackCurrentTimeMark } from '$cm/shared/lib/takeCmComTrackCurr
 import { useCmComAudioMarkSlides } from '$cm/shared/lib/useCmComAudioMarkSlides';
 import { useAtomValue } from 'atomaric';
 import { useEffect, useRef } from 'react';
-import { CmAudioSrc, CmComAudioMarkPackTime, parseCmAudioSrc } from 'shared/api';
+import {
+  CmAudioSrc,
+  CmComAudioMarkPackTime,
+  CmComTextReplacementScope,
+  parseCmAudioSrc,
+  parseCmAudioTail,
+} from 'shared/api';
 import { CmCom } from 'shared/const/cm/Com';
 import { makeCmComAudioMarkTitleBySelector } from 'shared/const/cm/order/makeCmComAudioMarkTitleBySelector';
 import { CmComOrder } from 'shared/const/cm/order/Order';
@@ -48,7 +54,14 @@ export const useCmComAudioPlayerMoversController = (
   const document = win?.document ?? windowDocument;
   const currentSrc = parseCmAudioSrc(useAtomValue(cmComAudioPlayerPlaySrcAtom) ?? src);
   const audioTrackMarks = cmIDB.useAudioTrackMarks(com.wid);
-  const { markTimes } = useCmComAudioMarkSlides(com, currentSrc, TextCase.AsIs);
+  const { markTimes } = useCmComAudioMarkSlides(
+    com,
+    currentSrc,
+    TextCase.AsIs,
+    undefined,
+    CmComTextReplacementScope.TrackSlides,
+    parseCmAudioTail(currentSrc),
+  );
 
   const titleRef = useRef<HTMLDivElement>(null);
   const prevRef = useRef<HTMLButtonElement>(null);

@@ -1,11 +1,14 @@
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
+import { takeCmEditorRpValidationConfig } from '$cm+editor/shared/api/rpValidationConfig';
 import { CmComTextReplacementRule } from 'shared/api';
 import {
   hasCmComTextReplacementRuleChanges,
   hasCmComTextReplacementRuleDForcing,
   hasCmComTextReplacementRuleInvalidSymbols,
+  hasCmComTextReplacementRuleNamedGroupsError,
   parseCmComTextReplacementOptions,
   parseCmComTextReplacementRegExp,
+  takeCmComTextReplacementRuleUnusedNamedGroups,
 } from 'shared/utils/cm/com/textReplacement';
 import { makeCmEditorComTabRpRuleWithOptions } from './rules';
 
@@ -29,9 +32,18 @@ const checkDForcing = (ccom: EditableCom, rules: CmComTextReplacementRule[], rul
   if (options.disabled || !parseCmComTextReplacementRegExp(rule[0])) return false;
 
   const hasNoChanges = !hasCmComTextReplacementRuleChanges(ccom.orders ?? [], rules, rulei, options);
-  const hasInvalidSymbols = hasCmComTextReplacementRuleInvalidSymbols(rule, options);
-
-  return hasCmComTextReplacementRuleDForcing(options, new Set(ccom.audio ?? []), hasNoChanges, hasInvalidSymbols);
+  const config = takeCmEditorRpValidationConfig();
+  const hasInvalidSymbols = config ? hasCmComTextReplacementRuleInvalidSymbols(rule, options, config) : false;
+  const hasNamedGroupsError = hasCmComTextReplacementRuleNamedGroupsError(rule, options);
+  const hasUnusedNamedGroups = takeCmComTextReplacementRuleUnusedNamedGroups(rule, options).length > 0;
+  return hasCmComTextReplacementRuleDForcing(
+    options,
+    new Set(ccom.audio ?? []),
+    hasNoChanges,
+    hasInvalidSymbols,
+    hasNamedGroupsError,
+    hasUnusedNamedGroups,
+  );
 };
 
 export const makeCmEditorComTabRpRulesWithDisabledErrors = (ccom: EditableCom, rules: CmComTextReplacementRule[]) =>

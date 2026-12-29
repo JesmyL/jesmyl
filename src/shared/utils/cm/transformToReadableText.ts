@@ -13,13 +13,14 @@ export const cmTransformToReadableText = (
   text: string | nil,
   textCase: TextCase | nil,
   squareBracketsMode: CmComTextSquareBracketsMode,
+  extraDisplayableChars?: string,
 ) => {
   if (text) {
     if (squareBracketsMode) text = squareBracketsReplacers[squareBracketsMode](text);
     if (textCase !== TextCase.Capitalize) text = textToCapitalizeSlavicCase(text);
 
     text = mappers[textCase ?? defaultTextCase](text, true);
-    text = replaceInText(levelHolder, text);
+    text = replaceInText(levelHolder, text, extraDisplayableChars);
     if (textCase !== TextCase.Uppercase) text = upperCasesLeadLettersText(text);
   } else text = '';
 

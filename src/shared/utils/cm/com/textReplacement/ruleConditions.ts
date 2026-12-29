@@ -16,11 +16,15 @@ export const hasCmComTextReplacementRuleDForcing = (
   knownTails: Set<CmAudioTail>,
   hasNoChanges: boolean,
   hasInvalidSymbols: boolean,
+  hasNamedGroupsError = false,
+  hasUnusedNamedGroups = false,
 ) => {
   if (hasCmComTextReplacementRuleEmptyOrders(options)) return true;
   if (hasCmComTextReplacementRuleUnknownTails(options, knownTails)) return true;
   if (hasNoChanges) return true;
   if (hasInvalidSymbols) return true;
+  if (hasNamedGroupsError) return true;
+  if (hasUnusedNamedGroups) return true;
 
   return false;
 };

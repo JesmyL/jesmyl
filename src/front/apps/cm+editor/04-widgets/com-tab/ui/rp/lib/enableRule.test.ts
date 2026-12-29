@@ -1,7 +1,18 @@
+import { defaultQueryClient } from '#basis/config/queryClient';
+import { QueryKey } from '#basis/model/QueryKey.model';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { CmComOrderWid, CmComTextReplacementRule } from 'shared/api';
-import { describe, expect, it } from 'vitest';
+import { displayableTextBlockCharsStr, textBlockAvailSymbolsStr } from 'shared/utils/cm/com/const';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { checkCmEditorComTabRpRuleCanBeEnabled } from './enableRule';
+beforeEach(() =>
+  defaultQueryClient.setQueryData([QueryKey.CmEditorRpValidationConfig], {
+    placeholdersPattern: "\\$\\d+|\\$[&$`']|\\$<[^>]*>|\\\\k<[^>]*>",
+    allowedSymbolsPattern: `${displayableTextBlockCharsStr}${textBlockAvailSymbolsStr}`,
+    replaceToHelpText: '',
+    regExpHelpText: '',
+  }),
+);
 
 const makeCcom = (orders: { wid: number; isVisible: boolean; text: string }[], audio: string[] = []) =>
   ({ audio, orders }) as unknown as EditableCom;

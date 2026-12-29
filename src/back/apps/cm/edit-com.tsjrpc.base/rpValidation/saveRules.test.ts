@@ -3,16 +3,17 @@ import { Bool } from 'shared/enums';
 import { describe, expect, it } from 'vitest';
 import { takeCmComRpSaveRules } from './saveRules';
 
-const makeCom = (audio: string[] = []) =>
+const makeCom = (audio: string[] = [], text = 'а') =>
   ({
     l: Langi.Ru,
     al: audio,
-    t: ['а'],
+    t: [text],
     c: [],
     o: [{ w: 1, t: 0, v: Bool.True }],
   }) as unknown as IExportableCom;
 
-const save = (rules: CmComTextReplacementRule[], audio: string[] = []) => takeCmComRpSaveRules(makeCom(audio), rules);
+const save = (rules: CmComTextReplacementRule[], audio: string[] = [], text = 'а') =>
+  takeCmComRpSaveRules(makeCom(audio, text), rules);
 
 describe('rp save rules', () => {
   it('forces the disabled flag for rules with invalid replacement symbols', () => {
@@ -62,5 +63,34 @@ describe('rp save rules', () => {
   });
   it('still drops rules with unknown options', () => {
     expect(save([['/а/g', 'о', 'o=1&s&x=2']])).toEqual([]);
+  });
+  it('canonicalizes positional named groups and keeps valid named placeholders', () => {
+    expect(save([['/(а)/g', '$<x>$<x>!', 'o=1&s&ng=x']])[0]).toEqual(['/(а)/g', '$<x>$<x>!', 'ng=x&o=1&s']);
+    expect(save([['/(а)(б)/g', '$<x>$<y>!', 'o=1&s&ng=x;y']], [], 'аб')[0][2]).toBe('ng=x;y&o=1&s');
+    expect(save([['/(а)(б)/g', '$<x>$<y>!', 'o=1&s&ng=x;y;;']], [], 'аб')[0][2]).toBe('ng=x;y&o=1&s');
+  });
+  it('forces D for malformed or inconsistent named groups', () => {
+    expect(save([['/а/g', 'о', 'o=1&s&ng=bad:1']])[0][2]).toBe('D&ng=bad:1&o=1&s');
+    expect(save([['/(а)/g', 'о', 'o=1&s&ng=a;a']])[0][2]).toBe('D&ng=a;a&o=1&s');
+    expect(save([['/(а)/g', 'о', 'o=1&s&ng=;a']])[0][2]).toBe('D&ng=;a&o=1&s');
+    expect(save([['/(а)/g', 'о', 'o=1&s&ng=a b']])[0][2]).toBe('D&ng=a b&o=1&s');
+  });
+  it('forces D for a named placeholder missing from ng', () => {
+    expect(save([['/(а)/g', '$<y>$<y>', 'o=1&s&ng=x']])[0][2]).toBe('D&ng=x&o=1&s');
+  });
+  it('forces D for unused named groups', () => {
+    expect(save([['/(а)(б)/g', '$1!', 'o=1&s&ng=x;y']], [], 'аб')[0][2]).toBe('D&ng=x;y&o=1&s');
+    expect(save([['/(а)(б)/g', '$1$2!', 'o=1&s&ng=x;y']], [], 'аб')[0][2]).toBe('ng=x;y&o=1&s');
+  });
+  it('derives positional ng and strips named group syntax on save', () => {
+    expect(save([['/(?<x>а)/g', '$<x>о', 'o=1&s']])[0]).toEqual(['/(а)/g', '$1о', 'ng=x&o=1&s']);
+    expect(save([['/( )() (?<n1> )/g', '$<n1>о', 'o=1&s']], [], '   ')[0]).toEqual([
+      '/( )() ( )/g',
+      '$3о',
+      'ng=;;n1&o=1&s',
+    ]);
+  });
+  it('converts named backreferences to numeric ones on save', () => {
+    expect(save([['/(?<a>а)\\k<a>/g', '$<a>', 'o=1&s']], [], 'аа')[0]).toEqual(['/(а)\\1/g', '$1', 'ng=a&o=1&s']);
   });
 });

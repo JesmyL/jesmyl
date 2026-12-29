@@ -1,4 +1,4 @@
-import { CmComTextReplacementRule } from 'shared/api';
+import { CmComTextReplacementRule, CmComTextReplacementScope } from 'shared/api';
 import { CmComTextReplacementApplyContext } from './applyContext.model';
 import { applyCmComTextReplacementRules } from './applyRules';
 import {
@@ -29,7 +29,12 @@ export const applyCmComTextReplacements = (
   const replaced = applyCmComTextReplacementRules(
     text,
     context.ordw,
-    makeCmComTextReplacementContextRules(rules, context.scope, context.tail),
+    [
+      ...makeCmComTextReplacementContextRules(rules, context.scope, context.tail),
+      ...(context.extraRules?.length
+        ? makeCmComTextReplacementContextRules(context.extraRules, CmComTextReplacementScope.SimpleText, null)
+        : []),
+    ],
     context.offset ?? 0,
   );
 

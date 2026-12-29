@@ -44,4 +44,12 @@ describe('hasCmComTextReplacementRuleDForcing', () => {
   it('does not force a clean, changing rule', () => {
     expect(hasCmComTextReplacementRuleDForcing(options('o=1&s'), known(), false, false)).toBe(false);
   });
+
+  it('forces rules with named groups errors', () => {
+    expect(hasCmComTextReplacementRuleDForcing(options('o=1&s&ng=a'), known(), false, false, true)).toBe(true);
+  });
+
+  it('forces rules with unused named groups', () => {
+    expect(hasCmComTextReplacementRuleDForcing(options('o=1&s&ng=a'), known(), false, false, false, true)).toBe(true);
+  });
 });

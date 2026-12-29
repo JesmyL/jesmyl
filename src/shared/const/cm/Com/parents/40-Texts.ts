@@ -51,7 +51,7 @@ export class CmComTexts extends CmComChords {
   private _el: Record<string, CmBroadcastSlideLine[]> = {};
 
   makeExpandLines = (textCase: TextCase | nil, rp?: CmComTextReplacementSurfaceContext) => {
-    const cacheKey = `${textCase ?? defaultTextCase}:${rp ? `${rp.scope}:${rp.tail ?? ''}:${this.mod}` : ''}`;
+    const cacheKey = `${textCase ?? defaultTextCase}:${rp ? `${rp.scope}:${rp.tail ?? ''}:${this.mod}${rp.extraRules?.length ? `:${JSON.stringify(rp.extraRules)}` : ''}` : ''}`;
     const cached = this._el[cacheKey];
 
     // Готовый разбор кома переиспользуется: за один рендер его запрашивают несколько виджетов
@@ -79,6 +79,7 @@ export class CmComTexts extends CmComChords {
                       m: this.mod,
                       scope: rp.scope,
                       tail: rp.tail,
+                      extraRules: rp.extraRules,
                       ordw: ord.wid,
                     })
                   : undefined,

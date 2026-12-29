@@ -28,6 +28,12 @@ describe('replaceInText', () => {
     expect(replaceInText({ level: 0 }, input)).toBe(expected);
   });
 
+  it('keeps extra displayable chars introduced by text replacements', () => {
+    expect(replaceInText({ level: 0 }, '🐈мяу')).toBe('мяу');
+    expect(replaceInText({ level: 0 }, '🐈мяу', '🐈')).toBe('🐈мяу');
+    expect(replaceInText({ level: 0 }, '"🐈мяу"', '🐈')).toBe('«🐈мяу»');
+  });
+
   it('carries the bracket level holder between calls', () => {
     const levelHolder = { level: 0 };
 

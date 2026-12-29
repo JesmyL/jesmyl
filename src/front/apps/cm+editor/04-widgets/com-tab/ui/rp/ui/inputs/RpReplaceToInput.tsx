@@ -1,11 +1,10 @@
-import { translateEditorBase } from '#basis/locale';
-import { TextInput } from '#shared/ui/TextInput';
 import { CmComTextReplacementRule } from 'shared/api';
-import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { CmComTextReplacementOptions } from 'shared/utils/cm/com/textReplacement';
-import { takeCmEditorComTabRpRuleInvalidSymbols } from '../../lib/invalidSymbols';
+import { useCmEditorComTabRpReplaceToInput } from '../../lib/useRpReplaceToInput';
 import { CmEditorComTabRpAllowSymbolsCheckbox } from './RpAllowSymbolsCheckbox';
 import { CmEditorComTabRpReplaceToError } from './RpReplaceToError';
+import { CmEditorComTabRpReplaceToRow } from './RpReplaceToRow';
+import { CmEditorComTabRpBareNamedGroupRefsCaptions } from './RpUnusedNamedGroupsCaptions';
 
 export const CmEditorComTabRpReplaceToInput = ({
   rule,
@@ -18,24 +17,25 @@ export const CmEditorComTabRpReplaceToInput = ({
   isRegExpError: boolean;
   onChange: (rule: CmComTextReplacementRule) => void;
 }) => {
-  const { invalidSymbols, isError, isVisible, isUnnecessary } = takeCmEditorComTabRpRuleInvalidSymbols(rule, options);
+  const input = useCmEditorComTabRpReplaceToInput(rule, options, isRegExpError, onChange);
 
   return (
     <>
-      <TextInput
-        label={translateEditorBase(EditorLocaleKey.CmRpReplaceTo)}
-        defaultValue={rule[1]}
-        onChanged={value => {
-          if (isRegExpError) return;
-          onChange([rule[0], value, rule[2]]);
-        }}
+      <CmEditorComTabRpReplaceToRow
+        value={input.value}
+        setValue={input.setValue}
+        save={input.save}
+        helpText={input.helpText}
       />
-      {isError && invalidSymbols && <CmEditorComTabRpReplaceToError invalidSymbols={invalidSymbols} />}
-      {isVisible && (
+      {input.isError && input.invalidSymbols && (
+        <CmEditorComTabRpReplaceToError invalidSymbols={input.invalidSymbols} />
+      )}
+      <CmEditorComTabRpBareNamedGroupRefsCaptions refs={input.bareNamedGroupRefs} />
+      {input.isVisible && (
         <CmEditorComTabRpAllowSymbolsCheckbox
           rule={rule}
           options={options}
-          isUnnecessary={isUnnecessary}
+          isUnnecessary={input.isUnnecessary}
           onChange={onChange}
         />
       )}

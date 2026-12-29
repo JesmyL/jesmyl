@@ -8,6 +8,7 @@ import {
   hasCmComTextReplacementRuleUnknownTails,
 } from 'shared/utils/cm/com/textReplacement';
 import { takeCmComRpComErrors } from '../edit-com.tsjrpc.base/rpValidation';
+import { cmComRpValidationPatterns } from '../edit-com.tsjrpc.base/rpValidation/validationConfig';
 import { hasCmComRpRuleNoChanges } from './hasRuleNoChanges';
 import { takeSmartSearchRpOptions } from './takeRuleOptions';
 
@@ -24,7 +25,7 @@ export const hasTextReplacementErrors = (comRow: IExportableCom): boolean => {
       hasCmComTextReplacementRuleEmptyOrders(options) ||
       hasCmComTextReplacementRuleNoLines(options) ||
       hasCmComTextReplacementRuleUnknownTails(options, knownTails) ||
-      hasCmComTextReplacementRuleInvalidSymbols(rule, options)
+      hasCmComTextReplacementRuleInvalidSymbols(rule, options, cmComRpValidationPatterns)
     );
   });
   if (hasOptionError) return true;

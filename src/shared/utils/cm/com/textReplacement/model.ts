@@ -6,6 +6,22 @@ export type CmComTextReplacementOptions = {
   hasSimple: boolean;
   tails: CmAudioTail[];
   orderWids: Map<CmComOrderWid, number>;
+  namedGroups: string | null;
+};
+
+export type CmComTextReplacementNamedPattern = {
+  pattern: string;
+  namedGroups: Map<string, number>;
+};
+
+export type CmComTextReplacementBareNamedGroupRef = {
+  ref: string;
+  name: string;
+};
+
+export type CmComTextReplacementHelpLineSegment = {
+  text: string;
+  isLiteral: boolean;
 };
 
 export type CmComTextReplacementInvalidSymbols = {

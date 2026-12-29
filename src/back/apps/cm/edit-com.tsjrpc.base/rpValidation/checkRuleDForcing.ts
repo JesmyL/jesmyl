@@ -4,8 +4,11 @@ import {
   hasCmComTextReplacementRuleChanges,
   hasCmComTextReplacementRuleDForcing,
   hasCmComTextReplacementRuleInvalidSymbols,
+  hasCmComTextReplacementRuleNamedGroupsError,
   parseCmComTextReplacementOptions,
+  takeCmComTextReplacementRuleUnusedNamedGroups,
 } from 'shared/utils/cm/com/textReplacement';
+import { cmComRpValidationPatterns } from './validationConfig';
 
 export const checkCmComRpRuleDForcing = (
   com: CmCom,
@@ -20,7 +23,16 @@ export const checkCmComRpRuleDForcing = (
   if (options.disabled) return false;
 
   const hasNoChanges = !hasCmComTextReplacementRuleChanges(com.orders ?? [], rules, rulei, options);
-  const hasInvalidSymbols = hasCmComTextReplacementRuleInvalidSymbols(rules[rulei], options);
+  const hasInvalidSymbols = hasCmComTextReplacementRuleInvalidSymbols(rules[rulei], options, cmComRpValidationPatterns);
+  const hasNamedGroupsError = hasCmComTextReplacementRuleNamedGroupsError(rules[rulei], options);
+  const hasUnusedNamedGroups = takeCmComTextReplacementRuleUnusedNamedGroups(rules[rulei], options).length > 0;
 
-  return hasCmComTextReplacementRuleDForcing(options, knownTails, hasNoChanges, hasInvalidSymbols);
+  return hasCmComTextReplacementRuleDForcing(
+    options,
+    knownTails,
+    hasNoChanges,
+    hasInvalidSymbols,
+    hasNamedGroupsError,
+    hasUnusedNamedGroups,
+  );
 };

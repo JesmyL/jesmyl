@@ -20,6 +20,7 @@ import {
   CmComRpOptionsStatusesArgs,
   CmComRpPreviewArgs,
   CmComRpPreviewBlock,
+  CmComRpValidationConfig,
 } from './edit-com.rp.model';
 
 type SimpleComValueSetter<Value> = (args: { comw: CmComWid; value: Value }) => CmComWid;
@@ -72,6 +73,8 @@ export type CmEditComTsjrpcModel = {
   previewRp: (args: CmComRpPreviewArgs) => CmComRpPreviewBlock[];
 
   takeRpOptionsStatuses: (args: CmComRpOptionsStatusesArgs) => CmComRpOptionStatus[];
+
+  takeRpValidationConfig: () => CmComRpValidationConfig;
 
   switchNLWord_v1: (args: {
     comw: CmComWid;

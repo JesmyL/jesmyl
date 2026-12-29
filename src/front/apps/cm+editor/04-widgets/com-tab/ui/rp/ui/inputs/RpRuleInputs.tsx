@@ -1,12 +1,11 @@
-import { translateEditorBase } from '#basis/locale';
-import { TextInput } from '#shared/ui/TextInput';
 import { CmComTextReplacementRule } from 'shared/api';
-import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { CmComTextReplacementOptions } from 'shared/utils/cm/com/textReplacement';
 import { useCmEditorComTabRpRuleInputs } from '../../lib/useRpRuleInputs';
 import { CmEditorComTabRpRegExpError } from './RpRegExpError';
-import { CmEditorComTabRpRegExpFlagsDropdown } from './RpRegExpFlagsDropdown';
+import { CmEditorComTabRpRegExpRow } from './RpRegExpRow';
+import { CmEditorComTabRpRegExpUnusedNamedGroupErrors } from './RpRegExpUnusedNamedGroupErrors';
 import { CmEditorComTabRpReplaceToInput } from './RpReplaceToInput';
+import { CmEditorComTabRpBareNamedGroupRefsCaptions } from './RpUnusedNamedGroupsCaptions';
 
 export const CmEditorComTabRpRuleInputs = ({
   rule,
@@ -17,28 +16,20 @@ export const CmEditorComTabRpRuleInputs = ({
   options: CmComTextReplacementOptions;
   onChange: (rule: CmComTextReplacementRule) => void;
 }) => {
-  const { defaultPattern, flags, error, setPattern, onPatternChanged, onFlagToggle } = useCmEditorComTabRpRuleInputs(
-    rule,
-    onChange,
-  );
-
+  const { pattern, flags, error, bareNumericBackrefs, unusedNamedGroups, setPattern, onPatternChanged, onFlagToggle } =
+    useCmEditorComTabRpRuleInputs(rule, options.namedGroups, onChange);
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex items-end gap-1">
-        <div className="min-w-0 grow">
-          <TextInput
-            label={translateEditorBase(EditorLocaleKey.CmRpRegExp)}
-            defaultValue={defaultPattern}
-            onInput={setPattern}
-            onChanged={onPatternChanged}
-          />
-        </div>
-        <CmEditorComTabRpRegExpFlagsDropdown
-          flags={flags}
-          onToggle={onFlagToggle}
-        />
-      </div>
+      <CmEditorComTabRpRegExpRow
+        pattern={pattern}
+        flags={flags}
+        setPattern={setPattern}
+        onPatternChanged={onPatternChanged}
+        onFlagToggle={onFlagToggle}
+      />
       {error && <CmEditorComTabRpRegExpError error={error} />}
+      <CmEditorComTabRpRegExpUnusedNamedGroupErrors names={unusedNamedGroups} />
+      <CmEditorComTabRpBareNamedGroupRefsCaptions refs={bareNumericBackrefs} />
       <CmEditorComTabRpReplaceToInput
         rule={rule}
         options={options}

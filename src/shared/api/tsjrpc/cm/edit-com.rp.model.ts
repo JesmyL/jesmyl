@@ -38,3 +38,13 @@ export type CmComRpOptionStatus = {
   hasChanges: Bool;
   hasErrors: Bool;
 };
+
+export type CmComTextReplacementValidationPatterns = {
+  placeholdersPattern: string;
+  allowedSymbolsPattern: string;
+};
+
+export type CmComRpValidationConfig = CmComTextReplacementValidationPatterns & {
+  replaceToHelpText: string;
+  regExpHelpText: string;
+};

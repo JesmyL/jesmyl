@@ -44,8 +44,8 @@
 ## Канонический помощник текущей разбивки
 
 - `takeCmComNamespaceSlides(com, nameSpacei, tail, opts?)` (`src/shared/utils/cm/com/takeCmComNamespaceSlides.utils.ts`) — ЕДИНАЯ точка входа расчёта разбивки ТЕКУЩЕГО пространства имён на всех фронтовых поверхностях.
-- Помощник вызывает `com.makeExpandSlides([nameSpacei, 0], isShowInvisibleSlides, textCase, com.makeExpandLines(textCase, { scope: CmComTextReplacementScope.TrackSlides, tail }), com.makeExpandLines(textCase))`.
-- Значения по умолчанию: `opts.isShowInvisibleSlides = true`, `opts.textCase = TextCase.AsIs`.
+- Помощник вызывает `com.makeExpandSlides([nameSpacei, 0], isShowInvisibleSlides, textCase, com.makeExpandLines(textCase, { scope, tail, extraRules }), com.makeExpandLines(textCase))`; строки строит `takeCmComNamespaceLines(com, tail, textCase, scope, extraRules)`.
+- Значения по умолчанию: `opts.isShowInvisibleSlides = true`, `opts.textCase = TextCase.AsIs`, `opts.scope = CmComTextReplacementScope.TrackSlides`; `opts.extraRules` (опциональные простые rp-правила, применяемые в том же сыром проходе после трековых) по умолчанию не заданы — без них поведение байт-в-байт прежнее.
 - `opts.textCase` передаётся в ОБА вызова `makeExpandLines`; у них никогда не должно быть разного регистра, потому что `_expandSlides` сопоставляет трек-слайды с оригинальными строками по `totalLinei`.
 
 ## Единый резолвер построчных наборов
@@ -82,9 +82,9 @@
 
 ## Живая трансляция (SlidesContext)
 
-- `takeCmBroadcastSlides` (`src/front/apps/cm/05-features/broadcast/lib/takeCmBroadcastSlides.utils.ts`) передаёт опции помощника `{ isShowInvisibleSlides: false, textCase: <регистр текста компонента> }`: отображение трансляции продолжает скрывать слайды невидимых блоков и сохраняет настраиваемый пользователем регистр текста.
+- `takeCmBroadcastSlides` (`src/front/apps/cm/05-features/broadcast/lib/takeCmBroadcastSlides.utils.ts`) передаёт опции помощника `{ isShowInvisibleSlides: false, textCase: <регистр текста компонента>, extraRules }`: отображение трансляции продолжает скрывать слайды невидимых блоков и сохраняет настраиваемый пользователем регистр текста.
 - Базис разбивки теперь — канонические TrackSlides + хвост трека трансляции (`cmPlayerBroadcastAudioSrcAtom`).
-- Простые rp-правила, НЕ применённые уже в проходе трека, применяются после через `takeCmComSimpleRulesNotTrackApplied` (`src/shared/utils/cm/com/textReplacement/takeCmComSimpleRulesNotTrackApplied.utils.ts`): так правила только с `s` сохраняют видимые замены, а перекрывающиеся правила `s + t` никогда не применяются дважды.
+- Простые rp-правила, НЕ применённые уже в проходе трека, отбираются через `takeCmComSimpleRulesNotTrackApplied` (`src/shared/utils/cm/com/textReplacement/takeCmComSimpleRulesNotTrackApplied.utils.ts`) и передаются как `extraRules` в опции помощника: они применяются к СЫРОМУ тексту в том же проходе `makeExpandLines` сразу после трековых правил — до конвертера и до разбиения на слайды, поэтому id слайдов, nl-разбивка и `minText` строятся из полностью заменённого текста (решение разработчика 2026-12-28). Так правила только с `s` сохраняют видимые замены, а перекрывающиеся правила `s + t` никогда не применяются дважды; пост-прохода по уже отформатированному `slide.text` в `takeCmBroadcastSlides` больше нет.
 
 ## Кнопки переноса и серверное обновление
 
@@ -133,11 +133,11 @@
 - [ ] При выбранном «Макс. две» и отсутствии `nl[1]` видны слайды `nl[0]`.
 - [ ] Песня без `nl[0]` и без `nl[1]` показывает блоки как есть, без разбиения.
 - [ ] Блок без своего `wid` внутри существующего `nl[1]` показан неразбитым и не берёт конфиг из `nl[0]`.
-- [ ] Текущая разбивка на фронтовых поверхностях считается через `takeCmComNamespaceSlides`; дефолты — `isShowInvisibleSlides = true`, `textCase = TextCase.AsIs`; `opts.textCase` уходит в оба вызова `makeExpandLines`.
+- [ ] Текущая разбивка на фронтовых поверхностях считается через `takeCmComNamespaceSlides`; дефолты — `isShowInvisibleSlides = true`, `textCase = TextCase.AsIs`, `scope = CmComTextReplacementScope.TrackSlides`; `opts.textCase` уходит в оба вызова `makeExpandLines`; `opts.extraRules` применяются в том же сыром проходе после трековых правил.
 - [ ] Слайды трансляции, предупреждения и кнопки `TabComBroadcast` идут через помощник с `[nameSpacei, 0]`; `nameSpaceSlides` таба `TabComAudioMarks` — `[nli, 0]`; `BroadcastTrackCopies.utils` и `BroadcastTrackCopiesTails.utils` — `[nameSpacei, 0]` со своими текстовыми скоупами (SimpleText-копия, оригинал, TrackSlides+tail); текстовые слайды плеера — `[1, 0]` через `nameSpaceiVariants`.
 - [ ] Оба таба `/tr` и `/points` с одним и тем же `src` показывают строго одинаковые слайды; выбор трека на `/tr` обновляет search-параметр `src` URL.
 - [ ] Рендеренный список меток `/points` следует URL `src` даже на простаивающем плеере; кнопки видны при `src ∈ com.audio`.
-- [ ] Трансляция скрывает слайды невидимых блоков и сохраняет пользовательский регистр текста; простые `s`-правила не теряют видимые замены, пересекающиеся `s + t` правила не применяются дважды.
+- [ ] Трансляция скрывает слайды невидимых блоков и сохраняет пользовательский регистр текста; простые `s`-правила не теряют видимые замены, пересекающиеся `s + t` правила не применяются дважды, а пост-прохода по `slide.text` нет — простые правила применяются к сырому тексту в том же проходе `makeExpandLines`.
 - [ ] `switchNLBr_v1` на песне без `nl[1]` засеивает конфигурацию строки из `nl[0]` и записывает полную конфигурацию в `nl[1]`; чтение конфигурации идёт через `(com.nl?.[props.spacei] ?? com.nl?.[0])?.[ordw]`, `com.nl[spacei] ??= {}` создаётся только при записи.
 - [ ] Предупреждения на `/tr` соответствуют рендеренным группам строк (`groupCmExpandLines`), id ord-строк совпадают.
 - [ ] Чужие разбивки в табе меток (`takeCmEditorTabComAudioMarksOtherNameSpaceiIndex`, `outerBoundSlideIds`, границы `ShowSlideListButton`) и серверные сканы чужой разбивки (`takeTooFewSlidesBothResult`, `takeTooFewSlidesOneResult`, `takeNoTrackTimemarksComws`) передают одноэлементный `[nli]` и в `nl[0]` не проваливаются; скан `hasAwkwardLineBreaks` выбирает эффективный namespace (1 при наличии `nl[1]`, иначе 0) и передаёт одноэлементный `[nameSpacei]` в `takeCmComNewlinerLineSets`.

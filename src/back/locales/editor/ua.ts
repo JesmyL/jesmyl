@@ -282,5 +282,9 @@ export const localeEditorUa = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorAudioUploadTooLarge]: 'Аудіофайл занадто великий',
   [EditorLocaleKey.CmEditorAudioUploadFailed]: 'Не вдалося завантажити аудіо',
   [EditorLocaleKey.CmRpAllowSymbols]: 'Дозволяти символи в тексті',
+  [EditorLocaleKey.CmRpReplaceToHelpTitle]: 'Підказка щодо тексту заміни',
+  [EditorLocaleKey.CmRpRegExpHelpTitle]: 'Підказка щодо регулярного виразу',
+  [EditorLocaleKey.CmRpBareNamedGroupRef]: '$r - $n',
+  [EditorLocaleKey.CmRpUnusedNamedGroupError]: 'Невикористовувана група (?<$n;>',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

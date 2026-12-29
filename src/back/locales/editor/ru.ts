@@ -285,5 +285,9 @@ export const localeEditorRu = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorAudioUploadTooLarge]: 'Аудиофайл слишком большой',
   [EditorLocaleKey.CmEditorAudioUploadFailed]: 'Не удалось загрузить аудио',
   [EditorLocaleKey.CmRpAllowSymbols]: 'Разрешать символы в тексте',
+  [EditorLocaleKey.CmRpReplaceToHelpTitle]: 'Подсказка по тексту замены',
+  [EditorLocaleKey.CmRpRegExpHelpTitle]: 'Подсказка по регулярному выражению',
+  [EditorLocaleKey.CmRpBareNamedGroupRef]: '$r - $n',
+  [EditorLocaleKey.CmRpUnusedNamedGroupError]: 'Неиспользуемая группа (?<$n;>',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

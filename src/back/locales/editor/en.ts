@@ -281,5 +281,9 @@ export const localeEditorEn = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmEditorAudioUploadTooLarge]: 'The audio file is too large',
   [EditorLocaleKey.CmEditorAudioUploadFailed]: 'Failed to upload audio',
   [EditorLocaleKey.CmRpAllowSymbols]: 'Allow symbols in text',
+  [EditorLocaleKey.CmRpReplaceToHelpTitle]: 'Replacement text help',
+  [EditorLocaleKey.CmRpRegExpHelpTitle]: 'Regular expression help',
+  [EditorLocaleKey.CmRpBareNamedGroupRef]: '$r - $n',
+  [EditorLocaleKey.CmRpUnusedNamedGroupError]: 'Unused group (?<$n;>',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

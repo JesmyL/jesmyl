@@ -11,6 +11,7 @@ const options = (hasSimple: boolean, tails: string[]): CmComTextReplacementOptio
   hasSimple,
   tails: tails.map(tail),
   orderWids: new Map(),
+  namedGroups: null,
 });
 
 const lineOf = (opts: CmComTextReplacementOptions | nil, selectedTail: string | nil = null) =>

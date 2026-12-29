@@ -504,7 +504,15 @@ export const enum EditorLocaleKey {
   CmEditorDeepSearch = 247,
   /** Разрешать символы в тексте */
   CmRpAllowSymbols = 248,
+  /** Подсказка по тексту замены */
+  CmRpReplaceToHelpTitle = 249,
+  /** Подсказка по регулярному выражению */
+  CmRpRegExpHelpTitle = 250,
+  /** $r - $n */
+  CmRpBareNamedGroupRef = 251,
+  /** Неиспользуемая группа (?<$n> */
+  CmRpUnusedNamedGroupError = 252,
 
   /** Служебный ключ сверки целостности словаря. */
-  CheckKey = 249,
+  CheckKey = 253,
 }

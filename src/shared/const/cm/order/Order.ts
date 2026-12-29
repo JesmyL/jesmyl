@@ -31,6 +31,7 @@ import {
   takeCmComOrderRepeatPortalKeyLetter,
 } from 'shared/utils/cm/repeat-keys';
 import { cmTransformToReadableText } from 'shared/utils/cm/transformToReadableText';
+import { takeReplaceInTextExtraChars } from 'shared/utils/cm/replaceInText.utils';
 import { objectLength } from 'shared/utils/object.utils';
 import { CmCom } from '../Com';
 
@@ -273,6 +274,7 @@ export class CmComOrder extends CmComOrderWidClass<CmComOrder> {
   };
 
   private _rt: PRecord<TextCase, string | nil> = {};
+  private _rrt: PRecord<string, string | nil> = {};
   repeatedText = (
     squareBracketsMode: CmComTextSquareBracketsMode,
     regions: CmComOrderEditableRegion<CmComOrder>[] | nil = this.regions,
@@ -280,6 +282,10 @@ export class CmComOrder extends CmComOrderWidClass<CmComOrder> {
     replacedText?: string | nil,
   ) => {
     if (replacedText != null) {
+      const cacheKey = `${squareBracketsMode}:${textCase ?? defaultTextCase}:${replacedText}`;
+      const cached = this._rrt[cacheKey];
+      if (cached != null) return cached;
+
       // Текст-замены делаются до формирования регионов повторов — маркеры встают на слова заменённого текста (уточнение пользователя, 2026-12-14).
       const text = this.transformedText(squareBracketsMode, textCase, replacedText);
       const replacedRegions = cmComOrderMakeRegions(
@@ -289,7 +295,7 @@ export class CmComOrder extends CmComOrderWidClass<CmComOrder> {
         this.comOrders() as CmComOrder[],
       );
 
-      return cmComOrderMakeRepeatedText(text, replacedRegions);
+      return (this._rrt[cacheKey] = cmComOrderMakeRepeatedText(text, replacedRegions));
     }
 
     return (this._rt[textCase ?? defaultTextCase] ??= cmComOrderMakeRepeatedText(
@@ -303,8 +309,13 @@ export class CmComOrder extends CmComOrderWidClass<CmComOrder> {
     textCase?: TextCase | nil,
     replacedText?: string | nil,
   ) =>
-    cmTransformToReadableText(this.com.bracketLevelHolder, replacedText ?? this.text, textCase, squareBracketsMode)
-      .text;
+    cmTransformToReadableText(
+      this.com.bracketLevelHolder,
+      replacedText ?? this.text,
+      textCase,
+      squareBracketsMode,
+      replacedText == null ? '' : takeReplaceInTextExtraChars(replacedText, this.text),
+    ).text;
 
   isVisibleOrd = () => !this.isHeaderNoneForce && this.isVisible;
 
