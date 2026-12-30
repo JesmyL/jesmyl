@@ -166,6 +166,7 @@ export const pullPushDirFilesDictLazy = lazyInit(
               w: und,
               m: und,
               n: und,
+              isRemoved: und,
               b: und,
               bpm: und,
               d: und,
@@ -179,26 +180,27 @@ export const pullPushDirFilesDictLazy = lazyInit(
               c: und,
               c1: und,
               o: und,
-              isRemoved: und,
               hidden: und,
               amp: und,
               am: und,
               sc: und,
             };
 
-            return (
-              await db
-                .select({ com: makePgCheckedSelectExportableComSqlRaw({ m: PgCheckFieldMode.Remove }) })
-                .from(comDB)
-            ).map(({ com }) => ({
-              data: {
+            return (await db.select({ com: makePgCheckedSelectExportableComSqlRaw() }).from(comDB)).map(({ com }) => {
+              const data = {
                 ...comBlank,
                 ...com,
                 sc: countCmComSlideChangesMarks(com.sc) ? com.sc : und,
-              },
-              file: `${com.w}`,
-              name: com.n,
-            }));
+              };
+
+              if (!com.isRemoved) Object.assign(data, { m: und });
+
+              return {
+                data,
+                file: `${com.w}`,
+                name: com.n,
+              };
+            });
           },
 
           /**

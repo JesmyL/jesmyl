@@ -14,6 +14,7 @@ export interface CmComFaceInheritProps {
    * Если не передано — по умолчанию рендерится набор FavouriteButtons (метка-лайк).
    */
   comDescription?: CmComFaceDescriptionVariant | ((com: IExportableCom, comi: number) => ReactNode);
+  comSubtitle?: (com: IExportableCom, comi: number) => ReactNode;
   /** The com the caller plays: the player page's current com is not necessarily the last opened one. */
   currentComw?: CmComWid | nil;
   isPutCcomFaceOff?: boolean;

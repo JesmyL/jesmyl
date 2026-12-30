@@ -16,6 +16,7 @@ export const localeEditorKz = convertObjectToArray<LocaleCmEditor>({
     '$t',
   ])`${IF('$t').THEN`Блокты`.ELSE` Жаңа блокты`} өшіру керек пе?\n\n$t`,
   [EditorLocaleKey.CmEditRemovedComs]: 'Жойылған әндер',
+  [EditorLocaleKey.CmEditorRemovedComSubtitle]: 'Жойылған $d',
   [EditorLocaleKey.CmEditBackup]: 'Бұл әнді қалпына келтіру',
   [EditorLocaleKey.CmEditDestroy]: 'Бұл әнді біржола жою',
   [EditorLocaleKey.CmEditInsertPreviousText]: 'Алдыңғы мәтінді кірістіру',

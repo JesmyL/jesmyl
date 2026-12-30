@@ -16,6 +16,7 @@ export const localeEditorRu = convertObjectToArray<LocaleCmEditor>({
     '$t',
   ])`Удалить${IF(isUtil.EQ('$t', '')).THEN` новый`} блок?\n\n$t`,
   [EditorLocaleKey.CmEditRemovedComs]: 'Удалённые песни',
+  [EditorLocaleKey.CmEditorRemovedComSubtitle]: 'Удалена $d',
   [EditorLocaleKey.CmEditBackup]: 'Восстановить эту песню',
   [EditorLocaleKey.CmEditDestroy]: 'Уничтожить эту песню',
   [EditorLocaleKey.CmEditInsertPreviousText]: 'Вставка предыдущего текста',

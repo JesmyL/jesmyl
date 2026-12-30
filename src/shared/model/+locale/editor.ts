@@ -267,4 +267,5 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CmEditorAudioUploadFailed]: LocaleSimpleString;
   [EditorLocaleKey.CmEditorComHideConfirm]: StringTemplaterInterpolation<{ n: string }>;
   [EditorLocaleKey.CmEditorComUnhideConfirm]: StringTemplaterInterpolation<{ n: string }>;
+  [EditorLocaleKey.CmEditorRemovedComSubtitle]: StringTemplaterInterpolation<{ d: string }>;
 };

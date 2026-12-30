@@ -512,7 +512,9 @@ export const enum EditorLocaleKey {
   CmRpBareNamedGroupRef = 251,
   /** Неиспользуемая группа (?<$n> */
   CmRpUnusedNamedGroupError = 252,
+  /** Удалена $d */
+  CmEditorRemovedComSubtitle = 253,
 
   /** Служебный ключ сверки целостности словаря. */
-  CheckKey = 253,
+  CheckKey = 254,
 }

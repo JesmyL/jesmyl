@@ -11,7 +11,8 @@ describe('editor locale indices after removing the unused-group caption key', ()
     expect(EditorLocaleKey.CmRpRegExpHelpTitle).toBe(EditorLocaleKey.CmRpReplaceToHelpTitle + 1);
     expect(EditorLocaleKey.CmRpBareNamedGroupRef).toBe(EditorLocaleKey.CmRpRegExpHelpTitle + 1);
     expect(EditorLocaleKey.CmRpUnusedNamedGroupError).toBe(EditorLocaleKey.CmRpBareNamedGroupRef + 1);
-    expect(EditorLocaleKey.CheckKey).toBe(EditorLocaleKey.CmRpUnusedNamedGroupError + 1);
+    expect(EditorLocaleKey.CmEditorRemovedComSubtitle).toBe(EditorLocaleKey.CmRpUnusedNamedGroupError + 1);
+    expect(EditorLocaleKey.CheckKey).toBe(EditorLocaleKey.CmEditorRemovedComSubtitle + 1);
 
     [localeEditorRu, localeEditorEn, localeEditorKz, localeEditorUa].forEach(dict => {
       expect(dict[EditorLocaleKey.CheckKey]).toBe(3.16);

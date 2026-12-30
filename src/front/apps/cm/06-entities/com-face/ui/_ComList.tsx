@@ -22,6 +22,7 @@ import { useCmComFaceCurrentComw } from '../lib/useCurrentComw';
 import { useCmComFaceScrollToCurrentComFace } from '../lib/useScrollToCurrentComFace';
 import { CmComFaceDescriptionVariant } from '../model/ComFace.model';
 import { CmComFaceListProps } from '../model/model';
+import { CmComFaceBottomCaption } from './ComFaceBottomCaption';
 import { CmComFaceListControlledContainer } from './ComListControlledContainer';
 
 interface ComListItemProps {
@@ -30,13 +31,15 @@ interface ComListItemProps {
   isDropTarget: boolean;
   isDropEnabled: boolean;
   comDescription: CmComFaceListProps['comDescription'];
+  comSubtitle: CmComFaceListProps['comSubtitle'];
   onDragOver: (com: IExportableCom, event: DragEvent<HTMLDivElement>) => void;
   onDragLeave: (com: IExportableCom, event: DragEvent<HTMLDivElement>) => void;
   onDrop: (com: IExportableCom, comi: number, event: DragEvent<HTMLDivElement>) => void;
 }
 
 const CmComFaceListItem = memo(function CmComFaceListItem(props: ComListItemProps) {
-  const { com, comi, isDropTarget, isDropEnabled, comDescription, onDragOver, onDragLeave, onDrop } = props;
+  const { com, comi, isDropTarget, isDropEnabled, comDescription, comSubtitle, onDragOver, onDragLeave, onDrop } =
+    props;
 
   return (
     <FaceItem.Root
@@ -50,6 +53,7 @@ const CmComFaceListItem = memo(function CmComFaceListItem(props: ComListItemProp
       <FaceItem.Title>
         {com.n || <span className="text-xKO">{translateBase(BaseLocaleKey.CmUnknown)}</span>}
       </FaceItem.Title>
+      {comSubtitle && <CmComFaceBottomCaption>{comSubtitle(com, comi)}</CmComFaceBottomCaption>}
       {/* Хвост строки: comDescription — либо функция описания, либо вариант описания из CmComFaceDescriptionVariant; undefined по умолчанию рендерит FavouriteButtons, а Nothing не рендерит ничего. */}
       {typeof comDescription === 'function' ? (
         <div className={cmComFaceItemDescriptionClassName}>{comDescription(com, comi)}</div>
@@ -135,6 +139,7 @@ export const CmComFaceListComList = (props: CmComFaceListProps) => {
           isDropTarget={dropTargetComw === com.w}
           isDropEnabled={isDropEnabled}
           comDescription={props.comDescription}
+          comSubtitle={props.comSubtitle}
           onDragOver={onItemDragOver}
           onDragLeave={onItemDragLeave}
           onDrop={onItemDrop}

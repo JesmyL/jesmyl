@@ -16,6 +16,7 @@ export const localeEditorEn = convertObjectToArray<LocaleCmEditor>({
     '$t',
   ])`Delete${IF(isUtil.EQ('$t', '')).THEN` the new`} block?\n\n$t`,
   [EditorLocaleKey.CmEditRemovedComs]: 'Removed songs',
+  [EditorLocaleKey.CmEditorRemovedComSubtitle]: 'Removed $d',
   [EditorLocaleKey.CmEditBackup]: 'Restore this song',
   [EditorLocaleKey.CmEditDestroy]: 'Destroy this song',
   [EditorLocaleKey.CmEditInsertPreviousText]: 'Insert previous text',

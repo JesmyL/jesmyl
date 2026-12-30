@@ -15,6 +15,7 @@ export const localeEditorUa = convertObjectToArray<LocaleCmEditor>({
     '$t',
   ])`Видалити${IF(isUtil.EQ('$t', '')).THEN` новий`} блок?\n\n$t`,
   [EditorLocaleKey.CmEditRemovedComs]: 'Видалені пісні',
+  [EditorLocaleKey.CmEditorRemovedComSubtitle]: 'Видалена $d',
   [EditorLocaleKey.CmEditBackup]: 'Відновити цю пісню',
   [EditorLocaleKey.CmEditDestroy]: 'Знищити цю пісню',
   [EditorLocaleKey.CmEditInsertPreviousText]: 'Вставка попереднього тексту',
