@@ -1,9 +1,11 @@
+import { makeRegExp } from 'regexpert';
 import { CmComBracketLevelHolder } from 'shared/api';
 import { comNbsp } from './com/const';
 import { advanceQuotes, makeReplaceInTextParts } from './replaceInText.utils';
 
 export const replaceInText = (levelHolder: CmComBracketLevelHolder, text: string, extraDisplayableChars = '') => {
   const { reg, removedReg } = makeReplaceInTextParts(extraDisplayableChars);
+  text = text.replace(makeRegExp('/[—–]/g'), '-');
 
   return text.replace(reg, (all, artifact, dashStart, dashEndLine, dashMiddle, invalid, quotes, index, fullText) => {
     if (artifact) {

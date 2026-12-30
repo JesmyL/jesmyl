@@ -1,45 +1,30 @@
-import { CmComSlideChangeMark, CmComTextReplacementScope, UserId } from 'shared/api';
+import { CmComSlideChangeMark, UserId } from 'shared/api';
 import { CmBroadcastMonolineSlide } from 'shared/model/cm/broadcast';
-import {
-  takeCmBroadcastMonolineSlideRawLine,
-  takeCmBroadcastMonolineSlideUndecoratedText,
-} from 'shared/utils/cm/com/takeCmBroadcastMonolineSlideTexts.utils';
-import { takeCmComCleanLineText } from 'shared/utils/cm/com/takeCmComCleanLineText.utils';
-import { applyCmComTextReplacements } from 'shared/utils/cm/com/textReplacement';
+import { takeCmBroadcastMonolineSlideUndecoratedText } from 'shared/utils/cm/com/takeCmBroadcastMonolineSlideTexts.utils';
+import { makeRegExp } from 'regexpert';
+import { comNbsp } from 'shared/utils/cm/com/const';
 
-export const takeComSlideLineTextComparison = (line: string, slide: CmBroadcastMonolineSlide) =>
-  applyCmComTextReplacements(takeCmComCleanLineText(line), slide.ord.com.top.rp, {
-    comw: slide.ord.com.wid,
-    m: slide.ord.com.mod,
-    scope: CmComTextReplacementScope.SimpleText,
-    tail: null,
-    ordw: slide.ord.wid,
-  });
+const takeComparisonText = (text: string) =>
+  text
+    .replaceAll(comNbsp, ' ')
+    .replace(makeRegExp('/[ \\t]+/g'), ' ')
+    .split('\n')
+    .map(line => line.trim())
+    .join('\n')
+    .trim();
 
+// Сравнение недекорированного текста фрагмента слайда, обе стороны приводятся к одной форме — решение разработчика 2026-12-29
 export const takeComSlideTextComparison = (slide: CmBroadcastMonolineSlide) =>
-  takeComSlideLineTextComparison(takeCmBroadcastMonolineSlideRawLine(slide), slide);
+  takeComparisonText(takeCmBroadcastMonolineSlideUndecoratedText(slide));
 
-export const takeComSlideComparisonText = (slide: CmBroadcastMonolineSlide, isTextTrigger: boolean) =>
-  isTextTrigger ? takeComSlideTextComparison(slide) : takeCmBroadcastMonolineSlideUndecoratedText(slide);
-
-export const takeComSlideMarkComparison = (
-  mark: CmComSlideChangeMark,
-  slide: CmBroadcastMonolineSlide,
-  isTextTrigger: boolean,
-) => (isTextTrigger ? takeComSlideLineTextComparison(mark.t, slide) : mark.x);
+export const takeComSlideMarkComparison = (mark: CmComSlideChangeMark) => takeComparisonText(mark.t);
 
 export const makeComSlideChangeMark = (slide: CmBroadcastMonolineSlide, editorId: UserId): CmComSlideChangeMark => ({
-  t: takeCmBroadcastMonolineSlideRawLine(slide),
-  x: takeCmBroadcastMonolineSlideUndecoratedText(slide),
+  t: takeCmBroadcastMonolineSlideUndecoratedText(slide),
   au: editorId,
 });
 
-export const overwriteComSlideChangeMark = (
-  mark: CmComSlideChangeMark,
-  slide: CmBroadcastMonolineSlide,
-  editorId: UserId,
-): CmComSlideChangeMark => ({
-  ...mark,
-  x: takeCmBroadcastMonolineSlideUndecoratedText(slide),
+export const overwriteComSlideChangeMark = (mark: CmComSlideChangeMark, editorId: UserId): CmComSlideChangeMark => ({
+  t: mark.t,
   au: editorId,
 });

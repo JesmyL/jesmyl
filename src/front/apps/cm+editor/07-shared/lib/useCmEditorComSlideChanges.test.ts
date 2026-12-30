@@ -33,7 +33,7 @@ describe('useCmEditorComSlideChanges', () => {
       initialProps: { mod: 1 },
     });
 
-    await waitFor(() => expect(result.current).toEqual({ 0: { o1: { t: 'old', x: 'Old', au: 7 } } }));
+    await waitFor(() => expect(result.current).toEqual({ 0: { o1: { t: 'old', au: 7 } } }));
 
     state.raw = { 0: { '1l2w3': { t: 'old', x: 'Old', au: 8 } } };
     rerender({ mod: 2 });

@@ -13,7 +13,7 @@ export const takeCmComSlideChangesMarks = (
   forEachObjectEntries(sc, (key, value) => {
     if (Number(key) !== nameSpacei || !checkIsObject(value)) return;
     forEachObjectEntries(value, (strId, mark) => {
-      if (isCmComSlideChangeMark(mark)) marks[strId] = mark;
+      if (isCmComSlideChangeMark(mark)) marks[strId] = { t: mark.t, au: mark.au };
     });
   });
 

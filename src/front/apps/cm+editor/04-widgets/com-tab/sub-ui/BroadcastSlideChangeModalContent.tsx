@@ -22,13 +22,12 @@ export const CmEditorComTabBroadcastSlideChangeModalContent = ({
   if (mode === CmEditorComTabBroadcastSlideChangeModalMode.Text)
     return <div className="white-pre">{newSlide.text}</div>;
   const currentText = takeCmBroadcastMonolineSlideUndecoratedText(newSlide);
-  const oldText = mark.x ?? mark.t;
   if (mode === CmEditorComTabBroadcastSlideChangeModalMode.BeforeAfter) {
     return (
       <div className="grid gap-3">
         <div className="white-pre">
           <div className="text-x3 opacity-50">{translateEditorBase(EditorLocaleKey.CmEditorSlideChangeOldText)}</div>
-          {oldText}
+          {mark.t}
         </div>
         <div className="white-pre">
           <div className="text-x3 opacity-50">{translateEditorBase(EditorLocaleKey.CmEditorSlideChangeNewText)}</div>
@@ -42,7 +41,7 @@ export const CmEditorComTabBroadcastSlideChangeModalContent = ({
     <div className="white-pre">
       <CmEditorComTabBroadcastRpText
         text={currentText}
-        segments={makeCmComRpPreviewSegments(oldText, oldText, currentText)}
+        segments={makeCmComRpPreviewSegments(mark.t, mark.t, currentText)}
         state={CmEditorComTabRpPreviewState.Diff}
       />
     </div>

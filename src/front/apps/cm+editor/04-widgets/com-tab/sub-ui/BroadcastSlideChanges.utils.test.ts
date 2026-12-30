@@ -185,7 +185,7 @@ const makeSlide = (wid: CmComOrderWid, linei: CmComLinei, repeati: CmComNewliner
 const makeMarks = (strIds: string[]) =>
   takeCmComSlideChangesMarks(
     normalizeCmComSlideChanges({
-      0: Object.fromEntries(strIds.map(strId => [strId, { t: 'old', x: 'Old', au: 7 }])),
+      0: Object.fromEntries(strIds.map(strId => [strId, { t: 'old', au: 7 }])),
     }),
     0,
   );
@@ -292,7 +292,7 @@ const makeBroadcastCom = (
   testState.expandLines = expandLines;
   testState.lineSets = lineSets;
   const sc = normalizeCmComSlideChanges({
-    0: Object.fromEntries(marks.map(strId => [strId, { t: 'old', x: 'Old', au: 7 }])),
+    0: Object.fromEntries(marks.map(strId => [strId, { t: 'old', au: 7 }])),
   });
   testState.slideChanges = sc;
   const comTop: IExportableCom = {

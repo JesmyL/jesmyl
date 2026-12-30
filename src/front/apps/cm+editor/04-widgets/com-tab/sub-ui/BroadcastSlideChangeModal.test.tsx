@@ -67,7 +67,7 @@ vi.mock('./BroadcastSlideChangeRemoveButton', () => ({
 setSharedPolyfills();
 
 const stubCom = new CmCom(
-  { n: '', w: CmComWidZero, m: CmComMod.def, l: Langi.Ru, t: [], c: [] },
+  { n: '', w: CmComWidZero, m: CmComMod.def, l: Langi.Ru, t: ['Новый текст'], c: [] },
   null,
   null,
   Bool.False,
@@ -103,44 +103,56 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe('CmEditorComTabBroadcastSlideChangeModalContent legacy marks', () => {
-  it('uses mark.t as the old text in diff mode when mark.x is missing', () => {
+describe('CmEditorComTabBroadcastSlideChangeModalContent', () => {
+  it('compares mark.t directly with the current undecorated text in diff mode', () => {
     const { container } = render(
       createElement(CmEditorComTabBroadcastSlideChangeModalContent, {
-        mark: makeMark({ t: 'Старый текст', au: 7 }),
+        mark: makeMark({ t: 'старый текст', au: 7 }),
         newSlide: slide,
         mode: CmEditorComTabBroadcastSlideChangeModalMode.Diff,
       }),
     );
 
-    expect(makeCmComRpPreviewSegments).toHaveBeenCalledWith('Старый текст', 'Старый текст', 'Новый текст');
+    expect(makeCmComRpPreviewSegments).toHaveBeenCalledWith('старый текст', 'старый текст', 'Новый текст');
     expect(container.textContent).toContain('Новый текст');
   });
 
-  it('shows mark.t as the before block in before-after mode when mark.x is missing', () => {
+  it('shows mark.t and current undecorated text directly in before-after mode', () => {
     const { container } = render(
       createElement(CmEditorComTabBroadcastSlideChangeModalContent, {
-        mark: makeMark({ t: 'Старый текст', au: 7 }),
+        mark: makeMark({ t: 'старый текст', au: 7 }),
         newSlide: slide,
         mode: CmEditorComTabBroadcastSlideChangeModalMode.BeforeAfter,
       }),
     );
 
-    expect(container.textContent).toContain('Старый текст');
+    expect(container.textContent).toContain('старый текст');
     expect(container.textContent).toContain('Новый текст');
   });
 
-  it('prefers mark.x over mark.t when mark.x is present', () => {
+  it('shows raw mark.t as-is in original mode', () => {
     const { container } = render(
       createElement(CmEditorComTabBroadcastSlideChangeModalContent, {
-        mark: makeMark({ t: 'Исходный', x: 'Старый недекорированный', au: 7 }),
+        mark: makeMark({ t: 'старый текст', au: 7 }),
+        newSlide: slide,
+        mode: CmEditorComTabBroadcastSlideChangeModalMode.Original,
+      }),
+    );
+
+    expect(container.textContent).toContain('старый текст');
+  });
+
+  it('ignores legacy mark.x and uses mark.t', () => {
+    const { container } = render(
+      createElement(CmEditorComTabBroadcastSlideChangeModalContent, {
+        mark: makeMark({ t: 'Исходный текст', x: 'старый недекорированный', au: 7 }),
         newSlide: slide,
         mode: CmEditorComTabBroadcastSlideChangeModalMode.BeforeAfter,
       }),
     );
 
-    expect(container.textContent).toContain('Старый недекорированный');
-    expect(container.textContent).not.toContain('Исходный');
+    expect(container.textContent).toContain('Исходный текст');
+    expect(container.textContent).not.toContain('Старый недекорированный');
   });
 });
 

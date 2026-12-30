@@ -33,7 +33,7 @@ export const normalizeCmComSlideChanges = (raw: unknown): CmComSlideChanges | nu
       forEachObjectEntries(value, (strId, mark) => {
         if (!isCmComSlideChangeMark(mark)) return;
         const runtimeStrId = parseCmBroadcastMonolineSlideOrdAnyStrId(strId);
-        if (runtimeStrId) marks[runtimeStrId] = mark;
+        if (runtimeStrId) marks[runtimeStrId] = { t: mark.t, au: mark.au };
       });
     }
 

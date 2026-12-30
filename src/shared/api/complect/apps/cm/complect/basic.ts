@@ -139,8 +139,6 @@ export type IExportableComInterpretation = IExportableComInterpretationSimpleVal
 export type CmComSlideChangeMark = {
   /** Начальный текст слайда (первый записанный, никогда не промежуточный) */
   t: string;
-  /** Старый текст слайда без декораций (обновляется при перезаписи пометки; в старых пометках отсутствует) */
-  x?: string;
   /** ID редактора, создавшего или последним изменившего пометку (в старых пометках — логин строкой) */
   au: UserId | string;
 };

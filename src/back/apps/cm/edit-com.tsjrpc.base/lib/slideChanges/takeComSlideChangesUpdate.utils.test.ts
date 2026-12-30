@@ -60,7 +60,7 @@ const firstSlideOf = (top: IExportableCom, nameSpacei: number) => takeComSlidesF
 const markOf = (sc: ReturnType<typeof takeComSlideChangesUpdate>, nameSpacei = 0) => sc?.[nameSpacei];
 
 describe('takeComSlideChangesUpdate', () => {
-  it('creates a mark with the raw line and editor id on a text change', () => {
+  it('creates a mark with the undecorated fragment text and editor id on a text change', () => {
     const oldTop = makeTop(['первый слайд']);
     const newTop = makeTop(['второй слайд']);
     const oldSlide = firstSlideOf(oldTop, 0);
@@ -70,11 +70,11 @@ describe('takeComSlideChangesUpdate', () => {
     expect(sc?.dl).toBe(1000);
     expect(sc?.sh).toBe(Bool.False);
     expect(markOf(sc)).toEqual({
-      [oldSlide.id]: { t: 'первый слайд', x: 'Первый слайд', au: 101 },
+      [oldSlide.id]: { t: 'Первый слайд', au: 101 },
     });
   });
 
-  it('keeps the initial raw line and overwrites the author and old undecorated text on repeated edits', () => {
+  it('keeps the initial undecorated fragment text and overwrites the author on repeated edits', () => {
     const initialTop = makeTop(['начальный слайд']);
     const changedTop = makeTop(['изменённый слайд']);
     const changedAgainTop = makeTop(['ещё раз изменённый слайд']);
@@ -83,8 +83,8 @@ describe('takeComSlideChangesUpdate', () => {
     const firstSc = takeComSlideChangesUpdate(initialTop, changedTop, editor1, 1000);
     const secondSc = takeComSlideChangesUpdate(withSc(changedTop, firstSc), changedAgainTop, editor2, 2000);
 
-    expect(markOf(firstSc)?.[oldSlide.id]).toEqual({ t: 'начальный слайд', x: 'Начальный слайд', au: 101 });
-    expect(markOf(secondSc)?.[oldSlide.id]).toEqual({ t: 'начальный слайд', x: 'Изменённый слайд', au: 202 });
+    expect(markOf(firstSc)?.[oldSlide.id]).toEqual({ t: 'Начальный слайд', au: 101 });
+    expect(markOf(secondSc)?.[oldSlide.id]).toEqual({ t: 'Начальный слайд', au: 202 });
     expect(secondSc?.dl).toBe(2000);
     expect(secondSc?.sh).toBe(Bool.False);
   });
@@ -98,16 +98,17 @@ describe('takeComSlideChangesUpdate', () => {
     const firstSc = takeComSlideChangesUpdate(initialTop, changedTop, editor1, 1000);
     const secondSc = takeComSlideChangesUpdate(withSc(changedTop, firstSc), changedOtherTop, editor2, 2000);
 
-    expect(markOf(secondSc)?.[oldSlide.id]).toEqual({ t: 'начальный слайд', x: 'Начальный слайд', au: 101 });
+    expect(markOf(secondSc)?.[oldSlide.id]).toEqual({ t: 'Начальный слайд', au: 101 });
   });
 
-  it('removes the mark when the slide text returns to the initial text', () => {
+  it('self-heals a mark stored in the current decorated fragment form when the slide text returns', () => {
     const initialTop = makeTop(['начальный слайд']);
     const changedTop = makeTop(['изменённый слайд']);
     const changedAgainTop = makeTop(['ещё раз изменённый слайд']);
+    const oldSlide = firstSlideOf(initialTop, 0);
 
     const firstSc = takeComSlideChangesUpdate(initialTop, changedTop, editor1, 1000);
-    expect(markOf(firstSc)).toBeTruthy();
+    expect(markOf(firstSc)?.[oldSlide.id]).toEqual({ t: 'Начальный слайд', au: 101 });
 
     const secondSc = takeComSlideChangesUpdate(withSc(changedTop, firstSc), changedAgainTop, editor2, 2000);
     expect(markOf(secondSc)).toBeTruthy();
@@ -129,11 +130,11 @@ describe('takeComSlideChangesUpdate', () => {
     expect(removedSlide).toBeTruthy();
 
     const sc = takeComSlideChangesUpdate(oldTop, newTop, editor1, 1000);
-    expect(markOf(sc)?.[removedSlide!.id]).toEqual({ t: 'удаляемый слайд', x: 'Удаляемый слайд', au: 101 });
+    expect(markOf(sc)?.[removedSlide!.id]).toEqual({ t: 'Удаляемый слайд', au: 101 });
 
     const editedNewTop: IExportableCom = { ...newTop, t: ['изменённый остающийся слайд'] };
     const nextSc = takeComSlideChangesUpdate(withSc(newTop, sc), editedNewTop, editor2, 2000);
-    expect(markOf(nextSc)?.[removedSlide!.id]).toEqual({ t: 'удаляемый слайд', x: 'Удаляемый слайд', au: 101 });
+    expect(markOf(nextSc)?.[removedSlide!.id]).toEqual({ t: 'Удаляемый слайд', au: 101 });
   });
 
   it('leaves the author unchanged when the editor id is unresolved', () => {
@@ -146,7 +147,7 @@ describe('takeComSlideChangesUpdate', () => {
     const unresolvedSc = takeComSlideChangesUpdate(withSc(changedTop, firstSc), changedAgainTop, null, 2000);
     const newSc = takeComSlideChangesUpdate(initialTop, changedTop, null, 3000);
 
-    expect(markOf(unresolvedSc)?.[oldSlide.id]).toEqual({ t: 'начальный слайд', x: 'Начальный слайд', au: 101 });
+    expect(markOf(unresolvedSc)?.[oldSlide.id]).toEqual({ t: 'Начальный слайд', au: 101 });
     expect(markOf(newSc)).toBeUndefined();
   });
 
@@ -159,14 +160,15 @@ describe('takeComSlideChangesUpdate', () => {
     expect(markOf(sc)).toBeUndefined();
   });
 
-  it('does not create marks when text replacement makes the clean lines equal', () => {
+  it('ignores text replacements when comparing slides', () => {
     const rp = [rule('/кот/g', 'зверь', 'o=1&s'), rule('/пёс/g', 'зверь', 'o=1&s')];
     const oldTop = makeTop(['кот'], undefined, { rp });
     const newTop = makeTop(['пёс'], undefined, { rp });
+    const oldSlide = firstSlideOf(oldTop, 0);
 
     const sc = takeComSlideChangesUpdate(oldTop, newTop, editor1, 1000);
 
-    expect(markOf(sc)).toBeUndefined();
+    expect(markOf(sc)?.[oldSlide.id]).toEqual({ t: 'Кот', au: 101 });
   });
 
   it('creates marks for visible changes after applying simple text replacements', () => {
@@ -177,7 +179,7 @@ describe('takeComSlideChangesUpdate', () => {
 
     const sc = takeComSlideChangesUpdate(oldTop, newTop, editor1, 1000);
 
-    expect(markOf(sc)?.[oldSlide.id]).toEqual({ t: 'кот сидит', x: 'Кот сидит', au: 101 });
+    expect(markOf(sc)?.[oldSlide.id]).toEqual({ t: 'Кот сидит', au: 101 });
   });
 
   it('ignores track-scope text replacements in the main text comparison', () => {
@@ -188,44 +190,80 @@ describe('takeComSlideChangesUpdate', () => {
 
     const sc = takeComSlideChangesUpdate(oldTop, newTop, editor1, 1000);
 
-    expect(markOf(sc)?.[oldSlide.id]).toEqual({ t: 'кот', x: 'Кот', au: 101 });
+    expect(markOf(sc)?.[oldSlide.id]).toEqual({ t: 'Кот', au: 101 });
   });
 
-  it('creates marks only for lines whose visible text changes when rp rules change', () => {
+  it('does not create marks when only rp rules change', () => {
     const oldRp = [rule('/кот/g', 'зверь', 'o=1&s')];
     const newRp = [rule('/кот/g', 'пёс', 'o=1&s')];
     const oldTop = makeTop(['кот сидит', 'дом стоит'], undefined, { rp: oldRp });
     const newTop = makeTop(['кот сидит', 'дом стоит'], undefined, { rp: newRp });
-    const oldSlides = takeComSlidesForNameSpace(oldTop, 0);
 
     const sc = takeComSlideChangesUpdate(oldTop, newTop, editor1, 1000);
 
-    expect(markOf(sc)?.[oldSlides[0].id]).toEqual({ t: 'кот сидит', x: 'Кот сидит', au: 101 });
-    expect(markOf(sc)?.[oldSlides[1].id]).toBeUndefined();
+    expect(markOf(sc)).toBeUndefined();
   });
 
-  it('creates rp marks when rules are added and removes them when rules return to the initial state', () => {
-    const rp = [rule('/кот/g', 'пёс', 'o=1&s')];
-    const oldTop = makeTop(['кот сидит', 'дом стоит']);
-    const newTop = makeTop(['кот сидит', 'дом стоит'], undefined, { rp });
-    const oldSlides = takeComSlidesForNameSpace(oldTop, 0);
+  it('removes a pre-existing false mark whose t equals the current undecorated text on an rp-rule recheck', () => {
+    const oldRp = [rule('/кот/g', 'зверь', 'o=1&s')];
+    const newRp = [rule('/кот/g', 'пёс', 'o=1&s')];
+    const oldTop = makeTop(['кот сидит'], undefined, { rp: oldRp });
+    const oldSlide = firstSlideOf(oldTop, 0);
+    const oldTopWithMark: IExportableCom = {
+      ...oldTop,
+      sc: { 0: { [oldSlide.id]: { t: 'Кот сидит', au: editor1 } } },
+    };
+    const newTop = makeTop(['кот сидит'], undefined, { rp: newRp });
 
-    const sc = takeComSlideChangesUpdate(oldTop, newTop, editor1, 1000);
-    expect(markOf(sc)?.[oldSlides[0].id]).toBeTruthy();
-    expect(markOf(sc)?.[oldSlides[1].id]).toBeUndefined();
+    const sc = takeComSlideChangesUpdate(oldTopWithMark, newTop, editor2, 2000);
 
-    const backSc = takeComSlideChangesUpdate(withSc(newTop, sc), oldTop, editor2, 2000);
-    expect(markOf(backSc)).toBeUndefined();
+    expect(sc?.dl).toBe(2000);
+    expect(markOf(sc)).toBeUndefined();
   });
 
-  it('creates marks on repeat edits when the undecorated slide text changes', () => {
+  it('creates marks with the undecorated fragment text when repeat expansion changes the slides', () => {
     const oldTop = makeTop(['раз два.']);
     const newTop = makeTop(['раз два.'], undefined, { r: 2 });
     const oldSlide = firstSlideOf(oldTop, 0);
 
     const sc = takeComSlideChangesUpdate(oldTop, newTop, editor1, 1000);
 
-    expect(markOf(sc)?.[oldSlide.id]).toEqual({ t: 'раз два.', x: 'Раз два.', au: 101 });
+    expect(markOf(sc)?.[oldSlide.id]).toEqual({ t: 'Раз два.', au: 101 });
+  });
+
+  it('does not create marks for visually identical dash variants', () => {
+    const oldTop = makeTop(['раз - два']);
+    const newTop = makeTop(['раз — два']);
+
+    const sc = takeComSlideChangesUpdate(oldTop, newTop, editor1, 1000);
+
+    expect(markOf(sc)).toBeUndefined();
+  });
+
+  it('does not create marks when text differs only by comNbsp and a plain space', () => {
+    const oldTop = makeTop(['раз_два']);
+    const newTop = makeTop(['раз два']);
+
+    const sc = takeComSlideChangesUpdate(oldTop, newTop, editor1, 1000);
+
+    expect(markOf(sc)).toBeUndefined();
+  });
+
+  it('keeps a legacy raw-t mark with stale x when the song gets its next tracked edit', () => {
+    const oldTop = makeTop(['целевой слайд']);
+    const oldSlide = firstSlideOf(oldTop, 0);
+    const legacySc = {
+      0: { [oldSlide.id]: { t: 'целевой слайд', x: 'Старый недекорированный', au: editor1 } },
+    };
+    const oldTopWithLegacyMark: IExportableCom = { ...oldTop, sc: legacySc };
+    const newTop = makeTop(['//_целевой слайд_\\\\']);
+
+    const sc = takeComSlideChangesUpdate(oldTopWithLegacyMark, newTop, editor2, 2000);
+
+    expect(sc?.dl).toBe(2000);
+    const mark = markOf(sc)?.[oldSlide.id];
+    expect(mark).toEqual({ t: 'целевой слайд', au: 101 });
+    expect(mark).not.toHaveProperty('x');
   });
 
   it('stores namespace marks independently', () => {
@@ -236,16 +274,8 @@ describe('takeComSlideChangesUpdate', () => {
 
     const sc = takeComSlideChangesUpdate(oldTop, newTop, editor1, 1000);
 
-    expect(markOf(sc, 0)).toEqual(
-      Object.fromEntries(
-        oldSlides0.filter(slide => slide.text).map(slide => [slide.id, { t: 'раз два три', x: slide.text, au: 101 }]),
-      ),
-    );
-    expect(markOf(sc, 1)).toEqual(
-      Object.fromEntries(
-        oldSlides1.filter(slide => slide.text).map(slide => [slide.id, { t: 'раз два три', x: slide.text, au: 101 }]),
-      ),
-    );
+    expect(markOf(sc, 0)).toEqual({ [oldSlides0[0].id]: { t: 'Раз', au: 101 } });
+    expect(markOf(sc, 1)).toEqual({ [oldSlides1[0].id]: { t: 'Раз два три', au: 101 } });
     expect(oldSlides0[0].text).not.toBe(oldSlides1[0].text);
   });
 
