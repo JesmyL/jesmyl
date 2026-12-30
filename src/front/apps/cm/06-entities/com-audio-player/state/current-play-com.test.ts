@@ -11,27 +11,29 @@ configureAtomaric({
   storage: new AtomaricLocalStorage(),
 });
 
-const { audio, seekableBlobMock, cachedBlobMock, addCachedSrcMock, removeCachedSrcsMock, cachedSrcs } = vi.hoisted(() => ({
-  audio: {
-    src: '',
-    currentTime: 0,
-    duration: 100,
-    paused: true,
-    error: null,
-    preload: '',
-    playbackRate: 1,
-    seekable: { length: 0, end: () => 0 },
-    addEventListener: vi.fn(),
-    removeAttribute: vi.fn(),
-    play: vi.fn(async () => {}),
-    pause: vi.fn(),
-  },
-  seekableBlobMock: vi.fn(async () => new Blob(['audio'])),
-  cachedBlobMock: vi.fn(async (): Promise<Blob | nil> => null),
-  addCachedSrcMock: vi.fn(),
-  removeCachedSrcsMock: vi.fn(async () => {}),
-  cachedSrcs: [] as CmAudioSrc[],
-}));
+const { audio, seekableBlobMock, cachedBlobMock, addCachedSrcMock, removeCachedSrcsMock, cachedSrcs } = vi.hoisted(
+  () => ({
+    audio: {
+      src: '',
+      currentTime: 0,
+      duration: 100,
+      paused: true,
+      error: null,
+      preload: '',
+      playbackRate: 1,
+      seekable: { length: 0, end: () => 0 },
+      addEventListener: vi.fn(),
+      removeAttribute: vi.fn(),
+      play: vi.fn(async () => {}),
+      pause: vi.fn(),
+    },
+    seekableBlobMock: vi.fn(async () => new Blob(['audio'])),
+    cachedBlobMock: vi.fn(async (): Promise<Blob | nil> => null),
+    addCachedSrcMock: vi.fn(),
+    removeCachedSrcsMock: vi.fn(async () => {}),
+    cachedSrcs: [] as CmAudioSrc[],
+  }),
+);
 
 vi.mock('#basis/locale', () => ({ translateBase: () => '' }));
 vi.mock('#shared/ui/modal', () => ({ makeToastKOMoodConfig: () => ({}) }));

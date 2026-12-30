@@ -7,8 +7,7 @@ const wipedAtomKeys = ['cm:favoriteComs', 'cm:selectedComws', 'cm:comFavCache', 
 export const indexAppVersionLabelWipeLocalStorage = () => {
   const removedKeys = Object.keys(localStorage).filter(
     key =>
-      key.startsWith(localeStorageKeyPrefix) ||
-      wipedAtomKeys.some(atomKey => key === atomStorageKeyPrefix + atomKey),
+      key.startsWith(localeStorageKeyPrefix) || wipedAtomKeys.some(atomKey => key === atomStorageKeyPrefix + atomKey),
   );
 
   for (const key of removedKeys) {

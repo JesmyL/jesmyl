@@ -35,8 +35,8 @@ import { CmRemovedComStub } from 'shared/model/cm/com.model';
 import { checkIsNotNil } from 'shared/utils/checkIs';
 import { objectLength, objectValues } from 'shared/utils/object.utils';
 import { takeUserAuthName } from 'shared/utils/user.utils';
-import { cmShareServerTsjrpcMethodsRefreshComWidRefDictClientSelector } from '../client-selectors-by-visit';
 import { exportableCatFromRow } from '../cat.db';
+import { cmShareServerTsjrpcMethodsRefreshComWidRefDictClientSelector } from '../client-selectors-by-visit';
 import { takeComwTiny } from '../com.tiny';
 import { chordPackFileStore, cmComWidRefGroupDictFileStore } from '../file-stores';
 import { cmShareServerTsjrpcMethods } from '../tsjrpc.shares';
@@ -76,9 +76,7 @@ export const cmServerTsjrpcBaseRequestFreshes = {
       const freshComs = await db
         .select({ c: comSelector })
         .from(comDB)
-        .where(
-          and(gt(comDB.m, lastModfiedAt), eq(comDB.isRemoved, Bool.False), eq(comDB.hidden, Bool.False)),
-        );
+        .where(and(gt(comDB.m, lastModfiedAt), eq(comDB.isRemoved, Bool.False), eq(comDB.hidden, Bool.False)));
 
       const freshHiddenComs = await db
         .select({ c: comSelector })
