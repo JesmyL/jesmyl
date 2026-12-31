@@ -498,6 +498,7 @@ export const pullPushDirFilesDictLazy = lazyInit(
                     ls: 'len=0',
                     rights: 'len=0',
                     isSilent: `=${Bool.False}`,
+                    isSchEvProblemPush: '=false',
                     mutedUntil: PgCheckFieldMode.RemoveIfNull,
                     r: PgCheckFieldMode.RemoveIfNull,
                     m: PgCheckFieldMode.Remove,
