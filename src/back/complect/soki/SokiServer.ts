@@ -325,6 +325,14 @@ export class SokiServer {
       return;
     }
 
+    if ('next' in clientSelector) {
+      const takeNext = clientSelector.next;
+      if (!checkIsFunction<() => IteratorResult<WebSocket, void>>(takeNext)) return;
+
+      for (let result = takeNext(); !result.done; result = takeNext()) result.value.send(stringEvent);
+      return;
+    }
+
     if ('logins' in clientSelector) {
       clientSelector.logins.forEach(login => {
         this.clientsByLogin.get(login)?.forEach(client => {

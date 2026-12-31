@@ -116,7 +116,7 @@ export const cmEditorClientTsjrpcMethods = new (class CmEditor extends TsjrpcCli
     super({
       scope: 'CmEditor',
       methods: {
-        watchComBusies: { onResponse: () => comEditorBusiesAtom.set([]) },
+        watchComBusies: { beforeSend: () => comEditorBusiesAtom.set(null) },
       },
     });
   }
