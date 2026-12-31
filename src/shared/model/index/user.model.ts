@@ -7,6 +7,7 @@ export type UserInfoDictRow = {
   ls?: UserLogin[];
   rights?: UserAccessRightRules;
   r?: UserAccessRole | nil;
+  isSchEvProblemPush?: boolean;
   uauth: Pick<UserAuth, 'login' | 'fio' | 'nick' | 'email' | 'tgId'>;
 };
 

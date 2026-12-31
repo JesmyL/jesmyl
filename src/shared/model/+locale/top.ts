@@ -35,5 +35,6 @@ export type LocaleTop<L extends Langi> = {
   [TopKey.SshPasswordsMismatch]: LocaleSimpleString;
   [TopKey.SshConnectionName]: LocaleSimpleString;
   [TopKey.SshMainAccount]: LocaleSimpleString;
+  [TopKey.CmSchEvComProblemPush]: LocaleSimpleString;
   [TopKey.CheckKey]: number;
 };

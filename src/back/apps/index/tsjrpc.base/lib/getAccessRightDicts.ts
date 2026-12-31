@@ -28,6 +28,7 @@ export const indexTSJRPCBaseAccessRightDicts = {
         ls: it.ls,
         rights: await makeUserAccessRightsByRole(it.r, it.rights),
         r: it.r,
+        ...(it.isSchEvProblemPush === true && { isSchEvProblemPush: it.isSchEvProblemPush }),
         uauth: {
           login: uauth.login,
           fio: uauth.fio,

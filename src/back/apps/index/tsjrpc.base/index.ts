@@ -52,6 +52,7 @@ import { indexTSJRPCBaseRequestMyAccessRights } from './lib/requestMyAccessRight
 import { indexTSJRPCBaseUpdateRoleAccessRight } from './lib/updateRoleAccessRight';
 import { indexTSJRPCBaseUpdateUserAccessRight } from './lib/updateUserAccessRight';
 import { indexTSJRPCBaseUpdateUserAccessRole } from './lib/updateUserAccessRole';
+import { indexTSJRPCBaseUpdateUserSchEvProblemPush } from './lib/updateUserSchEvProblemPush';
 import { indexTSJRPCBaseReportFrontError } from './lib/reportFrontError.methods';
 
 const deviceIdPostfixSymbols = '!@#$%^&*;.,?/|\\+=-'.split('');
@@ -100,6 +101,7 @@ export const indexServerTsjrpcBase = new (class Index extends TsjrpcBaseServer<I
         ...indexTSJRPCBaseUpdateUserAccessRight,
         ...indexTSJRPCBaseUpdateRoleAccessRight,
         ...indexTSJRPCBaseUpdateUserAccessRole,
+        ...indexTSJRPCBaseUpdateUserSchEvProblemPush,
         ...indexTSJRPCBaseAddNewAccessRole,
         ...indexTSJRPCBaseAccessRightDicts,
         ...indexTSJRPCBaseRequestFreshes,

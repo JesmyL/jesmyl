@@ -1,5 +1,5 @@
 import { JsonSecureString } from 'back/json-secure';
-import { bigint, jsonb, pgTable, serial, smallint, text } from 'p/d';
+import { bigint, boolean, jsonb, pgTable, serial, smallint, text } from 'p/d';
 import { UserAuth, UserLogin } from 'shared/api';
 import { UserAccessRole } from 'shared/model/index/access-rights';
 import { UserInfoWithRole } from 'back/complect/model/user.model';
@@ -27,6 +27,7 @@ export const userDB = pgTable('users', {
 
   mutedUntil: bigint('mutedUntil', { mode: 'number' }),
   isSilent: smallint('isSilent').$type<Bool>().notNull().default(Bool.False),
+  isSchEvProblemPush: boolean('isSchEvProblemPush').notNull().default(false),
 });
 
 if (!Do.It) itIt<UserInfoWithRole>(userDB.$inferSelect);

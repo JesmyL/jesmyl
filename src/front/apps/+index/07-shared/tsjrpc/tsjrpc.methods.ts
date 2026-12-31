@@ -42,6 +42,7 @@ export const indexTsjrpcClientMethods = new (class Index extends TsjrpcClient<In
 
         updateUserAccessRight_1: userUpdaters,
         updateUserAccessRole_1: userUpdaters,
+        updateUserSchEvProblemPush: userUpdaters,
         addNewAccessRole_1: roleUpdaters,
         updateRoleAccessRight_1: roleUpdaters,
 

@@ -38,5 +38,6 @@ export const localeTopEn = convertObjectToArray<LocaleTop<Langi.En>>({
   [TopKey.SshPasswordsMismatch]: 'Passwords do not match',
   [TopKey.SshConnectionName]: 'Connection name',
   [TopKey.SshMainAccount]: 'Main',
+  [TopKey.CmSchEvComProblemPush]: 'Receive push notifications about song errors in events',
   [TopKey.CheckKey]: 3.16,
 });

@@ -71,7 +71,7 @@ const T = <Type, FileName extends string>() => 1 as never as { F: FileName; T: T
 
 export const pullPushFileDirNameNet = {
   'apps/index/': {
-    'users/': T<UserInfo & { id: UserId; isSilent?: Bool; mutedUntil?: number | nil }, UserLogin>(),
+    'users/': T<UserInfo & { id: UserId; isSilent?: Bool; mutedUntil?: number | nil; isSchEvProblemPush?: boolean }, UserLogin>(),
 
     'schedules/': T<OmitOwn<IScheduleWidget, 'm' | 'w'>, `${ScheduleWidgetWid}`>(),
 

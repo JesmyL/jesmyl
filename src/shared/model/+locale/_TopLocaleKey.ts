@@ -64,6 +64,9 @@ export const enum TopKey {
   /** Основная */
   SshMainAccount = 30,
 
+  /** Получать пуш об ошибках песен в событиях */
+  CmSchEvComProblemPush = 31,
+
   /** Служебный ключ сверки целостности словаря. */
-  CheckKey = 31,
+  CheckKey = 32,
 }

@@ -84,6 +84,8 @@ export type IndexTsjrpcModel = {
     role: UserAccessRole | nil;
   }) => PRecord<UserLogin, UserInfoDictRow> | null;
 
+  updateUserSchEvProblemPush: (args: { login: SokiAuthLogin; value: boolean }) => PRecord<UserLogin, UserInfoDictRow>;
+
   addNewAccessRole_1: (args: { role: UserAccessRole }) => PRecord<UserAccessRole, UserAccessRoleInfo> | null;
 
   getIconExistsPacks: (args: { page: number; pageSize: number; searchTerm: string }) => {

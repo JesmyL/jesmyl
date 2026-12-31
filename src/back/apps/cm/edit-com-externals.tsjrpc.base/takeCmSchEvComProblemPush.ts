@@ -1,11 +1,11 @@
-import { takeDashReportRecipients } from 'back/apps/index/file-stores';
+import { db } from 'back/drizzle/drizzle.db';
+import { userDB } from 'back/drizzle.schema';
+import { eq } from 'drizzle-orm';
 import { CmComWid, IScheduleWidget } from 'shared/api';
 import { ScheduleWidgetDayEventMi, ScheduleWidgetDayi } from 'shared/api/complect/schedule-widget';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
-import { objectKeys } from 'shared/utils/object.utils';
 import { takeCmScheduleEventReadableFilterKeys } from '../smart-search/takeCmScheduleEventReadableFilterKeys';
 import { sendCmSchEvComProblemPush } from './sendCmSchEvComProblemPush';
-import { takeUsersByEmail } from './takeUsersByEmail';
 
 export const takeCmSchEvComProblemPush = async (args: {
   sch: IScheduleWidget;
@@ -22,16 +22,11 @@ export const takeCmSchEvComProblemPush = async (args: {
   const prevProblemSet = new Set(prevProblemComws ?? []);
   if (!currentProblemComws.some(comw => !prevProblemSet.has(comw))) return;
 
-  const emails = objectKeys(takeDashReportRecipients());
-  if (!emails.length) return;
-
-  const userByEmail = await takeUsersByEmail();
+  const users = await db.select({ id: userDB.id, l: userDB.l }).from(userDB).where(eq(userDB.isSchEvProblemPush, true));
+  if (!users.length) return;
 
   await Promise.allSettled(
-    emails.map(async email => {
-      const user = userByEmail.get(email.trim().toLowerCase());
-      if (!user) return;
-
+    users.map(async user => {
       const readableKeys = new Set(await takeCmScheduleEventReadableFilterKeys(user.l));
       if (!readableKeys.size) return;
 

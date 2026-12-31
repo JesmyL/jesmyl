@@ -26,6 +26,7 @@ import { twMerge } from 'tailwind-merge';
 import { IndexUserListAccessRightsUpdateTable } from './AccessRightsUpdateTable';
 import { IndexUserListAccessRightsUserPushCheck } from './UserPushCheck';
 import { IndexUserListAccessRightsUserRoleSelector } from './UserRoleSelector';
+import { IndexUserListAccessRightsUserSchEvProblemPush } from './SchEvProblemPushCheck';
 import { IndexUserListUserRow } from './UserListRow';
 import { indexUserListTakeHasRules } from './userList.utils';
 
@@ -174,6 +175,11 @@ export function IndexUserListPage() {
                   }
                 />
               </div>
+
+              <IndexUserListAccessRightsUserSchEvProblemPush
+                userLogin={userLogin}
+                isChecked={userInfo.isSchEvProblemPush === true}
+              />
 
               <IndexUserListAccessRightsUserPushCheck userId={userInfo.id} />
             </BottomPopup>

@@ -70,6 +70,7 @@ export const cmEditComExternalsTsjrpcBaseServer =
                     eq(schComHistoryDB.eventMi, eventMi),
                   ),
                 )
+                .orderBy(desc(schComHistoryDB.w))
                 .limit(1)
             ).at(0);
             const wr = Date.now() as CmComInSchDayEvWr;
