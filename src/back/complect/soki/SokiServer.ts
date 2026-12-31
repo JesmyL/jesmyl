@@ -21,6 +21,7 @@ import {
 import { DashMessageKind } from 'shared/model/index/visitsDashboard';
 import { howMillisecondsInMin } from 'shared/const/ms';
 import { emptyFunc, Eventer, setSharedPolyfills } from 'shared/utils';
+import { isBotAgent } from 'shared/utils/agent.utils';
 import { escapeHtmlLazy } from 'shared/utils/string.utils';
 import {
   checkIsFunction,
@@ -69,8 +70,8 @@ export class SokiServer {
   private takeOnlineVisitsCount() {
     let count = 0;
 
-    this.visits.forEach((_, client) => {
-      if (this.topClients.has(client)) return;
+    this.visits.forEach((visit, client) => {
+      if (this.topClients.has(client) || isBotAgent(visit.agent)) return;
       count++;
     });
 
@@ -111,8 +112,8 @@ export class SokiServer {
     let anon = 0;
 
     // TOP-клиенты пропускаются целиком: анонимом TOP-пользователь быть не может, поэтому их визиты не попадают ни в логины, ни в анонимный счётчик.
-    this.visits.forEach((_, client) => {
-      if (this.topClients.has(client)) return;
+    this.visits.forEach((visit, client) => {
+      if (this.topClients.has(client) || isBotAgent(visit.agent)) return;
 
       const login = this.auths.get(client)?.login;
 

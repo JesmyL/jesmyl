@@ -936,5 +936,6 @@ export const localeBaseEn = convertObjectToArray<LocaleBase<Langi.En>>({
   [BaseLocaleKey.VisitDetailsVersion]: 'Version',
   [BaseLocaleKey.VisitDetailsPages]: 'Pages',
   [BaseLocaleKey.CmVisitsDataFrom]: 'Data from $d',
+  [BaseLocaleKey.VisitsDashboardBots]: 'Bots',
   [BaseLocaleKey.CheckKey]: 3.16,
 });

@@ -46,13 +46,28 @@
 
 ## Вкладка «Визиты»
 
-- Свёрнутая строка визита: время, читаемая личность, `vN` и первый URL; клик раскрывает детали.
+- Свёрнутая строка визита: время, читаемая личность, метки (`IndexVisitsDashboardRowBadges`: флаг языка, `PRO`, `BOT`), `vN` и первый URL; клик раскрывает детали.
 - В развороте (`ui/VisitDetails.tsx`): устройство (эмодзи + `deviceId`), agent, версия, язык, затем все URL построчно.
 - Название языка в деталях — РАЗВЁРНУТОЕ имя на языке зрителя через `DynLocaleKey.Lang` (`translateDynamic(viewerLangi)(it => it[DynLocaleKey.Lang][visit.langi])`), а не сырой код `en/ua/kz/ru`.
 - Источник деталей — колонка `visitDB.visit` (`src/back/drizzle/schema/visit.ts`): JSON строки `SokiVisit`, пишется при `insertVisit`.
-- Парсинг — только на границе `takeIndexVisitsDashboardVisit` (`model/model.ts`); неполный или битый JSON даёт `null`, старая строка с `visit === ''` раскрывается без деталей.
+- Парсинг — только на границе `takeIndexVisitsDashboardVisit` (`model/model.ts`); неполный или битый JSON даёт `null`, старая строка с `visit === ''` раскрывается без деталей и показывается без меток.
+- Метки строки (флаг языка, `PRO`, `BOT`) строятся из того же `SokiVisit` — подробности в разделе «Боты и метки строк визитов».
 - Сырой логин не показывается нигде: только читаемая идентификация через `takeUserAuthName` (fio → nick → email), для визита без логина — локализованная метка анонима.
 - Пользователи с ролью TOP исключены из счётчика онлайна (`topClients` в `SokiServer`), из сегодняшней статистики и дайджестов (`takeTodayVisitRows`, `flushVisits`), но их визиты записываются в `visitDB` и отображаются во вкладке «Визиты» (VisitError) и в live-пуше `dashVisit`. Решение разработчика (2026-12-03): визит TOP сохраняется только в сообщениях визитов, счётчики не повышает.
+
+## Боты и метки строк визитов
+
+- Метки показываются в свёрнутых строках ВСЕХ пяти вкладок (`VisitError`, `Errors`, `Changes`, `Support`, `Log`): рядом с именем выводится `IndexVisitsDashboardRowBadges` (`ui/VisitRowBadges.tsx`) из visit-JSON строки (`SokiVisit`). Строки сообщений разбирают свой visit тем же `takeIndexVisitsDashboardVisit`.
+- Флаг-эмодзи языка устройства выводится ТОЛЬКО при `langi !== Langi.Ru`: `Ua → 🇺🇦`, `Kz → 🇰🇿`, `En → 🇬🇧`; `Ru` и отсутствующий `langi` — без флага.
+- Бейдж `PRO` — если `agent` содержит подстроку `JESMYL_PRO` (имя Electron-приложения в user agent).
+- Бейдж `BOT` — если `agent` подходит под регулярку поисковых ботов.
+- Старые или битые visit-JSON дают `null` и показываются без меток.
+- Определение бота и PRO вынесено в общие утилиты `src/shared/utils/agent.utils.ts` (`isBotAgent`, `isProAgent`); `startExpressRouting` использует `isBotAgent` вместо собственной локальной регулярки (поведение прежнее).
+- Боты исключены из счётчика онлайна и из списка онлайн-логинов/анонимов в `SokiServer` (`takeOnlineVisitsCount`, `onlineLogins`).
+- В дневной статистике (`makeDayStats` в `src/back/dash/visits.ts`) строки ботов исключаются из `visitors`, `anonVisits` и `anonUniq` — `uniq` считает только людей. Добавлены поля `DayStats`/`VisitsDashboard`: `botVisits` (всего визитов ботов за сегодня) и `botUniq` (уникальные боты; личность — `deviceId`, при пустом — сырой `agent`). Для исторических дней (`makeDayStatsFromRow`) оба поля — `0`/`0`.
+- В `visitDayDB` поля `botVisits`/`botUniq` НЕ пишутся: `flushVisits` отбрасывает их деструктуризацией. Тексты дайджеста и email-отчёт не менялись.
+- Карточка «Уникальные посетители»: под сводкой анонимов добавлен пункт «Боты» с двумя числами (уникальные и визиты — `botUniq`/`botVisits`); подпись переиспользует существующий ключ `VisitsAnonSummary`.
+- TSJRPC-версии методов не менялись — в ответ добавлены только новые поля.
 
 ## Локали
 
@@ -61,6 +76,7 @@
 - `BackLocaleKey.DashArguments = 492` — **Аргументы:** (_метка абзаца аргументов в дебаг-блоке_).
 - `BackLocaleKey.DashVisitDifference = 493` — **Разница: $t мс** (_строка разницы визита, подстановка `t`_).
 - Метка языка в деталях визита по-прежнему берётся из `EditorLocaleKey.Language` (отдельный ключ не заводится), а само название языка выводится развёрнутым через `DynLocaleKey.Lang`.
+- `BaseLocaleKey.VisitsDashboardBots = 809` — **Боты** (_пункт «Боты» в карточке «Уникальные посетители»_); следующий ключ `CheckKey` сдвинут на 810, версии локалей не поднимались (ключ добавлен в конец).
 
 ## Иконка «Иное» в футере
 
@@ -85,5 +101,7 @@
 | Модели дашборда               | `src/shared/model/index/visitsDashboard.ts`              |
 | Страница                      | `src/front/apps/+index/03-pages/VisitsDashboardPage/`    |
 | Детали визита                 | `.../ui/VisitDetails.tsx`, `.../model/model.ts`          |
+| Метки строк визитов           | `.../ui/VisitRowBadges.tsx`                              |
+| Определение бота и PRO        | `src/shared/utils/agent.utils.ts`                        |
 | Конфигуратор иконки «Иное»    | `.../ui/Page.tsx` (`OtherFooterIconsConfigurator`)       |
 | Ключи локалей                 | `.../+locale/_BaseLocaleKey.ts`, `_BackLocaleKey.ts`     |

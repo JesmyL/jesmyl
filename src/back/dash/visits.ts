@@ -35,6 +35,7 @@ import {
   VisitsDashboardOnlineHours,
 } from 'shared/model/index/visitsDashboard';
 import { emptyFunc, jsonStringify } from 'shared/utils';
+import { isBotAgent } from 'shared/utils/agent.utils';
 import { mapBackLocalePayloadSegments } from 'shared/utils/locale/backLocaleError';
 import { mapObjectEntries, objectKeys, objectLength, objectValues } from 'shared/utils/object.utils';
 import { escapeHtmlLazy } from 'shared/utils/string.utils';
@@ -125,7 +126,14 @@ const sendDashErrorPush = async (message: string, login: UserLogin | nil, pushBo
   );
 };
 
-type VisitRow = { id: number; l: UserLogin | null; deviceId: DeviceId | null; createdAt: number; v: number };
+type VisitRow = {
+  id: number;
+  l: UserLogin | null;
+  deviceId: DeviceId | null;
+  createdAt: number;
+  v: number;
+  agent?: string | nil;
+};
 
 /** Возвращает набор логинов пользователей с ролью TOP: их визиты не попадают в статистику и дайджесты дашборда. */
 const takeTopLogins = async () =>
@@ -135,7 +143,14 @@ const takeTodayVisitRows = async (now: number) => {
   // Сегодняшние визиты читаются параллельно со списком TOP-логинов; затем строки TOP-пользователей отсеиваются в памяти, чтобы не попасть в статистику.
   const [rows, topLogins] = await Promise.all([
     db
-      .select({ id: visitDB.id, l: visitDB.l, deviceId: visitDB.deviceId, createdAt: visitDB.createdAt, v: visitDB.v })
+      .select({
+        id: visitDB.id,
+        l: visitDB.l,
+        deviceId: visitDB.deviceId,
+        createdAt: visitDB.createdAt,
+        v: visitDB.v,
+        agent: visitDB.agent,
+      })
       .from(visitDB)
       .where(gte(visitDB.createdAt, takeMskDayStartMs(now))),
     takeTopLogins(),
@@ -160,20 +175,30 @@ type DayStats = {
   minVersion: number | null;
   anonVisits: number;
   anonUniq: number;
+  botVisits: number;
+  botUniq: number;
 };
 
 const makeDayStats = (date: string, rows: VisitRow[]): DayStats => {
   const visitors: PRecord<UserLogin, number> = {};
   const anonDeviceIds = new Set<DeviceId>();
+  const botDeviceIds = new Set<string>();
   const versions: PRecord<number, number> = {};
   const hours = Array<number>(hoursInDay).fill(0);
   let anonVisits = 0;
   let minVersion: number | null = null;
+  let botVisits = 0;
 
-  rows.forEach(({ l, deviceId, createdAt, v }) => {
+  rows.forEach(({ l, deviceId, createdAt, v, agent }) => {
     hours[new Date(createdAt + mskShiftMs).getUTCHours()]++;
     versions[v] = (versions[v] ?? 0) + 1;
     if (minVersion === null || v < minVersion) minVersion = v;
+
+    if (isBotAgent(agent)) {
+      botVisits++;
+      botDeviceIds.add(deviceId || agent);
+      return;
+    }
 
     if (l) visitors[l] = (visitors[l] ?? 0) + 1;
     else {
@@ -194,6 +219,8 @@ const makeDayStats = (date: string, rows: VisitRow[]): DayStats => {
     minVersion,
     anonVisits,
     anonUniq,
+    botVisits,
+    botUniq: botDeviceIds.size,
   };
 };
 
@@ -208,6 +235,8 @@ const makeDayStatsFromRow = (row: typeof visitDayDB.$inferSelect): ReturnType<ty
   minVersion: row.minVersion,
   anonVisits: row.total - objectValues(row.visitors).reduce<number>((sum, count) => sum + (count ?? 0), 0),
   anonUniq: row.uniq - objectLength(row.visitors),
+  botVisits: 0,
+  botUniq: 0,
 });
 
 const takeLocalizedDate = (date: string, langi = Langi.Ru) =>
@@ -726,7 +755,13 @@ export const flushVisits = async (isNeedSendDigest: boolean) => {
     );
 
     for (const [date, dateRows] of rowsByDate) {
-      const { anonVisits: _anonVisits, anonUniq: _anonUniq, ...dayStats } = makeDayStats(date, dateRows);
+      const {
+        anonVisits: _anonVisits,
+        anonUniq: _anonUniq,
+        botVisits: _botVisits,
+        botUniq: _botUniq,
+        ...dayStats
+      } = makeDayStats(date, dateRows);
       const existingOnline = existingOnlineByDate.get(date);
 
       await dbUpsert(
@@ -805,6 +840,8 @@ export const takeVisitsDashboard = async (online: {
     visitors: visitors.sort((a, b) => b.count - a.count),
     anonVisits: stats.anonVisits,
     anonUniq: stats.anonUniq,
+    botVisits: stats.botVisits,
+    botUniq: stats.botUniq,
     hours: stats.hours,
     onlineHours: makeOnlineHours(onlineHoursRow?.hoursOnlineMin, onlineHoursRow?.hoursOnlineMax),
     versions: stats.versions,

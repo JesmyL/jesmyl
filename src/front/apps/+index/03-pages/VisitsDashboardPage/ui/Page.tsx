@@ -39,6 +39,7 @@ import { StameskaIconName } from 'stameska-icon/pack';
 import { twMerge } from 'tailwind-merge';
 import { IndexVisitsDashboardDownFilesRemoveButton } from './DownFilesRemoveButton';
 import { IndexVisitsDashboardVisitDetails } from './VisitDetails';
+import { IndexVisitsDashboardRowBadges } from './VisitRowBadges';
 import { takeIndexVisitsDashboardVisit } from '../model/model';
 
 const messageTabs = [
@@ -601,6 +602,7 @@ const DashboardMessages = () => {
                           })}
                         </span>
                         <span className="min-w-0 truncate font-medium text-x3">{takeUserName(visit.user)}</span>
+                        <IndexVisitsDashboardRowBadges visit={parsedVisit} />
                         <span className="shrink-0 text-x4/80">v{visit.v}</span>
                       </span>
                       <span className="block min-w-0 max-w-full truncate text-xs text-x4">{visit.url}</span>
@@ -612,6 +614,7 @@ const DashboardMessages = () => {
             : messages.map(message => {
                 const isUnread = message.createdAt > (messageReads[activeKind] ?? 0);
                 const isOpen = openMessageIds.has(message.id);
+                const parsedVisit = takeIndexVisitsDashboardVisit(message.visit);
                 const messageSections = message.m.split(dashMessageSectionSeparator);
                 const messageSectionBodies = messageSections.map(section =>
                   makeDashboardMessageSectionHtml(section, langi),
@@ -645,6 +648,7 @@ const DashboardMessages = () => {
                           })}
                         </span>
                         <span className="min-w-0 truncate font-medium text-x3">{takeMessageUserName(message)}</span>
+                        <IndexVisitsDashboardRowBadges visit={parsedVisit} />
                       </span>
                       <span className="min-w-0 max-w-full truncate text-xs text-x4">{messageSummary}</span>
                     </button>
@@ -895,7 +899,7 @@ const DashboardContent = ({ dashboard }: { dashboard: VisitsDashboard }) => {
           <div className="text-2xl font-semibold text-x3 sm:text-3xl">{dashboard.uniq}</div>
           {!isVisitorsOpen || (
             <div className="mt-2 flex w-full min-w-0 max-h-48 flex-col gap-1 overflow-y-auto border-t border-x2/50 pt-2">
-              {dashboard.visitors.length === 0 && !dashboard.anonVisits ? (
+              {dashboard.visitors.length === 0 && !dashboard.anonVisits && !dashboard.botVisits ? (
                 <div className="text-xs text-x4">{translateBase(BaseLocaleKey.EmptyList)}</div>
               ) : (
                 <>
@@ -917,6 +921,19 @@ const DashboardContent = ({ dashboard }: { dashboard: VisitsDashboard }) => {
                         {translateEditorBase(EditorLocaleKey.VisitsAnonSummary, {
                           u: dashboard.anonUniq,
                           v: dashboard.anonVisits,
+                        })}
+                      </span>
+                    </div>
+                  )}
+                  {!dashboard.botVisits || (
+                    <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg px-2 py-1 even:bg-x2/40">
+                      <span className="min-w-0 flex-1 truncate text-sm text-x3">
+                        {translateBase(BaseLocaleKey.VisitsDashboardBots)}
+                      </span>
+                      <span className="shrink-0 text-xs font-semibold text-chart-2/80">
+                        {translateEditorBase(EditorLocaleKey.VisitsAnonSummary, {
+                          u: dashboard.botUniq,
+                          v: dashboard.botVisits,
                         })}
                       </span>
                     </div>

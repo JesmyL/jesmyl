@@ -868,6 +868,9 @@ export const enum BaseLocaleKey {
   /** Отчёт отправлен */
   ErrorReportSent = 808,
 
+  /** Боты. */
+  VisitsDashboardBots = 809,
+
   /** Служебный ключ сверки целостности словаря. */
-  CheckKey = 809,
+  CheckKey = 810,
 }

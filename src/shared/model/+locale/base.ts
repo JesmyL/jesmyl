@@ -838,6 +838,7 @@ export type LocaleBase<L extends Langi> = {
   [BaseLocaleKey.VisitDetailsPages]: LocaleSimpleString;
   [BaseLocaleKey.CmVisitsDataFrom]: StringTemplaterInterpolation<{ d: string }>;
   [BaseLocaleKey.ErrorReportSent]: LocaleSimpleString;
+  [BaseLocaleKey.VisitsDashboardBots]: LocaleSimpleString;
   [BaseLocaleKey.CheckKey]: number;
 };
 

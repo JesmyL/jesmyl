@@ -89,6 +89,8 @@ export type VisitsDashboard = {
   visitors: VisitsDashboardVisitor[];
   anonVisits: number;
   anonUniq: number;
+  botVisits: number;
+  botUniq: number;
   hours: number[];
   onlineHours: VisitsDashboardOnlineHours;
   versions: PRecord<number, number>;

@@ -941,5 +941,6 @@ export const localeBaseRu = convertObjectToArray<LocaleBase<Langi.Ru>>({
   [BaseLocaleKey.VisitDetailsVersion]: 'Версия',
   [BaseLocaleKey.VisitDetailsPages]: 'Страницы',
   [BaseLocaleKey.CmVisitsDataFrom]: 'Данные от $d',
+  [BaseLocaleKey.VisitsDashboardBots]: 'Боты',
   [BaseLocaleKey.CheckKey]: 3.16,
 });

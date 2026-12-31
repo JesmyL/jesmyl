@@ -22,6 +22,8 @@ const stats = {
   minVersion: 1297,
   anonVisits: 93,
   anonUniq: 26,
+  botVisits: 0,
+  botUniq: 0,
 };
 
 const visitorHeader = translateBackTexts(Langi.Ru, BackLocaleKey.VisitReportByVisitors);

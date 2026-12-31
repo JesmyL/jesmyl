@@ -29,6 +29,7 @@ import { pullCmAudiosExpressRoutePath, pullFilesExpressSecretQueryName } from 's
 import { Bool } from 'shared/enums';
 import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
 import { emptyFunc, extractNumber, itIt } from 'shared/utils';
+import { isBotAgent } from 'shared/utils/agent.utils';
 import { checkIsString } from 'shared/utils/checkIs';
 import { createSecureContext, type SecureContext } from 'tls';
 import { WebSocketServer } from 'ws';
@@ -51,8 +52,6 @@ import { streamLocalAudio } from './lib/streamLocalAudio';
 
 export const startExpressRouting = async (wsServer: WebSocketServer) => {
   const app = express();
-
-  const isSearchBotReg = /(google|bing|yandex|duckduck|telegram|twitter)bot|slurp|vk\.com/;
 
   app.get('/sw.js', (_req, res) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
@@ -245,10 +244,7 @@ export const startExpressRouting = async (wsServer: WebSocketServer) => {
     }
   });
 
-  const isRequestFromSearchBot = (req: Request) => {
-    const ua = (req.get('User-Agent') || '').toLowerCase();
-    return isSearchBotReg.test(ua);
-  };
+  const isRequestFromSearchBot = (req: Request) => isBotAgent(req.get('User-Agent'));
 
   const langiByLangCode: Record<string, Langi> = {
     ru: Langi.Ru,
