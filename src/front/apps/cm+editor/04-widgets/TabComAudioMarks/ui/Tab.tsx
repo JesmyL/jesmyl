@@ -67,7 +67,9 @@ import { twMerge } from 'tailwind-merge';
 import { takeCmEditorTabComAudioMarksPlaceholderStacks } from '../lib/takeCmEditorTabComAudioMarksPlaceholderStacks.utils';
 import { takeCmEditorTabComAudioMarksOtherNameSpaceiIndex } from '../lib/takeCmEditorTabComAudioMarksOtherNameSpaceiIndex.utils';
 import { takeCmEditorTabComAudioMarksAnchorSlideId } from '../lib/takeCmEditorTabComAudioMarksAnchorSlideId.utils';
+import { takeCmEditorTabComAudioMarksBlockStartSlideIds } from '../lib/takeCmEditorTabComAudioMarksBlockStartSlideIds.utils';
 import { useCmEditorTabComAudioMarksMissingSlideIds } from '../lib/useCmEditorTabComAudioMarksMissingSlideIds';
+import { CmEditorTabComAudioMarksBlockHeader } from './BlockHeader';
 import { CmEditorTabComAudioMarksShowSlideListButton } from './ShowSlideListButton';
 
 const preSwitchTimeAtom = lazyInit(() => atom(-1, 'cm+editor:comAudioPreSwitchTime'));
@@ -124,6 +126,7 @@ export const CmEditorTabComAudioMarks = iife(() => {
     const { controls: audioMarkButtons, slides } = useCmAudioMarkControlButtonsContext() ?? {};
     const phantomIds = slides?.phantomIds;
     const allSlides = useMemo(() => slides?.slides ?? [], [slides]);
+    const blockStartSlideIds = useMemo(() => takeCmEditorTabComAudioMarksBlockStartSlideIds(allSlides), [allSlides]);
     const { missingSlideIds, completeSlideIds } = useCmEditorTabComAudioMarksMissingSlideIds(ccom.wid, allSlides);
     const amp = cmIDB.useAudioMarkPlaceholders(ccom.wid)?.amp;
     const placeholderStacks = useMemo(
@@ -262,6 +265,7 @@ export const CmEditorTabComAudioMarks = iife(() => {
                     repeati > 1 && '*:decoration-double',
                   )}
                 >
+                  {blockStartSlideIds.has(id) && <CmEditorTabComAudioMarksBlockHeader ord={ord} />}
                   {checkIsNil(pinTime) ? (
                     <>
                       {isCanCreate && (
