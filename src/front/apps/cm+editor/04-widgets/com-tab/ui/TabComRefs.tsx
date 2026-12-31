@@ -74,7 +74,7 @@ const CmEditorComTabComRefsSearch = ({
                     list={searchedComs.slice(0, 10)}
                     isPutCcomFaceOff={false}
                     importantOnClick={itIt}
-                    comDescription={withCom => {
+                    comAction={withCom => {
                       return (
                         <>
                           <Button
@@ -159,7 +159,7 @@ export const CmEditorComTabComRefs = ({ ccom }: { ccom: EditableCom }) => {
             canCreate={canCreate}
           />
         )}
-        comDescription={
+        comAction={
           checkAccess(AccessRightRule.CmComLinks, CRUDOperation.D)
             ? withCom => {
                 return (

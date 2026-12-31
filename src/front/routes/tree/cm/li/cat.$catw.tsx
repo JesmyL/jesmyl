@@ -1,5 +1,4 @@
 import { useCmCatComws, useCmCatICcat } from '$cm/entities/cat';
-import { CmComFaceBottomCaption } from '$cm/entities/com-face';
 import { CmCatPage } from '$cm/pages/CatPage';
 import { makeCmComNestedRoute } from '$cm/shared/lib';
 import { createFileRoute } from '@tanstack/react-router';
@@ -24,11 +23,7 @@ function RouteComponent() {
       comsCount={comws.length}
       backButtonPath="/cm/li/"
       comws={comws}
-      comDescription={
-        comDict
-          ? com => <CmComFaceBottomCaption className="text-x7/50">{comDict[com.w]}</CmComFaceBottomCaption>
-          : undefined
-      }
+      comSubtitle={comDict ? com => <span className="text-x7/50">{comDict[com.w]}</span> : undefined}
     />
   );
 }

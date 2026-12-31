@@ -30,7 +30,7 @@ export const CmComRatingSortedComList = ({ comws }: Props) => {
             list={sortedComws}
             className="min-h-[110%]"
             isPutCcomFaceOff
-            comDescription={com => (
+            comAction={com => (
               <CmComVisitsDelta
                 comw={com.w}
                 visits={visits}

@@ -1,8 +1,8 @@
 import { ReactNode } from 'react';
 import { CmComWid, IExportableCom } from 'shared/api';
 
-// Перечисление взаимоисключающих вариантов описания хвоста строки списка композиций: набор меток, кнопки кэша либо ничего.
-export const enum CmComFaceDescriptionVariant {
+// Перечисление взаимоисключающих вариантов хвоста-действия строки списка композиций: набор меток, кнопки кэша либо ничего.
+export const enum CmComFaceActionVariant {
   Nothing,
   FavouriteButtons,
   CacheButtons,
@@ -10,10 +10,11 @@ export const enum CmComFaceDescriptionVariant {
 
 export interface CmComFaceInheritProps {
   /**
-   * Хвост строки: либо функция рендера описания, либо вариант описания из CmComFaceDescriptionVariant; одновременно можно задать только одно.
-   * Если не передано — по умолчанию рендерится набор FavouriteButtons (метка-лайк).
+   * Хвост строки-действие: либо функция действия, либо вариант CmComFaceActionVariant; одновременно можно задать только одно.
+   * Если не передан — по умолчанию рендерится метка избранного.
    */
-  comDescription?: CmComFaceDescriptionVariant | ((com: IExportableCom, comi: number) => ReactNode);
+  comAction?: CmComFaceActionVariant | ((com: IExportableCom, comi: number) => ReactNode);
+  /** Нижняя подпись строки (некликабельная). */
   comSubtitle?: (com: IExportableCom, comi: number) => ReactNode;
   /** The com the caller plays: the player page's current com is not necessarily the last opened one. */
   currentComw?: CmComWid | nil;

@@ -26,7 +26,7 @@ export const CmEditorMeetingEventSendComsModalInner = ({
         <CmComFaceList
           list={selectedComws}
           importantOnClick={emptyFunc}
-          comDescription={(_, comi) => <CmComMoveSelectedButton comi={comi} />}
+          comAction={(_, comi) => <CmComMoveSelectedButton comi={comi} />}
         />
       </ModalBody>
       <ModalFooter>

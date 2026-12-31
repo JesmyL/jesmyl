@@ -60,7 +60,7 @@ export const CmEditorMeetingEventEditsHistoryStatisticModalInner = ({ dayi, schw
             list={comws}
             isPutCcomFaceOff
             importantOnClick={emptyFunc}
-            comDescription={com => <span className="nowrap">{comwCount[com.w]}</span>}
+            comAction={com => <span className="nowrap">{comwCount[com.w]}</span>}
           />
         </ModalBody>
       )}

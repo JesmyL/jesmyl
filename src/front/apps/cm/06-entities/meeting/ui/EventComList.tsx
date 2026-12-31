@@ -21,11 +21,18 @@ export const CmMeetingEventComList = ({
   return (
     <CmComFaceList
       list={comws}
-      comDescription={
+      comSubtitle={
+        data &&
+        (com => {
+          const problem = data[com.w];
+          return problem && <span className="text-xKO">{problem.titles.join(', ')}</span>;
+        })
+      }
+      comAction={
         data &&
         (com => (
           <CmMeetingEventComProblemTail
-            com={com}
+            comw={com.w}
             problem={data[com.w]}
           />
         ))

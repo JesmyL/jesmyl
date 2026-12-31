@@ -20,7 +20,7 @@ import {
 import { useCmComFaceListClickListener } from '../lib/useComListClickListener';
 import { useCmComFaceCurrentComw } from '../lib/useCurrentComw';
 import { useCmComFaceScrollToCurrentComFace } from '../lib/useScrollToCurrentComFace';
-import { CmComFaceDescriptionVariant } from '../model/ComFace.model';
+import { CmComFaceActionVariant } from '../model/ComFace.model';
 import { CmComFaceListProps } from '../model/model';
 import { CmComFaceBottomCaption } from './ComFaceBottomCaption';
 import { CmComFaceListControlledContainer } from './ComListControlledContainer';
@@ -30,7 +30,7 @@ interface ComListItemProps {
   comi: number;
   isDropTarget: boolean;
   isDropEnabled: boolean;
-  comDescription: CmComFaceListProps['comDescription'];
+  comAction: CmComFaceListProps['comAction'];
   comSubtitle: CmComFaceListProps['comSubtitle'];
   onDragOver: (com: IExportableCom, event: DragEvent<HTMLDivElement>) => void;
   onDragLeave: (com: IExportableCom, event: DragEvent<HTMLDivElement>) => void;
@@ -38,8 +38,7 @@ interface ComListItemProps {
 }
 
 const CmComFaceListItem = memo(function CmComFaceListItem(props: ComListItemProps) {
-  const { com, comi, isDropTarget, isDropEnabled, comDescription, comSubtitle, onDragOver, onDragLeave, onDrop } =
-    props;
+  const { com, comi, isDropTarget, isDropEnabled, comAction, comSubtitle, onDragOver, onDragLeave, onDrop } = props;
 
   return (
     <FaceItem.Root
@@ -53,12 +52,13 @@ const CmComFaceListItem = memo(function CmComFaceListItem(props: ComListItemProp
       <FaceItem.Title>
         {com.n || <span className="text-xKO">{translateBase(BaseLocaleKey.CmUnknown)}</span>}
       </FaceItem.Title>
-      {comSubtitle && <CmComFaceBottomCaption>{comSubtitle(com, comi)}</CmComFaceBottomCaption>}
-      {/* Хвост строки: comDescription — либо функция описания, либо вариант описания из CmComFaceDescriptionVariant; undefined по умолчанию рендерит FavouriteButtons, а Nothing не рендерит ничего. */}
-      {typeof comDescription === 'function' ? (
-        <div className={cmComFaceItemDescriptionClassName}>{comDescription(com, comi)}</div>
-      ) : comDescription === CmComFaceDescriptionVariant.Nothing ? null : comDescription ===
-        CmComFaceDescriptionVariant.CacheButtons ? (
+      {comSubtitle && (
+        <CmComFaceBottomCaption className="pointer-events-none">{comSubtitle(com, comi)}</CmComFaceBottomCaption>
+      )}
+      {/* Хвост строки: comAction — функция действия либо вариант; не передан — дефолтная метка избранного, Nothing не рендерит ничего. */}
+      {typeof comAction === 'function' ? (
+        <div className={cmComFaceItemDescriptionClassName}>{comAction(com, comi)}</div>
+      ) : comAction === CmComFaceActionVariant.Nothing ? null : comAction === CmComFaceActionVariant.CacheButtons ? (
         <CmComAudioPlayerCacheMarks
           srcs={com.al}
           comName={com.n}
@@ -138,7 +138,7 @@ export const CmComFaceListComList = (props: CmComFaceListProps) => {
           comi={comi}
           isDropTarget={dropTargetComw === com.w}
           isDropEnabled={isDropEnabled}
-          comDescription={props.comDescription}
+          comAction={props.comAction}
           comSubtitle={props.comSubtitle}
           onDragOver={onItemDragOver}
           onDragLeave={onItemDragLeave}

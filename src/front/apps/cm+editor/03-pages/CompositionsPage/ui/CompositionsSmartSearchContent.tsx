@@ -11,7 +11,6 @@ import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { CmEditorComTab } from 'shared/model/cm/cm-editor-com-tab.enum';
 import { toast } from 'sonner';
 import { useCmEditorCompositionsSmartSearchComNavigate } from '../lib/useCmEditorCompositionsSmartSearchComNavigate';
-import { cmEditorCompositionsComDescriptionClassName } from './const';
 
 export const CmEditorCompositionsSmartSearchContent = ({ term }: { term: string }) => {
   const filterId = useAtomValue(smartSearchFilterIdAtom);
@@ -33,12 +32,12 @@ export const CmEditorCompositionsSmartSearchContent = ({ term }: { term: string 
       key={+!term}
       list={data.comws}
       isPutCcomFaceOff={!!term}
-      comDescription={com => {
+      comSubtitle={com => {
         const error = data.error?.[com.w];
-        if (error) return <div className={`${cmEditorCompositionsComDescriptionClassName} text-xKO`}>{error}</div>;
+        if (error) return <span className="text-xKO">{error}</span>;
 
         const dsc = data.dsc?.[com.w];
-        return dsc && <div className={`${cmEditorCompositionsComDescriptionClassName} text-x7/50`}>{dsc}</div>;
+        return dsc && <span className="text-x7/50">{dsc}</span>;
       }}
       importantOnClick={({ com }) => navigateToCom(com.w)}
     />

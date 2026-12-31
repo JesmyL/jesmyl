@@ -19,7 +19,7 @@ export const CmEditorComRemovedComsList = ({ icoms, importantOnClick }: Props) =
     <CmComFaceList
       list={icoms}
       importantOnClick={importantOnClick}
-      comDescription={CmEditorComRemovedComsControls}
+      comAction={CmEditorComRemovedComsControls}
       comSubtitle={com => (
         <span className={Date.now() - com.m > 183 * howMillisecondsInDay ? 'text-xKO' : undefined}>
           {translateEditorBase(EditorLocaleKey.CmEditorRemovedComSubtitle, {

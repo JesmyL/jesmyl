@@ -40,7 +40,7 @@ import {
   useCmComAudioPlayerCurrentTime,
   useCmComAudioPlayerDuration,
 } from '$cm/entities/com-audio-player';
-import { CmComFaceDescriptionVariant, CmComFaceList } from '$cm/entities/com-face';
+import { CmComFaceActionVariant, CmComFaceList } from '$cm/entities/com-face';
 import { CmComToolFavorite, CmComToolIsComToolIconItemsContext, CmComToolNameContext } from '$cm/entities/com-tool';
 import {
   CmComListPackKindSelector,
@@ -707,7 +707,7 @@ const CmPlayerPageContent = ({
               key={openComListMode}
               list={comws}
               currentComw={activeComw}
-              comDescription={CmComFaceDescriptionVariant.CacheButtons}
+              comAction={CmComFaceActionVariant.CacheButtons}
               importantOnClick={({ com }) => {
                 cmComAudioPlayerMarkManualPick();
                 cmComAudioPlayerIsFromPlayerPageAtom.set(true);

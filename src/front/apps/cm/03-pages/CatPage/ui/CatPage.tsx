@@ -10,7 +10,7 @@ import {
 import { CmComAudioPlayer, cmComAudioPlayerPlaySrcAtom } from '$cm/entities/com-audio-player';
 // eslint-disable-next-line cm_entities_import-deep-checker/check
 import { cmComAudioPlayerHeaderStickyCss } from '$cm/entities/com-audio-player/style/com-player';
-import { CmComFaceBottomCaption, CmComFaceList } from '$cm/entities/com-face';
+import { CmComFaceList } from '$cm/entities/com-face';
 import { CmComSetListLimitsExtracterContext } from '$cm/entities/index';
 import { CmComWithComListSearchFilterInput } from '$cm/ext';
 import { CmComRatingSortedComList } from '$cm/features/com';
@@ -31,8 +31,9 @@ interface Props {
   backButtonPath?: keyof FileRoutesByPath;
   withoutBackButton?: boolean;
   comws: CmComWid[];
-  /** Хвост строки списка композиций: либо функция рендера описания, либо набор меток; при отсутствии значения по умолчанию применяется FavouriteButtons. */
-  comDescription?: Parameters<typeof CmComFaceList>[0]['comDescription'];
+  /** Хвост строки-действие списка композиций. */
+  comAction?: Parameters<typeof CmComFaceList>[0]['comAction'];
+  comSubtitle?: Parameters<typeof CmComFaceList>[0]['comSubtitle'];
 }
 
 let isOpenRatingSortedComsAtom: Atom<boolean>;
@@ -102,17 +103,16 @@ export const CmCatPage = (props: Props) => {
                           <CmComFaceList
                             isPutCcomFaceOff={!!term}
                             list={catNumberSearch.comws}
-                            comDescription={com => (
-                              <CmComFaceBottomCaption className="text-x7/50">
-                                {catNumberSearch.descriptions[com.w]}
-                              </CmComFaceBottomCaption>
+                            comSubtitle={com => (
+                              <span className="text-x7/50">{catNumberSearch.descriptions[com.w]}</span>
                             )}
                           />
                         )}
                         <CmComFaceList
                           isPutCcomFaceOff={!!term}
                           list={limitedComs}
-                          comDescription={props.comDescription}
+                          comAction={props.comAction}
+                          comSubtitle={props.comSubtitle}
                         />
                       </CmComSetListLimitsExtracterContext>
                     </div>

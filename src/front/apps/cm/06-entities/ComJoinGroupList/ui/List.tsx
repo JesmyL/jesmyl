@@ -6,14 +6,14 @@ import { forEachObjectEntries } from 'shared/utils/object.utils';
 
 export const CmComJoinGroupList = ({
   comw,
-  comDescription,
+  comAction,
   children,
   importantOnClick = itIt,
   emptyNode,
 }: {
   comw: CmComWid;
-  /** Пробрасывается в список композиций: либо описание строки, либо набор меток; undefined сохраняет значение по умолчанию FavouriteButtons. */
-  comDescription?: Parameters<typeof CmComFaceList>[0]['comDescription'];
+  /** Пробрасывается в список композиций: хвост строки-действие (функция либо вариант); undefined сохраняет дефолтную метку избранного. */
+  comAction?: Parameters<typeof CmComFaceList>[0]['comAction'];
   children?: (comJoinsList: CmComWid[], allJoins: CmComWidRefGroupDict) => React.ReactNode;
   importantOnClick?: Parameters<typeof CmComFaceList>[0]['importantOnClick'];
   emptyNode?: React.ReactNode;
@@ -41,7 +41,7 @@ export const CmComJoinGroupList = ({
           isPutCcomFaceOff={false}
           importantOnClick={importantOnClick}
           className="max-h-[40vh]"
-          comDescription={comDescription}
+          comAction={comAction}
         />
       ) : (
         emptyNode
