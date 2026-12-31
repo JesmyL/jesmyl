@@ -3,17 +3,17 @@ import { Bool } from 'shared/enums';
 import { describe, expect, it } from 'vitest';
 import { takeCmComRpSaveRules } from './saveRules';
 
-const makeCom = (audio: string[] = [], text = 'а') =>
+const makeCom = (audio: string[] = [], text = 'а', isVisible = true) =>
   ({
     l: Langi.Ru,
     al: audio,
     t: [text],
     c: [],
-    o: [{ w: 1, t: 0, v: Bool.True }],
+    o: [{ w: 1, t: 0, v: isVisible ? Bool.True : Bool.False }],
   }) as unknown as IExportableCom;
 
-const save = (rules: CmComTextReplacementRule[], audio: string[] = [], text = 'а') =>
-  takeCmComRpSaveRules(makeCom(audio, text), rules);
+const save = (rules: CmComTextReplacementRule[], audio: string[] = [], text = 'а', isVisible = true) =>
+  takeCmComRpSaveRules(makeCom(audio, text, isVisible), rules);
 
 describe('rp save rules', () => {
   it('forces the disabled flag for rules with invalid replacement symbols', () => {
@@ -92,5 +92,9 @@ describe('rp save rules', () => {
   });
   it('converts named backreferences to numeric ones on save', () => {
     expect(save([['/(?<a>а)\\k<a>/g', '$<a>', 'o=1&s']], [], 'аа')[0]).toEqual(['/(а)\\1/g', '$1', 'ng=a&o=1&s']);
+  });
+  it('treats hidden bound blocks as change targets', () => {
+    expect(save([['/а/g', 'о', 'o=1&s']], [], 'а', false)[0][2]).toBe('o=1&s');
+    expect(save([['/г/g', 'д', 'o=1&s']], [], 'а', false)[0][2]).toBe('D&o=1&s');
   });
 });

@@ -37,6 +37,9 @@ describe('rp rule error check', () => {
     expect(check([ord(1.5, 'xyz')], ['/a/g', 'б', 'o=1.5&s'])).toBe(true);
     expect(check([ord(1.5, 'abc')], ['/a/g', 'б', 'o=1.5&s'])).toBe(false);
     expect(check([ord(1, 'abc', false), ord(2, '')], ['/a/g', 'б', 'o=1;2&s'])).toBe(false);
+    expect(check([ord(1, 'abc', false)], ['/a/g', 'б', 'o=1&s'])).toBe(false);
+    expect(check([ord(1, 'xyz', false)], ['/a/g', 'б', 'o=1&s'])).toBe(true);
+    expect(check([ord(1, '')], ['/a/g', 'б', 'o=1&s'])).toBe(false);
     expect(check([ord(1, 'abc')], ['/[/g', 'б', 'o=1&s'])).toBe(true);
   });
   it('uses the visible simple context and reds only visible changes', () => {

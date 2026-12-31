@@ -22,7 +22,7 @@ export const checkCmComTextReplacementRuleLine = (
   const isTrack = !!(line.scope & CmComTextReplacementScope.TrackSlides);
 
   return orders.some(ord => {
-    if (!ord.isVisible || !ord.text || !options.orderWids.has(ord.wid)) return false;
+    if (!ord.text || !options.orderWids.has(ord.wid)) return false;
 
     const apply = (text: string, rules: CmComTextReplacementParsedRule[]) =>
       isTrack ? applyCmComTextReplacementRules(text, ord.wid, rules) : applyRpRulesToLines(text, ord.wid, rules);

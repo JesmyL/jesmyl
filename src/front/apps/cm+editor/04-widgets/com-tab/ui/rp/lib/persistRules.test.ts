@@ -15,7 +15,7 @@ beforeEach(() =>
 );
 const makeCcom = (orders: { wid: number; isVisible: boolean; text: string }[], audio: string[] = []) =>
   ({ audio, orders }) as unknown as EditableCom;
-const ord = (wid: number, text: string) => ({ wid: wid as CmComOrderWid, isVisible: true, text });
+const ord = (wid: number, text: string, isVisible = true) => ({ wid: wid as CmComOrderWid, isVisible, text });
 const persist = (rules: CmComTextReplacementRule[], audio: string[] = []) =>
   makeCmEditorComTabRpRulesWithDisabledErrors(makeCcom([ord(1, 'abc')], audio), rules);
 describe('rp persist auto-disable', () => {
@@ -72,5 +72,11 @@ describe('rp persist auto-disable', () => {
   it('forces rules with unused named groups', () => {
     expect(persist([['/(a)(b)/g', '$1!', 'o=1&s&ng=x;y']])[0][2]).toBe('D&ng=x;y&o=1&s');
     expect(persist([['/(a)(b)/g', '$1$2!', 'o=1&s&ng=x;y']])[0][2]).toBe('o=1&s&ng=x;y');
+  });
+  it('treats hidden bound blocks as change targets', () => {
+    const hidden = (text: string) =>
+      makeCmEditorComTabRpRulesWithDisabledErrors(makeCcom([ord(1, text, false)]), [['/a/g', 'б', 'o=1&s']]);
+    expect(hidden('abc')).toEqual([['/a/g', 'б', 'o=1&s']]);
+    expect(hidden('xyz')[0][2]).toBe('D&o=1&s');
   });
 });

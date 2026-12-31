@@ -2,13 +2,18 @@ import { CmAudioTail, CmComTextReplacementRule, IExportableCom, Langi } from 'sh
 import { Bool } from 'shared/enums';
 import { describe, expect, it } from 'vitest';
 import { hasTextReplacementErrors } from './hasTextReplacementErrors';
-const makeCom = (rp: CmComTextReplacementRule[], audio: CmAudioTail[] = [], text: string | string[] = 'абв') =>
+const makeCom = (
+  rp: CmComTextReplacementRule[],
+  audio: CmAudioTail[] = [],
+  text: string | string[] = 'абв',
+  isVisible = true,
+) =>
   ({
     l: Langi.Ru,
     al: audio,
     t: [text].flat(),
     c: [],
-    o: [text].flat().map((_, i) => ({ w: i + 1, t: i, v: Bool.True })),
+    o: [text].flat().map((_, i) => ({ w: i + 1, t: i, v: isVisible ? Bool.True : Bool.False })),
     rp,
   }) as unknown as IExportableCom;
 describe('smart search text replacement errors', () => {
@@ -63,5 +68,9 @@ describe('smart search text replacement errors', () => {
   it('includes unused named groups with full D parity', () => {
     expect(hasTextReplacementErrors(makeCom([['/(а)/g', 'б', 'o=1&s&ng=a']]))).toBe(true);
     expect(hasTextReplacementErrors(makeCom([['/(а)/g', 'б', 'D&o=1&s&ng=a']]))).toBe(true);
+  });
+  it('counts hidden bound blocks like visible ones', () => {
+    expect(hasTextReplacementErrors(makeCom([['/а/g', 'б', 'o=1&s=1']], [], 'абв', false))).toBe(false);
+    expect(hasTextReplacementErrors(makeCom([['/г/g', 'д', 'o=1&s=1']], [], 'абв', false))).toBe(true);
   });
 });
