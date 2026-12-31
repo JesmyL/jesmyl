@@ -154,7 +154,13 @@ export const indexServerTsjrpcBase = new (class Index extends TsjrpcBaseServer<I
           const num = appVersionFileStore.getValue().num;
           const text = translateBaseTexts(visitInfo?.langi, BaseLocaleKey.NewVersionAvailable, { v: num });
 
-          return { value: { num, text } };
+          return {
+            value: {
+              num,
+              text,
+              action: translateBaseTexts(visitInfo?.langi, BaseLocaleKey.Update),
+            },
+          };
         },
         getIndexValues: async () => ({ value: valuesFileStore.getValue() }),
 

@@ -9,6 +9,15 @@
 - Вторая кнопка — полная очистка: открывает запрос числового кода (`BaseLocaleKey.RefreshOnFinish`, **Этим действием вы полностью удалите внутренности приложения - оффлайн режим будет недоступен некоторое время. Для подтверждения данного действия введите код $c в поле ввода**); при неверном коде показывает `BaseLocaleKey.IncorrectCode` (**Некорректный код**) и ничего не удаляет; после верного кода запускает `wipeAppData`, затем `reloadSW()` и `window.location.reload()`.
 - Тексты локалей для этой фичи не менялись.
 
+## Уведомление о новой версии приложения
+
+- Автоматическое уведомление о новой версии показывает `checkFreshAppVersion` (`src/front/app/app-initial-invokes.ts`) через `toast`; кнопка «Обновить» в нём вызывает `reloadSW`.
+- И текст уведомления, и слово кнопки приходят с сервера: `getFreshAppVersion_1` (`src/back/apps/index/tsjrpc.base/index.ts`) возвращает `{ num, text, action }`, где `action` — это `translateBaseTexts(visitInfo?.langi, BaseLocaleKey.Update)`, переведённый на тот же язык, что и текст уведомления.
+- Тип ответа расширен полем `action` в `src/shared/api/tsjrpc/index/basics.tsjrpc.model.ts`; повышение версии TSJRPC не требуется, потому что добавление поля в ответ не ломает старый фронт.
+- Фронт берёт `freshVersion.action` напрямую, без запасного значения.
+- Второй потребитель метода — `IndexAppVersionLabel` (`src/front/apps/+index/06-entities/AppVersionLabel/ui/Label.tsx`) — читает только `num` и не изменён.
+- Две трансляции уведомлений о версии (`src/front/features/broadcast/remote/controller.ts` и `src/front/features/broadcast/remote/RemoteBroadcastPage.tsx`) намеренно оставлены без изменений — решение разработчика.
+
 ## Полная очистка полученных данных
 
 Реализация — в папке `src/front/apps/+index/06-entities/AppVersionLabel/lib/wipe-app-data/` (точка входа `wipeAppData`, файлы не больше 50 строк): `wipeAppData.ts`, `wipeDexieDatabases.ts`, `wipeIndexIdb.ts`, `wipeCmIdb.ts`, `wipeLocalStorage.ts`, `index.ts`.

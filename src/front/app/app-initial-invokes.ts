@@ -1,4 +1,3 @@
-import { translateBase } from '#basis/locale';
 import { localeGroupsModifiedAtAtom } from '#basis/state/locale';
 import { requestRemoteLocalesIfStale } from '#features/broadcast/remote/remote-locale';
 import { otherFooterIconAtom } from '#basis/state/otherFooterIconAtom';
@@ -35,7 +34,6 @@ import { questionerAdminTsjrpcClientBase } from '$q/shared/tsjrpc/admin.tsjrpc';
 import { qBlankCacheMessageType } from '$q/shared/lib/qBlankCache';
 import { storagesStoresSharesTsjrpcBaseClient } from '$storages/shared/tsjrpc/tsjrpc.base';
 import { DeviceId } from 'shared/api';
-import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { UserAccessRightRules } from 'shared/model/index/access-rights.model';
 import { checkUserAccessRight, CRUDOperation } from 'shared/utils/index/utils';
@@ -216,7 +214,7 @@ const checkFreshAppVersion = async () => {
     toast(freshVersion.text, {
       ...makeToastKOMoodConfig(),
       duration: Infinity,
-      action: { label: translateBase(BaseLocaleKey.Update), onClick: reloadSW },
+      action: { label: freshVersion.action, onClick: reloadSW },
     });
   } catch (_e) {
     //

@@ -55,7 +55,7 @@ export type IndexTsjrpcModel = {
   bindEmailByOTP: (args: { otp: number }) => { fioOrNick: string };
 
   getFreshAppVersion: () => number;
-  getFreshAppVersion_1: () => { num: number; text: string };
+  getFreshAppVersion_1: () => { num: number; text: string; action: string };
   getIndexValues: () => IndexValues;
 
   getOtherFooterIcons: () => { iconNames: StameskaIconName[] };
