@@ -8,6 +8,25 @@
   }
 }
 
+.com-ord-list [ord-linei] {
+  [word-fragment][attr-pchord='.']::before,
+  [attr-pchord='.'][com-letter-chorded='post']::after {
+    color: transparent;
+  }
+}
+
+.com-ord-list [ord-linei] {
+  [attr-chord] + [attr-chord='.'],
+  [attr-chord] + [attr-chord] + [attr-chord='.'],
+  [attr-chord] + [attr-chord] + [attr-chord] + [attr-chord='.'],
+  [attr-chord] + [attr-chord] + [attr-chord] + [attr-chord] + [attr-chord='.'] {
+    &::before,
+    &::after {
+      color: transparent;
+    }
+  }
+}
+
 [ord-linei] {
   white-space: normal;
 

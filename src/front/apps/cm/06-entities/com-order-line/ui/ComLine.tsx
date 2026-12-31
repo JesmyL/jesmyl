@@ -132,9 +132,15 @@ export const CmComOrderLine = (props: ICmComOrderLineAsComponentProps) => {
     let nodeInner;
 
     if (isChorded || isLastAndChorded) {
+      const nextPoint = points[indexi + 1];
+      const nextChordLabel =
+        nextPoint !== undefined && linePositions.has(vowelPositions.indexOf(nextPoint))
+          ? chordsLabels[chordIndex + (isHasPre ? 1 : 0)]
+          : undefined;
+      const isNextChordPlaceholder = makeTaktedChord(nextChordLabel) === '.';
       let inner;
 
-      if (chord === undefined || chord.length < baseTextBitOriginal.length) {
+      if (chord === undefined || chord === '.' || chord.length < baseTextBitOriginal.length || isNextChordPlaceholder) {
         if (isChorded && usedChordi < 0) usedChordi++;
 
         inner = <span {...makeCmComTextInnerHtmlProp(baseTextBitOriginal)} />;
