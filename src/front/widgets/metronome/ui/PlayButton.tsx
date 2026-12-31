@@ -10,7 +10,7 @@ export const MetronomePlayButton = memo(function MetronomePlayButton() {
   const elemRef = useRef<HTMLAudioElement>(null);
   const isPlay = useAtomValue(metronomeIsPlayAtom);
   const togglePlay = () => {
-    if (!isPlay) elemRef.current?.play();
+    if (!isPlay) void elemRef.current?.play().catch(() => {});
     metronomeIsPlayAtom.do.toggle();
   };
 

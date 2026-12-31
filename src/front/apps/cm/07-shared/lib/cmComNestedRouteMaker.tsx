@@ -1,5 +1,9 @@
 import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
-import { metronomeCurrentBpmAtom, metronomeCurrentMeterSizeAtom } from '#widgets/metronome/lib/atoms';
+import {
+  metronomeCurrentBpmAtom,
+  metronomeCurrentMeterSizeAtom,
+  metronomeExternalBpmSetCountAtom,
+} from '#widgets/metronome/lib/atoms';
 import { CmBroadcast } from '$cm/entities/broadcast';
 import {
   CmComCurrentComPackContext,
@@ -65,7 +69,10 @@ export const makeCmComNestedRoute = <Path extends keyof FileRoutesByPath>({
         cmComOpenedFromEventSchwAtom.set(schw);
       } else cmComOpenedFromEventSchwAtom.set(null);
       metronomeCurrentMeterSizeAtom.set(meterSize);
-      metronomeCurrentBpmAtom.set(beatsPerMinute);
+      if (metronomeCurrentBpmAtom.get() !== beatsPerMinute) {
+        metronomeCurrentBpmAtom.set(beatsPerMinute);
+        metronomeExternalBpmSetCountAtom.do.increment();
+      }
     }, [beatsPerMinute, comw, meterSize, schw]);
 
     if (isHidden && !checkAccess(AccessRightRule.CmHiddenComs, CRUDOperation.R))

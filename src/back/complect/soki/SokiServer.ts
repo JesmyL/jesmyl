@@ -1,9 +1,8 @@
-import { backLocaleError, localizeBackLocaleErrorPayload } from 'back/locales/back';
-import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
-import { insertDashMessage, insertVisit } from 'back/dash/visits';
-import { makeFrontErrorReportContent } from 'back/dash/frontErrorReport.utils';
 import { takeUserTiny } from 'back/apps/index/tinies/userTiny';
 import { saveUserLangi, takeUserLangi } from 'back/complect/userLangiFileStore';
+import { makeFrontErrorReportContent } from 'back/dash/frontErrorReport.utils';
+import { insertDashMessage, insertVisit } from 'back/dash/visits';
+import { backLocaleError, localizeBackLocaleErrorPayload } from 'back/locales/back';
 import { ServerTSJRPCTool, tsjrpcBaseServerNext } from 'back/tsjrpc.base.server';
 import { DrizzleQueryError } from 'drizzle-orm';
 import jwt, { JsonWebTokenError } from 'jsonwebtoken';
@@ -18,11 +17,11 @@ import {
   TsjrpcFromServerEvent,
   UserAuth,
 } from 'shared/api';
-import { DashMessageKind } from 'shared/model/index/visitsDashboard';
 import { howMillisecondsInMin } from 'shared/const/ms';
+import { BackLocaleKey } from 'shared/model/+locale/_BackLocaleKey';
+import { DashMessageKind } from 'shared/model/index/visitsDashboard';
 import { emptyFunc, Eventer, setSharedPolyfills } from 'shared/utils';
 import { isBotAgent } from 'shared/utils/agent.utils';
-import { escapeHtmlLazy } from 'shared/utils/string.utils';
 import {
   checkIsFunction,
   checkIsNotUndefined,
@@ -30,6 +29,7 @@ import {
   checkIsObject,
   checkIsUndefined,
 } from 'shared/utils/checkIs';
+import { escapeHtmlLazy } from 'shared/utils/string.utils';
 import { TSJRPCEvent } from 'tsjrpc';
 import WebSocket, { WebSocketServer } from 'ws';
 import { ErrorCatcher } from '../ErrorCatcher';
@@ -326,10 +326,11 @@ export class SokiServer {
     }
 
     if ('next' in clientSelector) {
-      const takeNext = clientSelector.next;
-      if (!checkIsFunction<() => IteratorResult<WebSocket, void>>(takeNext)) return;
+      if (!checkIsFunction(clientSelector.next)) return;
 
-      for (let result = takeNext(); !result.done; result = takeNext()) result.value.send(stringEvent);
+      for (let result = clientSelector.next(); !result.done; result = clientSelector.next()) {
+        result.value.send(stringEvent);
+      }
       return;
     }
 

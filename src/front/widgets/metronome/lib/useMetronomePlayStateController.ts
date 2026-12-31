@@ -1,6 +1,6 @@
 import { useDebounceValue } from '#shared/lib/hooks/useDebounceValue';
 import { useAtomValue } from 'atomaric';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { iife } from 'shared/utils';
 import { takeCorrectMetronomeBpm } from 'shared/utils/cm';
 import { lazyInit } from 'shared/utils/lazyInit';
@@ -8,35 +8,49 @@ import { getContext, getTransport, Loop, Sampler } from 'tone';
 import {
   metronomeCurrentBpmAtom,
   metronomeCurrentMeterSizeAtom,
+  metronomeExternalBpmSetCountAtom,
   metronomeIsPlayAtom,
   metronomeUserMeterAccentsAtom,
 } from './atoms';
 import { lazyMetronomeSources } from './sounds';
 
 export const useMetronomePlayStateController = () => {
-  const userBpm = useDebounceValue(useAtomValue(metronomeCurrentBpmAtom), 500);
+  const rawBpm = useAtomValue(metronomeCurrentBpmAtom);
+  const userBpm = useDebounceValue(rawBpm, 500);
+  const externalBpmSet = useAtomValue(metronomeExternalBpmSetCountAtom);
+  const lastExternalBpmSetRef = useRef(externalBpmSet);
   const userMeterSize = useAtomValue(metronomeCurrentMeterSizeAtom);
   const accents = useAtomValue(metronomeUserMeterAccentsAtom)[userMeterSize] ?? `1${'0'.repeat(userMeterSize - 1)}`;
   const isPlay = useAtomValue(metronomeIsPlayAtom);
 
   useEffect(() => {
+    let isAborted = false;
+
+    const isExternalBpmSet = externalBpmSet !== lastExternalBpmSetRef.current;
+    const bpm = isExternalBpmSet ? rawBpm : userBpm;
+    lastExternalBpmSetRef.current = externalBpmSet;
+
     if (!isPlay) {
       stopAll();
       return;
     }
 
     iife(async () => {
-      const sampler = await lazySampler();
+      const currentSampler = await lazySampler();
+      if (isAborted) return;
+      sampler = currentSampler;
+      sampler.volume.value = 0;
 
       for (let beati = 0; beati < userMeterSize; beati++) {
         const note = accents[beati] === '1' ? 'B1' : 'G1';
-        const diff = 60 / takeCorrectMetronomeBpm(userBpm);
+        const diff = 60 / takeCorrectMetronomeBpm(bpm);
         const loopDuration = diff * userMeterSize;
         const beatDiffTime = diff * beati;
 
         loops.push(
           new Loop(time => {
-            sampler.triggerAttackRelease(note, '8n', time + beatDiffTime);
+            if (!currentSampler.loaded) return;
+            currentSampler.triggerAttackRelease(note, '8n', time + beatDiffTime);
           }, loopDuration),
         );
       }
@@ -45,21 +59,30 @@ export const useMetronomePlayStateController = () => {
       Transport.start();
     });
 
-    return stopAll;
-  }, [accents, isPlay, userBpm, userMeterSize]);
+    return () => {
+      isAborted = true;
+      stopAll();
+    };
+  }, [accents, externalBpmSet, isPlay, userBpm, userMeterSize]);
 };
 
 //
 
 const loops: Loop[] = [];
 const Transport = getTransport();
+let sampler: Sampler | null = null;
 
 const stopAll = () => {
   Transport.pause();
   Transport.stop();
+  Transport.cancel(0);
   loops.forEach(loop => loop.stop());
-
   loops.length = 0;
+
+  if (sampler) {
+    sampler.releaseAll();
+    sampler.volume.value = -Infinity;
+  }
 };
 
 const lazySampler = lazyInit(async () => {
