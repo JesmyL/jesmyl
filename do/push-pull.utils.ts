@@ -23,6 +23,7 @@ import {
   UserLogin,
 } from 'shared/api';
 import { Bool } from 'shared/enums';
+import { CmEditorComToolName } from 'shared/model/cm/cm-editor-com-tool.enum';
 import { UserAccessRoleStoraged } from 'shared/model/index/access-rights';
 import { QuestionerBlank, QuestionerBlankWid } from 'shared/model/q';
 import { QuestionerUserAnswer } from 'shared/model/q/answer';
@@ -94,7 +95,7 @@ export const pullPushFileDirNameNet = {
     'user2Com/': T<
       {
         coms?: PRecord<CmComWid, { fav?: 1; comm?: (CmComCommentBlockDict | nil)[] }>;
-        ext?: { commAlts?: string[]; tools?: MenuComToolName[] };
+        ext?: { commAlts?: string[]; tools?: MenuComToolName[]; eTools?: CmEditorComToolName[] };
       },
       UserLogin
     >(),

@@ -20,6 +20,7 @@ interface Props {
   com: CmCom;
   chordVisibleVariant: ChordVisibleVariant;
   showInvisibles?: boolean;
+  hiddenClassName?: string;
   specialClassId?: string;
   isHideRepeats?: boolean;
 }
@@ -97,7 +98,11 @@ export function TheCmComOrder(props: Props) {
       <div
         ord-selector={ord.wid}
         anchor-ord={ord.anchor}
-        className={twJoin(props.specialClassId, 'composition-block styled-block', !ord.isVisible && ' opacity-30')}
+        className={twJoin(
+          props.specialClassId,
+          'composition-block styled-block',
+          !ord.isVisible && (props.hiddenClassName ?? 'opacity-30'),
+        )}
         ref={el => {
           if (el) ord.element = el;
         }}
@@ -147,7 +152,7 @@ export function TheCmComOrder(props: Props) {
       {...styleAttributes}
       className={twMerge(
         'composition-block styled-block',
-        !ord.isVisible && 'opacity-30',
+        !ord.isVisible && (props.hiddenClassName ?? 'opacity-30'),
         chordedOrd ? 'chorded-block' : 'without-chords',
         props.specialClassId,
       )}

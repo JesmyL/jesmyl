@@ -268,4 +268,12 @@ export type LocaleCmEditor = {
   [EditorLocaleKey.CmEditorComHideConfirm]: StringTemplaterInterpolation<{ n: string }>;
   [EditorLocaleKey.CmEditorComUnhideConfirm]: StringTemplaterInterpolation<{ n: string }>;
   [EditorLocaleKey.CmEditorRemovedComSubtitle]: StringTemplaterInterpolation<{ d: string }>;
+  [EditorLocaleKey.CmEditorToolTrackLine]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorToolTrackSrc]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorToolPreviewState]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorPlayerShown]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorPlayerHidden]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorShowHiddenBlocks]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorShowHiddenBlocksShown]: LocaleSimpleString;
+  [EditorLocaleKey.CmEditorShowHiddenBlocksHidden]: LocaleSimpleString;
 };

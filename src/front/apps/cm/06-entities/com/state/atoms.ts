@@ -3,6 +3,7 @@ import { cmComMaxFontSize, cmComMinFontSize } from '$cm/shared/const';
 import { atom } from 'atomaric';
 import { CmComWid, MenuComToolName, ScheduleWidgetWid } from 'shared/api';
 import { Bool } from 'shared/enums';
+import { CmEditorComToolName } from 'shared/model/cm/cm-editor-com-tool.enum';
 
 export const cmComIsChordHardLevelAtom = atom(Bool.False, 'cm:isChordHardLevel');
 export const cmComIsComMiniAnchorAtom = atom(false, 'cm:is-com-mini-anchor');
@@ -14,6 +15,10 @@ export const cmComFavoriteComwsAtom = atom<CmComWid[]>([], 'cm:favoriteComs');
 export const cmComTopToolsAtom = atom<MenuComToolName[]>(
   [MenuComToolName.MarkCom, MenuComToolName.FullscreenMode, MenuComToolName.ChordsVariant],
   'cm:comTopTools_v1',
+);
+export const cmComEditorTopToolsAtom = atom<CmEditorComToolName[]>(
+  [CmEditorComToolName.IsOpenPlayer],
+  'cm:editorComTopTools_v1',
 );
 
 export const cmComFontSizeAtom = atom(16, {

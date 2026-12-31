@@ -22,6 +22,7 @@ export const CmAudioMarkControlButtonsContextChild = ({
   pendingMarks,
   outerBoundSlideIds,
   rpTail,
+  isShowInvisibleSlides,
   children,
 }: CmAudioMarkControlButtonsContextProps) => {
   const src = useAtomValue(cmComAudioPlayerPlaySrcAtom);
@@ -38,6 +39,7 @@ export const CmAudioMarkControlButtonsContextChild = ({
     undefined,
     CmComTextReplacementScope.TrackSlides,
     tail,
+    isShowInvisibleSlides,
   );
   const contextSlides = useCmAudioMarkControlButtonsContextPhantomSlides(
     slides,

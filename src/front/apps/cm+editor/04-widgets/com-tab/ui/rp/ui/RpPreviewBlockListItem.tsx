@@ -1,4 +1,7 @@
+import { cmEditorShowHiddenBlocksAtom } from '$cm+editor/shared/state/atoms';
+import { useAtomValue } from 'atomaric';
 import { checkCmEditorComTabRpBlockHasNoChanges } from '../lib/hasNoChanges';
+import { takeCmEditorComTabRpHiddenBlockClassName } from '../lib/hiddenBlocks.utils';
 import { CmEditorComTabRpPreviewBlock } from './RpPreviewBlock';
 import { ICmEditorComTabRpPreviewBlockListItemProps } from './RpPreviewBlockList.model';
 
@@ -14,6 +17,7 @@ export const CmEditorComTabRpPreviewBlockListItem = ({
   onToggleOrd,
   onLastIndexChange,
 }: ICmEditorComTabRpPreviewBlockListItemProps) => {
+  const isShowHiddenBlocks = useAtomValue(cmEditorShowHiddenBlocksAtom);
   const isBound = orderWids ? orderWids.has(block.ordw) : undefined;
   const lastIndex = orderWids?.get(block.ordw);
   return (
@@ -24,6 +28,7 @@ export const CmEditorComTabRpPreviewBlockListItem = ({
       ordi={ordi}
       showChords={showChords}
       state={state}
+      hiddenClassName={takeCmEditorComTabRpHiddenBlockClassName(ord, isShowHiddenBlocks)}
       isBound={isBound}
       hasNoChanges={checkCmEditorComTabRpBlockHasNoChanges(block.segments, isBound)}
       culpritRuleis={isBound ? culpritRuleisByOrdw?.get(block.ordw) : undefined}

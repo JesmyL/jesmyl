@@ -1,5 +1,6 @@
 import { useDebounceValue } from '#shared/lib/hooks/useDebounceValue';
 import { cmComAudioPlayerIsPlayAtom, cmIDB, useCmComMarkTextValuesMaker } from '$cm/ext';
+import { cmEditorShowHiddenBlocksAtom } from '$cm+editor/shared/state/atoms';
 import { cmComEditorAudioMarksEditPacksAtom } from '$cm+editor/shared/state/com';
 import { useAtomValue } from 'atomaric';
 import { useState } from 'react';
@@ -31,6 +32,7 @@ export const useCmEditorComAudioTimeConfiguratorModalState = (source: CmEditorCo
     undefined,
     CmComTextReplacementScope.TrackSlides,
     src,
+    useAtomValue(cmEditorShowHiddenBlocksAtom),
   );
   const phantomText = tupleSelector && takeCmPhantomMonolineSlideText(slides, tupleSelector);
   const addMaker = makeCmEditorComAudioTimeConfiguratorAddMaker(currentTime, setCurrentTime);

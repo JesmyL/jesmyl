@@ -30,13 +30,14 @@ export const useCmComAudioMarkSlides = (
   nameSpaceiVariants?: number[],
   rpScope?: CmComTextReplacementScope | 3,
   rpTail?: CmAudioTail | nil,
+  isShowInvisibleSlides?: boolean,
 ) => {
   const {
     markTimes: wholeMarkTimes,
     timeSlideDict,
     srcMarks,
     slides: realSlides,
-  } = useCmComMarkTextValuesMaker(com, src, textCase, nameSpaceiVariants, rpScope, rpTail);
+  } = useCmComMarkTextValuesMaker(com, src, textCase, nameSpaceiVariants, rpScope, rpTail, isShowInvisibleSlides);
   const langi = com?.langi ?? Langi.Ru;
   const broadcastNameSpacei = useAtomValue(cmBroadcastCurrentNameSpaceiAtom);
   const currentNameSpacei = nameSpaceiVariants?.[0] ?? broadcastNameSpacei;

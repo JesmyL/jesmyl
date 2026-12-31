@@ -15,7 +15,6 @@ import { useAtomValue } from 'atomaric';
 import React from 'react';
 import { makeRegExp } from 'regexpert';
 import { arrayByLength } from 'shared/utils/object.utils';
-import { CmEditorComTabChordHardLevelSelector } from '../sub-ui/ChordHardLevelSelector';
 import {
   CmEditorComTabTextBlockPrevValueButton,
   CmEditorComTabTextBlockPrevValueUpdateModal,
@@ -66,7 +65,6 @@ export const CmEditorComTabChordsBlocks = ({ ccom }: { ccom: EditableCom }) => {
             }
           />
         )}
-        <CmEditorComTabChordHardLevelSelector />
       </div>
       {(textList?.length ? textList : ['']).map((text, texti) => {
         return (

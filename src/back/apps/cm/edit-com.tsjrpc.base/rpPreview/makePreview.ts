@@ -19,7 +19,7 @@ export const makeRpPreview = (com: CmCom, args: CmComRpPreviewArgs, langi?: Lang
   const currentRules = currentRule ? makeCmComTextReplacementContextRules([currentRule], scope, tail, true, true) : [];
 
   return (com.orders ?? []).flatMap(ord => {
-    if (!ord.isVisible || !ord.text) return [];
+    if (!ord.text) return [];
 
     const apply = (value: string, rules: CmComTextReplacementParsedRule[]) =>
       isTrack ? applyCmComTextReplacementRules(value, ord.wid, rules) : applyRpRulesToLines(value, ord.wid, rules);

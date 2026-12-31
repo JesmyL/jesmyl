@@ -6,6 +6,7 @@ import { takeCmEditorComTabRpBlockBaseLength, takeCmEditorComTabRpLastIndexInput
 export const useCmEditorComTabRpPreviewBlock = (props: {
   block: { segments: CmComRpPreviewSegment[]; errors?: unknown[] };
   showChords: boolean;
+  hiddenClassName?: string;
   hasNoChanges?: boolean;
   hasOrphanLastIndex?: boolean;
   isBound?: boolean;
@@ -23,6 +24,7 @@ export const useCmEditorComTabRpPreviewBlock = (props: {
       hasOrphanLastIndex: props.hasOrphanLastIndex,
       isBound: props.isBound,
       showChords: props.showChords,
+      hiddenClassName: props.hiddenClassName,
       isClickable: !!props.onClick,
       errorsCount: props.block.errors?.length ?? 0,
     }),

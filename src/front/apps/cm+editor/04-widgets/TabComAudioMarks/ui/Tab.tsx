@@ -3,7 +3,6 @@ import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { translateBase, translateEditorBase } from '#basis/locale';
 import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { Button } from '#shared/components/ui/button';
-import { ButtonGroup } from '#shared/components/ui/button-group';
 import { scrollIntoViewOfContainer } from '#shared/lib/utils';
 import { Dropdown } from '#shared/ui/dropdown/Dropdown';
 import { makeToastKOMoodConfig, Modal } from '#shared/ui/modal';
@@ -21,11 +20,12 @@ import { cmEditComExternalsClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-
 import { useCmEditorComSrcSearchParam } from '$cm+editor/shared/lib/useCmEditorComSrcSearchParam';
 import { useFetchFreshComAudioMarkPlaceholders } from '$cm+editor/shared/api/useFetchFreshComAudioMarkPlaceholders';
 import { useCmComAudioMarkChanging } from '$cm+editor/shared/lib/useCmComAudioMarkChanging';
+import { takeCmEditorComTabRpHiddenBlockClassName } from '$cm+editor/widgets/com-tab';
+import { cmEditorShowHiddenBlocksAtom } from '$cm+editor/shared/state/atoms';
 import { cmComEditorAudioMarksEditPacksAtom, startCmComAudioMarkDirectChange } from '$cm+editor/shared/state/com';
 import {
   CmAudioMarkControlButtonsContext,
   cmBroadcastCurrentNameSpaceiAtom,
-  CmBroadcastShowNlNameSpaceSelector,
   CmComAudioPlayer,
   cmComAudioPlayerIsFromPlayerPageAtom,
   CmComAudioPlayerMarksMovers,
@@ -82,6 +82,7 @@ export const CmEditorTabComAudioMarks = iife(() => {
     const isCanCreate = checkAccess(AccessRightRule.CmComAudioMarks, CRUDOperation.C);
     const isCanUpdate = checkAccess(AccessRightRule.CmComAudioMarks, CRUDOperation.U);
     const { src: editSrc, setSrc: setEditSrc } = useCmEditorComSrcSearchParam();
+    const isShowHiddenBlocks = useAtomValue(cmEditorShowHiddenBlocksAtom);
     const { slideIdTimeSetDict, markTimes, srcMarks } = useCmComMarkTextValuesMaker(
       ccom,
       editSrc,
@@ -89,6 +90,7 @@ export const CmEditorTabComAudioMarks = iife(() => {
       undefined,
       CmComTextReplacementScope.TrackSlides,
       editSrc,
+      isShowHiddenBlocks,
     );
     const pinTime = useAtomValue(pinTimeAtom());
     const playbackRate = useAtomValue(playbackRateAtom());
@@ -187,20 +189,6 @@ export const CmEditorTabComAudioMarks = iife(() => {
 
     return (
       <div className="mt-10">
-        <ButtonGroup.Root className="mb-10">
-          {ccom.audio &&
-            ccom.audio.length > 1 &&
-            ccom.audio.map((src, i) => (
-              <Button
-                key={i}
-                variant={src === editSrc ? 'secondary' : 'link'}
-                onClick={() => setEditSrc(src)}
-              >
-                {i + 1}
-              </Button>
-            ))}
-        </ButtonGroup.Root>
-
         <CmEditorTabComAudioMarksShowSlideListButton
           ccom={ccom}
           src={editSrc}
@@ -263,6 +251,7 @@ export const CmEditorTabComAudioMarks = iife(() => {
                     phantomIds?.has(id) && 'italic opacity-70',
                     repeati && '*:underline',
                     repeati > 1 && '*:decoration-double',
+                    takeCmEditorComTabRpHiddenBlockClassName(ord, isShowHiddenBlocks),
                   )}
                 >
                   {blockStartSlideIds.has(id) && <CmEditorTabComAudioMarksBlockHeader ord={ord} />}
@@ -349,6 +338,7 @@ export const CmEditorTabComAudioMarks = iife(() => {
 
   return ({ ccom }: { ccom: EditableCom }) => {
     const nameSpacei = useAtomValue(cmBroadcastCurrentNameSpaceiAtom);
+    const isShowHiddenBlocks = useAtomValue(cmEditorShowHiddenBlocksAtom);
     const checkAccess = useCheckUserAccessRights();
     const isCanUpdate = checkAccess(AccessRightRule.CmComAudioMarks, CRUDOperation.U);
     const isCanDelete = checkAccess(AccessRightRule.CmComAudioMarks, CRUDOperation.D);
@@ -364,8 +354,9 @@ export const CmEditorTabComAudioMarks = iife(() => {
     const { src: editSrc } = useCmEditorComSrcSearchParam();
     // ????? показывается только для меток, чей селектор отсутствует по slide.id в списках ОБОИХ разбивок; метки, найденные в другой разбивке, скрыты по умолчанию и показываются под галочкой «показать другие метки»
     const nameSpaceSlides = useMemo(
-      () => [0, 1].map(nli => takeCmComNamespaceSlides(com, nli, editSrc)),
-      [com, editSrc],
+      () =>
+        [0, 1].map(nli => takeCmComNamespaceSlides(com, nli, editSrc, { isShowInvisibleSlides: isShowHiddenBlocks })),
+      [com, editSrc, isShowHiddenBlocks],
     );
     const outerBoundSlideIds = useMemo(
       () =>
@@ -385,6 +376,7 @@ export const CmEditorTabComAudioMarks = iife(() => {
         pendingMarks={pendingMarks}
         outerBoundSlideIds={outerBoundSlideIds}
         rpTail={editSrc}
+        isShowInvisibleSlides={isShowHiddenBlocks}
         preTimeAtom={preSwitchTimeAtom()}
         mapNode={(playNode, time, sel, isUnknownMark, isPending) => {
           const selStrId = checkIsString(sel) ? '' : convertCmBroadcastMonolineSlideOrdLineId(sel);
@@ -454,7 +446,6 @@ export const CmEditorTabComAudioMarks = iife(() => {
         }}
       >
         <div className="mt-10">
-          <CmBroadcastShowNlNameSpaceSelector />
           <IconCheckbox
             checked={isShowOtherMarks}
             onChange={setIsShowOtherMarks}

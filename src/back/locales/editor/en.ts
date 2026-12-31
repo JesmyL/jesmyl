@@ -286,5 +286,13 @@ export const localeEditorEn = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmRpRegExpHelpTitle]: 'Regular expression help',
   [EditorLocaleKey.CmRpBareNamedGroupRef]: '$r - $n',
   [EditorLocaleKey.CmRpUnusedNamedGroupError]: 'Unused group (?<$n;>',
+  [EditorLocaleKey.CmEditorToolTrackLine]: 'Track line',
+  [EditorLocaleKey.CmEditorToolTrackSrc]: 'Marks track',
+  [EditorLocaleKey.CmEditorToolPreviewState]: 'Text view',
+  [EditorLocaleKey.CmEditorPlayerShown]: 'Player shown',
+  [EditorLocaleKey.CmEditorPlayerHidden]: 'Player hidden',
+  [EditorLocaleKey.CmEditorShowHiddenBlocks]: 'Hidden blocks',
+  [EditorLocaleKey.CmEditorShowHiddenBlocksShown]: 'Hidden blocks shown',
+  [EditorLocaleKey.CmEditorShowHiddenBlocksHidden]: 'Hidden blocks hidden',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

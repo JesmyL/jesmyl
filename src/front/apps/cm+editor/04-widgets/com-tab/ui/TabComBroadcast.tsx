@@ -9,8 +9,10 @@ import { WithAtom } from '#shared/ui/WithAtom';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { cmEditComClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
 import { useCmEditorComSlideChanges } from '$cm+editor/shared/lib/useCmEditorComSlideChanges';
+import { cmEditorHiddenBlockClassName } from '$cm+editor/shared/lib/consts';
 import { useNlSmallWords } from '$cm+editor/shared/lib/useNlSmallWords';
-import { cmBroadcastCurrentNameSpaceiAtom, CmBroadcastShowNlNameSpaceSelector } from '$cm/ext';
+import { cmEditorShowHiddenBlocksAtom } from '$cm+editor/shared/state/atoms';
+import { cmBroadcastCurrentNameSpaceiAtom } from '$cm/ext';
 import { takeCmEditorComTabBroadcastNlSmallWordIndexes } from '../lib/takeCmEditorComTabBroadcastNlSmallWordIndexes.utils';
 import { makeCmEditorComTabBroadcastDiffLineWordSegmentsByTotalLinei } from '../sub-ui/BroadcastLineDiff.utils';
 import { CmEditorComTabBroadcastLineTrackCopies } from '../sub-ui/BroadcastLineTrackCopies';
@@ -52,6 +54,7 @@ import { twMerge } from 'tailwind-merge';
 
 export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
   const nameSpacei = useAtomValue(cmBroadcastCurrentNameSpaceiAtom);
+  const isShowHiddenBlocks = useAtomValue(cmEditorShowHiddenBlocksAtom);
   const checkAccess = useCheckUserAccessRights();
   const isCanReadSlideChanges = checkAccess(AccessRightRule.CmComCorrects, CRUDOperation.R);
   const slideChanges = useCmEditorComSlideChanges(ccom.wid, ccom.mod, isCanReadSlideChanges);
@@ -70,8 +73,12 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
     [com],
   );
   const bodySlides = useMemo(
-    () => takeCmComNamespaceSlides(com, nameSpacei, null, { lines: bodyLines }),
-    [com, nameSpacei, bodyLines],
+    () =>
+      takeCmComNamespaceSlides(com, nameSpacei, null, {
+        lines: bodyLines,
+        isShowInvisibleSlides: isShowHiddenBlocks,
+      }),
+    [com, nameSpacei, bodyLines, isShowHiddenBlocks],
   );
   const lineSets = useMemo(
     () => takeCmComNewlinerLineSets(com, [nameSpacei, 0], bodyLines.expandLines, bodyLines.originalExpandLines),
@@ -110,14 +117,16 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
 
     return {
       warns,
-      groups: groupCmExpandLines(expandLines),
+      groups: groupCmExpandLines(expandLines).filter(group =>
+        isShowHiddenBlocks ? true : (group[0]?.ord.isVisible ?? false),
+      ),
       origLineByTotalLinei: new Map(originalExpandLines.map(({ totalLinei, line }) => [totalLinei, line])),
       diffWordsByTotalLinei:
         state === CmEditorComTabRpPreviewState.Original
           ? null
           : makeCmEditorComTabBroadcastDiffLineWordSegmentsByTotalLinei(expandLines, originalExpandLines),
     };
-  }, [bodyLines, nameSpacei, bodySlides, state]);
+  }, [bodyLines, nameSpacei, bodySlides, state, isShowHiddenBlocks]);
 
   const lineTrackCopies = useMemo(
     () => makeCmEditorComTabBroadcastLineTrackCopies(com, nameSpacei, ccom.audio ?? []),
@@ -139,7 +148,6 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
 
   return (
     <React.Fragment key={nameSpacei}>
-      <CmBroadcastShowNlNameSpaceSelector />
       <div className="flex flex-wrap items-center gap-2">
         <CmEditorComTabRpPreviewStateToggle
           disabled={!rules.length}
@@ -228,7 +236,7 @@ export const CmEditorComTabComBroadcast = ({ ccom }: { ccom: EditableCom }) => {
                 );
               const diffWords = diffWordsByTotalLinei?.get(totalLinei);
 
-              const invisibleOrdClassName = ord.isVisible ? '' : '*:line-through *:decoration-xKO *:decoration-2';
+              const invisibleOrdClassName = ord.isVisible ? '' : cmEditorHiddenBlockClassName;
 
               const renderLineSlideChanges = (strIds: CmBroadcastMonolineSlideOrdStrId[] | nil) => (
                 <CmEditorComTabBroadcastLineSlideChangeButtons

@@ -15,6 +15,7 @@ export interface ICmComOrderListProps {
   fontSize?: number;
   chordVisibleVariant: ChordVisibleVariant;
   showInvisibles?: boolean;
+  hiddenClassName?: string;
   listRef?: React.RefObject<HTMLDivElement | null>;
   className?: string;
 }

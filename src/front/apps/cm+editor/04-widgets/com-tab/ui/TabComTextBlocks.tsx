@@ -11,14 +11,13 @@ import { useCmEditorComTabRpPreviewState } from './rp/lib/useRpPreviewState';
 import { CmEditorComTabTextBlocksHistoryModal } from '../sub-ui/TextBlocksHistoryModal';
 import { CmEditorComTabTextBlocksItems } from '../sub-ui/TextBlocksItems';
 import { CmEditorComTabTextBlocksToolbar } from '../sub-ui/TextBlocksToolbar';
-import { CmEditorComTabTextBlocksTrackSelector } from '../sub-ui/TextBlocksTrackSelector';
 
 export const CmEditorComTabTextBlocks = ({ ccom }: { ccom: EditableCom }) => {
   const checkAccess = useCheckUserAccessRights();
   const [capsUpdateNum, setCapsUpdateNum] = useReducer(it => it + 1, 0);
   const rules = ccom.top.rp ?? cmEditorComTabRpEmptyRules;
   const { statuses } = useCmEditorComTabRpOptionsStatuses({ ccom, rules });
-  const [option, setOption] = useCmEditorComTabRpOptionSelection(statuses);
+  const [option] = useCmEditorComTabRpOptionSelection(statuses);
   const tail = option?.tail ?? null;
   const { blocks } = useCmEditorComTabRpPreview({ ccom, rules, isTrack: tail !== null, tail });
   const { state } = useCmEditorComTabRpPreviewState();
@@ -26,12 +25,6 @@ export const CmEditorComTabTextBlocks = ({ ccom }: { ccom: EditableCom }) => {
 
   return (
     <React.Fragment key={capsUpdateNum}>
-      <CmEditorComTabTextBlocksTrackSelector
-        statuses={statuses}
-        option={option}
-        onOptionChange={setOption}
-        isToggleDisabled={!rules.length}
-      />
       <CmEditorComTabTextBlocksToolbar
         ccom={ccom}
         onUpdate={setCapsUpdateNum}

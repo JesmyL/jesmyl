@@ -16,14 +16,16 @@ import {
 } from '$cm+editor/features/com-order-applikatura';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { cmEditComOrderClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
+import { cmEditorHiddenBlockClassName } from '$cm+editor/shared/lib/consts';
+import { cmEditorShowHiddenBlocksAtom } from '$cm+editor/shared/state/atoms';
 import { CmComOrderLine, TheCmCom, TheCmComOrder, useCmComPinchFontSize } from '$cm/ext';
+import { useAtomValue } from 'atomaric';
 import React, { useEffect } from 'react';
 import { makeRegExp } from 'regexpert';
 import { CmComWid } from 'shared/api';
 import { toast } from 'sonner';
 import { useCmEditorComTabUpdateLinePositions } from '../lib/useUpdateChordLinePositions';
 import { CmEditorComTabChordApplicationsStyledContent } from '../style/CmEditorTabComChordApplicationsStyledContent.styled';
-import { CmEditorComTabChordHardLevelSelector } from '../sub-ui/ChordHardLevelSelector';
 
 const toastedChordsErrorComwSet = new Set<CmComWid>();
 
@@ -32,6 +34,7 @@ export const CmEditorComTabChordApplications = ({ ccom }: { ccom: EditableCom })
   const checkAccess = useCheckUserAccessRights();
   const { fontSize, ref } = useCmComPinchFontSize();
   const isAdmin = checkAccess(AccessRightRule.CmComApplicatura, CRUDOperation.U);
+  const isShowHiddenBlocks = useAtomValue(cmEditorShowHiddenBlocksAtom);
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -52,6 +55,8 @@ export const CmEditorComTabChordApplications = ({ ccom }: { ccom: EditableCom })
         isMiniAnchor={false}
         listRef={ref}
         fontSize={fontSize}
+        showInvisibles={isShowHiddenBlocks}
+        hiddenClassName={cmEditorHiddenBlockClassName}
       />
     );
 
@@ -61,9 +66,8 @@ export const CmEditorComTabChordApplications = ({ ccom }: { ccom: EditableCom })
       ref={ref}
       style={{ fontSize }}
     >
-      <CmEditorComTabChordHardLevelSelector />
       {ccom.orders?.map((ord, ordi) => {
-        if (!ord.isVisible) return;
+        if (!isShowHiddenBlocks && !ord.isVisible) return;
 
         const isOwnApsRepeatsForeign = isCmEditorComOrderApplikaturaOwnApsIdenticalToForeign(ord);
         const isLinkWithoutOwnAps = isCmEditorComOrderApplikaturaLinkWithoutOwnAps(ord);
@@ -75,6 +79,8 @@ export const CmEditorComTabChordApplications = ({ ccom }: { ccom: EditableCom })
               ordi={ordi}
               chordVisibleVariant={ChordVisibleVariant.Maximal}
               com={ccom}
+              showInvisibles={isShowHiddenBlocks}
+              hiddenClassName={cmEditorHiddenBlockClassName}
               specialClassId={isOwnApsRepeatsForeign ? 'relative border-2 border-xKO' : undefined}
               asHeaderNode={({ node }) => (
                 <div className={isOwnApsRepeatsForeign ? 'flex gap-2 pr-8' : 'flex gap-2'}>

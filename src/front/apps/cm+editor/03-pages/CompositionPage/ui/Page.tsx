@@ -3,9 +3,12 @@ import { useConnectionState } from '#basis/lib/useConnectionState';
 import { translateEditorBase } from '#basis/locale';
 import { Skeleton } from '#shared/components';
 import { hookEffectPipe, setTimeoutPipe } from '#shared/lib/hookEffectPipe';
+import { BottomPopup } from '#shared/ui/popup/bottom-popup/BottomPopup';
 import { TheIconButton } from '#shared/ui/the-icon/TheIconButton';
+import { CmEditorComToolComContext, CmEditorComToolList, useCmEditorComToolTop } from '$cm+editor/entities/com-tool';
 import { cmEditComClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
 import { useEditableCcom } from '$cm+editor/shared/lib/useEditableCom';
+import { cmEditorComIsOpenPlayerAtom } from '$cm+editor/shared/state/atoms';
 import { removedCompositionsAtom } from '$cm+editor/shared/state/com';
 import { PageCmEditorContainer } from '$cm+editor/shared/ui/PageCmEditorContainer';
 import { cmEditorComTabCompositionNavs } from '$cm+editor/widgets/com-tab';
@@ -33,8 +36,10 @@ export const CmEditorCompositionPage = ({
 }) => {
   const ccom = useEditableCcom(ccomw);
   const removedComs = useAtomValue(removedCompositionsAtom);
-  const [isOpenPlayer, setIsOpenPlayer] = useState(false);
+  const isOpenPlayer = useAtomValue(cmEditorComIsOpenPlayerAtom);
+  const [isOpenTools, setIsOpenTools] = useState(false);
   const [isNotFoundShown, setIsNotFoundShown] = useState(false);
+  const comToolsNode = useCmEditorComToolTop();
   const connectionNode = useConnectionState('m-2');
   const checkAccess = useCheckUserAccessRights();
   const TabComponent =
@@ -77,81 +82,89 @@ export const CmEditorCompositionPage = ({
   }
 
   return (
-    <StyledContainer
-      className={twMerge('edit-composition', ccom.isRemoved && 'com-removed')}
-      headTitle={
-        <>
-          #{<CmComNumber comw={ccom.wid} />} {ccom.name}
-        </>
-      }
-      withoutBackSwipe
-      backButtonPath="/cm/edit/coms/"
-      head={
-        <div className="flex">
-          {connectionNode}
-          <TheIconButton
-            icon="MusicNote03"
-            kind={isOpenPlayer ? 'SolidRounded' : undefined}
-            className="m-2"
-            onClick={() => setIsOpenPlayer(!isOpenPlayer)}
-          />
-        </div>
-      }
-      content={
-        <>
-          {checkIsNaN(ccomw) || (
-            <div className="my-2">{connectionNode ?? <CmEditorCompositionBusyInfo comw={ccomw} />}</div>
-          )}
-
-          <div className="flex justify-around gap-x-2 px-2 sticky -top-[8px] bg-x1 overflow-auto no-scrollbar">
-            {objectEntries(cmEditorComTabCompositionNavs).map(
-              ([tab, { icon }]) =>
-                checkAccess(cmEditorComTabScopes[tab]) && (
-                  <Link
-                    key={tab}
-                    to="/cm/edit/coms/$comw/$tab"
-                    params={{ comw: `${ccom.wid}`, tab }}
-                    className="pointer"
-                  >
-                    {({ isActive }) =>
-                      icon ? (
-                        isActive ? (
-                          <TheIconButton
-                            icon={icon}
-                            className="text-x7"
-                          />
-                        ) : (
-                          <TheIconButton
-                            icon={icon}
-                            kind="BulkRounded"
-                          />
-                        )
-                      ) : null
-                    }
-                  </Link>
-                ),
-            )}
-          </div>
-
-          {isOpenPlayer && !!ccom.audio?.length && (
-            <div className="sticky com-player">
-              <CmComAudioPlayerWithMarks
-                className="static"
-                links={ccom.audio}
-                com={ccom}
-              />
+    <CmEditorComToolComContext value={ccom}>
+      <StyledContainer
+        className={twMerge('edit-composition', ccom.isRemoved && 'com-removed')}
+        headTitle={<>#{<CmComNumber comw={ccom.wid} />}</>}
+        withoutBackSwipe
+        backButtonPath="/cm/edit/coms/"
+        onMoreClick={setIsOpenTools}
+        head={
+          <div className="flex items-center">
+            {connectionNode}
+            <div
+              id="editor-com-tools-top-panel"
+              className="flex items-center"
+            >
+              {comToolsNode}
             </div>
-          )}
-          {TabComponent && (
-            <StyledOutlet>
-              <Suspense fallback={<Skeleton className="w-[100cqw] h-[100cqh] m-auto" />}>
-                <TabComponent ccom={ccom} />
-              </Suspense>
-            </StyledOutlet>
-          )}
-        </>
-      }
-    />
+          </div>
+        }
+        content={
+          <>
+            {checkIsNaN(ccomw) || (
+              <div className="my-2">{connectionNode ?? <CmEditorCompositionBusyInfo comw={ccomw} />}</div>
+            )}
+
+            <div className="flex justify-around gap-x-2 px-2 sticky -top-[8px] bg-x1 overflow-auto no-scrollbar">
+              {objectEntries(cmEditorComTabCompositionNavs).map(
+                ([tab, { icon }]) =>
+                  checkAccess(cmEditorComTabScopes[tab]) && (
+                    <Link
+                      key={tab}
+                      to="/cm/edit/coms/$comw/$tab"
+                      params={{ comw: `${ccom.wid}`, tab }}
+                      className="pointer"
+                    >
+                      {({ isActive }) =>
+                        icon ? (
+                          isActive ? (
+                            <TheIconButton
+                              icon={icon}
+                              className="text-x7"
+                            />
+                          ) : (
+                            <TheIconButton
+                              icon={icon}
+                              kind="BulkRounded"
+                            />
+                          )
+                        ) : null
+                      }
+                    </Link>
+                  ),
+              )}
+            </div>
+
+            {!ccom.audio?.length ||
+              (isOpenPlayer && (
+                <div className="sticky com-player">
+                  <CmComAudioPlayerWithMarks
+                    className="static"
+                    links={ccom.audio}
+                    com={ccom}
+                  />
+                </div>
+              ))}
+            {TabComponent && (
+              <StyledOutlet>
+                <Suspense fallback={<Skeleton className="w-[100cqw] h-[100cqh] m-auto" />}>
+                  <TabComponent ccom={ccom} />
+                </Suspense>
+              </StyledOutlet>
+            )}
+            <BottomPopup
+              id="editor-com-tools-bottom-popup"
+              open={isOpenTools}
+              title={ccom.name}
+              onClose={setIsOpenTools}
+            >
+              <CmEditorComToolList />
+            </BottomPopup>
+          </>
+        }
+      />
+    </CmEditorComToolComContext>
   );
 };
 

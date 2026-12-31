@@ -37,5 +37,6 @@ export type CmAudioMarkControlButtonsContextProps = {
   pendingMarks?: PRecord<CmComAudioMarkPackTimeKey, CmComAudioMarkEditPackValue> | nil;
   outerBoundSlideIds?: Set<CmBroadcastMonolineSlideOrdStrId>;
   rpTail?: CmAudioTail | nil;
+  isShowInvisibleSlides?: boolean;
   children: React.ReactNode;
 };

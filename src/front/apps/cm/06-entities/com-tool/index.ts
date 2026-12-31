@@ -1,5 +1,8 @@
 export * from './ComTools';
+export * from './ComTool';
 
+export * from './lib/makeCmComToolMigratableList';
+export * from './lib/makeCmComToolMigratableTop';
 export * from './lib/useMigratableComTools';
 export * from './state/contexts';
 

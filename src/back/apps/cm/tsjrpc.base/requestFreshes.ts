@@ -277,6 +277,16 @@ export const cmServerTsjrpcBaseRequestFreshes = {
             );
           }
 
+          if (userExt.cmEToolsMod > lastModfiedAt && visitInfo && visitInfo.version >= 1408) {
+            cmShareServerTsjrpcMethods.eTools(
+              {
+                mod: userExt.cmEToolsMod,
+                tools: userExt.eTools,
+              },
+              client,
+            );
+          }
+
           if (userExt.cmFavComMod > lastModfiedAt) {
             cmShareServerTsjrpcMethods.refreshComFavs(
               {

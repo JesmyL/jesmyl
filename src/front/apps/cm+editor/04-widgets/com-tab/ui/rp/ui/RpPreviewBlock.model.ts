@@ -8,6 +8,7 @@ export interface ICmEditorComTabRpPreviewBlockProps {
   ordi: number;
   showChords: boolean;
   state: CmEditorComTabRpPreviewState;
+  hiddenClassName?: string;
   underlineChanges?: boolean;
   isBound?: boolean;
   hasNoChanges?: boolean;

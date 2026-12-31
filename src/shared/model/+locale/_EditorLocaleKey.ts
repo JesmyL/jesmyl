@@ -515,6 +515,23 @@ export const enum EditorLocaleKey {
   /** Удалена $d */
   CmEditorRemovedComSubtitle = 253,
 
+  /** Строка трека */
+  CmEditorToolTrackLine = 254,
+  /** Трек меток */
+  CmEditorToolTrackSrc = 255,
+  /** Вид текста */
+  CmEditorToolPreviewState = 256,
+  /** Плеер показан */
+  CmEditorPlayerShown = 257,
+  /** Плеер скрыт */
+  CmEditorPlayerHidden = 258,
+  /** Скрытые блоки */
+  CmEditorShowHiddenBlocks = 259,
+  /** Скрытые блоки показаны */
+  CmEditorShowHiddenBlocksShown = 260,
+  /** Скрытые блоки скрыты */
+  CmEditorShowHiddenBlocksHidden = 261,
+
   /** Служебный ключ сверки целостности словаря. */
-  CheckKey = 254,
+  CheckKey = 262,
 }

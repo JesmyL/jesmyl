@@ -287,5 +287,13 @@ export const localeEditorUa = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmRpRegExpHelpTitle]: 'Підказка щодо регулярного виразу',
   [EditorLocaleKey.CmRpBareNamedGroupRef]: '$r - $n',
   [EditorLocaleKey.CmRpUnusedNamedGroupError]: 'Невикористовувана група (?<$n;>',
+  [EditorLocaleKey.CmEditorToolTrackLine]: 'Рядок треку',
+  [EditorLocaleKey.CmEditorToolTrackSrc]: 'Трек міток',
+  [EditorLocaleKey.CmEditorToolPreviewState]: 'Вигляд тексту',
+  [EditorLocaleKey.CmEditorPlayerShown]: 'Плеєр показано',
+  [EditorLocaleKey.CmEditorPlayerHidden]: 'Плеєр приховано',
+  [EditorLocaleKey.CmEditorShowHiddenBlocks]: 'Приховані блоки',
+  [EditorLocaleKey.CmEditorShowHiddenBlocksShown]: 'Приховані блоки показано',
+  [EditorLocaleKey.CmEditorShowHiddenBlocksHidden]: 'Приховані блоки приховано',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

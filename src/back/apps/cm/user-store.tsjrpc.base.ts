@@ -48,6 +48,17 @@ export const cmUserStoreTsjrpcBaseServer = new (class CmUserStore extends Tsjrpc
 
           cmShareServerTsjrpcMethods.favTools_v1({ tools, mod }, makeFilter(tool));
         },
+
+        eTools: async ({ tools }, tool) => {
+          const auth = takeLogginedAuthOrThrow(tool.auth);
+          const user = await takeUserTiny({ l: auth.login });
+
+          const mod = Date.now();
+
+          await dbUpdate(userExtDB, { eTools: tools, cmEToolsMod: mod }, eq(userExtDB.userId, user.id));
+
+          cmShareServerTsjrpcMethods.eTools({ tools, mod }, makeFilter(tool, 1408));
+        },
       },
     });
   }

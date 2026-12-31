@@ -3,12 +3,9 @@ import { AccessRightRule } from 'shared/model/index/access-right-rule.enum';
 import { useCheckUserAccessRights } from '#basis/lib/useCheckUserAccessRights';
 import { translateBase, translateEditorBase } from '#basis/locale';
 import { InputWithLoadingIcon } from '#basis/ui/InputWithLoadingIcon';
-import { Button } from '#shared/components';
 import { ChordVisibleVariant } from '#shared/model/cm/Cm.model';
 import { Dropdown } from '#shared/ui/dropdown/Dropdown';
-import { FullContent } from '#shared/ui/fullscreen-content/FullContent';
 import { LazyIcon } from '#shared/ui/the-icon/LazyIcon';
-import { WithAtom } from '#shared/ui/WithAtom';
 import { CmEditorTextCorrectMessages } from '$cm+editor/entities/text';
 import { CmEditorComEditBemoled } from '$cm+editor/features/ComEditBemoled';
 import { CmEditorComEditBpm } from '$cm+editor/features/ComEditBpm';
@@ -16,18 +13,19 @@ import { CmEditorComEditHidden } from '$cm+editor/features/ComEditHidden';
 import { CmEditorComEditTransposition } from '$cm+editor/features/ComEditTransposition';
 import { CmEditorComRemove } from '$cm+editor/features/ComRemove';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
+import { cmEditorHiddenBlockClassName } from '$cm+editor/shared/lib/consts';
 import { cmEditComClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
 import { useTextEeIncorrects } from '$cm+editor/shared/lib/useTextEeIncorrects';
+import { cmEditorShowHiddenBlocksAtom } from '$cm+editor/shared/state/atoms';
 import { TheCmCom } from '$cm/ext';
+import { useAtomValue } from 'atomaric';
 import { useState } from 'react';
-import { makeRegExp } from 'regexpert';
 import { CmComIntensityLevel } from 'shared/api';
 import { cmComMetricNumTitles } from 'shared/const/cm/com-metric-nums';
 import { Bool } from 'shared/enums';
 import { BaseLocaleKey } from 'shared/model/+locale/_BaseLocaleKey';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 import { CmComMetricNum } from 'shared/model/cm/com-metric-nums';
-import { emptyFunc } from 'shared/utils';
 import { cmComLanguages, comNameExtraSymbolsStr } from 'shared/utils/cm/com/const';
 import { takeTextBlockLocalIncorrects } from 'shared/utils/cm/com/takeTextBlockLocalIncorrects';
 import { mapObjectEntries } from 'shared/utils/object.utils';
@@ -36,6 +34,7 @@ export const CmEditorComTabMain = ({ ccom }: { ccom: EditableCom }) => {
   const [name, setName] = useState('');
   const checkAccess = useCheckUserAccessRights();
   const nameEeCorrects = useTextEeIncorrects(name);
+  const isShowHiddenBlocks = useAtomValue(cmEditorShowHiddenBlocksAtom);
   // Валидация имени кома: дополнительно разрешаем « — », запрещённое в текстовых блоках
   const nameCorrects = takeTextBlockLocalIncorrects(name, comNameExtraSymbolsStr) ?? nameEeCorrects;
 
@@ -44,6 +43,8 @@ export const CmEditorComTabMain = ({ ccom }: { ccom: EditableCom }) => {
       comw={ccom.wid}
       chordVisibleVariant={ChordVisibleVariant.Maximal}
       isMiniAnchor={false}
+      showInvisibles={isShowHiddenBlocks}
+      hiddenClassName={cmEditorHiddenBlockClassName}
     />
   );
 
@@ -142,48 +143,6 @@ export const CmEditorComTabMain = ({ ccom }: { ccom: EditableCom }) => {
         isHidden={ccom.isHidden}
         isRemoved={ccom.isRemoved}
       />
-      {checkAccess(AccessRightRule.CmCom, CRUDOperation.D) && (
-        <WithAtom init={false}>
-          {openAtom => (
-            <>
-              <Button
-                icon="Code"
-                onClick={openAtom.do.toggle}
-              >
-                {translateEditorBase(EditorLocaleKey.LookJSON)}
-              </Button>
-              <FullContent openAtom={openAtom}>
-                {isOpen =>
-                  isOpen && (
-                    <>
-                      <div className="my-3">
-                        {translateBase(BaseLocaleKey.NumberSymbols, { n: JSON.stringify(ccom.top).length })}
-                      </div>
-                      <textarea
-                        className="size-full bg-x2!"
-                        onChange={emptyFunc}
-                        value={JSON
-                          //
-                          .stringify(
-                            ccom.top,
-                            (key, value) => (isNaN(+key) || !Array.isArray(value) ? value : JSON.stringify(value)),
-                            2,
-                          )
-                          .replace(
-                            makeRegExp('/\\[\\s*((?:[-"\\d,.[\\]]*|null|,|\\s)*)\\s*\\]/g'),
-                            //
-                            all => all.replace(makeRegExp('/"/g'), ''),
-                          )}
-                      />
-                    </>
-                  )
-                }
-              </FullContent>
-            </>
-          )}
-        </WithAtom>
-      )}
-
       {comNode}
     </>
   );

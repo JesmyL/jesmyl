@@ -31,7 +31,7 @@ export const TheCmComOrderSolid = ({
       solid-block-kind={`k${props.ord.kind}`}
     >
       {ords.map((ord, ordIndex) => {
-        if (!ord.isVisible) return;
+        if (!props.showInvisibles && !ord.isVisible) return;
         const ordi = ordIndex + props.ordi;
 
         return (

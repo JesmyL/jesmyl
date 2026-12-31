@@ -290,5 +290,13 @@ export const localeEditorRu = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmRpRegExpHelpTitle]: 'Подсказка по регулярному выражению',
   [EditorLocaleKey.CmRpBareNamedGroupRef]: '$r - $n',
   [EditorLocaleKey.CmRpUnusedNamedGroupError]: 'Неиспользуемая группа (?<$n;>',
+  [EditorLocaleKey.CmEditorToolTrackLine]: 'Строка трека',
+  [EditorLocaleKey.CmEditorToolTrackSrc]: 'Трек меток',
+  [EditorLocaleKey.CmEditorToolPreviewState]: 'Вид текста',
+  [EditorLocaleKey.CmEditorPlayerShown]: 'Плеер показан',
+  [EditorLocaleKey.CmEditorPlayerHidden]: 'Плеер скрыт',
+  [EditorLocaleKey.CmEditorShowHiddenBlocks]: 'Скрытые блоки',
+  [EditorLocaleKey.CmEditorShowHiddenBlocksShown]: 'Скрытые блоки показаны',
+  [EditorLocaleKey.CmEditorShowHiddenBlocksHidden]: 'Скрытые блоки скрыты',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

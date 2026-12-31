@@ -2,7 +2,7 @@ import { constantsConfigAtom } from '#basis/state/constantsAtom';
 import { TsjrpcBaseClient } from '#basis/tsjrpc/TsjrpcBase.client';
 import { cmComAudioPlayerShowCachedTracksToast } from '$cm/entities/com-audio-player';
 import { cmComCommentRegisteredAltKeysAtom } from '$cm/entities/com-comment';
-import { cmComFavoriteComwsAtom, cmComTopToolsAtom } from '$cm/entities/index';
+import { cmComFavoriteComwsAtom, cmComTopToolsAtom, cmComEditorTopToolsAtom } from '$cm/entities/index';
 import { ComsInSchEventComwsPack, IExportableCom, ScheduleWidgetWid } from 'shared/api';
 import { CmShareTsjrpcModel } from 'shared/api/tsjrpc/cm/share.tsjrpc.model';
 import { cmComChordsErrorDict } from 'shared/model/cm/chords';
@@ -162,6 +162,11 @@ export const cmShareTsjrpcBaseClient = new (class CmShareTsjrpcBaseClient extend
 
         favTools_v1: async ({ tools, mod }) => {
           cmComTopToolsAtom.set(tools);
+          updateMod(mod);
+        },
+
+        eTools: async ({ tools, mod }) => {
+          cmComEditorTopToolsAtom.set(tools);
           updateMod(mod);
         },
 

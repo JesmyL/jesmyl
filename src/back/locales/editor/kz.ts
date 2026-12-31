@@ -288,5 +288,13 @@ export const localeEditorKz = convertObjectToArray<LocaleCmEditor>({
   [EditorLocaleKey.CmRpRegExpHelpTitle]: 'Тұрақты өрнек бойынша көмек',
   [EditorLocaleKey.CmRpBareNamedGroupRef]: '$r - $n',
   [EditorLocaleKey.CmRpUnusedNamedGroupError]: 'Пайдаланылмаған топ (?<$n;>',
+  [EditorLocaleKey.CmEditorToolTrackLine]: 'Трек жолы',
+  [EditorLocaleKey.CmEditorToolTrackSrc]: 'Белгілер трегі',
+  [EditorLocaleKey.CmEditorToolPreviewState]: 'Мәтін түрі',
+  [EditorLocaleKey.CmEditorPlayerShown]: 'Плеер көрсетілді',
+  [EditorLocaleKey.CmEditorPlayerHidden]: 'Плеер жасырылды',
+  [EditorLocaleKey.CmEditorShowHiddenBlocks]: 'Жасырын блоктар',
+  [EditorLocaleKey.CmEditorShowHiddenBlocksShown]: 'Жасырын блоктар көрсетілді',
+  [EditorLocaleKey.CmEditorShowHiddenBlocksHidden]: 'Жасырын блоктар жасырылды',
   [EditorLocaleKey.CheckKey]: 3.16,
 });

@@ -60,7 +60,7 @@ vi.mock('#shared/components', async () => {
 });
 vi.mock('#shared/ui/fullscreen-content/FullContent', () => ({ FullContent: () => null }));
 vi.mock('#shared/ui/WithAtom', () => ({ WithAtom: () => null }));
-vi.mock('atomaric', () => ({ useAtomValue: () => 0 }));
+vi.mock('atomaric', () => ({ atom: () => ({}), useAtomValue: () => 0 }));
 vi.mock('$cm+editor/shared/classes/EditableCom', () => ({
   EditableCom: class {
     top: { w?: unknown };

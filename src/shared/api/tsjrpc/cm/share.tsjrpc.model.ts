@@ -12,6 +12,7 @@ import {
   MenuComToolName,
 } from 'shared/api/complect/apps';
 import { CmRemovedComStub } from 'shared/model/cm/com.model';
+import { CmEditorComToolName } from 'shared/model/cm/cm-editor-com-tool.enum';
 
 export type CmShareTsjrpcModel = {
   editedCom: (args: { com: IExportableCom; mod: number }) => unknown;
@@ -30,6 +31,7 @@ export type CmShareTsjrpcModel = {
   refreshComComments: (args: { comments: ICmComCommentBlock[]; mod: number; alts: string[] | nil }) => void;
   comFav_v1: (args: { fav: Record<CmComWid, Bool>; mod: number }) => void;
   favTools_v1: (args: { tools: MenuComToolName[]; mod: number }) => void;
+  eTools: (args: { tools: CmEditorComToolName[]; mod: number }) => void;
   refreshComFavs: (args: { comws: CmComWid[]; mod: number }) => void;
 
   freshSchEvComIntp_v1: (args: { intps: ComsInScheduleIntp[]; mod: number }) => void;

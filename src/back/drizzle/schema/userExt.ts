@@ -1,5 +1,6 @@
 import { bigint, integer, pgTable, text } from 'drizzle-orm/pg-core';
 import { MenuComToolName, SokiAppName } from 'shared/api';
+import { CmEditorComToolName } from 'shared/model/cm/cm-editor-com-tool.enum';
 import { emptyTextArraySQL } from './lib/const';
 import { userDB, UserId } from './user';
 
@@ -17,9 +18,11 @@ export const userExtDB = pgTable('userExt', {
 
   ...modColumn('cmFavComMod'),
   ...modColumn('cmFavComToolsMod'),
+  ...modColumn('cmEToolsMod'),
 
   cmFavComTools: text('cmFavComTools').array().$type<MenuComToolName[]>().notNull().default(emptyTextArraySQL),
   cmComTools: integer('cmComTools').array().$type<MenuComToolName[]>().notNull().default([]),
+  eTools: integer('eTools').array().$type<CmEditorComToolName[]>().notNull().default([]),
 
   cmCommAlts: text('cmCommAlts').array().notNull().default(emptyTextArraySQL),
 });

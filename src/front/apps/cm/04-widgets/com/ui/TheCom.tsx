@@ -7,6 +7,7 @@ import { CmComTextReplacementScope, CmComWid } from 'shared/api';
 interface Props {
   comw?: CmComWid;
   showInvisibles?: boolean;
+  hiddenClassName?: string;
   chordVisibleVariant?: ChordVisibleVariant;
   isMiniAnchor?: boolean;
   fontSize?: number;

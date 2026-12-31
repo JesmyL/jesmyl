@@ -295,9 +295,10 @@ export const pullPushDirFilesDictLazy = lazyInit(
               l: userDB.l,
               a: userExtDB.cmCommAlts,
               t: userExtDB.cmComTools,
+              e: userExtDB.eTools,
             }).orderBy(user2ComDB.userId, comDB.w);
 
-            user2Coms.forEach(({ c, f, w, l, a, t }) => {
+            user2Coms.forEach(({ c, f, w, l, a, t, e }) => {
               if (!w || !l) return;
 
               const dict = (resultDict[l] ??= {});
@@ -311,6 +312,7 @@ export const pullPushDirFilesDictLazy = lazyInit(
 
               if (a?.length) dict.ext.commAlts = a;
               if (t?.length) dict.ext.tools = t;
+              if (e?.length) dict.ext.eTools = e;
 
               if (!objectLength(comDict)) delete dict.coms?.[w];
               if (!objectLength(dict.coms)) delete dict.coms;
@@ -355,6 +357,7 @@ export const pullPushDirFilesDictLazy = lazyInit(
 
             if (u2c.ext?.commAlts) dict.cmCommAlts = u2c.ext.commAlts;
             if (u2c.ext?.tools) dict.cmComTools = u2c.ext.tools;
+            if (u2c.ext?.eTools) dict.eTools = u2c.ext.eTools;
 
             if (objectLength(dict)) {
               const user = await takeUserTiny({ l: login });

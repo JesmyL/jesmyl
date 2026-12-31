@@ -19,10 +19,7 @@ export const CmEditorComTabRp = ({ ccom }: { ccom: EditableCom }) => {
 
   return (
     <div className="flex custom-align-items w-full flex-col gap-3">
-      <CmEditorComTabRpLinesToolbar
-        rules={rules}
-        isToggleDisabled={!rules.length}
-      />
+      <CmEditorComTabRpLinesToolbar isToggleDisabled={!rules.length} />
       <CmEditorComTabRpRulesList
         ccom={ccom}
         culpritRuleis={makeCmEditorComTabRpCulpritRuleis(blocks)}

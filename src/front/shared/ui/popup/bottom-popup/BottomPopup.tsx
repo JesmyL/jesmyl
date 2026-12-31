@@ -52,7 +52,7 @@ export const BottomPopup = ({ children, onClose, isPreventCloseOnClick, id, titl
         <Drawer.Header className="shrink-0">
           <div className="flex items-center gap-3 ml-7 min-w-0">
             <Drawer.Title className="min-w-0 flex-1 text-wrap">{title}</Drawer.Title>
-            <Drawer.Close className="shrink-0">
+            <Drawer.Close className="shrink-0 m-3">
               <LazyIcon
                 icon="Cancel01"
                 className="shrink-0"

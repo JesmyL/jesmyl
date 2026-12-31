@@ -14,8 +14,11 @@ import {
 import { CmEditorComAddOrderRedactorAdditions } from '$cm+editor/features/com-add-order';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { cmEditComOrderClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
+import { cmEditorHiddenBlockClassName } from '$cm+editor/shared/lib/consts';
+import { cmEditorShowHiddenBlocksAtom } from '$cm+editor/shared/state/atoms';
 import { CmComOrderOnClickBetweenData } from '$cm+editor/shared/model/Orders';
 import { TheCmComOrder, useCmComPinchFontSize } from '$cm/ext';
+import { useAtomValue } from 'atomaric';
 import React, { useState } from 'react';
 import { EditorLocaleKey } from 'shared/model/+locale/_EditorLocaleKey';
 
@@ -27,6 +30,7 @@ export const CmEditorComTabComOrders = ({ ccom }: { ccom: EditableCom }) => {
   const isCanCreate = checkAccess(AccessRightRule.CmComOrder, CRUDOperation.C);
   const isCanUpdate = checkAccess(AccessRightRule.CmComOrder, CRUDOperation.U);
   const { fontSize, ref } = useCmComPinchFontSize();
+  const isShowHiddenBlocks = useAtomValue(cmEditorShowHiddenBlocksAtom);
 
   const zeroProps = {
     aboveLeadOrdw: null,
@@ -66,6 +70,8 @@ export const CmEditorComTabComOrders = ({ ccom }: { ccom: EditableCom }) => {
         </div>
       )}
       {ccom.orders?.map((ord, ordi, orda) => {
+        if (!isShowHiddenBlocks && !ord.isVisible) return null;
+
         const editNode = isCanUpdate && !ord.me.isAnchorInherit && (
           <LazyIcon
             icon={ord.me.isAnchorInheritPlus ? 'InsertBottomImage' : ord.isAnchor ? 'Link02' : 'Edit02'}
@@ -114,7 +120,8 @@ export const CmEditorComTabComOrders = ({ ccom }: { ccom: EditableCom }) => {
                 ord={ord}
                 ordi={ordi}
                 com={ccom}
-                showInvisibles
+                showInvisibles={isShowHiddenBlocks}
+                hiddenClassName={cmEditorHiddenBlockClassName}
                 chordVisibleVariant={ChordVisibleVariant.Maximal}
                 asHeaderNode={
                   clickBetweenData

@@ -10,6 +10,8 @@ import { LazyIcon } from '#shared/ui/the-icon/LazyIcon';
 import { EditableCom } from '$cm+editor/shared/classes/EditableCom';
 import { EditableComOrder } from '$cm+editor/shared/classes/EditableComOrder';
 import { cmEditComOrderClientTsjrpcMethods } from '$cm+editor/shared/lib/cm-editor.tsjrpc.methods';
+import { cmEditorHiddenBlockClassName } from '$cm+editor/shared/lib/consts';
+import { cmEditorShowHiddenBlocksAtom } from '$cm+editor/shared/state/atoms';
 import { CmComOrderLine, TheCmComOrder, useCmComPinchFontSize } from '$cm/ext';
 import styled from '@emotion/styled';
 import { useAtomValue } from 'atomaric';
@@ -28,6 +30,7 @@ export const CmEditorTabComRepeats = ({ ccom }: { ccom: EditableCom }) => {
   const checkAccess = useCheckUserAccessRights();
   const isCantRedact = !checkAccess(AccessRightRule.CmComRepeats, CRUDOperation.U);
   const { fontSize, ref } = useCmComPinchFontSize();
+  const isShowHiddenBlocks = useAtomValue(cmEditorShowHiddenBlocksAtom);
 
   const ordwsOnLoadSet = useAtomValue(cmEditorTabComRepeatsOnLoadAtom);
   const { flashCount, isChordBlock, start, comw } = useAtomValue(cmEditorTabComRepeatsStateAtom);
@@ -52,7 +55,7 @@ export const CmEditorTabComRepeats = ({ ccom }: { ccom: EditableCom }) => {
         style={{ fontSize }}
       >
         {ccom.orders?.map((ord, ordi) => {
-          if (!ord.isVisible) return null;
+          if (!isShowHiddenBlocks && !ord.isVisible) return null;
 
           return (
             <div
@@ -98,6 +101,8 @@ export const CmEditorTabComRepeats = ({ ccom }: { ccom: EditableCom }) => {
                 com={ccom}
                 ord={ord}
                 ordi={ordi}
+                showInvisibles={isShowHiddenBlocks}
+                hiddenClassName={cmEditorHiddenBlockClassName}
                 asHeaderNode={({ node }) => {
                   return (
                     <div className="flex items-center">
