@@ -31,14 +31,13 @@ export const CmComCommentConstructorLostProps = ({ ordw, com }: { ordw: CmComOrd
       const lines = ord.text.split('\n');
 
       lensAdd[`s${ord.wid}`] = prevLen;
-      if (ord.kind) lensAdd[`k${ord.kind}`] = prevLen;
 
       lines.forEach((_line, linei) => {
         usedKeys.add(`s${ord.wid}l${linei}`);
         if (firstKind) usedKeys.add(`k${firstKind}l${linei + prevLen}`);
       });
 
-      prevLen = lines.length;
+      prevLen += lines.length;
     });
 
     const each = firstOrd?.me.kind?.top.each;
@@ -48,7 +47,11 @@ export const CmComCommentConstructorLostProps = ({ ordw, com }: { ordw: CmComOrd
       usedKeys,
       ordHeader: each ? `${translateBase(each)} ${firstOrd.me.header({ numered: false })}` : '',
       list: objectValues(propsDict.dict ?? {}).filter(
-        props => props && 'linei' in props && !usedKeys.has(`${props.pre}l${props.linei}`),
+        props =>
+          props &&
+          'linei' in props &&
+          (!props.pre.startsWith('k') || props.pre === `k${firstKind}`) &&
+          !usedKeys.has(`${props.pre}l${props.linei}`),
       ),
     };
   }, [com, ordw, propsDict.dict]);
